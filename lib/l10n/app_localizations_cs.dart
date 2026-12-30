@@ -16,37 +16,37 @@ class AppLocalizationsCs extends AppLocalizations {
   String get animeMarkerFiller => 'Filler';
 
   @override
-  String get animeMarkerMixed => 'Mixed';
+  String get animeMarkerMixed => 'Smíšený';
 
   @override
-  String get animeMarkerAnimeCanon => 'Anime Canon';
+  String get animeMarkerAnimeCanon => 'Anime kánon';
 
   @override
-  String get animeMarkerMangaCanon => 'Manga Canon';
+  String get animeMarkerMangaCanon => 'Manga kánon';
 
   @override
-  String get animeMarkerSubbed => 'Subbed';
+  String get animeMarkerSubbed => 'S titulky';
 
   @override
-  String get animeMarkerDubbed => 'Dubbed';
+  String get animeMarkerDubbed => 'S dabingem';
 
   @override
-  String get animeMarkerSubbedAndDubbed => 'Subbed/Dubbed';
+  String get animeMarkerSubbedAndDubbed => 'Titulky/dabing';
 
   @override
-  String get animeMarkerSubbedShort => 'Sub';
+  String get animeMarkerSubbedShort => 'TIT';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => 'DAB';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => 'TIT/DAB';
 
   @override
   String get animeMarkerPending => 'Čeká na vyřízení';
 
   @override
-  String get animeMarkerRecap => 'Recap';
+  String get animeMarkerRecap => 'Rekapitulace';
 
   @override
   String get interfaceLanguage => 'Jazyk rozhraní';
@@ -58,7 +58,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get signIn => 'Přihlaste se';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'Přihlašování...';
 
   @override
   String get empty => 'Prázdné';
@@ -86,21 +86,21 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Nebo tento kód naskenujte telefonem přihlášeným k vašemu serveru';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Klepnutím schválíte v prohlížeči, nebo kód naskenujte jiným zařízením';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Čas vypršel';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'Tento účet není momentálně k dispozici.';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Účet uživatele $name momentálně není k dispozici.';
   }
 
   @override
@@ -108,25 +108,27 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Zpět za $minutes minut',
+      many: 'Zpět za $minutes minuty',
+      few: 'Zpět za $minutes minuty',
+      one: 'Zpět za $minutes minutu',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return 'Znovu budete mít přístup dnes v $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return 'Znovu budete mít přístup zítra v $time.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return 'Znovu budete mít přístup: $day v $time.';
   }
 
   @override
@@ -143,7 +145,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get loginForbidden =>
-      'This account can\'t sign in right now. It may be outside its allowed hours, locked or disabled. Try again later or ask an administrator.';
+      'Do tohoto účtu se teď nelze přihlásit. Může být mimo povolenou dobu přístupu, uzamčený nebo zakázaný. Zkuste to později nebo se obraťte na správce.';
 
   @override
   String quickConnectUnavailable(String detail) {
@@ -159,82 +161,83 @@ class AppLocalizationsCs extends AppLocalizations {
   String get whosWatching => 'kdo se dívá?';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'Přihlášeno na tomto zařízení';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'Vyžaduje se PIN';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'Vyžaduje se heslo';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return 'Pokračovat jako $name';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return 'Přepnout na účet $name';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return 'Přihlášeno jako $user na serveru $server';
   }
 
   @override
   String get accountActive => 'Aktivní';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Změnit obrázek';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Odebrat obrázek';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Změnit profilový obrázek';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Tento obrázek nelze na serveru $server použít jako profilový';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed =>
+      'Profilový obrázek se nepodařilo aktualizovat';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Vybrat avatar';
 
   @override
   String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+      'Tento obrázek se nastaví jako váš profilový obrázek na tomto serveru.';
 
   @override
   String get avatarPickerPeople => 'Lidé';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Zvířata';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Použít tento avatar';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Profilový obrázek aktualizován';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Nahrát fotku';
 
   @override
   String get avatarPickerNow => 'Teď';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Nový';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Váš aktuální obrázek';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Ponechat stávající obrázek';
 
   @override
   String get addUser => 'Přidat uživatele';
@@ -314,7 +317,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Používá se pro hudbu, knihy a playlisty, když je zapnuté rozvržení motivu $themeName';
   }
 
   @override
@@ -324,19 +327,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get detailScreenStyleModern => 'Moderní';
 
   @override
-  String get detailScreenStyleSpotlight => 'Spotlight';
+  String get detailScreenStyleSpotlight => 'Reflektor';
 
   @override
-  String get spotlightMoreActions => 'More Actions';
+  String get spotlightMoreActions => 'Další akce';
 
   @override
-  String get spotlightCastCrewStudios => 'Cast, Crew, and Studios';
+  String get spotlightCastCrewStudios => 'Obsazení, štáb a studia';
 
   @override
-  String get spotlightChaptersExtras => 'Chapters and Extras';
+  String get spotlightChaptersExtras => 'Kapitoly a bonusy';
 
   @override
-  String get spotlightFileDetails => 'File Details';
+  String get spotlightFileDetails => 'Podrobnosti souboru';
 
   @override
   String get spotlightSimilarRecommendations => 'Similar and Recommendations';
@@ -345,7 +348,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get spotlightSeasonsEpisodes => 'Seasons and Episodes';
 
   @override
-  String get spotlightMoreEpisodes => 'More Episodes';
+  String get spotlightMoreEpisodes => 'Další díly';
 
   @override
   String get spotlightFilmography => 'Filmografie';
@@ -354,10 +357,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get spotlightCollectionsCard => 'Kolekce';
 
   @override
-  String get spotlightPlaylistOrder => 'Playlist Order';
+  String get spotlightPlaylistOrder => 'Pořadí v playlistu';
 
   @override
-  String get spotlightMoviesAndShows => 'Movies & Shows';
+  String get spotlightMoviesAndShows => 'Filmy a seriály';
 
   @override
   String get spotlightSimilarSeerr => 'Podobné (Seerr)';
@@ -381,8 +384,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '$count údajů',
+      many: '$count údaje',
+      few: '$count údaje',
+      one: '$count údaj',
     );
     return '$_temp0';
   }
@@ -392,8 +397,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: '$count štítků',
+      many: '$count štítku',
+      few: '$count štítky',
+      one: '$count štítek',
     );
     return '$_temp0';
   }
@@ -534,32 +541,32 @@ class AppLocalizationsCs extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
-  String get detailScreenStyleMinimalist => 'Minimalist';
+  String get detailScreenStyleMinimalist => 'Minimalistický';
 
   @override
-  String get detailScreenStyleStage => 'Stage';
+  String get detailScreenStyleStage => 'Scéna';
 
   @override
   String get detailScreenStylePremiere => 'Premiéra';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'Rychlý náhled';
 
   @override
-  String get detailScreenStyleFrost => 'Frost';
+  String get detailScreenStyleFrost => 'Matné sklo';
 
   @override
   String get detailScreenStyleMarquee => 'Marquee';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => 'Otevřít celou stránku';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => 'Zpět pro zavření';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played z $total';
   }
 
   @override
@@ -577,11 +584,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazit v souhrnu banneru kodek, rozlišení a informace o streamu';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Zobrazit celé datum';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'Na stránkách s podrobnostmi zobrazí celé datum vydání nebo vysílání místo pouhého roku';
 
   @override
   String get recommendationSystem => 'Systém doporučení';
@@ -594,13 +601,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get recommendationSystemMoonfin => 'Moonfin doporučuje';
 
   @override
-  String get recommendationSystemJellyfin => 'Server Recommends';
+  String get recommendationSystemJellyfin => 'Doporučení serveru';
 
   @override
   String get recommendationSystemTmdb => 'Podobnost podle TMDb';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Hybridní';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -618,47 +625,47 @@ class AppLocalizationsCs extends AppLocalizations {
       'Automatický se přizpůsobí vašemu zařízení. Zvolte Apple nebo Material pro vynucení vzhledu.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Ikona aplikace';
 
   @override
   String get appIconClassic => 'Klasický';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Hluboké moře';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Perla';
 
   @override
   String get appIconAurora => 'Aurora';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Soumrak';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Žár';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Laguna';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Pozlacená';
 
   @override
   String get appIconNeon => 'Neon';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Grafit';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Květ';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Hvězdný svit';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Aplikace Moonfin se zavře, aby se mohla změnit ikona. Poté ji znovu otevřete pomocí nové ikony.';
 
   @override
   String get interfaceStyleAutomatic => 'Automatický';
@@ -696,13 +703,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get oledModeSubtitle =>
-      'Deepen blacks and enrich artwork. Best on OLED displays.';
+      'Prohloubí černou a zvýrazní grafiku. Nejlépe vynikne na displejích OLED.';
 
   @override
-  String get oledModeSubtle => 'Subtle';
+  String get oledModeSubtle => 'Jemné';
 
   @override
-  String get oledModeVivid => 'Vivid';
+  String get oledModeVivid => 'Živý';
 
   @override
   String get glassQualitySubtitle =>
@@ -722,23 +729,23 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      'Automatický režim vyhodnotí toto zařízení a u modelů s menší pamětí omezí nároky: v paměti uchová méně obrázků a upoutávky nechá jako statické obrázky. Plně se projeví po příštím spuštění.';
 
   @override
   String get performanceModeAuto => 'Automaticky';
 
   @override
-  String get performanceModeStandard => 'Standard';
+  String get performanceModeStandard => 'Standardní';
 
   @override
-  String get performanceModeReduced => 'Reduced';
+  String get performanceModeReduced => 'Snížená';
 
   @override
-  String get rendererMode => 'Renderer';
+  String get rendererMode => 'Vykreslovač';
 
   @override
   String get rendererModeSubtitle =>
-      'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
+      'Automatický režim používá Impeller na zařízeních, kde běží grafika plynule, a všude jinde Skia. Pokud se animace nebo video zobrazují nesprávně, zvolte Skia. Změna se projeví po příštím spuštění.';
 
   @override
   String get rendererModeAuto => 'Automaticky';
@@ -748,7 +755,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get trailerPreviewHeldBack =>
-      'Off because Performance is set to Reduced for this device';
+      'Vypnuto, protože je u tohoto zařízení nastaven snížený výkon';
 
   @override
   String get settingsAppearanceThemeSubtitle =>
@@ -762,14 +769,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vlastní motivy mění vzhled napříč celým Moonfinem. Vyberte si možnost, která vyhovuje vašemu stylu.';
 
   @override
-  String get keyboardStyle => 'Keyboard Style';
+  String get keyboardStyle => 'Styl klávesnice';
 
   @override
   String get keyboardStyleDescription =>
-      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+      'Nativní používá vlastní klávesnici vaší TV. Klasická je původní klávesnice Moonfin. Skleněná je matný panel s většími klávesami. Ukotvená vyplní spodní část obrazovky a nad klávesami zobrazuje psaný text.';
 
   @override
-  String get keyboardStyleNative => 'Native';
+  String get keyboardStyleNative => 'Nativní';
 
   @override
   String get keyboardStyleClassic => 'Klasický';
@@ -778,16 +785,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get keyboardStyleGlass => 'Glass';
 
   @override
-  String get keyboardStyleDocked => 'Docked';
+  String get keyboardStyleDocked => 'Ukotvená';
 
   @override
-  String get keyboardSpace => 'space';
+  String get keyboardSpace => 'mezerník';
 
   @override
-  String get keyboardHoldForAccents => 'hold for accents';
+  String get keyboardHoldForAccents => 'podržet pro diakritiku';
 
   @override
-  String get keyboardClose => 'close';
+  String get keyboardClose => 'zavřít';
 
   @override
   String get controller => 'Herní ovladač';
@@ -861,26 +868,27 @@ class AppLocalizationsCs extends AppLocalizations {
       'Chyba sítě při kontaktování Emby Connect nebo vybraného serveru';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Přihlásit se přes Plex';
 
   @override
   String get plexLinkInstructions =>
-      'Go to plex.tv/link on any device and enter this code';
+      'Na libovolném zařízení přejděte na plex.tv/link a zadejte tento kód';
 
   @override
-  String get plexOpenLink => 'Open plex.tv/link';
+  String get plexOpenLink => 'Otevřít plex.tv/link';
 
   @override
-  String get plexWaitingForApproval => 'Waiting for you to approve the code...';
+  String get plexWaitingForApproval => 'Čekání na schválení kódu...';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'Přihlásit se heslem';
 
   @override
-  String get plexVerificationCode => 'Verification code';
+  String get plexVerificationCode => 'Ověřovací kód';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers =>
+      'Na tomto účtu nebyly nalezeny žádné servery Plex';
 
   @override
   String get loadingLinkedServers => 'Načítání propojených serverů...';
@@ -928,17 +936,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get gameFastForward => 'Zrychlit';
 
   @override
-  String get gameOrientation => 'Game orientation';
+  String get gameOrientation => 'Orientace hry';
 
   @override
-  String get gameOrientationSubtitle =>
-      'Screen orientation while playing games';
+  String get gameOrientationSubtitle => 'Orientace obrazovky při hraní her';
 
   @override
-  String get landscape => 'Landscape';
+  String get landscape => 'Na šířku';
 
   @override
-  String get portrait => 'Portrait';
+  String get portrait => 'Na výšku';
 
   @override
   String get gameEmulatorSettings => 'Nastavení emulátoru';
@@ -951,20 +958,20 @@ class AppLocalizationsCs extends AppLocalizations {
   String get gameHoldToOpenMenu => 'Podržením otevřete nabídku';
 
   @override
-  String get gameKeepPlaying => 'Keep playing';
+  String get gameKeepPlaying => 'Pokračovat ve hře';
 
   @override
-  String get gameSaveAndExit => 'Save & exit';
+  String get gameSaveAndExit => 'Uložit a ukončit';
 
   @override
-  String get gameExitGame => 'Exit game';
+  String get gameExitGame => 'Ukončit hru';
 
   @override
-  String get gameSavingBeforeExit => 'Saving…';
+  String get gameSavingBeforeExit => 'Ukládání…';
 
   @override
   String get gameSaveFailedStillPlaying =>
-      'Could not save state. Still playing.';
+      'Stav se nepodařilo uložit. Hra pokračuje.';
 
   @override
   String get gamePlaybackUnsupported =>
@@ -1075,7 +1082,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get ended => 'Skončilo';
 
   @override
-  String get seriesStatusUnreleased => 'Unreleased';
+  String get seriesStatusUnreleased => 'Nevydáno';
 
   @override
   String get sortAndFilter => 'Řadit a filtrovat';
@@ -1108,19 +1115,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get extraLarge => 'Extra velké';
 
   @override
-  String get uiScaleGrandparents => 'Grandparents';
+  String get uiScaleGrandparents => 'Prarodiče';
 
   @override
-  String get uiScaleGreatGrandparents => 'Great-Grandparents';
+  String get uiScaleGreatGrandparents => 'Praprarodiče';
 
   @override
-  String get scrollDirection => 'Scroll Direction';
+  String get scrollDirection => 'Směr posouvání';
 
   @override
-  String get scrollDirectionVertical => 'Vertical';
+  String get scrollDirectionVertical => 'Svislé';
 
   @override
-  String get scrollDirectionHorizontal => 'Horizontal';
+  String get scrollDirectionHorizontal => 'Horizontální';
 
   @override
   String libraryGenresTitle(String name) {
@@ -1629,7 +1636,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get extras => 'Bonusy';
 
   @override
-  String get additionalParts => 'Additional Parts';
+  String get additionalParts => 'Další části';
 
   @override
   String get behindTheScenes => 'Ze zákulisí';
@@ -1728,15 +1735,17 @@ class AppLocalizationsCs extends AppLocalizations {
   String get finalizingDownload => 'Dokončování…';
 
   @override
-  String get queuedDownload => 'Queued';
+  String get queuedDownload => 'Ve frontě';
 
   @override
   String queuedMoreCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more queued',
-      one: '1 more queued',
+      other: 'Dalších $count ve frontě',
+      many: 'Dalších $count ve frontě',
+      few: 'Další $count ve frontě',
+      one: 'Další $count ve frontě',
     );
     return '$_temp0';
   }
@@ -1760,7 +1769,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goToArtist => 'Přejděte na Umělce';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Přejít na album nebo interpreta';
 
   @override
   String get editMetadata => 'Upravit metadata';
@@ -1848,7 +1857,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get audioTrack => 'Zvuková stopa';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'Žádné další zvukové stopy';
 
   @override
   String get subtitleTrack => 'Titulková stopa';
@@ -1870,7 +1879,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get searchingSubtitles => 'Hledání titulků…';
 
   @override
-  String get fetchingSubtitles => 'Fetching subtitles';
+  String get fetchingSubtitles => 'Načítání titulků';
 
   @override
   String get downloadingSubtitle => 'Stahování titulků…';
@@ -1907,13 +1916,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get downloadQuality => 'Kvalita ke stažení';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Vysoký';
 
   @override
   String get downloadQualityMedium => 'Střední';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Nízký';
 
   @override
   String get downloadQualityMobile => 'Mobilní';
@@ -1943,10 +1952,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Všechny nezhlédnuté filmy';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Všechny položky';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Všechny nezhlédnuté položky';
 
   @override
   String get downloadScopeLoading => 'Načítání položek...';
@@ -1977,7 +1986,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String downloadEstimateUnknownCount(int count) {
-    return '$count unknown';
+    return 'neznámých: $count';
   }
 
   @override
@@ -2006,7 +2015,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get director => 'ŘEDITEL';
 
   @override
-  String get starring => 'STARRING';
+  String get starring => 'HRAJÍ';
 
   @override
   String get directors => 'REŽIE';
@@ -2018,27 +2027,27 @@ class AppLocalizationsCs extends AppLocalizations {
   String get writers => 'SCENÁRISTÉ';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'Režisér dílu';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (režisér dílu)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'Scenárista dílu';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (scenárista dílu)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => 'Hostující hvězda';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (hostující hvězda)';
   }
 
   @override
@@ -2120,7 +2129,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get shuffle => 'Náhodně';
 
   @override
-  String get shuffleAll => 'Shuffle All';
+  String get shuffleAll => 'Přehrát vše náhodně';
 
   @override
   String get shuffleAllMusic => 'Zamíchat veškerou hudbu';
@@ -2132,13 +2141,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get carServerUnreachable => 'Nelze se připojit k serveru';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Poslouchat hned';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Nedávno přehrané';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'Okamžitý mix';
 
   @override
   String downloadsCount(int count) {
@@ -2256,13 +2265,13 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Fronta přehrávání';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Předchozí položka ve frontě';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Další položka ve frontě';
 
   @override
   String get queueIsEmpty => 'Fronta je prázdná';
@@ -2336,10 +2345,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get unknown => 'Neznámý';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Neznámá velikost';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Neznámý kodek';
 
   @override
   String get playbackInformation => 'Informace o přehrávání';
@@ -2351,59 +2360,59 @@ class AppLocalizationsCs extends AppLocalizations {
   String get hideMpvStats => 'Skrýt mpv statistiky (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Zobrazit statistiky přehrávání';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Skrýt statistiky přehrávání';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Síťová aktivita';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Stav vyrovnávací paměti';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Vyrovnávací paměť';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Opětovné načtení';
 
   @override
   String get keyboardShortcutsTitle => 'Klávesové zkratky';
 
   @override
   String get keyboardShortcutsSubtitle =>
-      'Keys for the app, video player and reader';
+      'Klávesové zkratky pro aplikaci, přehrávač videa a čtečku';
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Press ? or F1 while a video plays to see this list without leaving the player.';
+      'Stiskněte ? nebo F1 během přehrávání videa a zobrazíte tento seznam, aniž byste přehrávač opustili.';
 
   @override
-  String get keyboardShortcutsSectionApp => 'Everywhere';
+  String get keyboardShortcutsSectionApp => 'Všude';
 
   @override
-  String get keyboardShortcutsSectionAppScope => 'On any screen';
+  String get keyboardShortcutsSectionAppScope => 'Na jakékoli obrazovce';
 
   @override
-  String get keyboardShortcutsSectionPlayer => 'Video player';
+  String get keyboardShortcutsSectionPlayer => 'Přehrávač videa';
 
   @override
   String get keyboardShortcutsSectionPlayerScope =>
-      'While a video is open, playing or paused';
+      'Když je video otevřené, přehrává se nebo je pozastavené';
 
   @override
-  String get keyboardShortcutsSectionReader => 'Book and comic reader';
+  String get keyboardShortcutsSectionReader => 'Čtečka knih a komiksů';
 
   @override
   String get keyboardShortcutsSectionReaderScope =>
-      'While reading a book or comic';
+      'Při čtení knihy nebo komiksu';
 
   @override
-  String get keyNameArrowKeys => 'Arrow keys';
+  String get keyNameArrowKeys => 'Šipky';
 
   @override
-  String get keyNameSpace => 'Space';
+  String get keyNameSpace => 'Mezerník';
 
   @override
   String get keyNameEnter => 'Enter';
@@ -2427,7 +2436,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get keyNameHome => 'Domů';
 
   @override
-  String get keyNameEnd => 'End';
+  String get keyNameEnd => 'Konec';
 
   @override
   String get keyNameShift => 'Shift';
@@ -2439,105 +2448,106 @@ class AppLocalizationsCs extends AppLocalizations {
   String get keyNameAlt => 'Alt';
 
   @override
-  String get keyNameScrollWheel => 'Scroll wheel';
+  String get keyNameScrollWheel => 'Kolečko myši';
 
   @override
-  String get shortcutMoveFocus => 'Move between items';
+  String get shortcutMoveFocus => 'Přecházet mezi položkami';
 
   @override
-  String get shortcutActivate => 'Open the selected item';
+  String get shortcutActivate => 'Otevřít vybranou položku';
 
   @override
-  String get shortcutGoBack => 'Go back';
+  String get shortcutGoBack => 'Vrátit se zpět';
 
   @override
-  String get shortcutToggleFullscreen => 'Fullscreen on or off';
+  String get shortcutToggleFullscreen => 'Zapnout nebo vypnout celou obrazovku';
 
   @override
-  String get shortcutQuit => 'Quit Moonfin';
+  String get shortcutQuit => 'Ukončit Moonfin';
 
   @override
-  String get shortcutPlayPause => 'Play or pause';
+  String get shortcutPlayPause => 'Přehrát nebo pozastavit';
 
   @override
   String get shortcutShowControlsOrPlayPause =>
-      'Show controls, or play/pause if shown';
+      'Zobrazit ovládání, nebo přehrát/pozastavit, pokud je zobrazené';
 
   @override
-  String get shortcutSeekBack => 'Seek back (hold for bigger jumps)';
+  String get shortcutSeekBack => 'Posunout zpět (podržte pro větší skoky)';
 
   @override
-  String get shortcutSeekForward => 'Seek forward (hold for bigger jumps)';
+  String get shortcutSeekForward => 'Posunout vpřed (podržte pro větší skoky)';
 
   @override
-  String get shortcutVolumeUp => 'Volume up';
+  String get shortcutVolumeUp => 'Zvýšit hlasitost';
 
   @override
-  String get shortcutVolumeDown => 'Volume down';
+  String get shortcutVolumeDown => 'Snížit hlasitost';
 
   @override
-  String get shortcutMute => 'Mute or unmute';
+  String get shortcutMute => 'Ztlumit nebo zapnout zvuk';
 
   @override
-  String get shortcutToggleSubtitles => 'Subtitles on or off';
+  String get shortcutToggleSubtitles => 'Zapnout nebo vypnout titulky';
 
   @override
-  String get shortcutSlower => 'Slow down';
+  String get shortcutSlower => 'Zpomalit';
 
   @override
-  String get shortcutFaster => 'Speed up';
+  String get shortcutFaster => 'Zrychlit';
 
   @override
-  String get shortcutPlaybackInfo => 'Show playback information';
+  String get shortcutPlaybackInfo => 'Zobrazit informace o přehrávání';
 
   @override
-  String get shortcutMpvStats => 'mpv statistics on or off';
+  String get shortcutMpvStats => 'Zapnout nebo vypnout statistiky mpv';
 
   @override
-  String get shortcutRecropBlackBars => 'Recrop black bars';
+  String get shortcutRecropBlackBars => 'Znovu oříznout černé pruhy';
 
   @override
   String get shortcutLeaveFullscreenOrStop =>
-      'Exit fullscreen, or stop if not fullscreen';
+      'Ukončit celou obrazovku, nebo zastavit, pokud není zapnutá';
 
   @override
-  String get shortcutHideControls => 'Hide controls';
+  String get shortcutHideControls => 'Skrýt ovládání';
 
   @override
-  String get shortcutStopPlayback => 'Stop playback';
+  String get shortcutStopPlayback => 'Zastavit přehrávání';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => 'Další položka';
 
   @override
-  String get shortcutPreviousItem => 'Previous item';
+  String get shortcutPreviousItem => 'Předchozí položka';
 
   @override
-  String get shortcutSkipSegment => 'Skip intro or credits when offered';
+  String get shortcutSkipSegment =>
+      'Přeskočit úvod nebo závěrečné titulky, když se zobrazí možnost';
 
   @override
-  String get shortcutShowShortcuts => 'Show this list';
+  String get shortcutShowShortcuts => 'Zobrazit tento seznam';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => 'Další stránka';
 
   @override
-  String get shortcutPreviousPage => 'Previous page';
+  String get shortcutPreviousPage => 'Předchozí stránka';
 
   @override
-  String get shortcutScrollPage => 'Scroll the page (ebooks)';
+  String get shortcutScrollPage => 'Posouvat stránku (e-knihy)';
 
   @override
-  String get shortcutFirstPage => 'First page, or start of chapter';
+  String get shortcutFirstPage => 'První stránka nebo začátek kapitoly';
 
   @override
-  String get shortcutLastPage => 'Last page, or end of chapter';
+  String get shortcutLastPage => 'Poslední stránka nebo konec kapitoly';
 
   @override
-  String get shortcutZoom => 'Zoom in or out (comics)';
+  String get shortcutZoom => 'Přiblížit nebo oddálit (komiksy)';
 
   @override
-  String get shortcutResetZoom => 'Reset zoom (comics)';
+  String get shortcutResetZoom => 'Resetovat přiblížení (komiksy)';
 
   @override
   String get playback => 'Přehrávání';
@@ -2576,20 +2586,20 @@ class AppLocalizationsCs extends AppLocalizations {
   String get hdr => 'HDR';
 
   @override
-  String get videoRenderer => 'Video Renderer';
+  String get videoRenderer => 'Vykreslovač videa';
 
   @override
   String get videoRendererDescription =>
-      'Native window gives the smoothest motion and sends HDR to the display untouched. Try another option if video misbehaves.';
+      'Nativní okno zajišťuje nejplynulejší pohyb a posílá HDR na displej beze změny. Pokud video nefunguje správně, zkuste jinou možnost.';
 
   @override
-  String get videoRendererNativeWindow => 'Native window (recommended)';
+  String get videoRendererNativeWindow => 'Nativní okno (doporučeno)';
 
   @override
-  String get videoRendererNativeHdrOnly => 'Native window for HDR only';
+  String get videoRendererNativeHdrOnly => 'Nativní okno pouze pro HDR';
 
   @override
-  String get videoRendererInApp => 'In-app (legacy)';
+  String get videoRendererInApp => 'V aplikaci (starší)';
 
   @override
   String get track => 'Stopa';
@@ -2621,11 +2631,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vykreslování EPUB v aplikaci zatím není na této platformě dostupné.';
 
   @override
-  String get bookReadingUnavailableTitle => 'Books can\'t be read on Apple TV';
+  String get bookReadingUnavailableTitle => 'Na Apple TV nelze číst knihy';
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'Otevřete tento titul ke čtení v aplikaci Moonfin na telefonu, tabletu nebo počítači. Audioknihy se zde stále přehrávají.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2807,13 +2817,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get noChannelsFound => 'Nebyly nalezeny žádné kanály';
 
   @override
-  String get noProgramData => 'No program data';
+  String get noProgramData => 'Žádná programová data';
 
   @override
   String get liveBadge => 'ŽÍT';
 
   @override
-  String get liveTvJumpToLive => 'Jump to Live';
+  String get liveTvJumpToLive => 'Přejít na živé vysílání';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2859,61 +2869,59 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Další nahrávání seriálu: $dateTime';
   }
 
   @override
   String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+      'Nahrávání seriálu je naplánováno, ale v programu nejsou žádné nadcházející díly';
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+      'Nahrávání seriálu toto vysílání přeskočí';
 
   @override
-  String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+  String get seriesRecordingEpisodesQuestion => 'Které díly se mají nahrávat?';
 
   @override
   String get seriesRecordingAllEpisodes => 'Všechny epizody';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Každé vysílání včetně repríz';
 
   @override
-  String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+  String get seriesRecordingNotRecordedEpisodes => 'Dosud nenahrané díly';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Přeskočí díly, které už máte v knihovně, a každý díl nahraje pouze jednou';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Pouze nové díly';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Pouze premiéry, bez repríz';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'Nastavení seriálu';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'Nahrávání seriálu aktualizováno';
 
   @override
   String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+      'Nepodařilo se aktualizovat nahrávání seriálu';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'Nahrát tento díl';
 
   @override
-  String get recordCurrentProgram => 'Record This Program';
+  String get recordCurrentProgram => 'Nahrát tento pořad';
 
   @override
-  String get cancelCurrentRecording => 'Cancel This Recording';
+  String get cancelCurrentRecording => 'Zrušit toto nahrávání';
 
   @override
   String get cancelRecordingAction => 'Zrušit nahrávání';
@@ -2928,30 +2936,30 @@ class AppLocalizationsCs extends AppLocalizations {
   String get unableToCreateRecording => 'Nelze vytvořit záznam';
 
   @override
-  String get recordSeries => 'Record Series';
+  String get recordSeries => 'Nahrávat seriál';
 
   @override
-  String get seriesSetToRecord => 'Series set to record';
+  String get seriesSetToRecord => 'Nahrávání seriálu naplánováno';
 
   @override
-  String get seriesRecordingCancelled => 'Series recording cancelled';
+  String get seriesRecordingCancelled => 'Nahrávání seriálu zrušeno';
 
   @override
   String get unableToCreateSeriesRecording =>
-      'Unable to create series recording';
+      'Nepodařilo se vytvořit nahrávání seriálu';
 
   @override
   String get watch => 'Sledovat';
 
   @override
-  String get watchChannelLive => 'Watch channel live';
+  String get watchChannelLive => 'Sledovat kanál živě';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Sledovat od začátku';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Tento pořad se právě nahrává, takže ho můžete sledovat od začátku.';
 
   @override
   String get close => 'Zavřít';
@@ -2963,30 +2971,30 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get playbackStreamLost =>
-      'Playback stopped and could not be recovered.';
+      'Přehrávání se zastavilo a nepodařilo se jej obnovit.';
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'Toto zařízení nedokáže přehrát tento formát videa. Zkuste externí přehrávač.';
 
   @override
   String liveReconnecting(int attempt, int total) {
-    return 'Reconnecting… ($attempt of $total)';
+    return 'Opětovné připojování… ($attempt z $total)';
   }
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'Přizpůsobování obrazovky na $fps fps…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Načítání streamu...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Zastavování předchozího přehrávání...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Obnovování pozice...';
 
   @override
   String get failedToLoadRecordings => 'Nahrání se nezdařilo';
@@ -3063,7 +3071,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Stále se prohledává: $sources';
   }
 
   @override
@@ -3167,7 +3175,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return 'Díly $first-$last';
   }
 
   @override
@@ -3223,52 +3231,55 @@ class AppLocalizationsCs extends AppLocalizations {
   String get downloadedItems => 'Stažené položky';
 
   @override
-  String get activeDownloads => 'Active Downloads';
+  String get activeDownloads => 'Aktivní stahování';
 
   @override
   String savedMediaCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count položek',
+      many: '$count položky',
+      few: '$count položky',
+      one: '$count položka',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used z $limit';
   }
 
   @override
-  String get savedMediaSelectItems => 'Select items';
+  String get savedMediaSelectItems => 'Vybrat položky';
 
   @override
-  String get savedMediaNoDownloads => 'Nothing saved yet';
+  String get savedMediaNoDownloads => 'Zatím není nic uloženo';
 
   @override
   String get savedMediaNoDownloadsDetail =>
-      'Downloads you start appear here and play without a connection.';
+      'Zahájená stahování se zobrazí zde a můžete je přehrávat i bez připojení.';
 
   @override
-  String get savedMediaNoActiveDownloads => 'Nothing downloading right now';
+  String get savedMediaNoActiveDownloads => 'Momentálně se nic nestahuje';
 
   @override
-  String get savedMediaNoResults => 'No downloads match that search';
+  String get savedMediaNoResults =>
+      'Žádná stahování neodpovídají tomuto vyhledávání';
 
   @override
-  String get savedMediaPlayFromStart => 'Play from start';
+  String get savedMediaPlayFromStart => 'Přehrát od začátku';
 
   @override
-  String get savedMediaGoToDetails => 'Go to details';
+  String get savedMediaGoToDetails => 'Přejít na podrobnosti';
 
   @override
-  String get savedMediaDeleteDownload => 'Delete download';
+  String get savedMediaDeleteDownload => 'Smazat staženou položku';
 
   @override
   String savedMediaDeleteSeason(String season) {
-    return 'Delete $season';
+    return 'Smazat: $season';
   }
 
   @override
@@ -3276,32 +3287,34 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: 'Smazat $count dílů',
+      many: 'Smazat $count dílu',
+      few: 'Smazat $count díly',
+      one: 'Smazat $count díl',
     );
     return '$_temp0';
   }
 
   @override
-  String get savedMediaOpenShow => 'Open show';
+  String get savedMediaOpenShow => 'Otevřít seriál';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched => 'Přehrát další nezhlédnutý díl';
 
   @override
   String get savedMediaRead => 'Číst';
 
   @override
-  String get savedMediaCancelDownload => 'Cancel download';
+  String get savedMediaCancelDownload => 'Zrušit stahování';
 
   @override
-  String get sortBySize => 'Size';
+  String get sortBySize => 'Velikost';
 
   @override
   String get sortByName => 'Jméno';
 
   @override
-  String get sortByDateAdded => 'Date added';
+  String get sortByDateAdded => 'Datum přidání';
 
   @override
   String get storageLimit => 'Limit úložiště';
@@ -3345,7 +3358,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settings => 'Nastavení';
 
   @override
-  String get settingsSearchHint => 'Search settings';
+  String get settingsSearchHint => 'Hledat v nastavení';
 
   @override
   String get authentication => 'Autentizace';
@@ -3428,23 +3441,23 @@ class AppLocalizationsCs extends AppLocalizations {
   String get focusBorderColor => 'Barva ohraničení zaměření';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Výchozí barva motivu';
 
   @override
   String get watchedIndicators => 'Sledované indikátory';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'Štítky na plakátech';
 
   @override
   String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+      'Zobrazit na plakátech štítky, například 4K nebo HDR.';
 
   @override
   String get always => 'Vždy';
 
   @override
-  String get mixedRowsOnly => 'Mixed rows only';
+  String get mixedRowsOnly => 'Pouze smíšené řádky';
 
   @override
   String get hideUnwatched => 'Skrýt Nesledované';
@@ -3495,38 +3508,38 @@ class AppLocalizationsCs extends AppLocalizations {
   String get seasonalEffectsDescription => 'Vizuální efekty a sezónní dekorace';
 
   @override
-  String get loadingAnimation => 'Loading Animation';
+  String get loadingAnimation => 'Animace načítání';
 
   @override
   String get loadingAnimationDescription =>
-      'Customize the loading animations used throughout Moonfin';
+      'Upravte animace načítání používané v aplikaci Moonfin';
 
   @override
-  String get loadingAnimationConfiguration => 'Loading Animation Configuration';
+  String get loadingAnimationConfiguration => 'Nastavení animace načítání';
 
   @override
-  String get loadingAnimationImage => 'Image';
+  String get loadingAnimationImage => 'Obrázek';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin Logo';
+  String get loadingAnimationImageMoonfinLogo => 'Logo Moonfin';
 
   @override
-  String get loadingAnimationImageSpinner => 'Spinner';
+  String get loadingAnimationImageSpinner => 'Otočné kolečko';
 
   @override
-  String get loadingAnimationImageRunner => 'Runner';
+  String get loadingAnimationImageRunner => 'Běžec';
 
   @override
-  String get loadingAnimationImageMoonPhases => 'Moon Phases';
+  String get loadingAnimationImageMoonPhases => 'Fáze Měsíce';
 
   @override
-  String get loadingAnimationImageMoonfinPhases => 'Moonfin Phases';
+  String get loadingAnimationImageMoonfinPhases => 'Fáze Moonfin';
 
   @override
-  String get loadingAnimationImageNeonfinPhases => 'Neonfin Phases';
+  String get loadingAnimationImageNeonfinPhases => 'Fáze Neonfin';
 
   @override
-  String get loadingAnimationSize => 'Animation Size';
+  String get loadingAnimationSize => 'Velikost animace';
 
   @override
   String get loadingAnimationSizeThumbnail => 'Náhled';
@@ -3541,58 +3554,58 @@ class AppLocalizationsCs extends AppLocalizations {
   String get loadingAnimationSizeLarge => 'Velký';
 
   @override
-  String get loadingAnimationPosition => 'Animation Position';
+  String get loadingAnimationPosition => 'Pozice animace';
 
   @override
-  String get loadingAnimationPositionTopLeft => 'Top-Left';
+  String get loadingAnimationPositionTopLeft => 'Nahoře vlevo';
 
   @override
-  String get loadingAnimationPositionTopCenter => 'Top-Center';
+  String get loadingAnimationPositionTopCenter => 'Nahoře uprostřed';
 
   @override
-  String get loadingAnimationPositionTopRight => 'Top-Right';
+  String get loadingAnimationPositionTopRight => 'Nahoře vpravo';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => 'Uprostřed vlevo';
 
   @override
-  String get loadingAnimationPositionMiddle => 'Middle';
+  String get loadingAnimationPositionMiddle => 'Uprostřed';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => 'Uprostřed vpravo';
 
   @override
-  String get loadingAnimationPositionBottomLeft => 'Bottom-Left';
+  String get loadingAnimationPositionBottomLeft => 'Dole vlevo';
 
   @override
-  String get loadingAnimationPositionBottomCenter => 'Bottom-Center';
+  String get loadingAnimationPositionBottomCenter => 'Dole uprostřed';
 
   @override
-  String get loadingAnimationPositionBottomRight => 'Bottom-Right';
+  String get loadingAnimationPositionBottomRight => 'Dole vpravo';
 
   @override
   String get loadingAnimationPositionBouncing => 'Poskakující';
 
   @override
-  String get loadingAnimationSpeed => 'Animation Speed';
+  String get loadingAnimationSpeed => 'Rychlost animace';
 
   @override
-  String get loadingAnimationSpeedSlow => 'Slow';
+  String get loadingAnimationSpeedSlow => 'Pomalá';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => 'Střední';
 
   @override
-  String get loadingAnimationSpeedFast => 'Fast';
+  String get loadingAnimationSpeedFast => 'Rychlá';
 
   @override
   String get loadingAnimationSpeedUltra => 'Ultra';
 
   @override
-  String get showLoadingAnimationText => 'Show Text';
+  String get showLoadingAnimationText => 'Zobrazit text';
 
   @override
-  String get loadingAnimationPreview => 'Preview';
+  String get loadingAnimationPreview => 'Náhled';
 
   @override
   String get snow => 'Sněžení';
@@ -3607,49 +3620,49 @@ class AppLocalizationsCs extends AppLocalizations {
   String get fallingLeaves => 'Padající listí';
 
   @override
-  String get seasonalChristmas => 'Christmas';
+  String get seasonalChristmas => 'Vánoce';
 
   @override
-  String get seasonalPetals => 'Spring Petals';
+  String get seasonalPetals => 'Jarní květy';
 
   @override
-  String get seasonalFireflies => 'Fireflies';
+  String get seasonalFireflies => 'Světlušky';
 
   @override
   String get seasonalHalloween => 'Halloween';
 
   @override
-  String get seasonalDensity => 'Density';
+  String get seasonalDensity => 'Hustota';
 
   @override
-  String get seasonalDensityLight => 'Light';
+  String get seasonalDensityLight => 'Nízká';
 
   @override
   String get seasonalDensityNormal => 'Normální';
 
   @override
-  String get seasonalDensityHeavy => 'Heavy';
+  String get seasonalDensityHeavy => 'Vysoká';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Prvek sledující výběr';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'Sváteční prvek, například halloweenský ukazatel, sleduje položku vybranou na domovské obrazovce';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Sváteční prvek, například halloweenská planžeta, nahradí na obrazovce Domů kurzor myši';
 
   @override
-  String get seasonalRow => 'Seasonal Row';
+  String get seasonalRow => 'Sezónní řádek';
 
   @override
   String get seasonalRowDescription =>
-      'Show a row of holiday movies from your library, with Seerr suggestions when available.';
+      'Zobrazit řádek svátečních filmů z vaší knihovny a tipy ze služby Seerr, pokud jsou k dispozici.';
 
   @override
-  String get seasonalRowSubtitle => 'Seasonal';
+  String get seasonalRowSubtitle => 'Sezónní';
 
   @override
   String get seasonalRowCountry => 'Země';
@@ -3658,35 +3671,36 @@ class AppLocalizationsCs extends AppLocalizations {
   String get seasonalRowCountryAuto => 'Automatický';
 
   @override
-  String get countryUnitedStates => 'United States';
+  String get countryUnitedStates => 'Spojené státy';
 
   @override
-  String get countryCanada => 'Canada';
+  String get countryCanada => 'Kanada';
 
   @override
   String get seasonalRowCountryOther => 'Ostatní';
 
   @override
-  String get seasonalRowHolidays => 'Holidays';
+  String get seasonalRowHolidays => 'Svátky';
 
   @override
-  String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
+  String get seasonalRowHolidaysHint =>
+      'Zrušením zaškrtnutí svátku skryjete jeho řádek.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => 'Zobrazovat celý rok';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'Zobrazovat řádek se svátkem i mimo sváteční období – každý den jiný zaškrtnutý svátek.';
 
   @override
-  String get holidayNewYear => 'New Year\'s';
+  String get holidayNewYear => 'Nový rok';
 
   @override
-  String get holidayValentines => 'Valentine\'s Day';
+  String get holidayValentines => 'Valentýn';
 
   @override
-  String get holidayEaster => 'Easter';
+  String get holidayEaster => 'Velikonoce';
 
   @override
   String get holidayPride => 'Pride';
@@ -3695,16 +3709,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get holidayHalloween => 'Halloween';
 
   @override
-  String get holidayThanksgiving => 'Thanksgiving';
+  String get holidayThanksgiving => 'Den díkůvzdání';
 
   @override
-  String get holidayChristmas => 'Christmas Movies';
+  String get holidayChristmas => 'Vánoční filmy';
 
   @override
-  String get holidayLunarNewYear => 'Lunar New Year';
+  String get holidayLunarNewYear => 'Lunární nový rok';
 
   @override
-  String get holidayDiwali => 'Diwali';
+  String get holidayDiwali => 'Díválí';
 
   @override
   String get themeMusic => 'Téma Hudba';
@@ -3739,7 +3753,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get detailsBackgroundBlur => 'Podrobnosti Rozostření pozadí';
 
   @override
-  String get detailsBackgroundOpacity => 'Background Opacity';
+  String get detailsBackgroundOpacity => 'Neprůhlednost pozadí';
 
   @override
   String pixelValue(int value) {
@@ -3784,37 +3798,37 @@ class AppLocalizationsCs extends AppLocalizations {
   String get autoCrop => 'Automatické oříznutí';
 
   @override
-  String get cropBlackBars => 'Crop Black Bars';
+  String get cropBlackBars => 'Oříznout černé pruhy';
 
   @override
   String get settingsCropBlackBarsDescription =>
-      'Detect encoded letterbox bars after playback starts, crop them, then fill the screen. Recrop from the player zoom button.';
+      'Po spuštění přehrávání rozpozná zakódované černé pruhy (letterbox), ořízne je a vyplní obrazovku. Znovu je oříznete tlačítkem přiblížení v přehrávači.';
 
   @override
-  String get cropBlackBarsRecropInterval => 'Recrop Interval';
+  String get cropBlackBarsRecropInterval => 'Interval opakovaného oříznutí';
 
   @override
-  String get cropBlackBarsOnce => 'Once at start';
+  String get cropBlackBarsOnce => 'Jednou na začátku';
 
   @override
-  String get cropBlackBarsEverySecond => 'Every second';
+  String get cropBlackBarsEverySecond => 'Každou sekundu';
 
   @override
   String get settingsCropBlackBarsIntervalDescription =>
-      'Follow aspect ratio changes during playback.';
+      'Sledovat změny poměru stran během přehrávání.';
 
   @override
-  String get playerRecroppingBlackBars => 'Recropping black bars';
+  String get playerRecroppingBlackBars => 'Opětovné ořezávání černých pruhů';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => 'Černé pruhy oříznuty';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => 'Nebyly nalezeny žádné černé pruhy';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      'Černé pruhy se nepodařilo rozpoznat. Zkuste to znovu ve světlejší scéně';
 
   @override
   String get stretch => 'Úsek';
@@ -3826,10 +3840,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get disabled => 'Vypnuto';
 
   @override
-  String get manual => 'Manual';
+  String get manual => 'Ručně';
 
   @override
-  String get autoDetect => 'Auto Detect';
+  String get autoDetect => 'Automatická detekce';
 
   @override
   String get scaleOnTv => 'Měřítko v televizi';
@@ -3845,37 +3859,37 @@ class AppLocalizationsCs extends AppLocalizations {
       'Při hledání zobrazovat náhledy';
 
   @override
-  String get trickplayDisplayStyleSingle => 'Single Thumbnail';
+  String get trickplayDisplayStyleSingle => 'Jeden náhled';
 
   @override
-  String get trickplayDisplayStyleStrip => 'Filmstrip';
+  String get trickplayDisplayStyleStrip => 'Filmový pás';
 
   @override
-  String get trickplayModeFull => 'Full Screen';
+  String get trickplayModeFull => 'Celá obrazovka';
 
   @override
   String get trickplaySettingsPreviewHint =>
-      'Drag the slider to preview scrubbing';
+      'Tažením posuvníku zobrazíte náhled přetáčení';
 
   @override
-  String get trickplayPreviewScale => 'Preview Size';
+  String get trickplayPreviewScale => 'Velikost náhledu';
 
   @override
-  String get trickplayVerticalOffset => 'Distance From Seekbar';
+  String get trickplayVerticalOffset => 'Vzdálenost od lišty průběhu';
 
   @override
-  String get trickplayFollowScrubPosition => 'Follow Scrub Position';
+  String get trickplayFollowScrubPosition => 'Sledovat pozici přetáčení';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Preview slides along the seekbar as you scrub, instead of staying centered';
+      'Náhled se při přetáčení posouvá podél lišty průběhu, místo aby zůstával uprostřed';
 
   @override
-  String get trickplayPauseWhileScrubbing => 'Pause While Scrubbing';
+  String get trickplayPauseWhileScrubbing => 'Pozastavit při posouvání';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
-      'Playback pauses while you seek and resumes when you press play. Turn this off to keep playing and jump straight to the new spot';
+      'Při posouvání se přehrávání pozastaví a obnoví se po stisknutí tlačítka Přehrát. Vypněte tuto volbu, pokud chcete pokračovat v přehrávání a přeskočit rovnou na nové místo';
 
   @override
   String get showDescriptionOnPause => 'Zobrazit popis při pauze';
@@ -3885,11 +3899,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Ztlumit video a zobrazit text přehledu při pozastavení';
 
   @override
-  String get showChapterMarkers => 'Chapter Marks';
+  String get showChapterMarkers => 'Značky kapitol';
 
   @override
   String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+      'Označit na časové ose začátek každé kapitoly';
 
   @override
   String get osdLockButton => 'Tlačítko zámku OSD';
@@ -3899,139 +3913,140 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazit zamykací tlačítko, které blokuje dotykový vstup, dokud jej dlouho nestisknete';
 
   @override
-  String get playerSwipeGestures => 'Volume and Brightness Swipes';
+  String get playerSwipeGestures => 'Gesta pro hlasitost a jas';
 
   @override
   String get playerSwipeGesturesDescription =>
-      'Slide up or down on the player to change brightness on the left and volume on the right';
+      'Přejetím nahoru nebo dolů v přehrávači změníte vlevo jas a vpravo hlasitost';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Přetáčení přejetím';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Když jsou ovládací prvky skryté, přejetím doleva nebo doprava v přehrávači přeskočíte zpět nebo vpřed';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators => 'Obrátit ukazatele gest';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      'Zobrazí ukazatele jasu a hlasitosti na stejné nebo opačné straně obrazovky než samotné gesto';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => 'Stejná strana';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => 'Opačná strana';
 
   @override
-  String get osdButtons => 'Player Buttons';
+  String get osdButtons => 'Tlačítka přehrávače';
 
   @override
-  String get osdButtonsDescription => 'Choose which buttons the player shows';
+  String get osdButtonsDescription =>
+      'Vyberte tlačítka zobrazovaná v přehrávači';
 
   @override
   String get osdButtonsSectionDescription =>
-      'Playback controls are always shown. Everything below is up to you, and each kind of device keeps its own list.';
+      'Ovládací prvky přehrávání jsou zobrazeny vždy. Vše ostatní níže je na vás a každý typ zařízení má vlastní seznam.';
 
   @override
-  String get detailButtons => 'Action Buttons';
+  String get detailButtons => 'Tlačítka akcí';
 
   @override
   String get detailButtonsDescription =>
-      'Choose which buttons the details screen shows';
+      'Vyberte tlačítka zobrazovaná na obrazovce s podrobnostmi';
 
   @override
   String get detailButtonsSectionDescription =>
-      'Play is always first and the locked buttons are always shown. Everything else is up to you, and each kind of device keeps its own list.';
+      'Tlačítko Přehrát je vždy první a zamčená tlačítka zůstávají stále zobrazena. Vše ostatní je na vás a každý typ zařízení má vlastní seznam.';
 
   @override
-  String get actionButtonsOnScreen => 'Action Buttons on Screen';
+  String get actionButtonsOnScreen => 'Tlačítka akcí na obrazovce';
 
   @override
   String get actionButtonsOnScreenDescription =>
-      'Customize how many action buttons appear before folding into the More Actions menu.';
+      'Nastavte, kolik tlačítek akcí se zobrazí, než se ostatní skryjí do nabídky Další akce.';
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Styl Stage zobrazuje nejvýše 5 tlačítek, Quick Look 6 a Frost 5 nebo 6 podle velikosti obrazovky. Ostatní najdete pod položkou Více.';
 
   @override
-  String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
+  String get actionButtonsOnScreenAuto => 'Automaticky (výchozí pro motiv)';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenPlayOnly => '1 (pouze Přehrát)';
 
   @override
-  String get actionButtonsOnScreenAll => 'All (Horizontal Scroll)';
+  String get actionButtonsOnScreenAll => 'Vše (vodorovné posouvání)';
 
   @override
-  String get detailMetadata => 'Metadata Row';
+  String get detailMetadata => 'Řádek metadat';
 
   @override
   String get detailMetadataDescription =>
-      'Choose and reorder what metadata the details screen shows';
+      'Vyberte a uspořádejte metadata zobrazovaná na obrazovce s podrobnostmi';
 
   @override
   String get detailMetadataSectionDescription =>
-      'Turn metadata items on or off, and arrange the order they appear on the details screen. Each kind of device keeps its own list.';
+      'Zapněte nebo vypněte jednotlivá metadata a uspořádejte pořadí, v jakém se zobrazují na obrazovce podrobností. Každý typ zařízení má vlastní seznam.';
 
   @override
-  String get detailMetadataYear => 'Release Year';
+  String get detailMetadataYear => 'Rok vydání';
 
   @override
-  String get detailMetadataParentalRating => 'Parental Rating';
+  String get detailMetadataParentalRating => 'Věkové hodnocení';
 
   @override
-  String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
+  String get detailMetadataRuntimeAndSeasons => 'Délka a řady';
 
   @override
   String get detailMetadataStatus => 'Stav série';
 
   @override
   String get detailMetadataStatusSubtitle =>
-      'Shows whether the series is continuing, ended, or returning';
+      'Zobrazuje, zda seriál pokračuje, skončil nebo se vrací';
 
   @override
   String get detailMetadataGenres => 'Žánry';
 
   @override
-  String get detailMetadataSeerrAvailability => 'Seerr Availability';
+  String get detailMetadataSeerrAvailability => 'Dostupnost v Seerr';
 
   @override
   String get detailMetadataSeerrAvailabilitySubtitle =>
-      'Shows request and media availability status from Seerr';
+      'Zobrazuje stav požadavků a dostupnosti médií ze služby Seerr';
 
   @override
-  String get detailMetadataUpcomingEpisodeDate => 'Upcoming Episodes';
+  String get detailMetadataUpcomingEpisodeDate => 'Nadcházející díly';
 
   @override
   String get detailMetadataUpcomingEpisodeDateSubtitle =>
-      'Uses Sonarr and TMDB to show upcoming release dates';
+      'Používá Sonarr a TMDB k zobrazení nadcházejících dat vydání';
 
   @override
-  String get detailSections => 'Sections';
+  String get detailSections => 'Sekce';
 
   @override
   String get detailSectionsDescription =>
-      'Choose which parts of the Details screen to show';
+      'Vyberte, které části obrazovky s podrobnostmi se mají zobrazovat';
 
   @override
   String get detailSectionsScreenDescription =>
-      'Only the sections the current Details screen style can show are listed. Hiding one hides it in every style that has it.';
+      'Zobrazeny jsou pouze sekce podporované aktuálním stylem stránky podrobností. Pokud některou skryjete, skryje se v každém stylu, který ji obsahuje.';
 
   @override
-  String get detailSectionGroupHeader => 'Header';
+  String get detailSectionGroupHeader => 'Záhlaví';
 
   @override
-  String get detailSectionGroupSections => 'Sections';
+  String get detailSectionGroupSections => 'Sekce';
 
   @override
-  String get detailSectionGroupPerson => 'Person pages';
+  String get detailSectionGroupPerson => 'Stránky osob';
 
   @override
-  String get detailSectionGroupCollection => 'Collection pages';
+  String get detailSectionGroupCollection => 'Stránky kolekcí';
 
   @override
   String get detailSectionGroupOther => 'Ostatní';
@@ -4040,7 +4055,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get detailSectionLogo => 'Logo';
 
   @override
-  String get detailSectionLogoSubtitle => 'Shows the title as text when off';
+  String get detailSectionLogoSubtitle => 'Při vypnutí zobrazí název jako text';
 
   @override
   String get detailSectionTagline => 'Slogan';
@@ -4049,7 +4064,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get detailSectionPoster => 'Plakát';
 
   @override
-  String get detailSectionVersionBadge => 'Version badge';
+  String get detailSectionVersionBadge => 'Odznak verze';
 
   @override
   String get detailSectionUpNext => 'Další Nahoru';
@@ -4061,10 +4076,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get detailSectionCast => 'Odeslat';
 
   @override
-  String get detailSectionCastSubtitle => 'Also on collection pages';
+  String get detailSectionCastSubtitle => 'Také na stránkách kolekcí';
 
   @override
-  String get detailSectionCrew => 'Directors & writers';
+  String get detailSectionCrew => 'Režie a scénář';
 
   @override
   String get detailSectionStudios => 'Studia';
@@ -4083,164 +4098,170 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get detailSectionMoreLikeThisSubtitle =>
-      'Also similar albums and artists';
+      'Také podobná alba a interpreti';
 
   @override
-  String get detailSectionMoreEpisodes => 'More episodes';
+  String get detailSectionMoreEpisodes => 'Další díly';
 
   @override
-  String get detailSectionMoreEpisodesSubtitle => 'On episode pages';
+  String get detailSectionMoreEpisodesSubtitle => 'Na stránkách dílů';
 
   @override
-  String get detailSectionMediaInfo => 'Media info';
+  String get detailSectionMediaInfo => 'Informace o médiu';
 
   @override
   String get detailSectionMediaInfoSubtitle =>
-      'File, streams and Direct Play check';
+      'Soubor, streamy a kontrola přímého přehrávání';
 
   @override
-  String get detailSectionSeerrGenresTags => 'Genres & tags';
+  String get detailSectionSeerrGenresTags => 'Žánry a štítky';
 
   @override
-  String get detailSectionSeerrStats => 'Stats';
+  String get detailSectionSeerrStats => 'Statistiky';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => 'Streamovací služby';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => 'K dispozici na';
 
   @override
   String get detailSectionSeerrRecommendations => 'Doporučení';
 
   @override
-  String get detailSectionSeerrSimilar => 'Similar titles';
+  String get detailSectionSeerrSimilar => 'Podobné tituly';
 
   @override
-  String get detailSectionSeerrCollection => 'Collection banner';
+  String get detailSectionSeerrCollection => 'Banner kolekce';
 
   @override
   String get detailSectionSeerrPersonAppearances => 'Účinkování';
 
   @override
-  String get detailSectionSeerrPersonCrew => 'Crew credits';
+  String get detailSectionSeerrPersonCrew => 'Ve štábu';
 
   @override
-  String get detailSectionPersonPagesSubtitle => 'On person pages';
+  String get detailSectionPersonPagesSubtitle => 'Na stránkách osob';
 
   @override
   String get detailSectionBiography => 'Životopis';
 
   @override
-  String get detailSectionBirthplace => 'Birthplace';
+  String get detailSectionBirthplace => 'Místo narození';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'Odkazy';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB a sociální sítě';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Zobrazuje se na stránkách, které styl Minimalist přenechává stylu Spotlight';
 
   @override
-  String get detailSectionGuestAppearances => 'Guest appearances';
+  String get detailSectionGuestAppearances => 'Hostující role';
 
   @override
-  String get detailSectionMusicVideos => 'Music videos';
+  String get detailSectionMusicVideos => 'Hudební videa';
 
   @override
-  String get detailSectionPlaylistOrder => 'Playlist order';
+  String get detailSectionPlaylistOrder => 'Pořadí v playlistu';
 
   @override
-  String get detailSectionBookGenres => 'Book genres';
+  String get detailSectionBookGenres => 'Žánry knih';
 
   @override
-  String get detailSectionPhotoExif => 'Photo details';
+  String get detailSectionPhotoExif => 'Podrobnosti fotografie';
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return 'Další: $date (S$season:E$episode)';
   }
 
   @override
   String get upcomingEpisodeToday => 'Dnes';
 
   @override
-  String get upcomingEpisodeTomorrow => 'Tomorrow';
+  String get upcomingEpisodeTomorrow => 'Zítra';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => 'Nadcházející filmy (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => 'Nadcházející seriály (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => 'Nadcházející premiéry';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Kalendáře Radarr a Sonarr';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Kalendář Radarr';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Kalendář Sonarr';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: 'Za $days dní',
+      many: 'Za $days dne',
+      few: 'Za $days dny',
+      one: 'Za $days den',
+      zero: 'Dnes',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => 'Kino';
 
   @override
-  String get calendarReleaseDigital => 'Digital';
+  String get calendarReleaseDigital => 'Digitálně';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'Fyzické vydání';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => 'Kalendáře premiér';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Vyberte, co se zobrazí v řádcích Radarr a Sonarr.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema =>
+      'Zobrazit nadcházející premiéry v kinech';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital =>
+      'Zobrazit nadcházející digitální vydání';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical =>
+      'Zobrazit nadcházející vydání na fyzických nosičích';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate =>
+      'Zobrazit datum vydání na obrazovce Domů';
 
   @override
   String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+      'Skrýt filmy, které už jsou na serveru';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => 'Zobrazit informace o díle';
 
   @override
   String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+      'Skrýt díly, které už jsou na serveru';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars => 'Sloučit kalendáře Sonarr a Radarr';
 
   @override
   String get moveUp => 'Posunout nahoru';
@@ -4250,17 +4271,17 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get buttonOrderHint =>
-      'Use the arrows to change the order. On a remote, left and right move the highlighted button. Switching one off drops it below the rest.';
+      'Pořadí změníte pomocí šipek. Na dálkovém ovladači přesunete zvýrazněné tlačítko šipkami doleva a doprava. Vypnuté tlačítko se přesune na konec pod ostatní.';
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a watch party';
+      'Zobrazuje se pouze během společného sledování';
 
   @override
-  String get orientationLock => 'Orientation Lock';
+  String get orientationLock => 'Zámek orientace';
 
   @override
-  String get fullscreen => 'Fullscreen';
+  String get fullscreen => 'Celá obrazovka';
 
   @override
   String get audioBehavior => 'Zvukové chování';
@@ -4279,7 +4300,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Upřednostnit stopu označenou v souboru jako výchozí před porovnáváním jazyků.';
 
   @override
   String get preferAudioDescription => 'Upřednostnit stopy s audiopopisem';
@@ -4366,11 +4387,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vyberte cílový formát pro překódování vícekanálového zvuku, když zdrojový stream nelze přehrát přímo ani poslat v původní podobě.';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'Zvukové kodeky k překódování';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'Server převede zvuk v těchto formátech, místo aby ho posílal beze změny.';
 
   @override
   String get settingsAudioFallbackCodecAuto =>
@@ -4453,97 +4474,99 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeDescription =>
-      'How compressed surround sound reaches your TV or receiver.';
+      'Způsob přenosu komprimovaného prostorového zvuku do TV nebo receiveru.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Zpoždění zvuku (dekódovaný)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Použije se u každého videa, když zvuk dekóduje toto zařízení. Záporná hodnota přehraje zvuk dříve.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Zpoždění zvuku (přímý průchod)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Použije se u každého videa při přímém průchodu zvuku do televizoru nebo receiveru. Záporná hodnota přehraje zvuk dříve.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
-      'Disabled (always decode on this device)';
+      'Vypnuto (vždy dekódovat na tomto zařízení)';
 
   @override
   String get settingsAudioPassthroughModeAuto =>
-      'Auto (match detected device support)';
+      'Automaticky (podle zjištěné podpory zařízení)';
 
   @override
   String get settingsAudioPassthroughModeManual =>
-      'Manual (choose formats below)';
+      'Ručně (vyberte formáty níže)';
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Vaše zařízení Apple samo rozhoduje, který zvuk projde do receiveru beze změny. Formáty DTS a TrueHD se vždy nejprve dekódují přímo v zařízení.';
 
   @override
-  String get settingsAudioPassthroughOutput => 'Passthrough Output';
+  String get settingsAudioPassthroughOutput => 'Výstup přímého průchodu zvuku';
 
   @override
   String get settingsAudioPassthroughOutputDescription =>
-      'Who packs bitstreams for the HDMI link. Try the app packer if passthrough is silent or glitchy on this device.';
+      'Určuje, kdo balí datový tok pro rozhraní HDMI. Pokud je přímý průchod zvuku na tomto zařízení tichý nebo se zadrhává, zkuste balení aplikací.';
 
   @override
   String get settingsAudioPassthroughOutputPlatform =>
-      'Automatic, system packer (AudioTrack RAW)';
+      'Automaticky, systémové balení (AudioTrack RAW)';
 
   @override
-  String get settingsAudioPassthroughOutputIec => 'App packer (AudioTrack IEC)';
+  String get settingsAudioPassthroughOutputIec =>
+      'Balení aplikací (AudioTrack IEC)';
 
   @override
-  String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
+  String get settingsAudioPassthroughOutputIecLabel => 'Aplikace (IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Balení aplikací pouze pro TrueHD';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'Aplikace (pouze TrueHD)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Funguje s většinou televizorů a receiverů. Doporučujeme začít zde.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Zkuste tuto možnost, pokud je přímý průchod zvuku v režimu Automaticky tichý nebo se zadrhává.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Zkuste tuto možnost, pokud se TrueHD v režimu Automaticky přehrává bez zvuku Atmos, ale ostatní formáty se s balením aplikací nespustí.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback =>
+      'Dekódovat tichý přímý průchod';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      'Pokud výstup nedokáže přehrát stopu přímého průchodu a zůstane tichý, dekóduje ji přímo toto zařízení.';
 
   @override
   String get settingsDownmixToStereoDescription =>
-      'Mix all decoded audio down to two channels.';
+      'Smíchá veškerý dekódovaný zvuk do dvou kanálů.';
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, including Dolby Atmos (JOC).';
+      'Přímý průchod zvuku E-AC-3 včetně Dolby Atmos (JOC).';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, including DTS:X.';
+      'Přímý průchod zvuku DTS-HD včetně DTS:X.';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, including Dolby Atmos.';
+      'Přímý průchod zvuku TrueHD včetně Dolby Atmos.';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'TrueHD Passthrough';
@@ -4703,19 +4726,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get defaultSubtitleLanguage => 'Výchozí jazyk titulků';
 
   @override
-  String get subtitleDownloadLanguages => 'Subtitle Download Languages';
+  String get subtitleDownloadLanguages => 'Jazyky pro stahování titulků';
 
   @override
   String get subtitleDownloadLanguagesDescription =>
-      'Languages to search when downloading subtitles, up to 5. Auto searches one language picked from your default subtitle language or the video.';
+      'Jazyky, ve kterých se budou hledat titulky ke stažení (nejvýše 5). Volba Automaticky hledá jeden jazyk podle výchozího jazyka titulků nebo videa.';
 
   @override
   String get preferredSecondarySubtitleLanguage =>
-      'Preferred Secondary Subtitle Language';
+      'Upřednostňovaný jazyk sekundárních titulků';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      'Zobrazit současně druhou stopu titulků. Nabídka titulků se pak nejprve zeptá na výběr primární nebo sekundární stopy';
 
   @override
   String get defaultToNoSubtitles => 'Výchozí nastavení je Bez titulků';
@@ -4728,25 +4751,25 @@ class AppLocalizationsCs extends AppLocalizations {
   String get subtitleSize => 'Velikost titulků';
 
   @override
-  String get primarySubtitleSlot => 'Primary Track';
+  String get primarySubtitleSlot => 'Primární stopa';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary Track';
+  String get secondarySubtitleSlot => 'Sekundární stopa';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitles';
+  String get secondarySubtitleTrack => 'Sekundární titulky';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment => 'Úprava sekundárního zpoždění';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return 'Snížit hodnotu: $setting';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return 'Zvýšit hodnotu: $setting';
   }
 
   @override
@@ -4848,19 +4871,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get semiTransparentBlack => 'Poloprůhledná černá';
 
   @override
-  String get semiTransparentWhite => 'Semi-transparent White';
+  String get semiTransparentWhite => 'Poloprůhledná bílá';
 
   @override
-  String get lightGray => 'Light Gray';
+  String get lightGray => 'Světle šedá';
 
   @override
-  String get darkGray => 'Dark Gray';
+  String get darkGray => 'Tmavě šedá';
 
   @override
-  String get blue => 'Blue';
+  String get blue => 'Modrá';
 
   @override
-  String get magenta => 'Magenta';
+  String get magenta => 'Purpurová';
 
   @override
   String get global => 'Globální';
@@ -4894,36 +4917,36 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String resetProfileTitle(String profile) {
-    return 'Reset $profile?';
+    return 'Resetovat profil $profile?';
   }
 
   @override
   String resetProfileDescription(String profile) {
-    return 'This deletes the $profile profile from the server and puts every synced setting on this device back to its default.';
+    return 'Tímto smažete profil $profile ze serveru a obnovíte všechna synchronizovaná nastavení na tomto zařízení na výchozí hodnoty.';
   }
 
   @override
   String get resetGlobalProfileDescription =>
-      'This deletes every saved profile from the server and puts every synced setting on this device back to its default.';
+      'Tímto smažete všechny uložené profily ze serveru a obnovíte všechna synchronizovaná nastavení na tomto zařízení na výchozí hodnoty.';
 
   @override
   String profileReset(String profile) {
-    return 'Reset $profile profile to defaults.';
+    return 'Profil $profile byl resetován na výchozí hodnoty.';
   }
 
   @override
-  String get resetRatingsTitle => 'Reset ratings?';
+  String get resetRatingsTitle => 'Resetovat hodnocení?';
 
   @override
   String get resetRatingsDescription =>
-      'This puts every ratings setting back to its default, including which sources show and the order they appear in.';
+      'Tímto vrátíte všechna nastavení hodnocení na výchozí hodnoty, včetně zobrazovaných zdrojů a jejich pořadí.';
 
   @override
-  String get ratingsReset => 'Reset ratings to defaults.';
+  String get ratingsReset => 'Hodnocení bylo resetováno na výchozí hodnoty.';
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return 'Nepodařilo se resetovat profil $profile.';
   }
 
   @override
@@ -4946,11 +4969,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get wifiOnlyDownloads => 'Stahování pouze pro WiFi';
 
   @override
-  String get tvOfflineDownloads => 'Enable Offline Downloads';
+  String get tvOfflineDownloads => 'Povolit offline stahování';
 
   @override
   String get tvOfflineDownloadsSubtitle =>
-      'Show download actions on item pages';
+      'Zobrazit možnosti stahování na stránkách položek';
 
   @override
   String get reportDownloadsActivity => 'Zobrazovat stahování na serveru';
@@ -4981,11 +5004,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get defaultLabel => 'Výchozí';
 
   @override
-  String get sdCard => 'SD card';
+  String get sdCard => 'SD karta';
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Systém Android umožňuje aplikaci Moonfin zapisovat pouze do jejích vlastních složek a toto zařízení nemá žádné vyměnitelné úložiště. Chcete-li, aby k uloženým souborům měly přístup i jiné aplikace, zapněte výše volbu Uložit do složky Stažené soubory.';
 
   @override
   String get saveToDownloadsFolder => 'Uložit do složky Stažené soubory';
@@ -5027,7 +5050,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get transcodingTimeRemainingUnavailable =>
-      'Transcoding: Time Remaining Unavailable';
+      'Překódování: zbývající čas není k dispozici';
 
   @override
   String get enable => 'Umožnit';
@@ -5058,20 +5081,20 @@ class AppLocalizationsCs extends AppLocalizations {
   String get showFavoritesButton => 'Zobrazit tlačítko Oblíbené';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'Zobrazit tlačítko Živé vysílání';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'Zobrazit tlačítko Stahování';
 
   @override
   String get showLibrariesInButton => 'Zobrazit knihovny na liště Toolbar';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => 'Zobrazit knihovny jednotlivě';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      'Zobrazit každou knihovnu jako samostatné tlačítko v navigačním panelu namísto nabídky Knihovny';
 
   @override
   String get navbarAlwaysExpanded => 'Vždy zobrazovat popisky navigační lišty';
@@ -5086,10 +5109,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get navbarColor => 'Barva navigační lišty';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Barva překryvu';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Krytí překryvu';
 
   @override
   String get gray => 'Šedá';
@@ -5151,57 +5174,60 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazit knihovny ze všech připojených serverů';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType => 'Sloučit knihovny filmů a seriálů';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'Pokud jsou zapnuté knihovny z více serverů, zobrazí se jedna knihovna Filmy a jedna knihovna Seriály pro všechny servery. Titul dostupný na více serverech bude uveden pouze jednou.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: 'Na $count serverech',
+      many: 'Na $count serveru',
+      few: 'Na $count serverech',
+      one: 'Na $count serveru',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return 'Nezměněno na: $servers';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => 'Nedávno přidané a vydané';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => 'Skrýt zhlédnuté';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'Skryje zhlédnutý obsah z řádků Nedávno přidané a Nedávno vydané na domovské obrazovce.';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType => 'Sloučit nedávné řady podle typu';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
-      'Combine separate libraries of the same type for Recently Added and Recently Released home rows.';
+      'Sloučí samostatné knihovny stejného typu pro řady Nedávno přidané a Nedávno vydané na obrazovce Domů.';
 
   @override
-  String get libraryView => 'Library View';
+  String get libraryView => 'Zobrazení knihovny';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Styl knihovny videí';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      'Klasický styl nabízí původní záhlaví s ikonovými tlačítky. Moderní styl umístí vyhledávání a popsaná tlačítka pro řazení, seskupování a filtrování do jedné lišty. Ukotvený styl přesune ovládací prvky a písmena do postranního panelu.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      'Klasický styl nabízí původní záhlaví s ikonovými tlačítky. Moderní styl přidává pod vyhledávání popsané štítky pro řazení, seskupování a filtrování. Ukotvený styl ponechává ovládací prvky v liště ve spodní části obrazovky.';
 
   @override
   String get libraryStyleClassic => 'Klasický';
@@ -5210,66 +5236,68 @@ class AppLocalizationsCs extends AppLocalizations {
   String get libraryStyleModern => 'Moderní';
 
   @override
-  String get libraryStyleDocked => 'Docked';
+  String get libraryStyleDocked => 'Ukotvená';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Styl knihovny pro knihy';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      'Klasické nabízí původní police pod doporučeným titulem. Čítárna na velkých kartách zobrazuje to, co právě čtete. Knihkupectví umožňuje procházet celou knihovnu v mřížce.';
 
   @override
   String get bookLibraryStyleClassic => 'Klasický';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'Čítárna';
 
   @override
-  String get bookLibraryStyleBookstore => 'Bookstore';
+  String get bookLibraryStyleBookstore => 'Knihkupectví';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Styl hudební knihovny';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      'Klasické nabízí původní řady pod kartou Rychlý návrat. Rychlý přístup začíná mřížkou vašich nedávných alb a playlistů. Pohlcující staví do popředí album, které právě posloucháte.';
 
   @override
   String get musicLibraryStyleClassic => 'Klasický';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'Rychlý přístup';
 
   @override
-  String get musicLibraryStyleImmersive => 'Immersive';
+  String get musicLibraryStyleImmersive => 'Pohlcující';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'Pokračovat v poslechu';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'Vaše playlisty';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'Z tohoto alba';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => 'Hledat hudbu';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count sérií',
+      many: '$count série',
+      few: '$count série',
+      one: '$count série',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return 'V průběhu: $count';
   }
 
   @override
@@ -5277,23 +5305,25 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Procházet všech $count titulů',
+      many: 'Procházet $count titulu',
+      few: 'Procházet všechny $count tituly',
+      one: 'Procházet $count titul',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => 'Hledat knihy';
 
   @override
-  String get libraryShowLabel => 'Show';
+  String get libraryShowLabel => 'Zobrazit';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'A–Z';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => 'Přejít na písmeno';
 
   @override
   String get groupItemsIntoCollections => 'Seskupovat položky do kolekcí';
@@ -5324,21 +5354,21 @@ class AppLocalizationsCs extends AppLocalizations {
   String get showInLatestMedia => 'Zobrazit v nejnovějších médiích';
 
   @override
-  String get libraryOrder => 'Library Order';
+  String get libraryOrder => 'Pořadí knihoven';
 
   @override
-  String get libraryOrderSubtitle => 'Choose the order of your libraries';
+  String get libraryOrderSubtitle => 'Vyberte pořadí svých knihoven';
 
   @override
   String get libraryOrderDescription =>
-      'Your libraries appear in this order on My Media, the recently added rows and the navigation bar. The order is saved to your server account, so other apps you sign in to use it too.';
+      'Vaše knihovny se v tomto pořadí zobrazují v sekci Moje média, v řádcích naposledy přidaných položek a v navigační liště. Pořadí se ukládá k vašemu účtu na serveru, takže ho použijí i ostatní aplikace, do kterých se přihlásíte.';
 
   @override
   String get libraryOrderTvHint =>
-      'Press left or right to move the highlighted library.';
+      'Stisknutím vlevo nebo vpravo přesunete zvýrazněnou knihovnu.';
 
   @override
-  String get libraryOrderSaveFailed => 'Couldn\'t save the library order';
+  String get libraryOrderSaveFailed => 'Pořadí knihoven se nepodařilo uložit';
 
   @override
   String get sourceLibraries => 'Zdrojové knihovny';
@@ -5377,11 +5407,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vyberte si mezi různými styly mediálního panelu nebo mediální panel vypněte';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'Náhled řádků obrazovky Domů';
 
   @override
   String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+      'Zobrazit horní polovinu prvního řádku podél spodního okraje lišty médií';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -5393,10 +5423,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get mediaBarModeOff => 'Vypnuto';
 
   @override
-  String get mediaBarModeBookshelf => 'Bookshelf';
+  String get mediaBarModeBookshelf => 'Knižní police';
 
   @override
-  String get mediaBarModeGallery => 'Gallery';
+  String get mediaBarModeGallery => 'Galerie';
 
   @override
   String get mediaBarModeBanner => 'Prapor';
@@ -5415,23 +5445,23 @@ class AppLocalizationsCs extends AppLocalizations {
   String get contentType => 'Typ obsahu';
 
   @override
-  String get mediaBarSourceType => 'Source';
+  String get mediaBarSourceType => 'Zdroj';
 
   @override
-  String get mediaBarSourceRandom => 'Random';
+  String get mediaBarSourceRandom => 'Náhodný výběr';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Řazení';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Pořadí zobrazení vybraných snímků panelu médií';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Výchozí pořadí zdroje';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Náhodný výběr';
 
   @override
   String get mediaBarSortDateAddedNewest => 'Datum přidání (od nejnovějších)';
@@ -5440,69 +5470,69 @@ class AppLocalizationsCs extends AppLocalizations {
   String get mediaBarSortDateAddedOldest => 'Datum přidání (od nejstarších)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest => 'Datum vydání (od nejnovějších)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest => 'Datum vydání (od nejstarších)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => 'Banner novinek';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      'Jak dlouho po odvysílání dílu se ještě počítá jako nový.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => 'Nový seriál';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => 'Nová řada';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Nový díl';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => 'Nové díly';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => 'Nový film';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => 'Novinky';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => 'Novinky';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      'Označovat nové seriály, řady, díly a filmy.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'Štítky';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => 'Období pro nový díl';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Období pro nový film';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      'Jak dlouho zůstane film po vydání označen jako nový. Filmy z kin se na servery často dostanou až později, proto zde nastavte delší dobu než u dílů.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'Zobrazit slogan';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      'Pod štítkem Nový film zobrazí slogan filmu. Pokud žádný nemá, zobrazí se jen samotný štítek.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Sledované seriály jako první';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Seriály, které jste začali sledovat nebo označili jako oblíbené, se zobrazí jako první.';
 
   @override
   String get moviesAndTvShows => 'Filmy a televizní pořady';
@@ -5545,16 +5575,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get enableTrailerAudio => 'Zapnout zvuk upoutávek v mediální liště';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Hlasitost upoutávek';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription =>
+      'Hlasitost přehrávání upoutávek v mediální liště';
 
   @override
-  String get trailerCaptions => 'Trailer Captions';
+  String get trailerCaptions => 'Titulky upoutávek';
 
   @override
-  String get trailerCaptionsDescription => 'Show captions on YouTube trailers';
+  String get trailerCaptionsDescription =>
+      'Zobrazit titulky u upoutávek na YouTube';
 
   @override
   String get episodePreview => 'Náhled epizody';
@@ -5577,11 +5609,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get enablePreviewAudio => 'Povolit zvuk pro ukázky upoutávek a epizod';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Hlasitost náhledů';
 
   @override
   String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+      'Jak hlasitě se přehrávají náhledy médií na kartách';
 
   @override
   String get latestMedia => 'Nejnovější média';
@@ -5590,11 +5622,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get recentlyReleased => 'Nedávno vydáno';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType => 'Řazení nedávno vydaných seriálů';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'Seřadit řádky Nedávno vydané seriály podle data vysílání seriálu, nejnovější řady nebo nejnovějšího dílu';
 
   @override
   String get myMedia => 'Moje média';
@@ -5621,7 +5653,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get liveTV => 'Živá televize';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'Oblíbené kanály';
 
   @override
   String get resetToDefaults => 'Obnovit výchozí nastavení';
@@ -5641,28 +5673,28 @@ class AppLocalizationsCs extends AppLocalizations {
   String get combineBothRows => 'Spojte oba řádky do jedné domovské sekce';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Výchozí akce';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      'Určuje, co se stane po výběru položky v sekci Pokračovat ve sledování nebo Další na řadě';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => 'Přejít na podrobnosti';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'Přehrát ihned';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => 'Maximální počet dní v sekci Další na řadě';
 
   @override
   String get nextUpMaxDaysDescription =>
-      'How long a show stays in Next Up after you last watched it';
+      'Jak dlouho zůstane seriál v sekci Další na řadě od posledního zhlédnutí';
 
   @override
   String daysValue(int days) {
-    return '$days days';
+    return '$days dní';
   }
 
   @override
@@ -5673,26 +5705,26 @@ class AppLocalizationsCs extends AppLocalizations {
       'Omezit domovské řádky na 1 řádek na obrazovku';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => 'Odsazení řádků';
 
   @override
   String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+      'Upravte rozestupy mezi řadami na obrazovce Domů';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Odsazení klasických řádků';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Odsazení moderních řádků';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'Žánry a studia';
 
   @override
   String get homeRowsExternalLists => 'Externí seznamy';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => 'Streamovací služby';
 
   @override
   String get perRowSettings => 'Nastavení po řádcích';
@@ -5738,11 +5770,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get enablePinCode => 'Povolit PIN kód';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'PIN synchronizován';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'PIN na serveru se nepodařilo vymazat. Pokud je stále nastavený, požádejte správce serveru o jeho odstranění.';
 
   @override
   String get requirePinToAccess => 'Vyžadovat PIN pro přístup k vašemu účtu';
@@ -5792,22 +5824,22 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dimmingLevel => 'Úroveň stmívání';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio => 'Zobrazovat při hudbě a audioknihách';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      'Umožní spuštění spořiče obrazovky během přehrávání zvuku, aby obal nezůstával na obrazovce celé hodiny.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'Povolit uspání TV po';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'Zavře Moonfin po této době bez stisknutí tlačítka a přenechá řízení spořiči obrazovky a časovači vypnutí TV. Pozastavené přehrávání se nejprve zastaví, aby zůstala uložená pozice pro pokračování.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'Po této době bez stisknutí tlačítka se obrazovka předá spořiči obrazovky a nastavení uspání zařízení Apple TV. Moonfin zůstane otevřený, takže navážete přesně tam, kde jste skončili.';
 
   @override
   String get maxAgeRating => 'Maximální věkové hodnocení';
@@ -5840,10 +5872,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get screensaverGeneralSettings => 'Obecná nastavení';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => 'Vizuální prvky';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'Obsah knihovny';
 
   @override
   String get screensaverBackdrop => 'Pozadí';
@@ -5855,7 +5887,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => 'Klidné';
 
   @override
   String get screensaverBackdropNeonPulse => 'Neonový puls';
@@ -5864,25 +5896,25 @@ class AppLocalizationsCs extends AppLocalizations {
   String get screensaverBackdropAurora => 'Aurora';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => 'Doplňková komponenta';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin Logo';
+  String get screensaverComponentMoonfinLogo => 'Logo Moonfin';
 
   @override
-  String get screensaverComponentRunner => 'Runner';
+  String get screensaverComponentRunner => 'Běžec';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => 'Pohyb prvků';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => 'Pozice prvků';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => 'Velikost prvků';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'Vše (výchozí)';
 
   @override
   String get rottenTomatoesCritics => 'Rotten Tomatoes (Kritici)';
@@ -5924,16 +5956,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get additionalRatings => 'Další hodnocení';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'Sleduje se na MDBList';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return '$count sleduje';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return '$users právě sleduje · $movies filmů · $shows seriálů';
   }
 
   @override
@@ -5942,7 +5974,7 @@ class AppLocalizationsCs extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return '$users dnes sledovalo · $movies filmů · $shows seriálů';
   }
 
   @override
@@ -5985,47 +6017,47 @@ class AppLocalizationsCs extends AppLocalizations {
       'Serverový plugin není aktuálně detekován. Místní nastavení stále používají své uložené hodnoty nebo vestavěné výchozí hodnoty.';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Adresa Moonbase';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => 'Připojeno';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Připojeno, verze $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => 'Synchronizace zapnuta';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => 'Synchronizace vypnuta';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      'Toto zařízení se bude synchronizovat s vybraným profilem, dokud nevyberete jiný.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Platí všude';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'Přepisuje globální nastavení';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'Toto zařízení';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => 'Načíst';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'Ze serveru do tohoto zařízení';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'Z tohoto zařízení na server';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return 'Resetovat profil $profile';
   }
 
   @override
@@ -6065,16 +6097,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get tags => 'Tagy';
 
   @override
-  String get genresAndTags => 'Genres and Tags';
+  String get genresAndTags => 'Žánry a štítky';
 
   @override
   String get seerrDiscoveryRows => 'Objevovací řádky Seerr';
 
   @override
-  String get seerrDiscoverSliders => 'Seerr Discover Sliders';
+  String get seerrDiscoverSliders => 'Posuvníky Objevovat v Seerr';
 
   @override
-  String get yourWatchlist => 'Your Watchlist';
+  String get yourWatchlist => 'Váš seznam ke zhlédnutí';
 
   @override
   String get resetRowsToDefaults => 'Resetovat řádky na výchozí hodnoty';
@@ -6097,28 +6129,29 @@ class AppLocalizationsCs extends AppLocalizations {
   String get hideAdultContent => 'Skrýt ve výsledcích obsah pouze pro dospělé';
 
   @override
-  String get showMissingCollectionItems => 'Show Missing Collection Items';
+  String get showMissingCollectionItems => 'Zobrazit chybějící položky kolekcí';
 
   @override
   String get showMissingCollectionItemsDesc =>
-      'Include missing items on Collection pages';
+      'Zahrnout chybějící položky na stránkách kolekcí';
 
   @override
-  String get showSeerrAvailabilityBadges => 'Show Seerr Availability Badges';
+  String get showSeerrAvailabilityBadges =>
+      'Zobrazit odznaky dostupnosti Seerr';
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show the Seerr status on posters and seasons across the app';
+      'Zobrazit stav Seerr na plakátech a řadách v celé aplikaci';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'Styl odznaku';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'Odznak umístí tečku Seerr do rohu. Banner zobrazí stav v horní části plakátu.';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => 'Odznak';
 
   @override
   String get seerrNotificationsSection => 'Oznámení';
@@ -6144,18 +6177,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get seerrNotifyIssuesSubtitle => 'Nové problémy, odpovědi a řešení';
 
   @override
-  String get seerrNotifyNewMediaTitle => 'New Media Added';
+  String get seerrNotifyNewMediaTitle => 'Přidán nový obsah';
 
   @override
   String get seerrNotifyNewMediaSubtitle =>
-      'Anything new added to the server library';
+      'Cokoli nového přidaného do knihovny serveru';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'Odeslat testovací oznámení';
 
   @override
   String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+      'Ověřit doručování push oznámení v aplikaci i na pozadí';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6167,83 +6200,86 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString zařízení',
+      many: '$countString zařízení',
+      few: '$countString zařízení',
+      one: '$countString zařízení',
     );
-    return 'Dispatched to $_temp0.';
+    return 'Odesláno na $_temp0.';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'Oznámení v aplikaci bylo odesláno. Push oznámení na serveru nejsou povolena.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed =>
+      'Testovací oznámení se nepodařilo odeslat';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Push ze serveru';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'Push na zařízení';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => 'Zaregistrováno';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => 'Nezaregistrováno';
 
   @override
   String get notificationsTitle => 'Oznámení';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Upozornění ze serveru, doba klidu a historie';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Vyberte, která upozornění na požadavky, problémy a knihovnu budete dostávat';
 
   @override
   String get notificationsLibrarySection => 'Knihovna';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Nové díly';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'U filmů se oznámení odesílají vždy. Sledované seriály jsou ty, které jste si přidali do oblíbených nebo začali sledovat.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Všechny seriály';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching => 'Pouze sledované seriály';
 
   @override
   String get notificationsRecordings => 'Nahrávky';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Když se naplánované nahrávání dokončí nebo selže';
 
   @override
   String get notificationsOtherSection => 'Ostatní';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Doba klidu';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Pozdrží oznámení v telefonu a po jejím skončení odešle jeden souhrn';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Začátek';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Konec';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Historie oznámení';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6255,15 +6291,17 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString nepřečtených',
+      many: '$countString nepřečteného',
+      few: '$countString nepřečtená',
+      one: '$countString nepřečtené',
+      zero: 'Žádné nepřečtené',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Zatím žádná oznámení';
 
   @override
   String testNotificationSent(num count) {
@@ -6275,10 +6313,12 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString zařízení',
+      many: '$countString zařízení',
+      few: '$countString zařízení',
+      one: '$countString zařízení',
     );
-    return 'Sent to $_temp0.';
+    return 'Odesláno na $_temp0.';
   }
 
   @override
@@ -6291,8 +6331,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other: '$countString zařízení již není zaregistrováno a bylo odebráno.',
+      many: '$countString zařízení již není zaregistrováno a bylo odebráno.',
+      few: '$countString zařízení již nejsou zaregistrována a byla odebrána.',
+      one: '$countString zařízení již není zaregistrováno a bylo odebráno.',
     );
     return '$_temp0';
   }
@@ -6307,39 +6349,41 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: '$countString zařízení nebylo dostupných.',
+      many: '$countString zařízení nebylo dostupného.',
+      few: '$countString zařízení nebyla dostupná.',
+      one: '$countString zařízení nebylo dostupné.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Oznámení v aplikaci bylo odesláno. Pro push oznámení nejsou zaregistrována žádná zařízení.';
 
   @override
   String get notificationChannelGeneral => 'Obecné';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Nové požadavky';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Aktualizace požadavků';
 
   @override
   String get notificationChannelIssues => 'Problémy';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Nová média';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Připomínky';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Zprávy ze serveru';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Společné sledování';
 
   @override
   String get notificationChannelRecordings => 'Nahrávky';
@@ -6506,7 +6550,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'Stahování · $done / $total';
   }
 
   @override
@@ -6528,56 +6572,57 @@ class AppLocalizationsCs extends AppLocalizations {
   String get seerrImportingStatus => 'Importuje se';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => 'Staženo, čeká na import';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => 'Bez postupu';
 
   @override
-  String get seerrDownloadFailed => 'Download failed';
+  String get seerrDownloadFailed => 'Stahování selhalo';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'Import zablokován';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'Zatím nenalezeno';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'Prohledávání indexerů';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return 'Zatím nenalezeno · hledáno $when';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'Zatím není k dispozici';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return 'K dispozici $date';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return 'Další díl $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => 'Získat jiné vydání';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return '$service odebere $release ze stahovacího klienta, zablokuje toto vydání, aby se znovu nestáhlo, a vyhledá jiné.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return 'Odebráno. $service hledá jiné vydání.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed =>
+      'Stahování se nepodařilo odebrat';
 
   @override
   String itemsCount(int count) {
@@ -6591,28 +6636,28 @@ class AppLocalizationsCs extends AppLocalizations {
   String get requestMore => 'Vyžádejte si více';
 
   @override
-  String get requestMore4k => 'Request More in 4K';
+  String get requestMore4k => 'Požádat o další ve 4K';
 
   @override
   String get request => 'Žádost';
 
   @override
-  String get request4k => 'Request 4K';
+  String get request4k => 'Požádat o 4K';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => 'Požádáno o 4K';
 
   @override
   String get cancelRequest => 'Zrušit požadavek';
 
   @override
-  String get cancelRequest4k => 'Cancel 4K Request';
+  String get cancelRequest4k => 'Zrušit požadavek na 4K';
 
   @override
   String get playInMoonfin => 'Hrajte v Moonfin';
 
   @override
-  String get requestedByLabel => 'Requested by';
+  String get requestedByLabel => 'Žadatel';
 
   @override
   String requestedByName(String name) {
@@ -6620,13 +6665,13 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get manageRequests => 'Manage Requests';
+  String get manageRequests => 'Spravovat požadavky';
 
   @override
-  String get watchlist => 'Watchlist';
+  String get watchlist => 'Seznam ke zhlédnutí';
 
   @override
-  String get onWatchlist => 'On Watchlist';
+  String get onWatchlist => 'V seznamu ke zhlédnutí';
 
   @override
   String get approve => 'Schvalovat';
@@ -6654,25 +6699,25 @@ class AppLocalizationsCs extends AppLocalizations {
   String get keep => 'Nechat';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Odebrat požadavek';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'Váš neúspěšný požadavek na „$title“ bude smazán. Později o něj můžete požádat znovu.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'Požadavek nebyl odstraněn. Byl spuštěn znovu, nebo už část dorazila.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return 'Neúspěšný požadavek na „$title“ od uživatele $name bude smazán. Později o něj může požádat znovu.';
   }
 
   @override
   String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+      'Požadavek se nepodařilo odstranit. Zkuste to znovu.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -6703,7 +6748,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Request 4K $type';
+    return 'Požádat o $type ve 4K';
   }
 
   @override
@@ -6714,19 +6759,19 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get seerrSeriesContinuing =>
-      'Series Continuing · Future Seasons Can Be Requested';
+      'Seriál pokračuje · O budoucí řady lze požádat';
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'Tento seriál se nepodařilo spárovat automaticky. Vyberte níže ten správný.';
 
   @override
   String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+      'Pro tento seriál se nepodařilo najít shodu, takže o něj nelze požádat.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Sonarr nenašel shodu pro tento seriál nebo nebyl dostupný. Zkuste to znovu nebo seriál zkontrolujte ve službě Seerr.';
 
   @override
   String get advancedOptions => 'Pokročilé možnosti';
@@ -6875,88 +6920,92 @@ class AppLocalizationsCs extends AppLocalizations {
   String get issueTypeAudio => 'Zvuk';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Podrobnosti nebo obrázky';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Nesprávná verze nebo edice';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Podrobnosti (volitelné)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Pro nahlášení v kategorii Jiné popište problém.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Zadejte nejvýše $max znaků.';
   }
 
   @override
-  String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+  String get issueReportPrivate => 'Vaše nahlášení uvidíte jen vy a správci.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Vaše nahlášení v Silo uvidíte jen vy a správci. Spolu s vaším jménem se odešle také do systému pro sledování problémů, který správci používají.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Problém byl nahlášen';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Zamítnuto';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count nahlášení',
+      many: '$count nahlášení',
+      few: '$count nahlášení',
+      one: '$count nahlášení',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Nahlášeno: $name a další ($count)';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Komentáře se odesílají také do systému pro sledování problémů, který používají správci serveru.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Zrušit nahlášení';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Zrušit nahlášení tohoto problému? Vaše hlášení a komentáře budou smazány.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Smazat tento problém? Jeho hlášení a časová osa budou smazány. Případná kopie ve sledování problémů zůstane zachována.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'Nahlašování problémů je na tomto serveru vypnuto.';
 
   @override
   String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+      'Tento titul pro vás již není k dispozici.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Máte příliš mnoho otevřených problémů. Další můžete nahlásit, jakmile budou některé vyřešeny.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Momentálně nemůžete nahlašovat další problémy. Zkuste to znovu později.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed =>
+      'Problém se nepodařilo nahlásit. Zkuste to znovu.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Problém se nepodařilo aktualizovat. Zkuste to znovu.';
 
   @override
   String get whatsWrong => 'Co je špatně?';
@@ -7255,83 +7304,82 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'Živé vysílání vyžaduje Emby Premiere. Bez něj server nenaimportuje kanály ani nebude nic nahrávat.';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'Zálohování a obnova vyžaduje po skončení zkušební doby Emby Premiere.';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup => 'Spustit server při startu';
 
   @override
   String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+      'Otevřít webovou aplikaci v prohlížeči po spuštění serveru';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'Text banneru na domovské obrazovce';
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Zobrazuje se každému uživateli na domovské obrazovce';
 
   @override
-  String get adminGeneralSectionMaintenance => 'Maintenance mode';
+  String get adminGeneralSectionMaintenance => 'Režim údržby';
 
   @override
-  String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+  String get adminGeneralMaintenanceMode => 'Přepnout server do režimu údržby';
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'Uživatelé uvidí pouze zprávu o údržbě.';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'Zpráva o údržbě';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Ponechte prázdné pro zobrazení obecné zprávy v jazyce každého uživatele.';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => 'Automatické aktualizace';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'Aktualizovat server automaticky';
 
   @override
   String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+      'Automaticky restartovat, aby se aktualizace použily';
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'Server se restartuje pouze tehdy, když nejsou aktivní žádní uživatelé.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'Po systémové události ($event)';
   }
 
   @override
   String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+      'Vyžaduje Emby Premiere po 14denní bezplatné zkušební době';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Emby provádí zálohy prostřednictvím pluginu Zálohování a obnova.';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      'Plugin Zálohování a obnova není nainstalován. Chcete-li tento server zálohovat, nainstalujte ho z katalogu pluginů.';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => 'Zálohovat nyní';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'Úplná záloha';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'Zálohy databáze';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7340,1206 +7388,1222 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return 'Obnovit $name? Nahradí to knihovny, nastavení, uživatele a hesla tohoto serveru a po dokončení se server vypne. Možná ho budete muset znovu spustit sami.';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId => 'Obnovit ID serveru';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      'Vypněte tuto možnost, pokud obnovujete stejnou zálohu na více než jeden server.';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      'Obnovení je dokončeno a server se vypíná. Pokud se sám nerestartuje, spusťte ho znovu.';
 
   @override
   String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+      'Skrýt na přihlašovacích obrazovkách při vzdáleném připojení';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+      'Skrýt na přihlašovacích obrazovkách na zařízeních, kde se uživatel ještě nepřihlásil';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Omezuje počet videí, která může tento uživatel přehrávat současně.';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => 'Neomezeno';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality => 'Automatická vzdálená kvalita (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Používá se při vzdáleném připojení, když je přehrávač nastaven na automatickou kvalitu. Pro automatické zjištění ponechte pole prázdné.';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload => 'Povolit nahrávání z fotoaparátu';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading => 'Povolit stahování titulků';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion => 'Povolit převod médií';
 
   @override
   String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+      'Povolit stahování vyžadující překódování';
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Povolit sdílení playlistů s ostatními uživateli';
 
   @override
   String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+      'Povolit změnu vlastního hesla a profilového obrázku';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'Režim štítků';
 
   @override
   String get adminEmbyConnect => 'Emby Připojit';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser =>
+      'Uživatelské jméno nebo e-mail Emby Connect';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Umožní tomuto uživateli přihlásit se z jakékoli aplikace Emby bez znalosti adresy serveru.';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => 'Propojit';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => 'Odpojit';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Propojeno s Emby Connect';
 
   @override
   String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+      'Pozvánka byla odeslána. Propojení se dokončí, jakmile ji uživatel přijme.';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked =>
+      'Propojení s Emby Connect bylo odebráno';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Žádný účet Emby Connect nemá toto uživatelské jméno ani e-mail.';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'Importovat soubory playlistů';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => 'Vyloučit z globálního vyhledávání';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly => 'Stahovat pouze vynucené titulky';
 
   @override
   String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+      'Importovat kolekce z poskytovatelů metadat';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval => 'Interval náhledů';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return 'Každých $count sekund';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'U značek kapitol';
 
   @override
   String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+      'Ukládat náhledy do složek s médii';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'Značky úvodů';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'Detekovat úvody';
 
   @override
   String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+      'Detekovat úvody při prohledávání knihovny';
 
   @override
-  String get adminProviderEmbyGuide => 'Emby Guide Data';
+  String get adminProviderEmbyGuide => 'Programová data Emby';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'Vyberte nabídku kanálů. Pokud žádná není uvedena, zkontrolujte PSČ. Nabídky kanálů vyžadují Emby Premiere.';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer => 'Probudit server pro nahrávání';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'Kanály živého vysílání';
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+      'Zapínat a vypínat kanály a nastavovat jejich pořadí';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'Zatím žádné kanály. Objeví se zde, jakmile nastavíte tuner a server naimportuje jeho kanály.';
 
   @override
   String get adminTranscodingHwaAdvanced => 'Moderní';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Pokročilé nastavení umožňuje vybrat a seřadit hardwarové kodeky.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders =>
+      'Upřednostňované hardwarové dekodéry';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders => 'Upřednostňované hardwarové kodéry';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'Kam transkodér ukládá své pracovní soubory. Ponechte prázdné pro použití datové složky serveru.';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      'Po naplnění vyrovnávací paměti zpomalí překódování, aby se snížilo zatížení CPU.';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      'Zvýší hlasitost při downmixu zvuku. Hodnota 1 zachová původní hlasitost.';
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+      'Povolit extrakci písem za chodu';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution => 'Maximální rozlišení překódování';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'Limit pro každé překódování bez ohledu na kvalitu, kterou aplikace požaduje.';
 
   @override
   String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+      'Mapování tónů při softwarovém překódování';
 
   @override
   String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+      'Mapování tónů při hardwarovém překódování';
 
   @override
   String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+      'Zabraňuje tmavému a vybledlému obrazu HDR videa při překódování.';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'Místní IP adresa';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'Místní adresa, kterou server poskytuje aplikacím. Ponechte prázdné pro automatické zjištění.';
 
   @override
-  String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+  String get adminNetworkingBehindProxy => 'HTTPS zpracovává reverzní proxy';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => 'Externí doména';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Doména nebo název dynamického DNS pro vzdálená připojení bez protokolu a portu. Vlastní certifikát tento údaj vyžaduje.';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp => 'Povolit automatické mapování portů';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'Pokusí se namapovat veřejný port na místní pomocí UPnP. Některé routery to nepodporují.';
 
   @override
   String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+      'Číst hlavičky proxy pro adresy klientů';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'Ke zjištění adresy každého klienta používá hlavičky jako X-Forwarded-For. Zapněte pouze za reverzní proxy.';
 
   @override
   String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+      'Pouze pokud obsahují vzdálené adresy';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only => 'Používat IPv4 pro odchozí požadavky';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'Pokud poskytovatelé metadat a další služby nejsou dostupní přes IPv6.';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => 'Jedna položka na řádek';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit => 'Max. počet souběžných streamů videa';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'Kolik videí lze na serveru přehrávat současně. 0 znamená bez omezení.';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => 'Úlohy převodu';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'Úlohy stahování';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'Žádné úlohy';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'Zrušit úlohu';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return 'Zrušit úlohu $name a odebrat ji ze seznamu?';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => 'Převádí se';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => 'Připraveno k přenosu';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => 'Přenáší se';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => 'Dokončeno s chybami';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count položek',
+      many: '$count položky',
+      few: '$count položky',
+      one: '$count položka',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'Databáze';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase => 'Velikost a údržba mezipaměti';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'Toto jsou pokročilé možnosti. Ponechte výchozí hodnoty, pokud nemáte důvod je měnit.';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize => 'Velikost mezipaměti databáze (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      'Jakou část každého souboru databáze server uchovává v paměti. Vyšší hodnota může server zrychlit. Projeví se po restartu.';
 
   @override
   String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+      'Optimalizovat databázi při vypnutí serveru';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      'Obvykle nic neudělá, ale občas spustí analýzu, která zlepší dotazy serveru. Vypínání může trvat déle.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => 'Limit řádků pro analýzu';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      'Přibližně kolik řádků každého indexu optimalizace přečte. Více řádků přináší lepší výsledek, ale může zpomalit vypínání.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum =>
+      'Pročistit databázi (VACUUM) při příštím spuštění';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Znovu sestaví soubor databáze, aby zabíral co nejméně místa, což může zlepšit výkon. Během operace nelze server používat a nezobrazuje se průběh, proto ho násilně neukončujte. Po tomto spuštění se možnost sama vypne.';
 
   @override
-  String get adminDrawerCinemaIntros => 'Cinema Intros';
+  String get adminDrawerCinemaIntros => 'Filmové úvody';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros => 'Upoutávky a úvody před přehráváním';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'Přehrávat úvody před';
 
   @override
   String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+      'Zahrnout upoutávky na nové a připravované filmy';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder => 'Zahrnout upoutávky na starší filmy';
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+      'Zahrnout upoutávky na filmy v mých knihovnách';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp =>
+      'Vyžaduje nastavené místní upoutávky.';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => 'Počet upoutávek k přehrání';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'Chytrá rodičovská kontrola';
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+      'Vybírá jen upoutávky se stejným nebo nižším věkovým hodnocením, než má sledovaný obsah.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+      'Přehrávat úvody pouze před nezhlédnutým obsahem';
 
   @override
   String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+      'Přehrávat pouze upoutávky podobné sledovanému obsahu';
 
   @override
   String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+      'Podle společných žánrů, štítků, studií a podobně.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Vlastní úvody';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Složka s vlastními úvody';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Složka s videi. Jedno se vybere náhodně a přehraje po upoutávkách.';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'Složka s úvody podle kodeku';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      'Složka s videi. Před hlavním filmem se přehraje video, jehož název souboru odpovídá videokodeku, audiokodeku, zvukovému profilu nebo štítku.';
 
   @override
   String get adminDrawerDlna => 'DLNA';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => 'Play To a DLNA server';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'Povolit DLNA Play To';
 
   @override
   String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+      'Emby dokáže najít zařízení ve vaší síti a vzdáleně je ovládat.';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'Povolit DLNA server';
 
   @override
   String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+      'Umožní serveru streamovat média do zařízení DLNA.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Výchozí uživatel';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Určuje, čí knihovny uvidí připojená zařízení. Profil zařízení toto nastavení může přepsat.';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'Povolit ladicí protokolování DLNA';
 
   @override
   String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+      'Vytváří velké soubory protokolů. Zapínejte pouze při řešení problémů.';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'Nahrávání z fotoaparátu';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload =>
+      'Kam se ukládají fotografie z telefonů';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'Složka pro nahrávání z fotoaparátu';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Ponechte prázdné pro použití výchozí složky. Vlastní složku je také nutné přidat jako knihovnu.';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders =>
+      'Vytvářet podsložku pro každé zařízení';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => 'Převody';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions => 'Převedená média a stahování';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => 'Složka pro dočasné soubory';
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+      'Kde se ukládají média během převodu.';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => 'Převádět plnou rychlostí';
 
   @override
   String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+      'Převody ve výchozím nastavení běží pomaleji kvůli nižší zátěži.';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'Stav licence a klíč';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive => 'Premiere je na tomto serveru aktivní.';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive => 'Tento server nemá žádný klíč Premiere.';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'Klíč je nastaven, ale není aktivní. Možná obsahuje překlep nebo vypršela jeho platnost.';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => 'Aktuální klíč';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Nový klíč';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'Vložte klíč z e-mailu k Emby Premiere.';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'Uložit klíč';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'Odebrat klíč';
 
   @override
   String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+      'Server Emby klíč uložil, ale nepřijal ho.';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed => 'Stav Premiere se nepodařilo načíst';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Vyžaduje Emby Premiere';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'Tato funkce vyžaduje aktivní předplatné Emby Premiere na serveru.';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      'Tato funkce vyžaduje aktivní předplatné Emby Premiere. Server Emby toto nastavení zachová, ale nepoužije ho, dokud nebude Premiere aktivní.';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => 'Zjistit více';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'Přesto uložit';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'Zadat klíč';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Vyžaduje Emby Premiere. Server toto nastavení zachová, ale použije ho až po aktivaci Premiere.';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return 'ID $name';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => 'Osoba';
 
   @override
-  String get adminExternalIdTypeArtist => 'Artist';
+  String get adminExternalIdTypeArtist => 'Interpret';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Interpret alba';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Jiný interpret';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'Skupina vydání';
 
   @override
   String get adminExternalIdTypeBook => 'Kniha';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'Hardwarová akcelerace může být na některých systémech nestabilní. Udržujte operační systém a ovladače grafické karty aktuální, a pokud se video přestane přehrávat, nastavte tuto možnost zpět na „Žádné“.';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'Změny nastavení metadat se projeví u nového obsahu. Stávající obsah aktualizujete obnovením z jeho stránky s podrobnostmi nebo obnovením celé knihovny.';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => 'Nastavení načítání';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return 'Možnosti obrázků: $type';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => 'Načítat obrázky';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops => 'Maximální počet pozadí na položku';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth => 'Minimální šířka stahovaného pozadí';
 
   @override
   String get adminImageTypeArt => 'Clearart';
 
   @override
-  String get adminImageTypeBox => 'Box';
+  String get adminImageTypeBox => 'Krabička';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'Krabička (zadní strana)';
 
   @override
-  String get adminImageTypeDisc => 'Disc';
+  String get adminImageTypeDisc => 'Disk';
 
   @override
   String get adminImageTypeMenu => 'Nabídka';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'Podrobnosti o médiu';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      'např. 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => 'Původní jazyk';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Datum přidání';
 
   @override
   String get adminMetadataFieldArtists => 'Interpreti';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Interpreti alba';
 
   @override
   String get adminMetadataFieldAlbum => 'Album';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'Název seriálu';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Číslo dílu';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'Číslo řady';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'Číslo skladby';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'Číslo disku';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => 'Čas vysílání';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => 'Délka v minutách';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => 'Místo narození';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => 'Datum narození';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => 'Rok narození';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => 'Datum úmrtí';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => 'Původní poměr stran';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason => 'Vysílá se před řadou';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason => 'Vysílá se po řadě';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode => 'Vysílá se před dílem';
 
   @override
-  String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+  String get adminMetadataNamesHelp => 'Více jmen oddělte středníkem.';
 
   @override
   String get adminMetadataSectionRatings => 'Hodnocení';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'Metadata této položky jsou uzamčena. Před identifikací je odemkněte.';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired => 'Zadejte název nebo externí ID.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'Čtečky metadat';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return 'Poskytovatelé podobných položek: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders => 'Poskytovatelé segmentů médií';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'Povolit knihovnu';
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Zakázáním knihovny ji skryjete ze všech uživatelských zobrazení.';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia =>
+      'Ukládat texty skladeb do složek s médii';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Použít vlastní oddělovač štítků';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'Vlastní oddělovač štítků';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'Znaky, které slouží jako oddělovače štítků.';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => 'Výjimky pro oddělovače';
 
   @override
   String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+      'Položky vynechané z dělení štítků, jedna na řádek.';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'Jazyky pro stahování';
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Přidejte do této knihovny alespoň jednu složku.';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'Přejmenováním knihovny dojde ke ztrátě všech jejích metadat. Postupujte opatrně.';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return 'Odebrat knihovnu „$name“? Soubory na disku nebudou smazány.';
   }
 
   @override
   String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+      'Z knihovny budou odebrána tato umístění médií:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => 'Režim obnovení';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan => 'Vyhledat nové a aktualizované soubory';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => 'Vyhledat chybějící metadata';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages =>
+      'Nahradit stávající obrázky trickplay';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'Metadata se obnovují podle nastavení a internetových služeb povolených v ovládacím panelu.';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown z $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'Tunery a program';
 
   @override
   String get adminLiveTvTabRecordings => 'Nahrávky';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Přidat tuner';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'Upravit tuner';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'Typ tuneru';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'Vyhledat zařízení';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Nebyla nalezena žádná nová zařízení';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote => 'Kanály s ochranou DRM nebudou importovány.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'Tuner uložen';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'Smazat tuner';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+      'Opravdu chcete smazat tento tuner?';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider => 'Smazat poskytovatele programu';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+      'Opravdu chcete smazat tohoto poskytovatele programu?';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved => 'Poskytovatel programu uložen';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Přidat poskytovatele';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'Obnovit data programu';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'Přiřadit kanály';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels =>
+      'Nebyly nalezeny žádné kanály tuneru';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'Cesta nebo URL adresa souboru XMLTV. Server jej čte a kontroluje aktualizace. Za vytvoření a aktualizaci souboru zodpovídáte vy.';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return 'Vytvořte si účet na $url';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'Přihlaste se';
 
   @override
-  String get adminLiveTvSdLineup => 'Lineup';
+  String get adminLiveTvSdLineup => 'Nabídka kanálů';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Vyberte nabídku kanálů. Pokud žádná není v seznamu, zkontrolujte uživatelské jméno, heslo a PSČ.';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays => 'Počet dní programu ke stažení';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      'Více dní umožní plánovat dále dopředu a zobrazit více pořadů, ale stahování trvá déle. Automatický režim vybere hodnotu podle počtu kanálů.';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'Výchozí cesta pro nahrávky';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      'Kam se ukládají nahrávky. Pokud je pole prázdné, použije se složka programových dat serveru.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => 'Spustit, pokud je to možné';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => 'Zastavit, pokud je to možné';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => 'minut předem';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => 'minut poté';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => 'Data programu';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording =>
+      'Výchozí nastavení nahrávání';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => 'Metadata nahrávek';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Poslední aktivita $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => 'Současné heslo';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'Přístup ke kanálům';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'Přístup k zařízením';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Všechny knihovny';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'Tento uživatel je zakázán. Chcete-li mu znovu umožnit přihlášení, vypněte volbu Zakázáno v části Oprávnění.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty => 'Nové heslo nesmí být prázdné';
 
   @override
   String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+      'Čas začátku musí být před časem konce';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Upozornění';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Přejít na domovskou obrazovku';
 
   @override
-  String get adminPlayMethodRemux => 'Remuxing';
+  String get adminPlayMethodRemux => 'Remuxování';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Přímé streamování';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Přímé přehrávání';
 
   @override
-  String get adminLogLevelTrace => 'Trace';
+  String get adminLogLevelTrace => 'Trasování';
 
   @override
-  String get adminLogLevelDebug => 'Debug';
+  String get adminLogLevelDebug => 'Ladění';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => 'Informace';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => 'Varování';
 
   @override
-  String get adminLogLevelError => 'Error';
+  String get adminLogLevelError => 'Chyba';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => 'Kritické';
 
   @override
   String get adminLogLevelNone => 'Žádné';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Všichni uživatelé';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Naposledy spuštěno $time, trvání $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Selhalo';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Zrušeno';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted => 'Přerušeno vypnutím serveru';
 
   @override
   String adminDurationSecondsShort(String seconds) {
-    return '${seconds}s';
+    return '$seconds s';
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'Smazat spouštěč úlohy';
 
   @override
   String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+      'Opravdu chcete smazat tento spouštěč úlohy?';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return 'Jednou za $minutes min';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return 'Jednou za $hours h';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes min';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours h';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => 'Časový limit (hodiny)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor => 'Povolit hardwarové dekódování pro';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Maximální počet vláken pro překódování. Méně vláken snižuje zatížení CPU, ale nemusí stačit pro plynulé přehrávání.';
 
   @override
   String get adminTranscodingThreadMax => 'Max';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'Cesta k FFmpeg';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'FFmpeg, který server spouští. Nastavuje se na serveru, nikoli zde.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Strategie posunu zvuku';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'Jak server zpracuje zvuk při posunu ve streamu HLS.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'Oříznout kopírovaný zvuk';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => 'Překódovat zvuk';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+      'Minimální doba pro pokračování audioknihy (minuty)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+      'Audioknihy zastavené před tímto časem se počítají jako nepřehrané.';
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+      'Zbývající minuty pro pokračování audioknihy';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      'Audioknihy zastavené s méně než tímto počtem zbývajících minut se počítají jako přehrané.';
 
   @override
-  String get adminBrandingSplashSection => 'Splash screen';
+  String get adminBrandingSplashSection => 'Úvodní obrazovka';
 
   @override
-  String get adminBrandingSectionWebClient => 'Web client';
+  String get adminBrandingSectionWebClient => 'Webový klient';
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Vlastní obrázky by měly mít poměr stran 16x9 a minimální rozlišení 1920x1080.';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress => 'Nastavení adresy serveru';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'Nastavení HTTPS';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess =>
+      'Nastavení vzdáleného přístupu';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'IP protokoly';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'Zjišťování v síti';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall =>
+      'Nastavení brány firewall a proxy';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'Číslo místního portu HTTP';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+      'Číslo portu TCP pro server HTTP.';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'Naslouchat na portu HTTPS. Aby se toto nastavení projevilo, musí být také nastaven platný certifikát.';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'Číslo místního portu HTTPS';
 
   @override
   String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+      'Číslo portu TCP pro server HTTPS.';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'Přidá podadresář do URL adresy serveru, například https://example.com/jellyfin.';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress => 'Navázat na místní síťovou adresu';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'Přepíše místní IP adresu HTTP serveru. Ponechte pole prázdné, aby se navázal na všechny adresy. Změna vyžaduje restart.';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      'IP adresy nebo záznamy ve formátu IP/maska sítě považované za místní pro omezení šířky pásma a vzdáleného přístupu. Ponechte pole prázdné, aby se za místní považovaly všechny adresy RFC1918.';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'IP adresy nebo názvy hostitelů proxy serverů před tímto serverem. Nutné pro čtení hlaviček X-Forwarded-For. Změna vyžaduje restart.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath =>
+      'Cesta k vlastnímu SSL certifikátu';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Cesta k souboru PKCS #12 s certifikátem a soukromým klíčem pro TLS na vlastní doméně.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+      'Zadejte heslo, pokud jej váš certifikát vyžaduje.';
 
   @override
   String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+      'Povolit vzdálená připojení k tomuto serveru';
 
   @override
   String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+      'Pokud je tato možnost vypnutá, všechna vzdálená připojení jsou blokována.';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'IP adresy nebo záznamy ve formátu IP/maska pro vzdálené sítě. Ponechte pole prázdné, aby byly povoleny všechny vzdálené adresy.';
 
   @override
   String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+      'Režim filtru vzdálených IP adres';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'Veřejný port namapovaný na místní HTTP port.';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'Veřejný port namapovaný na místní HTTPS port.';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel =>
+      'Povolit automatické zjišťování';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'Umožňuje aplikacím najít tento server na UDP portu 7359.';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      'Použít stejné zveřejněné URI serveru pro interní a externí přístup';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => 'Zveřejněné URI serveru';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'Přepíše URI, které server poskytuje, podle rozhraní nebo IP adresy klienta.';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => 'Interní URI';
 
   @override
   String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+      'Zveřejněné URI serveru pro interní přístup.';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => 'Externí URI';
 
   @override
   String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+      'Zveřejněné URI serveru pro externí přístup.';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris => 'Další zveřejněná URI';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      'URI pro jednu podsíť nebo rozhraní ve formátu podsíť=URI.';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'Vytvářejte a obnovujte snímky svého serveru. Mohou obsahovat databázi, metadata, titulky a náhledy trickplay.';
 
   @override
   String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+      'V závislosti na velikosti knihovny může zálohování chvíli trvat.';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle => 'Probíhají plánované úlohy';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'Před vytvořením zálohy tyto úlohy zastavte nebo počkejte na jejich dokončení.';
 
   @override
   String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+      'Server tento záložní archiv nenašel.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Probíhá obnovení';
 
   @override
   String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+      'Čeká se, až bude server znovu dostupný.';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => 'Obnovení dokončeno';
 
   @override
   String get adminLogWatch => 'Sledovat';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => 'Přestat sledovat';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle => 'Potvrdit instalaci pluginu';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'Instalace pluginu třetí strany s sebou nese rizika. Může obsahovat nestabilní nebo škodlivý kód a kdykoli se změnit. Instalujte pouze pluginy od důvěryhodných autorů a ujistěte se, že víte, co dělají – například zda se dotazují externích služeb, zpomalují prohledávání knihoven nebo přidávají úlohy na pozadí.';
 
   @override
   String get adminGroupOverview => 'Přehled';
@@ -8554,114 +8618,112 @@ class AppLocalizationsCs extends AppLocalizations {
   String get adminGroupPeople => 'Lidé';
 
   @override
-  String get adminGroupSystem => 'System';
+  String get adminGroupSystem => 'Systémové';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Sekce správy';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Stránky';
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Stav serveru, relace a nedávná aktivita';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics => 'Velikosti knihoven, kodeky a formáty';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Vše, co se na serveru stalo';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks => 'Prohledávání, čištění a jejich spouštěče';
 
   @override
-  String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+  String get adminPageDescLibraries => 'Složky, skenery a načítání metadat';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay => 'Jak se knihovny zobrazují uživatelům';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'Výchozí jazyk, země a obrázky';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Čtení a ukládání souborů NFO pro Kodi';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv => 'Tunery, data programu a nahrávky';
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Hardwarová akcelerace, kodéry, mapování tónů';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume =>
+      'Kdy se položky počítají jako spuštěné nebo zhlédnuté';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming => 'Limit vzdáleného datového toku';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'Náhledy při přetáčení';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'Účty, přístup a rodičovská kontrola';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices => 'Přihlášená zařízení a jejich názvy';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys => 'Klíče pro aplikace a skripty';
 
   @override
-  String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+  String get adminPageDescSettings => 'Název serveru, jazyk, cesty, výkon';
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Přihlašovací zpráva, vlastní CSS, úvodní obrazovka';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking => 'Porty, HTTPS, LAN a vzdálený přístup';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins => 'Nainstalované pluginy a katalog';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'Zdroje pluginů';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups => 'Vytváření a obnovení záloh serveru';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'Soubory protokolu serveru';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return 'Hledat v nastavení ($count)';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => 'Žádná odpovídající nastavení';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => 'Vymazat vyhledávání';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => 'Neuložené změny';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => 'Zahodit';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle => 'Zahodit neuložené změny?';
 
   @override
-  String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+  String get adminLeaveMessage => 'Změny na této stránce ještě nebyly uloženy.';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => 'Pokračovat v úpravách';
 
   @override
   String get adminDashboardLoadFailed => 'Načtení řídicího panelu se nezdařilo';
@@ -10619,7 +10681,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get adminMetadataFieldCriticRating => 'Kritické hodnocení';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'Vlastní hodnocení';
 
   @override
   String get adminMetadataFieldTagline => 'Slogan';
@@ -10628,154 +10690,155 @@ class AppLocalizationsCs extends AppLocalizations {
   String get adminMetadataFieldOverview => 'Přehled';
 
   @override
-  String get adminMetadataFieldDisplayOrder => 'Display order';
+  String get adminMetadataFieldDisplayOrder => 'Pořadí zobrazení';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Aired';
+  String get adminMetadataDisplayOrderAired => 'Podle vysílání';
 
   @override
-  String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
+  String get adminMetadataDisplayOrderOriginalAirDate =>
+      'Původní datum vysílání';
 
   @override
-  String get adminMetadataDisplayOrderAbsolute => 'Absolute';
+  String get adminMetadataDisplayOrderAbsolute => 'Absolutní';
 
   @override
   String get adminMetadataDisplayOrderDvd => 'DVD';
 
   @override
-  String get adminMetadataDisplayOrderDigital => 'Digital';
+  String get adminMetadataDisplayOrderDigital => 'Digitálně';
 
   @override
-  String get adminMetadataDisplayOrderStoryArc => 'Story arc';
+  String get adminMetadataDisplayOrderStoryArc => 'Dějová linka';
 
   @override
-  String get adminMetadataDisplayOrderProduction => 'Production';
+  String get adminMetadataDisplayOrderProduction => 'Produkční';
 
   @override
   String get adminMetadataDisplayOrderTv => 'televize';
 
   @override
-  String get adminMetadataDisplayOrderAlternate => 'Alternate';
+  String get adminMetadataDisplayOrderAlternate => 'Alternativní';
 
   @override
-  String get adminMetadataDisplayOrderRegional => 'Regional';
+  String get adminMetadataDisplayOrderRegional => 'Regionální';
 
   @override
-  String get adminMetadataDisplayOrderAlternateDvd => 'Alternate DVD';
+  String get adminMetadataDisplayOrderAlternateDvd => 'Alternativní DVD';
 
   @override
-  String get adminMetadataDisplayOrderDateModified => 'Date modified';
+  String get adminMetadataDisplayOrderDateModified => 'Datum úpravy';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => 'Název pro řazení';
 
   @override
-  String get adminMetadataDisplayOrderReleaseDate => 'Release date';
+  String get adminMetadataDisplayOrderReleaseDate => 'Datum vydání';
 
   @override
-  String get adminMetadataSettings => 'Metadata Settings';
+  String get adminMetadataSettings => 'Nastavení metadat';
 
   @override
-  String get adminMetadataDownloadLanguage => 'Preferred download language';
+  String get adminMetadataDownloadLanguage => 'Preferovaný jazyk pro stahování';
 
   @override
-  String get adminMetadataCountryRegion => 'Country/Region';
+  String get adminMetadataCountryRegion => 'Země/region';
 
   @override
   String get adminMetadataInheritHelp =>
-      'Leave this on Default to inherit the setting from a parent item, or from the server default.';
+      'Ponechte hodnotu Výchozí, aby se nastavení převzalo z nadřazené položky nebo z výchozího nastavení serveru.';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => '3D formát';
 
   @override
-  String get adminMetadataPersonKindActor => 'Actor';
+  String get adminMetadataPersonKindActor => 'Herec';
 
   @override
-  String get adminMetadataPersonKindDirector => 'Director';
+  String get adminMetadataPersonKindDirector => 'Režisér';
 
   @override
-  String get adminMetadataPersonKindComposer => 'Composer';
+  String get adminMetadataPersonKindComposer => 'Skladatel';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => 'Scenárista';
 
   @override
-  String get adminMetadataPersonKindGuestStar => 'Guest star';
+  String get adminMetadataPersonKindGuestStar => 'Hostující hvězda';
 
   @override
-  String get adminMetadataPersonKindProducer => 'Producer';
+  String get adminMetadataPersonKindProducer => 'Producent';
 
   @override
-  String get adminMetadataPersonKindConductor => 'Conductor';
+  String get adminMetadataPersonKindConductor => 'Dirigent';
 
   @override
-  String get adminMetadataPersonKindLyricist => 'Lyricist';
+  String get adminMetadataPersonKindLyricist => 'Textař';
 
   @override
-  String get adminMetadataPersonKindArranger => 'Arranger';
+  String get adminMetadataPersonKindArranger => 'Aranžér';
 
   @override
-  String get adminMetadataPersonKindEngineer => 'Engineer';
+  String get adminMetadataPersonKindEngineer => 'Zvukový technik';
 
   @override
-  String get adminMetadataPersonKindMixer => 'Mixer';
+  String get adminMetadataPersonKindMixer => 'Mistr zvuku';
 
   @override
-  String get adminMetadataPersonKindRemixer => 'Remixer';
+  String get adminMetadataPersonKindRemixer => 'Autor remixu';
 
   @override
-  String get adminMetadataPersonKindCreator => 'Creator';
+  String get adminMetadataPersonKindCreator => 'Tvůrce';
 
   @override
-  String get adminMetadataPersonKindArtist => 'Artist';
+  String get adminMetadataPersonKindArtist => 'Interpret';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Interpret alba';
 
   @override
   String get adminMetadataPersonKindAuthor => 'Autor';
 
   @override
-  String get adminMetadataPersonKindIllustrator => 'Illustrator';
+  String get adminMetadataPersonKindIllustrator => 'Ilustrátor';
 
   @override
-  String get adminMetadataPersonKindPenciller => 'Penciller';
+  String get adminMetadataPersonKindPenciller => 'Kreslíř';
 
   @override
-  String get adminMetadataPersonKindInker => 'Inker';
+  String get adminMetadataPersonKindInker => 'Tušér';
 
   @override
-  String get adminMetadataPersonKindColorist => 'Colorist';
+  String get adminMetadataPersonKindColorist => 'Kolorista';
 
   @override
-  String get adminMetadataPersonKindLetterer => 'Letterer';
+  String get adminMetadataPersonKindLetterer => 'Autor letteringu';
 
   @override
-  String get adminMetadataPersonKindCoverArtist => 'Cover artist';
+  String get adminMetadataPersonKindCoverArtist => 'Autor obálky';
 
   @override
   String get adminMetadataPersonKindEditor => 'Editor';
 
   @override
-  String get adminMetadataPersonKindTranslator => 'Translator';
+  String get adminMetadataPersonKindTranslator => 'Překladatel';
 
   @override
-  String get adminMetadataPersonKindNarrator => 'Narrator';
+  String get adminMetadataPersonKindNarrator => 'Vypravěč';
 
   @override
-  String get adminMetadataAirDays => 'Air days';
+  String get adminMetadataAirDays => 'Dny vysílání';
 
   @override
   String get adminMetadataLockItem =>
-      'Lock this item to prevent future metadata changes';
+      'Uzamknout tuto položku, aby nedocházelo k dalším změnám metadat';
 
   @override
-  String get adminMetadataEnabledFields => 'Enabled Fields';
+  String get adminMetadataEnabledFields => 'Povolená pole';
 
   @override
   String get adminMetadataEnabledFieldsHelp =>
-      'Uncheck a field to lock it and prevent its data from being changed.';
+      'Zrušte zaškrtnutí pole, pokud jej chcete uzamknout a zabránit změně jeho dat.';
 
   @override
   String get adminMetadataLockFieldName => 'Jméno';
@@ -10787,17 +10850,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get adminMetadataLockFieldGenres => 'Žánry';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => 'Věkové hodnocení';
 
   @override
   String get adminMetadataLockFieldCast => 'Lidé';
 
   @override
-  String get adminMetadataLockFieldProductionLocations =>
-      'Production locations';
+  String get adminMetadataLockFieldProductionLocations => 'Místa produkce';
 
   @override
-  String get adminMetadataLockFieldBirthLocation => 'Birth location';
+  String get adminMetadataLockFieldBirthLocation => 'Místo narození';
 
   @override
   String get adminMetadataLockFieldRuntime => 'Doba běhu';
@@ -10926,7 +10988,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get adminPluginsRestart => 'Restartujte';
 
   @override
-  String get adminPluginsRestartRequired => 'Restart required';
+  String get adminPluginsRestartRequired => 'Vyžaduje restart';
 
   @override
   String get adminPluginsNoSearchResults =>
@@ -10936,11 +10998,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get adminPluginsNoneInstalled => 'Nejsou nainstalovány žádné pluginy';
 
   @override
-  String get adminPluginsNoneActive => 'No active plugins';
+  String get adminPluginsNoneActive => 'Žádné aktivní pluginy';
 
   @override
   String get adminPluginsNoneRequireRestart =>
-      'No plugins require a server restart';
+      'Žádné pluginy nevyžadují restart serveru';
 
   @override
   String adminPluginsUpdateAvailable(String version) {
@@ -11751,13 +11813,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get syncPlayRepeat => 'Opakovat';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle =>
+      'Opakovat jednu položku nebo celou frontu';
 
   @override
   String get syncPlayRepeatOne => 'Jeden';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle => 'Přehrát frontu v pořadí nebo náhodně';
 
   @override
   String get syncPlayShuffleModeShuffled => 'Zamícháno';
@@ -11766,7 +11829,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get syncPlayShuffleModeSorted => 'Seřazeno';
 
   @override
-  String get syncPlayParticipantYou => 'You';
+  String get syncPlayParticipantYou => 'Vy';
 
   @override
   String syncPlayGroupSubtitle(String participants, String detail) {
@@ -11774,11 +11837,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => 'zatím nic ve frontě';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'Ostatní se mohou připojit ze své obrazovky SyncPlay, dokud tato skupina existuje.';
 
   @override
   String get syncPlaySyncCurrentQueue =>
@@ -11807,7 +11870,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+      'Sledujte společně se všemi, kdo se připojí';
 
   @override
   String get syncPlayGroupName => 'Název skupiny';
@@ -11823,7 +11886,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return 'Dostupné skupiny · $count';
   }
 
   @override
@@ -11831,7 +11894,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'Skupiny, které na tomto serveru vytvoří ostatní, se zobrazí zde.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'Připojit se ke skupině SyncPlay?';
@@ -11842,7 +11905,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'Připojení ke skupině může nahradit vaši aktuální frontu přehrávání.';
 
   @override
   String get syncPlayJoin => 'Připojte se';
@@ -12034,146 +12097,150 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get kidsMode => 'Kids Mode';
+  String get kidsMode => 'Dětský režim';
 
   @override
   String get kidsModeSubtitle =>
-      'Simplify the app and lock the way out with a PIN';
+      'Zjednodušit aplikaci a uzamknout její opuštění pomocí PIN';
 
   @override
-  String get kidsModeExit => 'Exit Kids Mode';
+  String get kidsModeExit => 'Ukončit dětský režim';
 
   @override
-  String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
+  String get kidsModeExitSubtitle =>
+      'Zadejte PIN pro obnovení plné verze aplikace';
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'Na tomto zařízení není nastaven žádný PIN pro dětský režim, takže dětský režim zůstává zapnutý. Vypnete ho vymazáním dat aplikace.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Moje seriály';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Říct to';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'Vyhláskovat';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Zatím tu nejsou žádné seriály';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Vybrat písmeno';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return 'Nic s názvem „$letters“';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother =>
+      'Zkusit jiné písmeno nebo si vybrat z těchto';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Moje filmy';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Zatím tu nejsou žádné filmy';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Moje hry';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Zatím tu nejsou žádné hry';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Ahoj, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return 'Zeptat se: $names';
   }
 
   @override
   String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+      'Pošle jim žádost o vypnutí dětského režimu';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first nebo $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return 'Čekáme na odpověď ($names)';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title říká ano';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title říká, že teď ne';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded =>
+      'Nikdo neodpověděl. Můžete se zeptat znovu později.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed =>
+      'Zprávu se nepodařilo odeslat. Zkuste to znovu.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return '$name chce ukončit dětský režim';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'Schválením vypnete dětský režim na zařízení, které používá $name.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return 'Dětský režim se pro uživatele $name vypíná';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return 'Dětský režim zůstává pro uživatele $name zapnutý';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return '$title: žádost už byla vyřízena';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'Tato žádost už skončila';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'Toto zařízení je v dětském režimu, takže dospělý musí odpovědět na svém zařízení.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return 'Zadejte PIN dětského režimu pro přepnutí na uživatele $name';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Slova na obrazovce';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Skoro hotovo!';
 
   @override
   String get pinIncorrect => 'Nesprávný PIN';
 
   @override
   String pinTryAgainIn(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Příliš mnoho pokusů. Zkuste to znovu za $wait.';
   }
 
   @override
@@ -12361,15 +12428,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get addToPlaylist => 'Přidat do seznamu skladeb';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'Odebrat z playlistu';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return 'Odebrat položku $item z playlistu $playlist?';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed => 'Nepodařilo se odebrat z playlistu';
 
   @override
   String get lyricsNotAvailable => 'Nejsou k dispozici žádné texty';
@@ -12439,13 +12506,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get playerTooltipExitFloatOnTop => 'Zakázat plovoucí nahoře';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => 'Obraz v obraze';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture => 'Ukončit obraz v obraze';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture =>
+      'Přehrává se v režimu obraz v obraze';
 
   @override
   String get playerTooltipLockLandscape => 'Zamknout krajinu';
@@ -12463,10 +12531,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get playerTooltipSeekForward => 'Hledejte dopředu';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize => 'Minimalizovat přehrávač';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'Otevřít přehrávač';
 
   @override
   String get contextMenuMarkWatched => 'Označit jako sledované';
@@ -12481,7 +12549,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Odebrat z oblíbených';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Přejít na řadu';
 
   @override
   String get contextMenuGoToSeries => 'Přejděte na Série';
@@ -12497,15 +12565,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get contextMenuAddToCollection => 'Přidat do kolekce';
 
   @override
-  String get contextMenuRemoveFromCollection => 'Remove from Collection';
+  String get contextMenuRemoveFromCollection => 'Odebrat z kolekce';
 
   @override
   String removeFromCollectionConfirm(String item, String collection) {
-    return 'Remove $item from $collection? The item stays in your library.';
+    return 'Odebrat $item z kolekce $collection? Položka zůstane ve vaší knihovně.';
   }
 
   @override
-  String get removeFromCollectionFailed => 'Failed to remove from collection';
+  String get removeFromCollectionFailed => 'Nepodařilo se odebrat z kolekce';
 
   @override
   String get settingsAdministrationSubtitle =>
@@ -12541,100 +12609,101 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get untrustedServerCertificate =>
-      'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
+      'Certifikát tohoto serveru není důvěryhodný. Pokud jde o váš vlastní server a používá certifikát s vlastním podpisem nebo soukromý certifikát, můžete ho zde povolit.';
 
   @override
-  String get clientCertTitle => 'Client certificate';
+  String get clientCertTitle => 'Klientský certifikát';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return 'Certifikát pro $host';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'Vybrat soubor';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => 'Heslo certifikátu';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'Odeslat z telefonu';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'Naskenujte tento kód telefonem nebo otevřete adresu v jeho prohlížeči, poté vyberte soubor a zadejte jeho heslo.';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => 'Ukončit čekání';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData =>
+      'Soubor se nepodařilo přečíst. Zkuste to znovu.';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed => 'Nepodařilo se otevřít výběr souborů.';
 
   @override
   String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+      'Nepodařilo se spustit stránku pro nahrání. Zkuste to znovu.';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Toto zařízení nemá zabezpečené úložiště, takže certifikát nelze uložit. V systému Linux nainstalujte balíček libsecret a zkuste to znovu.';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'Tento soubor se nepodařilo načíst jako certifikát. Ujistěte se, že jde o soubor .p12 nebo .pfx.';
 
   @override
   String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+      'Zadané heslo tento certifikát neodemkne.';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'Tento server vyžaduje klientský certifikát (mTLS). Chcete-li pokračovat, přidejte ho pro tohoto hostitele.';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'Platnost certifikátu pro tento server vypršela $date. Chcete-li pokračovat, nahraďte ho.';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Přidat klientský certifikát';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'Klientské certifikáty';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      'Certifikáty, které tato aplikace předkládá serverům vyžadujícím mTLS';
 
   @override
-  String get clientCertSubject => 'Subject';
+  String get clientCertSubject => 'Subjekt';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return 'Platnost do $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => 'Nahradit';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Přidat certifikát';
 
   @override
   String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+      'Který hostitel serveru vyžaduje certifikát?';
 
   @override
-  String get itemBlockedByParentalControls => 'This isn\'t available';
+  String get itemBlockedByParentalControls => 'Toto není k dispozici';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Blocking a rating also blocks everything stronger than it.';
+      'Zablokováním hodnocení se zablokuje i vše přísnější.';
 
   @override
-  String get blockedRatingsUnrankedSection => 'Only blocks itself';
+  String get blockedRatingsUnrankedSection => 'Blokuje pouze samo sebe';
 
   @override
   String get settingsHomePage => 'Domovská stránka';
@@ -12647,20 +12716,20 @@ class AppLocalizationsCs extends AppLocalizations {
       'Používejte 24hodinové formátování času všude tam, kde jsou zobrazeny hodiny';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => 'Formát data';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'Vyberte zobrazení měsíc/den, den/měsíc nebo výchozí nastavení podle regionu pro kalendář a data vydání';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => 'Výchozí podle regionu';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => 'Měsíc / den (lis 10)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => 'Den / měsíc (10. lis)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
@@ -12676,7 +12745,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'Zobrazit tlačítko Živé vysílání v navigačním panelu, pokud má server knihovnu živého vysílání';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
@@ -12704,21 +12773,22 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsSeasonalSurprise => 'Sezónní překvapení';
 
   @override
-  String get useNativeEmulator => 'Native Emulation';
+  String get useNativeEmulator => 'Nativní emulace';
 
   @override
   String get useNativeEmulatorSubtitle =>
-      'Play games with native cores instead of the EmulatorJS web player';
+      'Hrajte hry pomocí nativních jader místo webového přehrávače EmulatorJS';
 
   @override
-  String get emulatorCores => 'Emulator Cores';
+  String get emulatorCores => 'Jádra emulátoru';
 
   @override
-  String get emulatorCoresSubtitle => 'Download systems to play games natively';
+  String get emulatorCoresSubtitle =>
+      'Stáhněte si systémy pro nativní hraní her';
 
   @override
   String get emulatorCoresDescription =>
-      'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
+      'Vyberte, které systémy chcete nainstalovat. Jádra poskytuje projekt libretro a umožňují spouštět hry nativně místo v prohlížeči.';
 
   @override
   String get emulatorCoreDownloading => 'Stahování';
@@ -12728,50 +12798,52 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get emulatorCoreDownloadFailed =>
-      'Could not download the core. Check your connection and try again.';
+      'Jádro se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.';
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Reset $system settings to defaults';
+    return 'Obnovit výchozí nastavení pro $system';
   }
 
   @override
-  String get emulatorCoreSettingsReset => 'Settings reset to defaults.';
+  String get emulatorCoreSettingsReset =>
+      'Nastavení bylo obnoveno na výchozí hodnoty.';
 
   @override
   String get emulatorCoreResetSettingsFailed =>
-      'Could not reset settings. Check your connection and try again.';
+      'Nastavení se nepodařilo resetovat. Zkontrolujte připojení a zkuste to znovu.';
 
   @override
-  String get downloadedGames => 'Downloaded Games';
+  String get downloadedGames => 'Stažené hry';
 
   @override
-  String get downloadedGamesSubtitle => 'Free up space used by game files';
+  String get downloadedGamesSubtitle =>
+      'Uvolněte místo zabrané herními soubory';
 
   @override
   String get downloadedGamesDescription =>
-      'Games are copied to this device before they play. Remove the ones you have finished to free up space. Saves are kept on the server and are not deleted.';
+      'Hry se před spuštěním zkopírují do tohoto zařízení. Chcete-li uvolnit místo, odeberte ty, které jste už dohráli. Uložené pozice zůstávají na serveru a nemažou se.';
 
   @override
   String get downloadedGamesEmpty =>
-      'No games have been downloaded to this device yet.';
+      'Do tohoto zařízení zatím nebyly staženy žádné hry.';
 
   @override
   String downloadedGamesTotal(int count, String size) {
-    return '$count games, $size';
+    return 'Počet her: $count, $size';
   }
 
   @override
-  String get removeAllDownloadedGames => 'Remove All';
+  String get removeAllDownloadedGames => 'Odebrat vše';
 
   @override
   String removeDownloadedGameConfirm(String title) {
-    return 'Remove $title from this device? It will download again the next time you play it.';
+    return 'Odebrat hru $title z tohoto zařízení? Při příštím spuštění se znovu stáhne.';
   }
 
   @override
   String get removeAllDownloadedGamesConfirm =>
-      'Remove all downloaded games from this device? They will download again the next time you play them.';
+      'Odebrat všechny stažené hry z tohoto zařízení? Při příštím spuštění se znovu stáhnou.';
 
   @override
   String get settingsHigh => 'Vysoký';
@@ -12865,7 +12937,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return 'Segmenty: $segment';
   }
 
   @override
@@ -12881,11 +12953,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsNone => 'Žádné';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide =>
+      'Automaticky skrýt tlačítko přeskočení';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'Po několika sekundách automaticky skrýt tlačítko pro přeskočení úvodu a závěrečných titulků.';
 
   @override
   String get settingsPromptUser => 'Vyzvat uživatele';
@@ -12922,29 +12995,30 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (starší)';
 
   @override
-  String get settingsRedetectDisplay => 'Re-detect display';
+  String get settingsRedetectDisplay => 'Znovu rozpoznat displej';
 
   @override
   String get settingsRedetectDisplayDescription =>
-      'Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.';
+      'Znovu zjistí, jaké formáty HDR televizor podporuje. Použijte, pokud se tituly s Dolby Vision nebo HDR10 překódovávají poté, co byl televizor nebo receiver zapnut později.';
 
   @override
-  String get settingsDisplayIsSdr => 'My TV is not HDR';
+  String get settingsDisplayIsSdr => 'Můj televizor nepodporuje HDR';
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Stop advertising HDR support for this display. Use this only if detection keeps reporting HDR your TV can\'t actually show.';
+      'Přestane u tohoto displeje uvádět podporu HDR. Použijte pouze v případě, že detekce stále hlásí HDR, které váš televizor ve skutečnosti neumí zobrazit.';
 
   @override
   String settingsDisplayRedetected(String formats) {
-    return 'Display re-detected: $formats';
+    return 'Displej znovu rozpoznán: $formats';
   }
 
   @override
-  String get settingsDisplayNoHdrDetected => 'No HDR formats detected';
+  String get settingsDisplayNoHdrDetected =>
+      'Nebyly rozpoznány žádné formáty HDR';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Display saved as SDR';
+  String get settingsDisplayMarkedSdr => 'Displej uložen jako SDR';
 
   @override
   String get settingsDolbyVisionFallback => 'Dolby Vision Záložní';
@@ -13008,18 +13082,18 @@ class AppLocalizationsCs extends AppLocalizations {
       'O kolik sekund skočit vpřed po stisknutí tlačítka rychlého posunu vpřed.';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'Skrýt ovládání po';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      'Jak dlouho zůstanou ovládací prvky přehrávače na obrazovce po posledním stisknutí tlačítka, klepnutí nebo pohybu myši.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming => 'Ztmavit ovládání v HDR';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'Bílá působí vedle HDR videa mnohem jasněji, takže se ovládací prvky během přehrávání o tolik ztmaví.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -13033,11 +13107,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Přehrajte si upoutávky/prerolly před hlavním prvkem';
 
   @override
-  String get settingsCinemaModeEpisodes => 'Cinema Mode for episodes';
+  String get settingsCinemaModeEpisodes => 'Režim kina pro díly';
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+      'Přehrávat úvodní klipy i před díly seriálů';
 
   @override
   String get settingsNextUpDisplayDescription =>
@@ -13202,11 +13276,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'Přehrávat Dolby Vision s HDR10+ jako HDR10+';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'Odstraní vrstvu Dolby Vision z videí, která obsahují také HDR10+. Zapněte, pokud u těchto videí hraje zvuk, ale obrazovka zůstává černá.';
 
   @override
   String get subtitlesUseEmbeddedStyles => 'Použijte vložené styly titulků';
@@ -13231,11 +13305,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazovat detaily vybrané položky v horní části stránek knihovny.';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'Názvy pod plakáty';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'Zobrazit název a podrobnosti každé položky pod jejím obrázkem v mřížkách knihoven.';
 
   @override
   String get useDetailedSubHeadings => 'Použijte podrobné podnadpisy';
@@ -13283,7 +13357,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Tento motiv se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13309,7 +13383,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Motivy z vašeho serveru a motivy uložené z Obchodu s motivy. Smazat zde lze pouze motivy z Obchodu s motivy.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13324,50 +13398,50 @@ class AppLocalizationsCs extends AppLocalizations {
       'Spravujte stažená témata pluginů na tomto zařízení';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Náhled';
 
   @override
   String get themePreviewKeep => 'Nechat';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Vrátit zpět';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return 'Motiv $themeName má vlastní rozvržení';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Použít jeho rozvržení i na tomto zařízení? Změní se: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Použít jeho rozvržení';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Ponechat moje';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Obnovit předchozí rozložení';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Rozvržení stránky s podrobnostmi';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Rozvržení lišty médií';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Použít rozvržení motivu';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return 'Motiv $themeName zobrazuje lištu médií ve vlastním rozvržení místo režimu výše';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return 'Motiv $themeName zobrazuje tuto stránku ve vlastním rozvržení místo stylu výše';
   }
 
   @override
@@ -13390,7 +13464,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get homeRowsStyleModern => 'Moderní';
 
   @override
-  String get homeRowsStyleCarousel => 'Carousel';
+  String get homeRowsStyleCarousel => 'Karusel';
 
   @override
   String get homeRowsSection => 'Domácí řádky';
@@ -13403,97 +13477,99 @@ class AppLocalizationsCs extends AppLocalizations {
       'Classic zachovává typ obrázku na řádku a překryvné informace. Moderní používá řady na výšku na pozadí.';
 
   @override
-  String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
+  String get modernCardsOnMyMediaRow => 'Moderní karty v řádku Moje média';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'Zobrazí přizpůsobitelné plakáty, které se po označení zvětší. Vypnutím vždy zobrazíte náhled na šířku.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Všechny řádky';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Řádky nastavené na „Podle všech řádků“ použijí toto nastavení';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Obrázek karty pro řádky nastavené na „Podle všech řádků“';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription =>
+      'Panel s podrobnostmi pod řádkem';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription =>
+      'Krátký řádek s informacemi pod kartou';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Výběr typu obrázku, podrobnosti nahoře na obrazovce Domů';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Karty si zachovají tvar, bez podrobností';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Podle nastavení Všechny řádky';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return 'Aktuálně: $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Podle nastavení Všechny řádky ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Podrobnosti zapnuty';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Podrobnosti vypnuty';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Zobrazit podrobnosti vybrané položky v panelu pod řádkem';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Zobrazit hodnocení a popis vybrané položky pod její kartou';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Zobrazit podrobnosti vybrané položky v horní části obrazovky Domů';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'Obrázek karty pro tento řádek';
 
   @override
   String get homeRowOptions => 'Možnosti';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Zobrazit na obrazovce Domů';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Hudební řádky si zachovávají čtvercové obaly a nikdy nezobrazují podrobnosti, takže volby Karusel, Typ obrázku a Podrobnosti zde nejsou k dispozici.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Sekce Moje média si zachovává dlaždice knihoven a nikdy nezobrazuje podrobnosti, takže volby Karusel, Typ obrázku a Podrobnosti zde nejsou k dispozici.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Sloučeno s řádkem Pokračovat ve sledování, který určuje vzhled tohoto řádku.';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get sortOrder => 'Řazení';
 
   @override
-  String get ascending => 'Ascending';
+  String get ascending => 'Vzestupně';
 
   @override
-  String get descending => 'Descending';
+  String get descending => 'Sestupně';
 
   @override
   String get displayFavoritesRows => 'Zobrazit oblíbené řádky';
@@ -13511,7 +13587,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'Seřadí řádky sekce Oblíbené vzestupně nebo sestupně.';
 
   @override
   String get displayCollectionsRows => 'Zobrazit řádky kolekcí';
@@ -13529,14 +13605,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'Seřadí řádky sekce Kolekce vzestupně nebo sestupně.';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => 'Zobrazit jednotlivé díly';
 
   @override
   String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Rozbalí seriály tak, aby se každý díl zobrazil samostatně.';
 
   @override
   String get displayGenresRows => 'Zobrazit řádky žánrů';
@@ -13554,7 +13630,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+      'Seřadí řádky sekce Žánry vzestupně nebo sestupně.';
 
   @override
   String get genresRowItems => 'Žánry řádkové položky';
@@ -13564,122 +13640,124 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazit filmy, seriály nebo obojí v řádcích Žánry.';
 
   @override
-  String get displayStudiosRows => 'Display Studio Row';
+  String get displayStudiosRows => 'Zobrazovat řádek studií';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle =>
+      'Zobrazit řádek Studia v sekcích domovské obrazovky.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => 'Protože jste zhlédli';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => 'Protože jste zhlédli';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return 'Protože jste zhlédli „$title“';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return 'Protože jste zhlédli – řádek $number';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows =>
+      'Zobrazovat řádky Protože jste zhlédli';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'Zobrazte a přizpůsobte řádky Protože jste zhlédli v sekcích domovské obrazovky.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'Zdroj doporučení';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'Vyberte zdroj doporučení (vlastní lokální algoritmus „Moonfin doporučuje“, „Server doporučuje“ z vašeho mediálního serveru nebo metriky podobnosti TMDb. Poznámka: Online doporučení vyžadují integraci se službou Seerr).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Moonfin doporučuje';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Server Recommends';
+  String get sinceYouWatchedSourceServer => 'Doporučení serveru';
 
   @override
   String get sinceYouWatchedSourceOnline => 'Podobnost podle TMDb';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'Typ zdroje';
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+      'Vyberte typ doporučovaných položek';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'Zdrojová položka';
 
   @override
   String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+      'Vyberte zdrojovou položku, ze které mají doporučení vycházet';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => 'Naposledy zhlédnuté';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => 'Počet řádků k přidání';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      'Vyberte, kolik řádků Protože jste zhlédli se má zobrazit (1–5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched => 'Zahrnout dříve zhlédnuté';
 
   @override
   String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+      'Zahrnout zhlédnuté položky do doporučení';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get studiosRowSorting => 'Řazení řádku Studia';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+      'Řádek studií podle názvu, nedávno přidaných položek a další.';
 
   @override
   String get studiosRowSortOrderDescription =>
-      'Choose Ascending or Descending sort order.';
+      'Vyberte vzestupné nebo sestupné řazení.';
 
   @override
-  String get selectStudiosToInclude => 'Select Studios to Include';
+  String get selectStudiosToInclude => 'Vybrat studia k zahrnutí';
 
   @override
   String get selectStudiosToIncludeDescription =>
-      'Select which studios should be included on the home row.';
+      'Vyberte, která studia mají být zobrazena v řádku na domovské obrazovce.';
 
   @override
   String get selectAllStudios => 'Vyberte Vše';
 
   @override
-  String get deselectAllStudios => 'Deselect All';
+  String get deselectAllStudios => 'Zrušit výběr všech';
 
   @override
-  String get tvStudiosFilter => 'TV Studios';
+  String get tvStudiosFilter => 'TV studia';
 
   @override
-  String get movieStudiosFilter => 'Movie Studios';
+  String get movieStudiosFilter => 'Filmová studia';
 
   @override
-  String get selectedStudiosFilter => 'Selected Studios';
+  String get selectedStudiosFilter => 'Vybraná studia';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => 'Nevybraná studia';
 
   @override
   String get filtersHeader => 'Filtry';
 
   @override
-  String get showHeader => 'Show';
+  String get showHeader => 'Zobrazit';
 
   @override
   String get displayPlaylistsRows => 'Zobrazovat řádky playlistů';
@@ -13697,14 +13775,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+      'Seřadí řádky sekce Playlist vzestupně nebo sestupně.';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => 'Zobrazit jednotlivé díly';
 
   @override
   String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Rozbalí seriály tak, aby se každý díl zobrazil samostatně.';
 
   @override
   String get displayAudioRows => 'Zobrazovat řádky se zvukem';
@@ -13722,46 +13800,46 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+      'Seřadí řádky sekce Zvuk vzestupně nebo sestupně.';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => 'Řazení';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'Řazení řádků IMDb';
 
   @override
   String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+      'Řadit řádky IMDb podle názvu, data vydání, hodnocení a dalších kritérií.';
 
   @override
   String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+      'Řadit řádky IMDb vzestupně nebo sestupně.';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'Řazení řádků TMDB';
 
   @override
   String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+      'Řadit řádky TMDB podle názvu, data vydání, hodnocení a dalších kritérií.';
 
   @override
   String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+      'Řadit řádky TMDB vzestupně nebo sestupně.';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Řazení řádků Seerr';
 
   @override
   String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+      'Řadit řádky Seerr podle názvu, data vydání, hodnocení a dalších kritérií.';
 
   @override
   String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+      'Řadit řádky Seerr vzestupně nebo sestupně.';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'Výchozí (pořadí v seznamu)';
 
   @override
   String get externalRowSortName => 'Jméno';
@@ -13770,10 +13848,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get externalRowSortReleaseDate => 'Datum vydání';
 
   @override
-  String get externalRowSortRating => 'Rating';
+  String get externalRowSortRating => 'Hodnocení';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => 'Popularita';
 
   @override
   String get externalRowSortShuffle => 'Náhodně';
@@ -13824,10 +13902,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get connection => 'Spojení';
 
   @override
-  String get locallyDecodedCodecs => 'Locally Decoded Codecs';
+  String get locallyDecodedCodecs => 'Lokálně dekódované kodeky';
 
   @override
-  String get transcodeTargetCodecs => 'Transcode Target Codecs';
+  String get transcodeTargetCodecs => 'Cílové kodeky pro překódování';
 
   @override
   String get passthrough => 'Průchod';
@@ -13866,101 +13944,104 @@ class AppLocalizationsCs extends AppLocalizations {
       'Před hardwarovými dekodéry použijte FFmpeg (audio) a libgav1 (AV1). Deaktivujte, pokud se přeruší průchod zvuku HDMI.';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay =>
+      'Přímé přehrávání HEVC (softwarové dekódování)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'Přehrává HEVC až do rozlišení 1080p z původního souboru místo překódování na serveru. Tato Apple TV ho dekóduje softwarově, takže náročné 10bitové soubory nebo soubory s vysokým datovým tokem se mohou zasekávat.';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay =>
+      'Přímé přehrávání 4K AV1 (softwarové dekódování)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      'Přehrává AV1 nad 1080p včetně HDR10 z původního souboru místo překódování na serveru. Toto zařízení dekóduje AV1 softwarově, takže náročné 4K soubory nebo soubory s vysokým datovým tokem se mohou zasekávat.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => 'Plynulých 24 fps na 60Hz televizoru';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      'Když je vypnuté přizpůsobení snímkové frekvence, přehraje video s 24 fps o 0,1 % pomaleji, aby se na televizoru zobrazovalo bez vynechávání snímků. Nepoužívá se při přímém průchodu zvuku do receiveru.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo => 'Zvýšit rozlišení videa pod 1080p';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'Doostří video v SD a 720p na rozlišení vaší obrazovky. Vyžaduje iOS, tvOS nebo macOS 26 a spotřebovává více energie. HDR a Dolby Vision se přehrávají jako obvykle.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => 'Zvýšit rozlišení videa 1080p';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Doostří video 1080p na obrazovkách s vyšším rozlišením než 1080p, například na 4K televizoru. Vyžaduje iOS, tvOS nebo macOS 26 a spotřebovává více energie. Na Apple TV se Dolby Atmos v Dolby Digital Plus přehrává jako běžný prostorový zvuk.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt =>
+      'Zvýšit rozlišení anime (čárová grafika)';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'U animovaných seriálů a obsahu v žánru Anime až do 1080p používá algoritmus pro kreslenou animaci. Vyžaduje iOS, tvOS nebo macOS 26 a spotřebovává více energie.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'Mapování tónů HDR';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Nastavte maximální jas vaší obrazovky a tituly v HDR10 s vyšším jasem projdou mapováním tónů přímo v aplikaci Moonfin místo na obrazovce. Vyžaduje tvOS nebo macOS 26. Dolby Vision a HDR10+ se přehrávají jako obvykle. Na Apple TV se Dolby Atmos v Dolby Digital Plus přehrává jako běžný prostorový zvuk.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Binaurální zvuk pro sluchátka';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      'Přehrává zvuk 5.1 a 7.1 jako 3D stereo, takže vás prostorový zvuk obklopuje. Používá se pouze při připojených sluchátkách.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Rozložení reproduktorů Atmos';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Zachová Dolby Atmos u videí, která Apple TV dekóduje sama, například AV1. Vyberte rozložení reproduktorů svého receiveru nebo soundbaru, nebo nastavení nechte vypnuté, pokud Atmos nepodporuje.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Cílová hlasitost';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Zesílí tiše namixované filmy a seriály na vyrovnanou hlasitost. Nikdy nic neztlumuje. Když je tato funkce zapnutá, Atmos se přehrává jako běžný prostorový zvuk a přímý průchod zvuku je vypnutý.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Standardní (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Hlasitá (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Načítání dopředu';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Jak daleko dopředu se video během přehrávání načítá. Vyšší hodnota pomůže při slabém připojení, ale zabírá více úložiště. Živého vysílání a překódovaných videí se to netýká.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Celé video';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => 'Zapnout přizpůsobení snímkové frekvence';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'Toto video nelze přehrát plynule při aktuální obnovovací frekvenci vašeho televizoru. Na Apple TV otevřete Nastavení > Obraz a zvuk > Přizpůsobit obsah a zapněte Přizpůsobit snímkovou frekvenci.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'Nebo v aplikaci Moonfin zapněte Plynulých 24 fps na 60 Hz TV v části Přehrávání > Kvalita a dekódování.';
 
   @override
   String get useExternalPlayer => 'Použijte externí přehrávač';
@@ -13970,11 +14051,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Otevřete přehrávání videa ve vybrané externí aplikaci na Android TV.';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'Pouze živé vysílání';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'Používat externí přehrávač pro živé vysílání a vše ostatní přehrávat ve vestavěném přehrávači.';
 
   @override
   String get automaticQueuing => 'Automatické řazení do fronty';
@@ -13987,58 +14068,58 @@ class AppLocalizationsCs extends AppLocalizations {
       'Při automatickém výběru upřednostněte stopy titulků SDH/CC.';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'Preferovat textové titulky';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      'Upřednostňovat textové titulky (SRT, VTT) před obrazovými formáty (PGS, VobSub).';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => 'Preferovat externí titulky';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+      'Upřednostňovat externí soubory s titulky před vloženými stopami.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Titulky při krátkém přetočení';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Pokud jsou titulky vypnuté, přetočení zpět o 30 sekund nebo méně je zobrazí, dokud se přehrávání nevrátí na původní místo.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Rychlé přepínání titulků';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Pro zapnutí či vypnutí titulků stiskněte při skrytém ovládání šipku nahoru nebo krátce stiskněte tlačítko CC na ovladači. Dlouhým stisknutím CC vyberete stopu.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'Klepnutím na tlačítko titulků je zapnete nebo vypnete. Dlouhým podržením vyberete stopu.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Stisknutím klávesy C nebo kliknutím na tlačítko titulků je zapnete nebo vypnete. Dlouhým podržením tlačítka vyberete stopu.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => 'Oznámení o přepnutí titulků';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Zobrazit krátké oznámení při rychlém přepnutí titulků.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Titulky: vypnuto';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Titulky: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Žádné titulky nejsou k dispozici';
 
   @override
   String get webDiagnostics => 'Webová diagnostika';
@@ -14231,300 +14312,307 @@ class AppLocalizationsCs extends AppLocalizations {
   String get crewContributionsSeerr => 'Příspěvky štábu (Seerr)';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => 'Oficiální web';
 
   @override
   String get watchWithGroup => 'Sledujte se skupinou';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => 'Titulky pro všechny';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => 'Podle volby každého';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'V lobby';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => 'Další na řadě';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'Nastavení místnosti';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'Kód místnosti nebo odkaz s pozvánkou';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => 'Kopírovat odkaz s pozvánkou';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => 'Odkaz s pozvánkou zkopírován';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote => 'Povolit všem hlasovat o filmech';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Přidejte filmy, o kterých mohou všichni hlasovat, a pak přehrajte ten, který chcete. Díly seriálů dál vybíráte vy.';
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+      'Hlasujte pro to, co chcete sledovat. Hostitel pak jeden přehraje.';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => 'Hledat filmy';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions =>
+      'Zatím tu nejsou žádné filmy k hlasování.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Přidáno do hlasování společného sledování';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count hlasů',
+      many: '$count hlasu',
+      few: '$count hlasy',
+      one: '$count hlas',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchParty => 'Watch Party';
+  String get watchParty => 'Společné sledování';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable =>
+      'Tento server nenabízí společné sledování.';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'Kód místnosti';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'Zahájit společné sledování';
 
   @override
   String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+      'Otevřete titul a vyberte Sledovat ve skupině, abyste zvolili, co budou všichni sledovat.';
 
   @override
-  String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+  String get watchPartyWaitingForHost => 'Čeká se, až hostitel něco vybere.';
 
   @override
   String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+      'Ostatní se připojí pomocí tohoto kódu ze své obrazovky Společné sledování.';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => 'Opětovné připojování...';
 
   @override
   String get watchPartyOffline => 'offline';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => 'Spustit pro všechny';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return 'Pokračovat od $time';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => 'Spustit od začátku';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return 'Uložená pozice uživatele $name – nejméně pokročilé místo ze všech.';
   }
 
   @override
   String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+      'Nejdřívější místo, ke kterému se tu kdokoli dostal.';
 
   @override
   String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+      'Kde jste přestali. Všichni začnou odtud.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count lidí to ještě nezačalo sledovat.',
+      many: '$count člověka to ještě nezačalo sledovat.',
+      few: '$count lidé to ještě nezačali sledovat.',
+      one: '$count člověk to ještě nezačal sledovat.',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'Zpět do lobby';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause => 'Hosté mohou spouštět a pozastavovat';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => 'Ukončit pro všechny';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'Společné sledování skončilo.';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'Vybráno pro společné sledování';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return 'Další na řadě: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'SyncPlay povoleno';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'Spouštět společné sledování přes';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'Chat, reakce a hlasování. Běží na Moonbase.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Vlastní řešení Jellyfin. Přátelé v jiných aplikacích Jellyfin se mohou připojit.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'Připojit se můžete do místností obou typů. Tato volba určuje jen to, jaký typ spustíte.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'Během společného sledování';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => 'Zobrazit chat přes video';
 
   @override
   String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+      'Nové zprávy se zobrazí na několik sekund';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'Upozornění na společné sledování';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+      'Upozornit mě, když někdo na tomto serveru spustí společné sledování';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'Připojit se pomocí kódu';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'Na tomto serveru';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return 'Na tomto serveru: $count';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      'Pro připojení musíte mít k položce přístup. Místnost se uzavře, jakmile ji opustí poslední účastník.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      'Zde se zobrazí společná sledování, ke kterým se můžete připojit. Máte od někoho kód? Zvolte Připojit se pomocí kódu.';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      'Funguje i vložení odkazu s pozvánkou. Na telefonu odkaz otevře Moonfin přímo ve společném sledování.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count se dívá',
+      many: '$count se dívá',
+      few: '$count se dívají',
+      one: '$count se dívá',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return 'Společné sledování: $name';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => 'Ovládají všichni';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => 'Hlasování o tom, co sledovat';
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+      'Společné sledování vyžaduje na tomto serveru Moonbase';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'Požádejte správce serveru, aby nainstaloval plugin Moonbase. Na serveru Jellyfin funguje SyncPlay i bez něj.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin => 'Nesprávný PIN. Zkuste to znovu.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries => 'Příliš mnoho pokusů. Počkejte minutu.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'Toto společné sledování je plné.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'Místnost s tímto kódem neexistuje.';
 
   @override
-  String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+  String get watchPartyNoAccess => 'Nemáte přístup k tomu, co ostatní sledují.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved =>
+      'Hostitel vás ze společného sledování odebral.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'Vaše společné sledování';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      'Vložte ho do jakéhokoli chatu. Otevře na tomto serveru stránku s tlačítkem Otevřít v aplikaci Moonfin.';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => 'Pošlete pozvánku';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'Naskenujte telefonem, získejte odkaz s pozvánkou a odešlete ho. Nebo jen sdílejte kód.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      'Přehrávání počká na přehrávače všech účastníků, maximálně 10 sekund, a poté odpočítá 3, 2, 1.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => 'Synchronizováno';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => 'Dohání přehrávání';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'Načítání';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => 'Nesleduje';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => 'Připraveno';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => 'Připojuje se';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => 'Hostitel';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return 'Čekání na přehrávač uživatele $name';
   }
 
   @override
@@ -14532,89 +14620,92 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: 'Čekání na $count přehrávačů',
+      many: 'Čekání na $count přehrávače',
+      few: 'Čekání na $count přehrávače',
+      one: 'Čekání na $count přehrávač',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return 'Přesto začínáme za $seconds s';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'Začínáme společně';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return 'Uživatel $name pozastavil přehrávání';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return 'Uživatel $name obnovil přehrávání';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return 'Uživatel $name přeskočil na $time';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return 'Uživatel $name se připojil';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return 'Uživatel $name odešel';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return 'Uživatel $name přepnul na $title';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'Nyní jste hostitelem';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return 'Hostitelem je nyní $name';
   }
 
   @override
   String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+      'Přehrávání nyní může ovládat kdokoli';
 
   @override
   String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+      'Přehrávání nyní ovládá pouze hostitel';
 
   @override
   String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+      'Přehrávání může ovládat pouze hostitel.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting =>
+      'Obnovování připojení ke společnému sledování...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'Zpět ve společném sledování';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return '$name ukončil/a společné sledování';
   }
 
   @override
   String get watchPartyChat => 'Chat';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'Poslat do společného sledování';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => 'Zpět pro zavření';
 
   @override
   String get watchPartyType => 'Typ';
@@ -14623,65 +14714,65 @@ class AppLocalizationsCs extends AppLocalizations {
   String get watchPartyReplyHaha => 'Haha';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'To snad ne';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => 'Prosím pauzu';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Hned jsem zpět';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Ještě jednou!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Láska';
 
   @override
   String get watchPartyReactionHaha => 'Haha';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => 'Páni';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Smutek';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Oheň';
 
   @override
   String get watchPartyReactionPopcorn => 'Popcorn';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'Nastavit jako hostitele';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls => 'Přehrávání může ovládat kdokoli';
 
   @override
   String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+      'Kdokoli může přehrávat, pozastavovat a přeskakovat';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'PIN místnosti';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => 'Před připojením vyžadovat PIN';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4 až 8 číslic';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => 'Odejít';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return 'Odejít · hostuje $name';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return 'Uživatel $name spustil společné sledování';
   }
 
   @override
@@ -14689,18 +14780,21 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count v lobby',
+      many: '$title · $count v lobby',
+      few: '$title · $count v lobby',
+      one: '$title · $count v lobby',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome =>
+      'Je jako první v sekci Společné sledování na obrazovce Domů';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'Tato pozvánka je pro server, který ještě nemáte přidaný: $address. Chcete-li se připojit, přidejte ho a přihlaste se.';
   }
 
   @override
@@ -14710,37 +14804,39 @@ class AppLocalizationsCs extends AppLocalizations {
   String get openInBrowser => 'Otevřít v prohlížeči';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => 'Odznaky za úspěchy';
 
   @override
   String get achievementBadgesSubtitle =>
-      'Badges, ranks and quests earned from what you watch';
+      'Odznaky, hodnosti a úkoly získané za sledování';
 
   @override
-  String get achievementsBadges => 'Badges';
+  String get achievementsBadges => 'Odznaky';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total badges';
+    return '$unlocked z $total odznaků';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Unlock Notifications';
+  String get achievementsUnlockToasts => 'Oznámení o odemčení';
 
   @override
   String get achievementsUnlockToastsSubtitle =>
-      'Show a notification when you unlock a badge';
+      'Zobrazit oznámení při odemknutí odznaku';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => 'Úspěch odemčen';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: 'Odemčeno $count úspěchů',
+      many: 'Odemčeno $count úspěchu',
+      few: 'Odemčeny $count úspěchy',
+      one: 'Odemčen $count úspěch',
     );
     return '$_temp0';
   }
@@ -14751,83 +14847,83 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get achievementsQuests => 'Quests';
+  String get achievementsQuests => 'Úkoly';
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return 'Dokončeno: $count';
   }
 
   @override
-  String get achievementsLeaderboard => 'Leaderboard';
+  String get achievementsLeaderboard => 'Žebříček';
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'Jak si stojíte ve srovnání s ostatními uživateli na tomto serveru';
 
   @override
-  String get achievementsRecap => 'Recap';
+  String get achievementsRecap => 'Rekapitulace';
 
   @override
-  String get achievementsRecapSubtitle => 'What you watched recently';
+  String get achievementsRecapSubtitle => 'Co jste nedávno zhlédli';
 
   @override
-  String get achievementsLibraryCompletion => 'Library completion';
+  String get achievementsLibraryCompletion => 'Dokončení knihovny';
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return 'Knihovny: $count';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score bodů';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'Skóre';
 
   @override
-  String get achievementsTopRank => 'Top rank reached';
+  String get achievementsTopRank => 'Dosažena nejvyšší hodnost';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$points b. do hodnosti $tier';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days day streak';
+    return 'Denní série: $days';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return 'Nejlepší: $days dní';
   }
 
   @override
-  String get achievementsShowcase => 'Showcase';
+  String get achievementsShowcase => 'Vitrína';
 
   @override
-  String get achievementsUnlocked => 'Unlocked';
+  String get achievementsUnlocked => 'Odemčeno';
 
   @override
-  String get achievementsLocked => 'Locked';
+  String get achievementsLocked => 'Uzamčené';
 
   @override
-  String get achievementsNothingHere => 'Nothing here yet.';
+  String get achievementsNothingHere => 'Zatím tu nic není.';
 
   @override
-  String get achievementsHiddenBadge => 'Hidden achievement';
+  String get achievementsHiddenBadge => 'Skrytý úspěch';
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return 'Odemčeno $date';
   }
 
   @override
   String achievementsPoints(int points) {
-    return '$points pts';
+    return 'Body: $points';
   }
 
   @override
@@ -14842,200 +14938,197 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Reroll daily quests';
+  String get achievementsRerollDaily => 'Vyměnit denní úkoly';
 
   @override
-  String get achievementsRerollWeekly => 'Reroll weekly quests';
+  String get achievementsRerollWeekly => 'Vyměnit týdenní úkoly';
 
   @override
-  String get achievementsRerollOffer => 'Swap this set for a different one';
+  String get achievementsRerollOffer => 'Vyměnit tuto sadu za jinou';
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Used today, comes back at midnight UTC';
+      'Dnes využito, obnoví se o půlnoci (UTC)';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Used this week, comes back Monday UTC';
+      'Tento týden využito, obnoví se v pondělí (UTC)';
 
   @override
-  String get achievementsRerollConfirm => 'Reroll these quests?';
+  String get achievementsRerollConfirm => 'Vyměnit tyto úkoly?';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'You get one daily and one weekly reroll, and this spends it.';
+      'Máte jednu denní a jednu týdenní výměnu a tato akce ji spotřebuje.';
 
   @override
-  String get achievementsRerollFailed => 'Could not reroll those quests.';
+  String get achievementsRerollFailed => 'Úkoly se nepodařilo obměnit.';
 
   @override
-  String get achievementsSuggested => 'Suggested items to watch';
+  String get achievementsSuggested => 'Doporučené tituly ke zhlédnutí';
 
   @override
-  String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
+  String get achievementsNoSuggestions => 'Pro tento odznak není co doporučit.';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => 'Postup';
 
   @override
-  String get achievementsLoadout => 'Loadout';
+  String get achievementsLoadout => 'Vybavení';
 
   @override
-  String get achievementsLoadoutSubtitle =>
-      'Score to spend and the boosts you hold';
+  String get achievementsLoadoutSubtitle => 'Skóre k útratě a vaše bonusy';
 
   @override
   String get achievementsAppearance => 'Vzhled';
 
   @override
   String get achievementsAppearanceSubtitle =>
-      'The avatar and title on your profile';
+      'Avatar a titul na vašem profilu';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'Avatary';
 
   @override
   String get achievementsTitles => 'Tituly';
 
   @override
-  String get achievementsEquipped => 'Equipped';
+  String get achievementsEquipped => 'Používá se';
 
   @override
-  String get achievementsOwned => 'Owned';
+  String get achievementsOwned => 'Vlastněno';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Earned at $score lifetime score';
+    return 'Získáte při celkovém skóre $score';
   }
 
   @override
   String get achievementsAppearanceEmpty =>
-      'This server has no avatars or titles to wear.';
+      'Tento server nenabízí žádné avatary ani tituly.';
 
   @override
   String get achievementsAppearanceFailed =>
-      'Could not change how the profile looks.';
+      'Vzhled profilu se nepodařilo změnit.';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'Bonusy';
 
   @override
-  String get achievementsStats => 'Stats';
+  String get achievementsStats => 'Statistiky';
 
   @override
-  String get achievementsStatsSubtitle =>
-      'Your records and how the server is doing';
+  String get achievementsStatsSubtitle => 'Vaše rekordy a jak si server vede';
 
   @override
   String get achievementsStatsWatched => 'Zhlédnuto';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => 'Rekordy';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => 'Návyky';
 
   @override
-  String get achievementsStatsVariety => 'Variety';
+  String get achievementsStatsVariety => 'Rozmanitost';
 
   @override
-  String get achievementsStatsServer => 'This server';
+  String get achievementsStatsServer => 'Tento server';
 
   @override
-  String get achievementsStatsClock => 'When you watch';
+  String get achievementsStatsClock => 'Kdy se díváte';
 
   @override
-  String get achievementsStatItems => 'Items watched';
+  String get achievementsStatItems => 'Zhlédnuté položky';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => 'Zhlédnuté filmy';
 
   @override
-  String get achievementsStatSeries => 'Series finished';
+  String get achievementsStatSeries => 'Dokončené seriály';
 
   @override
-  String get achievementsStatHours => 'Hours watched';
+  String get achievementsStatHours => 'Hodiny sledování';
 
   @override
-  String get achievementsStatDays => 'Days watched';
+  String get achievementsStatDays => 'Dny sledování';
 
   @override
-  String get achievementsStatRewatches => 'Rewatches';
+  String get achievementsStatRewatches => 'Opakovaná zhlédnutí';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak => 'Nejdelší série sledování';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak => 'Nejlepší série přihlášení';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes => 'Nejvíce dílů za den';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies => 'Nejvíce filmů za den';
 
   @override
-  String get achievementsStatLongestItem => 'Longest single item';
+  String get achievementsStatLongestItem => 'Nejdelší jednotlivá položka';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => 'Nejlepší kombo';
 
   @override
-  String get achievementsStatLateNight => 'Late night sessions';
+  String get achievementsStatLateNight => 'Pozdní noční sledování';
 
   @override
-  String get achievementsStatEarlyMorning => 'Early morning sessions';
+  String get achievementsStatEarlyMorning => 'Brzké ranní relace';
 
   @override
-  String get achievementsStatWeekend => 'Weekend sessions';
+  String get achievementsStatWeekend => 'Víkendové relace';
 
   @override
-  String get achievementsStatDaysSignedIn => 'Days signed in';
+  String get achievementsStatDaysSignedIn => 'Dny s přihlášením';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => 'Navštívené knihovny';
 
   @override
-  String get achievementsStatGenres => 'Genres watched';
+  String get achievementsStatGenres => 'Zhlédnuté žánry';
 
   @override
-  String get achievementsStatDecades => 'Decades watched';
+  String get achievementsStatDecades => 'Zhlédnutá desetiletí';
 
   @override
-  String get achievementsStatCountries => 'Countries watched';
+  String get achievementsStatCountries => 'Zhlédnuté země';
 
   @override
-  String get achievementsStatLanguages => 'Languages watched';
+  String get achievementsStatLanguages => 'Sledované jazyky';
 
   @override
   String get achievementsStatUsers => 'Uživatelé';
 
   @override
-  String get achievementsStatBadgesUnlocked => 'Badges unlocked';
+  String get achievementsStatBadgesUnlocked => 'Odemčené odznaky';
 
   @override
-  String get achievementsStatScoreEarned => 'Score earned';
+  String get achievementsStatScoreEarned => 'Získané skóre';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => 'Nejčastější odznak';
 
   @override
   String get achievementsActivity => 'Aktivita';
 
   @override
-  String get achievementsActivitySubtitle =>
-      'What the server has unlocked lately';
+  String get achievementsActivitySubtitle => 'Co server v poslední době odemkl';
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return '$user má odemčený odznak $badge';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'Obchod';
 
   @override
-  String get achievementsShopSubtitle => 'Spend score on more boosts';
+  String get achievementsShopSubtitle => 'Utratit skóre za další bonusy';
 
   @override
   String achievementsShopPack(String name, int count) {
@@ -15043,156 +15136,162 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get achievementsShopEmpty => 'Nothing for sale right now.';
+  String get achievementsShopEmpty => 'Momentálně není nic k prodeji.';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => 'Koupit tuto položku?';
 
   @override
   String get achievementsBuyConfirmBody =>
-      'It comes straight out of your score bank.';
+      'Odečte se přímo z vašeho bodového konta.';
 
   @override
-  String get achievementsBuyFailed => 'Could not buy that.';
+  String get achievementsBuyFailed => 'Nákup se nepodařilo dokončit.';
 
   @override
-  String get achievementsScoreBank => 'Score bank';
+  String get achievementsScoreBank => 'Zůstatek skóre';
 
   @override
-  String get achievementsBoost => 'XP Boost';
+  String get achievementsBoost => 'Bonus XP';
 
   @override
   String get achievementsBoostBody =>
-      'Doubles score for an hour. Using it again restarts the hour.';
+      'Zdvojnásobí skóre na hodinu. Dalším použitím se odpočet hodiny spustí znovu.';
 
   @override
-  String get achievementsDoubleCredit => 'Double Credit';
+  String get achievementsDoubleCredit => 'Dvojité započítání';
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'Příští dokončený titul se do odznaků započítá dvakrát.';
 
   @override
-  String get achievementsStreakFreeze => 'Streak Freeze';
+  String get achievementsStreakFreeze => 'Zmrazení série';
 
   @override
   String get achievementsStreakFreezeBody =>
-      'Covers one missed day. Only one can be banked.';
+      'Pokryje jeden vynechaný den. V zásobě lze mít jen jeden kus.';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: 'Vlastníte $count',
+      many: 'Vlastníte $count',
+      few: 'Vlastníte $count',
+      one: 'Vlastníte $count',
+      zero: 'Nevlastníte žádné',
     );
     return '$_temp0';
   }
 
   @override
-  String get achievementsPowerUpActive => 'Running now';
+  String get achievementsPowerUpActive => 'Právě aktivní';
 
   @override
-  String get achievementsUsePowerUp => 'Use this power-up?';
+  String get achievementsUsePowerUp => 'Použít toto vylepšení?';
 
   @override
-  String get achievementsUsePowerUpBody =>
-      'It\'s spent as soon as you confirm.';
+  String get achievementsUsePowerUpBody => 'Spotřebuje se hned po potvrzení.';
 
   @override
-  String get achievementsPowerUpFailed => 'Could not use that power-up.';
+  String get achievementsPowerUpFailed =>
+      'Toto vylepšení se nepodařilo použít.';
 
   @override
-  String get achievementsHours => 'Hours';
+  String get achievementsHours => 'Hodiny';
 
   @override
-  String get achievementsStreak => 'Streak';
+  String get achievementsStreak => 'Série';
 
   @override
-  String get achievementsPeriodWeek => 'Week';
+  String get achievementsPeriodWeek => 'Týden';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => 'Měsíc';
 
   @override
-  String get achievementsPeriodYear => 'Year';
+  String get achievementsPeriodYear => 'Rok';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return 'Dny sledování: $count';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return 'Získané odznaky: $count';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'Nejsledovanější režiséři';
 
   @override
-  String get achievementsTopActors => 'Top actors';
+  String get achievementsTopActors => 'Nejsledovanější herci';
 
   @override
-  String get achievementsLoadFailed => 'Could not load your achievements.';
+  String get achievementsLoadFailed => 'Vaše úspěchy se nepodařilo načíst.';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'Přátelé';
 
   @override
   String get friendsSubtitle =>
-      'See who\'s online and chat with people on this server';
+      'Zjistěte, kdo je online, a chatujte s lidmi na tomto serveru';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'Zobrazit tlačítko Přátelé';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Přátelé a chat z pluginu Achievement Badges';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Zprávy';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count nepřečtených zpráv',
+      many: '$count nepřečtené zprávy',
+      few: '$count nepřečtené zprávy',
+      one: '$count nepřečtená zpráva',
+      zero: 'Žádné nepřečtené zprávy',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsRequests => 'Friend requests';
+  String get friendsRequests => 'Žádosti o přátelství';
 
   @override
   String friendsRequestCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count na vás čeká',
+      many: '$count na vás čeká',
+      few: '$count na vás čekají',
+      one: '$count na vás čeká',
+      zero: 'Nic nečeká',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'Přidat přátele';
 
   @override
-  String get friendsAddSubtitle => 'Find people on this server';
+  String get friendsAddSubtitle => 'Najděte lidi na tomto serveru';
 
   @override
-  String get friendsPrivacy => 'Privacy';
+  String get friendsPrivacy => 'Soukromí';
 
   @override
-  String get friendsPrivacySubtitle => 'What your friends can see';
+  String get friendsPrivacySubtitle => 'Co mohou vidět vaši přátelé';
 
   @override
   String get friendsOnline => 'Online';
@@ -15202,221 +15301,222 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get friendsNone =>
-      'No friends yet. Add people from this server to see them here.';
+      'Zatím žádní přátelé. Přidejte lidi z tohoto serveru, aby se zde zobrazili.';
 
   @override
   String friendsWatching(String title) {
-    return 'Watching $title';
+    return 'Sleduje: $title';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Last watched $title';
+    return 'Naposledy zhlédnuto: $title';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Last seen $time';
+    return 'Naposledy online $time';
   }
 
   @override
   String get friendsLoadFailed =>
-      'Could not load this. Check your connection and try again.';
+      'Obsah se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.';
 
   @override
-  String get friendsActionFailed => 'That didn\'t work. Try again in a moment.';
+  String get friendsActionFailed =>
+      'To se nepovedlo. Zkuste to za chvíli znovu.';
 
   @override
-  String get friendsIncoming => 'Waiting for you';
+  String get friendsIncoming => 'Čekají na vás';
 
   @override
-  String get friendsOutgoing => 'Sent by you';
+  String get friendsOutgoing => 'Vámi odeslané';
 
   @override
-  String get friendsNoRequests => 'No friend requests.';
+  String get friendsNoRequests => 'Žádné žádosti o přátelství.';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => 'Přijmout';
 
   @override
   String get friendsDecline => 'Pokles';
 
   @override
-  String get friendsCancelRequest => 'Cancel request';
+  String get friendsCancelRequest => 'Zrušit žádost';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return '$name si vás chce přidat mezi přátele';
   }
 
   @override
   String friendsCancelRequestBody(String name) {
-    return 'Take back the request you sent to $name?';
+    return 'Zrušit žádost o přátelství odeslanou uživateli $name?';
   }
 
   @override
-  String get friendsSearchHint => 'Search people';
+  String get friendsSearchHint => 'Hledat lidi';
 
   @override
-  String get friendsNoMatches => 'No one matches that name.';
+  String get friendsNoMatches => 'Tomuto jménu nikdo neodpovídá.';
 
   @override
   String friendsRequestSent(String name) {
-    return 'Request sent to $name';
+    return 'Žádost odeslána uživateli $name';
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'Přidat mezi přátele';
 
   @override
-  String get friendsSendMessage => 'Send message';
+  String get friendsSendMessage => 'Poslat zprávu';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return 'Otevřít $title';
   }
 
   @override
-  String get friendsRemove => 'Remove friend';
+  String get friendsRemove => 'Odebrat z přátel';
 
   @override
   String friendsRemoveBody(String name) {
-    return 'Remove $name from your friends? You can add them again later.';
+    return 'Odebrat uživatele $name z přátel? Později si ho můžete znovu přidat.';
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'Zablokovat';
 
   @override
-  String get friendsUnblock => 'Unblock';
+  String get friendsUnblock => 'Odblokovat';
 
   @override
   String friendsBlockBody(String name) {
-    return 'Block $name? Neither of you will be able to message the other directly. Group chats you share stay open.';
+    return 'Zablokovat uživatele $name? Nebudete si moci navzájem posílat přímé zprávy. Společné skupinové chaty zůstanou otevřené.';
   }
 
   @override
   String friendsUnblockBody(String name) {
-    return 'Unblock $name?';
+    return 'Odblokovat uživatele $name?';
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'Zablokovaní uživatelé';
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return '$name má soukromý profil.';
   }
 
   @override
-  String get friendsAppearOffline => 'Appear Offline';
+  String get friendsAppearOffline => 'Zobrazovat se jako offline';
 
   @override
   String get friendsAppearOfflineSubtitle =>
-      'Friends always see you as offline';
+      'Přátelé vás vždy uvidí jako offline';
 
   @override
-  String get friendsHideNowPlaying => 'Hide What I\'m Watching';
+  String get friendsHideNowPlaying => 'Skrýt, co sleduji';
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Friends still see you online, but not what\'s playing';
+      'Přátelé vás stále uvidí online, ale neuvidí, co právě přehráváte';
 
   @override
-  String get friendsHideLastWatched => 'Hide My Last Watched';
+  String get friendsHideLastWatched => 'Skrýt naposledy zhlédnuté';
 
   @override
   String get friendsHideLastWatchedSubtitle =>
-      'Friends won\'t see what you watched last while you\'re offline';
+      'Když jste offline, přátelé neuvidí, co jste naposledy zhlédli';
 
   @override
-  String get friendsMessageNotifications => 'Message Notifications';
+  String get friendsMessageNotifications => 'Oznámení o zprávách';
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'Zobrazit banner, když vám přítel pošle zprávu';
 
   @override
-  String get friendsMuteDuringPlayback => 'Mute During Playback';
+  String get friendsMuteDuringPlayback => 'Ztlumit během přehrávání';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+      'Žádné bannery zpráv během přehrávání videa nebo hry';
 
   @override
-  String get friendsSaveFailed => 'Could not save your settings.';
+  String get friendsSaveFailed => 'Vaše nastavení se nepodařilo uložit.';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => 'Nová zpráva';
 
   @override
-  String get chatNewSubtitle => 'Start a chat with a friend';
+  String get chatNewSubtitle => 'Zahájit chat s přítelem';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => 'Nová skupina';
 
   @override
-  String get chatNewGroupSubtitle => 'Chat with several friends at once';
+  String get chatNewGroupSubtitle => 'Chatujte s několika přáteli najednou';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'Zatím žádné zprávy.';
 
   @override
-  String get chatYou => 'You';
+  String get chatYou => 'Vy';
 
   @override
   String chatYouSaid(String text) {
-    return 'You: $text';
+    return 'Vy: $text';
   }
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => 'Fotografie';
 
   @override
   String get chatEmoji => 'Emoji';
 
   @override
-  String get chatEmojiSearch => 'Search emoji';
+  String get chatEmojiSearch => 'Hledat emoji';
 
   @override
-  String get chatNoRecentEmoji => 'No recent emoji';
+  String get chatNoRecentEmoji => 'Žádná nedávno použitá emoji';
 
   @override
-  String get chatViewPhoto => 'View photo';
+  String get chatViewPhoto => 'Zobrazit fotku';
 
   @override
-  String get chatHint => 'Write a message';
+  String get chatHint => 'Napsat zprávu';
 
   @override
-  String get chatAttach => 'Send a photo';
+  String get chatAttach => 'Odeslat fotku';
 
   @override
-  String get chatEdited => 'edited';
+  String get chatEdited => 'upraveno';
 
   @override
-  String get chatSeen => 'Seen';
+  String get chatSeen => 'Zobrazeno';
 
   @override
-  String get chatSent => 'Sent';
+  String get chatSent => 'Odesláno';
 
   @override
-  String get chatEditing => 'Editing message';
+  String get chatEditing => 'Úprava zprávy';
 
   @override
-  String get chatMessageOptions => 'Message options';
+  String get chatMessageOptions => 'Možnosti zprávy';
 
   @override
-  String get chatDeleteBody => 'Delete this message for everyone?';
+  String get chatDeleteBody => 'Smazat tuto zprávu pro všechny?';
 
   @override
-  String get chatClear => 'Clear conversation';
+  String get chatClear => 'Vymazat konverzaci';
 
   @override
   String get chatClearBody =>
-      'Delete every message in this chat for everyone in it?';
+      'Smazat všechny zprávy v tomto chatu pro všechny účastníky?';
 
   @override
-  String get chatGroupInfo => 'Group info';
+  String get chatGroupInfo => 'Informace o skupině';
 
   @override
   String get chatGroupName => 'Název skupiny';
@@ -15426,57 +15526,59 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count členů',
+      many: '$count člena',
+      few: '$count členové',
+      one: '$count člen',
     );
     return '$_temp0';
   }
 
   @override
-  String get chatOwner => 'Owner';
+  String get chatOwner => 'Vlastník';
 
   @override
   String get chatAdmin => 'Správce';
 
   @override
-  String get chatMakeAdmin => 'Make admin';
+  String get chatMakeAdmin => 'Nastavit jako správce';
 
   @override
-  String get chatRemoveAdmin => 'Remove admin';
+  String get chatRemoveAdmin => 'Odebrat oprávnění správce';
 
   @override
-  String get chatRemoveMember => 'Remove from group';
+  String get chatRemoveMember => 'Odebrat ze skupiny';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'Přidat lidi';
 
   @override
-  String get chatNobodyToAdd => 'No one left to add.';
+  String get chatNobodyToAdd => 'Není už koho přidat.';
 
   @override
   String get chatLeave => 'Opustit skupinu';
 
   @override
   String get chatLeaveBody =>
-      'Leave this group? Someone will have to add you back to rejoin.';
+      'Chcete opustit tuto skupinu? Pro opětovné připojení vás bude muset někdo znovu přidat.';
 
   @override
   String get chatCreate => 'Vytvořit skupinu';
 
   @override
-  String get chatPickMembers => 'Pick at least two friends';
+  String get chatPickMembers => 'Vyberte alespoň dva přátele';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return 'Nová zpráva od uživatele $name';
   }
 
   @override
-  String get chatImageTooLarge => 'That image is over 8 MB.';
+  String get chatImageTooLarge => 'Tento obrázek přesahuje 8 MB.';
 
   @override
   String get chatImageUnsupported =>
-      'Only PNG, JPEG, GIF and WebP images can be sent.';
+      'Odesílat lze pouze obrázky ve formátu PNG, JPEG, GIF a WebP.';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -15564,17 +15666,17 @@ class AppLocalizationsCs extends AppLocalizations {
       'Nejsou k dispozici žádné knihovny.';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'Podíl položek podle knihovny';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => 'Nejčastější hodnocení';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => 'Obvyklá délka';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return '$percent % položek';
   }
 
   @override
@@ -15860,7 +15962,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get audiobookFocusedTimeline => 'Přiblížená časová osa';
 
   @override
-  String get audiobookFullTimeline => 'Full Timeline';
+  String get audiobookFullTimeline => 'Celá časová osa';
 
   @override
   String get audiobookExportBookmarks => 'Exportovat záložky';
@@ -16046,7 +16148,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return 'Datum přidání: $date';
   }
 
   @override
@@ -16126,42 +16228,42 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return 'Zvukový kodek ($codec) není přímo podporován.';
   }
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tip: If your audio receiver or soundbar supports $codec, enable Audio Passthrough in Audio settings.';
+    return 'Tip: Pokud váš AV přijímač nebo soundbar podporuje kodek $codec, zapněte v nastavení zvuku volbu „Přímý průchod zvuku“.';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return 'Počet zvukových kanálů ($channels kan.) překračuje limit přehrávače.';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tip: Adjust \'Max Audio Channels\' or multichannel downmixing in Audio settings.';
+      'Tip: Upravte v nastavení zvuku volbu „Maximální počet zvukových kanálů“ nebo vícekanálový downmix.';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'Titulky ASS/SSA vyžadují překódování, protože je přímé přehrávání vypnuté.';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tip: Enable \'ASS/SSA Direct Play\' in Playback settings to play directly without transcoding.';
+      'Tip: Pro přímé přehrávání bez překódování zapněte v nastavení přehrávání volbu „Přímé přehrávání ASS/SSA“.';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
-      'PGS subtitles require transcoding because direct play is turned off.';
+      'Titulky PGS vyžadují překódování, protože je přímé přehrávání vypnuté.';
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tip: Enable \'PGS Direct Play\' in Playback settings to play directly without transcoding.';
+      'Tip: Pro přímé přehrávání bez překódování zapněte v nastavení přehrávání volbu „Přímé přehrávání PGS“.';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
-    return 'Subtitle format ($codec) is not supported directly and must be burned in.';
+    return 'Formát titulků ($codec) není přímo podporován a musí se vypálit do obrazu.';
   }
 
   @override
@@ -16169,7 +16271,7 @@ class AppLocalizationsCs extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the configured streaming limit ($maxBitrate).';
+    return 'Datový tok souboru ($fileBitrate) překračuje nastavený limit pro streamování ($maxBitrate).';
   }
 
   @override
@@ -16177,75 +16279,75 @@ class AppLocalizationsCs extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Datový tok souboru ($fileBitrate) překračuje limit streamování nastavený na serveru ($maxBitrate).';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
+      'Tip: Pro povolení přímého streamování zvyšte v nastavení přehrávání volbu „Maximální datový tok streamování“.';
 
   @override
   String get transcodeResolutionHint =>
-      'Tip: Increase \'Maximum Resolution\' in Playback settings to allow direct streaming.';
+      'Tip: Pro povolení přímého streamování zvyšte v nastavení přehrávání volbu „Maximální rozlišení“.';
 
   @override
   String get transcodeVideoRangeNotSupported =>
-      'Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.';
+      'Tento displej nepodporuje dynamický rozsah videa (např. Dolby Vision / HDR).';
 
   @override
   String get transcodeDolbyVisionProfile7ElDisabled =>
-      'Dolby Vision Profile 7 enhancement layer direct play is disabled.';
+      'Přímé přehrávání rozšiřující vrstvy Dolby Vision Profile 7 je vypnuto.';
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tip: Enable \'Dolby Vision Profile 7 Direct Play\' in Playback settings if your display supports it.';
+      'Tip: Pokud to váš displej podporuje, zapněte v nastavení přehrávání volbu „Přímé přehrávání Dolby Vision Profile 7“.';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'Podle uživatelského nastavení se pro záložní režim Dolby Vision upřednostňuje překódování.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tip: Set \'Dolby Vision Fallback\' to \'Play as HDR10\' in Playback settings to avoid transcoding.';
+      'Tip: Chcete-li se vyhnout překódování, nastavte v nastavení přehrávání volbu „Záložní režim Dolby Vision“ na „Přehrát jako HDR10“.';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
-      'Connected display does not report support for HDR or Dolby Vision.';
+      'Připojený displej nehlásí podporu HDR ani Dolby Vision.';
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Connected display lacks HDR10 support needed for Dolby Vision fallback.';
+      'Připojenému displeji chybí podpora HDR10 potřebná pro záložní režim Dolby Vision.';
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+      'Vzorkovací frekvence zvuku není podporována.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+      'Bitová hloubka zvuku není podporována.';
 
   @override
   String get transcodeRefFramesNotSupported =>
-      'Video reference frames exceed player limits.';
+      'Počet referenčních snímků videa překračuje limity přehrávače.';
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+      'Anamorfní video není podporováno.';
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced video is not supported.';
+      'Prokládané video není podporováno.';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
-      'Secondary audio stream requires transcoding.';
+      'Sekundární zvuková stopa vyžaduje překódování.';
 
   @override
   String get transcodeDirectPlayError =>
-      'Direct play is not supported for this media format.';
+      'Přímé přehrávání není pro tento formát médií podporováno.';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'Pořadí serverů';
 
   @override
   String get sortAlphabetical => 'Abecedně';
@@ -16261,7 +16363,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return 'Řazení: $option';
   }
 
   @override
@@ -16269,12 +16371,12 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Řazení: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'Filtr: $filter';
   }
 
   @override
@@ -16366,46 +16468,47 @@ class AppLocalizationsCs extends AppLocalizations {
       'Nejlépe hodnocené anglické filmy podle IMDb';
 
   @override
-  String get addToWatchlist => 'Add to Watchlist';
+  String get addToWatchlist => 'Přidat do seznamu ke zhlédnutí';
 
   @override
-  String get removeFromWatchlist => 'Remove from Watchlist';
+  String get removeFromWatchlist => 'Odebrat ze seznamu ke zhlédnutí';
 
   @override
-  String get watchlistUpdateFailed => 'Couldn\'t update watchlist';
+  String get watchlistUpdateFailed =>
+      'Seznam ke zhlédnutí se nepodařilo aktualizovat';
 
   @override
-  String get adminSearchParameters => 'Search Parameters';
+  String get adminSearchParameters => 'Parametry vyhledávání';
 
   @override
-  String get adminCurrentMetadata => 'Current Metadata';
+  String get adminCurrentMetadata => 'Aktuální metadata';
 
   @override
-  String get adminLabelYear => 'Year';
+  String get adminLabelYear => 'Rok';
 
   @override
-  String get adminReplaceImages => 'Replace existing images';
+  String get adminReplaceImages => 'Nahradit stávající obrázky';
 
   @override
-  String get adminBackToSearch => 'Back to Search Criteria';
+  String get adminBackToSearch => 'Zpět ke kritériím vyhledávání';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'Seskupování';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => 'Seskupit podle typu';
 
   @override
-  String get playlistTypes => 'Playlist Types';
+  String get playlistTypes => 'Typy playlistů';
 
   @override
   String get playlistTypeVideo => 'Video';
 
   @override
-  String get playlistTypeMusicVideo => 'Music Video';
+  String get playlistTypeMusicVideo => 'Hudební video';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => 'Zvuk (hudba)';
 
   @override
   String get playlistTypeAudiobook => 'Audiokniha';
@@ -16414,154 +16517,154 @@ class AppLocalizationsCs extends AppLocalizations {
   String get playlistTypeBook => 'Kniha';
 
   @override
-  String get playlistTypePhoto => 'Photo';
+  String get playlistTypePhoto => 'Fotografie';
 
   @override
-  String get playlistTypeMixed => 'Mixed';
+  String get playlistTypeMixed => 'Smíšený';
 
   @override
-  String get videoPlaylistsSection => 'Video Playlists';
+  String get videoPlaylistsSection => 'Playlisty videí';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection => 'Playlisty hudebních videí';
 
   @override
   String get audioPlaylistsSection => 'Zvukové playlisty';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection => 'Playlisty audioknih';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'Playlisty knih';
 
   @override
-  String get photoPlaylistsSection => 'Photo Playlists';
+  String get photoPlaylistsSection => 'Playlisty fotografií';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Smíšené playlisty';
 
   @override
-  String get currentTime => 'Current Time';
+  String get currentTime => 'Aktuální čas';
 
   @override
-  String get playbackTimeDisplay => 'Progress Bar Time';
+  String get playbackTimeDisplay => 'Čas u ukazatele průběhu';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
-      'Choose which time labels appear around the playback progress bar.';
+      'Vyberte, které časové údaje se zobrazí kolem ukazatele průběhu přehrávání.';
 
   @override
-  String get playbackTimeTotal => 'Total duration';
+  String get playbackTimeTotal => 'Celková délka';
 
   @override
-  String get playbackTimeRemaining => 'Time remaining';
+  String get playbackTimeRemaining => 'Zbývající čas';
 
   @override
-  String get playbackTimeEndsAt => 'Ends at';
+  String get playbackTimeEndsAt => 'Končí v';
 
   @override
-  String get playbackTimeElapsed => 'Time elapsed';
+  String get playbackTimeElapsed => 'Uplynulý čas';
 
   @override
-  String get playbackTimeVideoSection => 'Video Player';
+  String get playbackTimeVideoSection => 'Přehrávač videa';
 
   @override
-  String get playbackTimeMusicSection => 'Music Player';
+  String get playbackTimeMusicSection => 'Hudební přehrávač';
 
   @override
   String get playbackTimeSlotDescription =>
-      'Choose what is shown here, or hide it.';
+      'Vyberte, co se zde zobrazí, nebo to skryjte.';
 
   @override
-  String get playbackTimeAboveBarLeft => 'Above bar, left';
+  String get playbackTimeAboveBarLeft => 'Nad lištou, vlevo';
 
   @override
-  String get playbackTimeAboveBarCenter => 'Above bar, center';
+  String get playbackTimeAboveBarCenter => 'Nad lištou, uprostřed';
 
   @override
-  String get playbackTimeAboveBarRight => 'Above bar, right';
+  String get playbackTimeAboveBarRight => 'Nad lištou, vpravo';
 
   @override
-  String get playbackTimeBelowBarLeft => 'Below bar, left';
+  String get playbackTimeBelowBarLeft => 'Pod lištou, vlevo';
 
   @override
-  String get playbackTimeBelowBarCenter => 'Below bar, center';
+  String get playbackTimeBelowBarCenter => 'Pod lištou, uprostřed';
 
   @override
-  String get playbackTimeBelowBarRight => 'Below bar, right';
+  String get playbackTimeBelowBarRight => 'Pod lištou, vpravo';
 
   @override
   String get settingsMusicPlaybackTimeDescription =>
-      'Choose what is shown on the right side of the music progress bar.';
+      'Vyberte, co se má zobrazovat na pravé straně ukazatele průběhu hudby.';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'Seskupit podle';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => 'Desetiletí (rok)';
 
   @override
-  String get groupByParentalRating => 'Parental Rating';
+  String get groupByParentalRating => 'Věkové hodnocení';
 
   @override
   String get groupByStudio => 'Studio';
 
   @override
-  String get showAlphabeticalFilters => 'Show Alphabet';
+  String get showAlphabeticalFilters => 'Zobrazit abecedu';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'Zobrazení složek';
 
   @override
-  String get personalRatingStyle => 'Personal Rating Style';
+  String get personalRatingStyle => 'Styl osobního hodnocení';
 
   @override
-  String get personalRatingThumbs => 'Like / dislike';
+  String get personalRatingThumbs => 'Líbí se / nelíbí se';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5 hvězdiček';
 
   @override
-  String get personalRatingNumeric => 'Numeric score out of 10';
+  String get personalRatingNumeric => 'Číselné hodnocení z 10';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Kroky hodnocení';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Celé (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Poloviční (0,5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Čtvrtinové (0,25)';
 
   @override
-  String get rate => 'Rate';
+  String get rate => 'Ohodnotit';
 
   @override
-  String get like => 'Like';
+  String get like => 'Líbí se';
 
   @override
-  String get dislike => 'Dislike';
+  String get dislike => 'Nelíbí se';
 
   @override
-  String get personalRatingClear => 'Clear rating';
+  String get personalRatingClear => 'Vymazat hodnocení';
 
   @override
-  String get personalRatingRated => 'Rated';
+  String get personalRatingRated => 'Ohodnoceno';
 
   @override
-  String get personalRatingMine => 'My Rating';
+  String get personalRatingMine => 'Moje hodnocení';
 
   @override
-  String get personalRatingSaveFailed => 'Could not save rating';
+  String get personalRatingSaveFailed => 'Hodnocení se nepodařilo uložit';
 
   @override
-  String get increase => 'Increase';
+  String get increase => 'Zvýšit';
 
   @override
-  String get decrease => 'Decrease';
+  String get decrease => 'Snížit';
 
   @override
   String personalRatingOutOfTen(String rating) {
@@ -16574,10 +16677,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'Nedokončené';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => 'Nevydáno';
 
   @override
   String get filterTrailers => 'Upoutávky';
@@ -16586,37 +16689,37 @@ class AppLocalizationsCs extends AppLocalizations {
   String get filterExtras => 'Bonusy';
 
   @override
-  String get filterThemeSongs => 'Theme Songs';
+  String get filterThemeSongs => 'Úvodní znělky';
 
   @override
-  String get filterThemeVideos => 'Theme Videos';
+  String get filterThemeVideos => 'Videa na pozadí';
 
   @override
-  String get source => 'Source';
+  String get source => 'Zdroj';
 
   @override
-  String get years => 'Years';
+  String get years => 'Roky';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => 'Jazyk zvuku';
 
   @override
-  String get subtitleLanguage => 'Subtitle Language';
+  String get subtitleLanguage => 'Jazyk titulků';
 
   @override
-  String get clearFilters => 'Clear Filters';
+  String get clearFilters => 'Zrušit filtry';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Browse';
+  String get seerrShortcutsRow => 'Procházení Seerr';
 
   @override
-  String get seerrReleased => 'Released';
+  String get seerrReleased => 'Vydáno';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => 'Minimální hodnocení';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => 'Minimální počet hlasů';
 
   @override
   String get seerrOriginalLanguage => 'Původní jazyk';
@@ -16625,175 +16728,223 @@ class AppLocalizationsCs extends AppLocalizations {
   String get seerrRuntime => 'Doba běhu';
 
   @override
-  String get subtitleHdrSeparate => 'Separate HDR Style';
+  String get seerrStatusReturning => 'Vrací se';
 
   @override
-  String get subtitleHdrSeparateSubtitle =>
-      'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+  String get seerrStatusPlanned => 'Plánováno';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get seerrStatusInProduction => 'Ve výrobě';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get seerrStatusCanceled => 'Zrušeno';
 
   @override
-  String get subtitleFont => 'Font';
+  String get seerrStatusPilot => 'Pilotní díl';
 
   @override
-  String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
-
-  @override
-  String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
 
   @override
-  String get scrollSensitivity => 'Scroll Sensitivity';
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
+  String get subtitleHdrSeparate => 'Samostatný styl pro HDR';
+
+  @override
+  String get subtitleHdrSeparateSubtitle =>
+      'Bílá je v HDR mnohem jasnější než v SDR, takže tlumenější styl zde zabrání oslnění';
+
+  @override
+  String get subtitleBold => 'Tučný text';
+
+  @override
+  String get subtitleStrokeWidth => 'Tloušťka obrysu textu';
+
+  @override
+  String get subtitleFont => 'Písmo';
+
+  @override
+  String get subtitleFontDescription =>
+      'Písma se stáhnou z Google Fonts při prvním výběru';
+
+  @override
+  String subtitleFontDownloadFailed(String font) {
+    return 'Písmo $font se nepodařilo stáhnout';
+  }
+
+  @override
+  String get subtitleShadow => 'Stín textu';
+
+  @override
+  String get subtitleShadowIntensity => 'Intenzita stínu';
+
+  @override
+  String get subtitleShadowOffset => 'Odsazení stínu';
+
+  @override
+  String get subtitleShadowBlur => 'Rozmazání stínu';
+
+  @override
+  String get scrollSensitivity => 'Citlivost posouvání';
 
   @override
   String get scrollSensitivitySubtitle =>
-      'How far one mouse wheel notch scrolls';
+      'O kolik se obsah posune při jednom kroku kolečka myši';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get mediaDetailsAndSpoilers => 'Podrobnosti o médiích a spoilery';
 
   @override
-  String get openTrailersExternally => 'Open Trailers in External App';
+  String get openTrailersExternally => 'Otevírat upoutávky v externí aplikaci';
 
   @override
   String get openTrailersExternallySubtitle =>
-      'Trailers open in the YouTube app or browser instead of the built-in player';
+      'Upoutávky se otevřou v aplikaci YouTube nebo v prohlížeči místo ve vestavěném přehrávači';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => 'Skrýt popis média';
 
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Skryje popis filmu nebo dílu.';
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Přepnout viditelnost popisů médií';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Skryje popisy médií na vybraných stránkách s podrobnostmi.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle => 'Viditelnost popisů médií';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Stránky filmů';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Skryje popisy na stránkách s podrobnostmi filmů';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Stránky seriálů';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Skryje popisy na stránkách s podrobnostmi seriálů';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Stránky řad';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Skryje popisy na stránkách s podrobnostmi řad';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Stránky dílů';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Skryje popisy na stránkách s podrobnostmi dílů, v seznamech dílů řad a v panelu přehrávače';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Stránky kolekcí';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Skryje popisy na stránkách kolekcí a sad';
 
   @override
-  String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
+  String get detailUseSeriesThumbnails => 'Použít náhledy seriálů';
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Replace all thumbnails on Classic details page with series thumbnail';
+      'Nahradit na klasické stránce detailů všechny náhledy náhledem seriálu';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails =>
+      'Podrobnosti dílů v minimalistickém stylu';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Zobrazí popis, délku a postup přehrávání každého dílu na kartách dílů ve stylu Minimalistický.';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get hideHomeMediaDescription => 'Skrýt popis média';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Skryje popis filmu nebo dílu.';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => 'Skrýt průběh sledování';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      'Skryje ukazatel průběhu na plakátech titulů, které jste začali sledovat.';
 
   @override
-  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+  String get hideHomeUnwatchedCount => 'Skrýt počet nezhlédnutých';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+      'Skryje odznak s počtem dílů, které zbývá zhlédnout.';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get continueWatchingAndNextUpHeader =>
+      'Pokračovat ve sledování a Další na řadě';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get setupSkip => 'Přeskočit nastavení';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get setupNavbarQuestion => 'Kam umístit navigaci?';
 
   @override
   String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+      'Jak má vypadat horní část domovské obrazovky?';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion => 'Jak mají vypadat řádky?';
 
   @override
   String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+      'Jak má vypadat film nebo seriál po otevření?';
 
   @override
-  String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
+  String get setupTourQuestion =>
+      'Máte hotovo. Podívejte se, co dalšího tu najdete.';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => 'Jazyky přehrávání';
 
   @override
-  String get setupOptional => 'Optional';
+  String get setupOptional => 'Volitelné';
 
   @override
   String get setupStyleClassic => 'Klasický';
@@ -16802,86 +16953,88 @@ class AppLocalizationsCs extends AppLocalizations {
   String get setupStyleModern => 'Moderní';
 
   @override
-  String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
+  String get setupRowsClassicHint =>
+      'Kompaktní. Více řad na obrazovce najednou.';
 
   @override
-  String get setupRowsModernHint => 'Larger cards with titles underneath.';
+  String get setupRowsModernHint => 'Větší karty s názvy pod nimi.';
 
   @override
   String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+      'Plakáty s velkým panelem podrobností pod nimi.';
 
   @override
-  String get setupDetailClassicHint => 'Everything centred in one stack.';
+  String get setupDetailClassicHint =>
+      'Vše zarovnáno na střed v jednom sloupci.';
 
   @override
   String get setupDetailModernHint =>
-      'Cinematic, with tabs for cast and extras.';
+      'Filmový styl se záložkami pro obsazení a bonusy.';
 
   @override
-  String get setupStyleSpotlight => 'Spotlight';
+  String get setupStyleSpotlight => 'Reflektor';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hero-first, with pop-up cards for cast and extras.';
+      'Velký úvodní obrázek s vyskakovacími kartami pro obsazení a bonusy.';
 
   @override
   String get setupStyleNouveau => 'Nouveau';
 
   @override
   String get setupDetailNouveauHint =>
-      'Full-screen, with sections stacked instead of tabs.';
+      'Na celou obrazovku se sekcemi pod sebou místo záložek.';
 
   @override
-  String get setupStyleMinimalist => 'Minimalist';
+  String get setupStyleMinimalist => 'Minimalistický';
 
   @override
   String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+      'Grafika, jedno tlačítko Přehrát a díly.';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'Scéna';
 
   @override
   String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+      'Plakát v popředí, pod ním tlačítko Přehrát a vedle něj podrobnosti.';
 
   @override
   String get setupStylePremiere => 'Premiéra';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      'Název uprostřed přes pozadí na celou obrazovku a vše ostatní níže na stránce.';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'Rychlý náhled';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      'Výsuvný panel přes aktuální obrazovku s tlačítkem Přehrát a základními informacemi – celou stránku otevřete jedním stisknutím.';
 
   @override
-  String get setupStyleFrost => 'Frost';
+  String get setupStyleFrost => 'Matné sklo';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'Název ve skleněném okně přes rozmazaný obrázek se záložkami pod tlačítky.';
 
   @override
   String get setupStyleMarquee => 'Marquee';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Osvětlené záložky nad názvem, tlačítko Přehrát ve tvaru vstupenky a každá část stránky na vlastní záložce.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Právě hrajeme';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Režiséři a scenáristé';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Součást kolekcí';
 
   @override
   String marqueeEpisodeNumber(int episode) {
@@ -16894,62 +17047,66 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Přímé přehrávání na tomto zařízení';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Podrobnosti o dílu';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Otevřít řadu';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Právě čteme';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, kniha $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Kapitola $number z $count';
   }
 
   @override
-  String get marqueePerson => 'Person';
+  String get marqueePerson => 'Osoba';
 
   @override
   String marqueeInTitles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: 'V $count titulech',
+      many: 'V $count titulu',
+      few: 'Ve $count titulech',
+      one: 'V $count titulu',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Již brzy';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Není ve vaší knihovně';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Vyžádáno $date';
   }
 
   @override
-  String get marqueeArtist => 'Artist';
+  String get marqueeArtist => 'Interpret';
 
   @override
   String marqueeItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count položek',
+      many: '$count položky',
+      few: '$count položky',
+      one: '$count položka',
     );
     return '$_temp0';
   }
@@ -16959,409 +17116,419 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '$count filmů',
+      many: '$count filmu',
+      few: '$count filmy',
+      one: '$count film',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position z $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count ve vaší knihovně';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Překódování na tomto zařízení';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupNavbarStyleQuestion => 'Jak má vypadat spodní lišta?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion => 'Jak má vypadat horní lišta?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Jak má vypadat boční panel?';
 
   @override
   String get setupNavbarStyleDockHint =>
-      'A floating pill with labels under every tab.';
+      'Plovoucí oválná lišta s popisky pod každou kartou.';
 
   @override
   String get setupNavbarStyleSplitHint =>
-      'Search gets its own button, and the bar shrinks while you scroll.';
+      'Vyhledávání má vlastní tlačítko a lišta se při posouvání zmenšuje.';
 
   @override
   String get setupNavbarStyleStripHint =>
-      'A full-width bar along the bottom edge.';
+      'Lišta přes celou šířku podél spodního okraje.';
 
   @override
-  String get setupPickALook => 'Pick a look';
+  String get setupPickALook => 'Vyberte si vzhled';
 
   @override
-  String get setupTourMoreHeader => 'There is more waiting in Settings';
+  String get setupTourMoreHeader => 'Další možnosti čekají v Nastavení';
 
   @override
-  String get setupTourBulletRequests => 'Seerr requests';
+  String get setupTourBulletRequests => 'Požadavky Seerr';
 
   @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'Vlastní motivy';
 
   @override
-  String get setupTourBulletDownloads => 'Offline downloads';
+  String get setupTourBulletDownloads => 'Offline stahování';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'A mnoho dalšího';
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return 'Krok $current z $total';
   }
 
   @override
-  String get setupCurrent => 'Current';
+  String get setupCurrent => 'Aktuální';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'Přidat Moonbase na server';
 
   @override
   String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+      'Bezplatný doplněk serveru, který v aplikaci Moonfin odemkne další funkce';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Moonbase je zdarma a běží na vašem serveru. Díky němu získá Moonfin:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'Nainstalovat jej může pouze správce serveru. Pošlete mu tento odkaz.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'Instalace vyžaduje několik kroků na vašem serveru. Všechny najdete na tomto odkazu.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Instaluje se Moonbase...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Plugin Moonbase je nainstalovaný. Zapne se po restartu serveru, čímž se zastaví vše, co se právě přehrává.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'Server se restartuje. Moonbase se zapne, jakmile bude opět k dispozici.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync =>
+      'Nastavení synchronizovaná mezi vašimi zařízeními';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings => 'Další hodnocení a recenze z TMDB';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows => 'Vlastní řady z vašich oblíbených seznamů';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames =>
+      'Retro hry se synchronizací uložených pozic';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'Kalendář nadcházejících novinek';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections => 'Vlastní řazení pro každou kolekci';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages => 'Zprávy od správce vašeho serveru';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Plugin Moonbase se nepodařilo nainstalovat. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'Nahoru a dolů pro náhled · OK pro výběr · Dvakrát Zpět pro přeskočení';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Záložky v horní části obrazovky.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint => 'Úzká lišta s ikonami podél levého okraje.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Karty podél spodního okraje, pohodlně v dosahu palce.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Velký obrázek s překryvným názvem, podrobnostmi a popisem.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint => 'Velký obrázek s výrazným logem názvu.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'Tituly seřazené v polici jako hřbety knih s vybraným titulem otočeným čelem.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Vybraný titul zvětšený do popředí s několika dalšími seřazenými vedle něj.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'Nižší banner nad řadami, takže se jich na obrazovku vejde více.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Grafika na prvním místě v zarámovaném panelu, vaše řádky hned pod ní.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Žádná doporučená sekce. Obrazovka Domů se otevře rovnou na vašich řádcích.';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'Spustit nastavení znovu';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Zprávy';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Zatím nemáte žádné zprávy ze serveru';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Označit vše jako přečtené';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Zobrazit tlačítko Zprávy';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Přidá do nabídky tlačítko pro zprávy od správce serveru';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab => 'Zobrazit objevování v knižní knihovně';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'Procházejte tituly ze služeb Open Library a LibriVox v knihovnách s knihami a audioknihami';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'Považovat složky knih za série';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'Určovat knižní série podle složek s knihami namísto metadat jednotlivých knih';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes => 'Automaticky stahovat nové díly';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => 'Zastavit automatické stahování';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other: 'Stahuje nové díly, maximálně $count nezhlédnutých najednou',
+      many: 'Stahuje nové díly, maximálně $count nezhlédnutého najednou',
+      few: 'Stahuje nové díly, maximálně $count nezhlédnuté najednou',
+      one: 'Stahuje nové díly, maximálně $count nezhlédnutý najednou',
+      zero: 'Stahuje každý nový díl',
     );
     return '$_temp0';
   }
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'Zapnuto • $quality';
   }
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'Překódované kvality se stahují pouze tehdy, když je aplikace Moonfin otevřená. Původní kvalita se stahuje i na pozadí.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'Překódovaná stahování nelze po přerušení obnovit a začnou znovu od začátku. Stahování v původní kvalitě lze obnovit.';
 
   @override
   String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+      'Stahuje se pouze při otevřené aplikaci Moonfin';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => 'Kvalita automatického stahování';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return 'Automatické stahování zapnuto: $title';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return 'Automatické stahování zastaveno: $title';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Chytré stahování';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Stahovat další díly';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Jakmile na libovolném zařízení díl zhlédnete, aplikace Moonfin stáhne další. Takto stažené díly se po zhlédnutí smažou.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'Počet dílů k uchování';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Udržuje stažených $count dalších dílů',
+      many: 'Udržuje staženého $count dalšího dílu',
+      few: 'Udržuje stažené $count další díly',
+      one: 'Udržuje stažený $count další díl',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Již stažené díly zůstanou v zařízení. Nový počet se použije pro budoucí stahování.';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => 'Automatické stahování';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => 'Zapnout automatické stahování';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Stahuje nové díly sledovaných seriálů. Stávající díly můžete i nadále stahovat ručně.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched => 'Počet nezhlédnutých dílů k uchování';
 
   @override
   String get autoDownloadKeepAll => 'Vše';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Mazání stažených dílů';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Kdy odstranit díly stažené pro sledované seriály po jejich zhlédnutí';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => 'Odstranit zhlédnuté stažené položky';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Kdy odstranit díly a filmy, které jste si stáhli. Odstraní se pouze ty, které zhlédnete po zapnutí této volby';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Zeptat se';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'Smazat staženou položku?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return 'Dokončili jste sledování titulu $title. Staženou kopii můžete smazat a uvolnit místo, nebo ji ponechat a už se neptat.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Teď ne';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Ponechat stažené';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Po zhlédnutí nikdy automaticky neodstraňovat';
 
   @override
   String get autoDownloadDeleteNever => 'Nikdy';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => 'Hned po zhlédnutí';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => '1 den po zhlédnutí';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => '1 týden po zhlédnutí';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'Kontrola na pozadí';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Povolit systému pravidelně kontrolovat nové díly, když je aplikace Moonfin zavřená';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Aktualizace na pozadí jsou pro aplikaci Moonfin vypnuté. Zapněte je v Nastavení systému iOS.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'Používání aplikace Moonfin na pozadí je v Nastavení systému Android omezeno.';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => 'Zkontrolovat nyní';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Kontrola...';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'Zatím nezkontrolováno';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued dílů ve frontě',
+      many: '$queued dílu ve frontě',
+      few: '$queued díly ve frontě',
+      one: '$queued díl ve frontě',
+      zero: 'nic nového',
     );
-    return 'Last check $when: $_temp0';
+    return 'Poslední kontrola $when: $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return 'Poslední kontrola ($when) selhala: $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'Sledované seriály';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Otevřete seriál a v nabídce stahování vyberte „Automaticky stahovat nové díly“';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'Přestat sledovat';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'Nedostatek místa';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'Čeká se na Wi-Fi';
 
   @override
   String get downloadNotificationRunning => 'Stahování';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'Stahování ($done/$total)';
   }
 
   @override
   String downloadNotificationProgress(String name, int percent) {
-    return '$name — $percent%';
+    return '$name — $percent %';
   }
 
   @override
@@ -17383,15 +17550,17 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'Stahování dokončena',
+      many: 'Stahování dokončeno',
+      few: 'Stahování dokončena',
+      one: 'Stahování dokončeno',
     );
     return '$_temp0';
   }
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return '$name — uloženo pro offline sledování';
   }
 
   @override
@@ -17399,8 +17568,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: '$count položek uloženo offline',
+      many: '$count položky uloženo offline',
+      few: '$count položky uloženy offline',
+      one: '$count položka uložena offline',
     );
     return '$_temp0';
   }
@@ -17410,14 +17581,16 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count dílů',
+      many: '$count dílu',
+      few: '$count díly',
+      one: '$count díl',
     );
     return '$series: $_temp0';
   }
 
   @override
-  String get downloadNotificationFailedTitle => 'Download failed';
+  String get downloadNotificationFailedTitle => 'Stahování selhalo';
 
   @override
   String downloadNotificationFailedBody(String name, String error) {
@@ -17425,402 +17598,409 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Vzdálená zpráva';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'Zpráva přijata';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Dosažen limit úložiště. Uvolněte místo, nebo limit zvyšte.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'Nedostatek místa v úložišti: potřeba $needed, k dispozici $free';
   }
 
   @override
-  String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+  String get autoDownloadStorageFullTitle => 'Nedostatek místa pro nové díly';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '$count dílů čeká na místo.',
+      many: '$count dílu čeká na místo.',
+      few: '$count díly čekají na místo.',
+      one: '$name vyžaduje $size.',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Uvolněte místo nebo zvyšte limit stahování.';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'Přechody mezi stránkami';
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Upravuje dobu prolínání při přechodu mezi stránkami';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'Rychlost navigace';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Upravuje, jak rychle se zvýraznění výběru přesouvá mezi položkami a řádky';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed => 'Rychlost přechodu moderních karet';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'Upravuje rychlost animace při rozbalování zvýrazněných moderních karet';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => 'Extra pomalá';
 
   @override
-  String get animationSpeedSlow => 'Slow';
+  String get animationSpeedSlow => 'Pomalá';
 
   @override
   String get animationSpeedMedium => 'Střední';
 
   @override
-  String get animationSpeedFast => 'Fast';
+  String get animationSpeedFast => 'Rychlá';
 
   @override
   String get animationSpeedOff => 'Vypnuto';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'Bez prolínání';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => 'Krátké prolínání';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => 'Střední prolínání';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => 'Dlouhé prolínání';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity => 'Citlivost přejetí na touchpadu';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Jak daleko se výběr posune při každém přejetí po touchpadu ovladače Siri Remote';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Domovská obrazovka Apple TV';
 
   @override
   String get topShelf => 'Top Shelf';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Co domovská obrazovka Apple TV zobrazí nad ikonou Moonfin, když je vybraná. Toto nastavení platí jen pro toto zařízení.';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => 'Nejnovější obsah';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Banner Moonfin';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+      'Zobrazovat video mimo Dynamic Island';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      'V režimu na šířku zakrývá jeden okraj obrazovky výřez kamery. Tato volba udrží obraz mimo něj a projeví se jen u dostatečně širokých videí.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Styl spodní lišty';
 
   @override
   String get bottomNavbarStyleDock => 'Dock';
 
   @override
-  String get bottomNavbarStyleSplit => 'Split';
+  String get bottomNavbarStyleSplit => 'Rozdělený';
 
   @override
-  String get bottomNavbarStyleStrip => 'Strip';
+  String get bottomNavbarStyleStrip => 'Pruh';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Karty spodní lišty';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'Připněte až 3 karty mezi Domů a Vy. Vše ostatní najdete v nabídce spodní lišty.';
 
   @override
   String get bottomNavbarTabsAutomatic => 'Automatický';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Připnuté';
 
   @override
   String get bottomNavbarTabsAvailable => 'K dispozici';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Obnovit automatický výběr';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'Můžete připnout až 3 karty. Pro připnutí další nejdříve jednu odeberte.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Vypnuto v části Tlačítka';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'Ve stylu Rozdělený má Hledat vždy vlastní tlačítko.';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Tyto volby určují, co se zobrazí v nabídce spodní lišty a které karty na ni můžete připnout. Karty, které už na liště jsou, se zde nezobrazují.';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'Vy';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'Tlačítko přeskočení v režimu kina';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Zobrazit tlačítko Přeskočit během upoutávek, reklam a dalších úvodních videí v režimu kino.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Stránka detailů';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Úložiště a stahování';
 
   @override
   String get integrations => 'Integrace';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => 'Synchronizace nastavení';
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Synchronizace pluginu Moonbase a profily přizpůsobení';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Navigační lišta';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Řádky';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Uspořádat řádky';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Zapínejte a vypínejte řádky a přesouvejte je tlačítky doleva a doprava';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'Zapněte nebo vypněte řádky a změňte jejich pořadí';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Možnosti řádků';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Řazení a obsah pro každý řádek';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Typ obrázku pro každý řádek';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Externí zdroje';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Kvalita a dekódování';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Datový tok, rozlišení, dekódování, HDR a Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Přeskakování a automatické přehrávání';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Pokročilé přehrávání';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Směrování přehrávače, externí přehrávače a mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer =>
+      'Otevřít v externím přehrávači';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Překódovat stream: vysoká kvalita (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Překódovat stream: střední kvalita (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Překódovat stream: nízká kvalita (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Přihlášení, kód PIN, dětský režim, rodičovská kontrola a synchronizace nastavení';
 
   @override
-  String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+  String get settingsGeneralSubtitle => 'Jazyk, hodiny, ovládání a výkon';
 
   @override
   String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+      'Navigace, domovská obrazovka, knihovny, stránka podrobností a motivy';
 
   @override
   String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+      'Řádky, mediální lišta, vzhled a externí zdroje';
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+      'Viditelnost, pořadí a stránky knihoven';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+      'Rozvržení, tlačítka, sekce, hodnocení a úvodní hudba';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+      'Přehrávač, kvalita, zvuk, titulky, přeskakování a společné sledování';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Stahování, umístění úložiště a mezipaměť obrázků';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr a odznaky za úspěchy';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Přihlášení';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Rodina';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Servery';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Jazyk';
 
   @override
-  String get settingsInputSection => 'Input';
+  String get settingsInputSection => 'Ovládání';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'Pohyb';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Obsah';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'Vzhled';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Zvuk a titulky';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection => 'Přeskakování a fronta';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'SyncPlay povoleno';
 
   @override
   String get settingsAdvancedSection => 'Moderní';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => 'Dekódování a vykreslování';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => 'Zvuková stopa';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => 'Zvukový výstup';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection =>
+      'Nastavení přímého průchodu zvuku';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection =>
+      'Řádky Seerr na domovské obrazovce';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection =>
+      'Uložené vlastní řádky domovské obrazovky';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'Zhlédnout znovu';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => 'Přepnout zobrazení';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Ovládání, posouvání, tlačítka přehrávače a náhledy při přetáčení';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => 'Zvolte nové heslo';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'Tento účet má dočasné heslo. Pro dokončení přihlášení zvolte nové.';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => 'Nové heslo';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => 'Potvrzení nového hesla';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'Změnit heslo';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Použijte alespoň $count znaků',
+      many: 'Použijte alespoň $count znaku',
+      few: 'Použijte alespoň $count znaky',
+      one: 'Použijte alespoň $count znak',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong => 'Toto heslo je příliš dlouhé';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch => 'Hesla se neshodují';
 
   @override
   String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+      'Zvolte jiné heslo než dočasné';
 
   @override
   String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+      'Heslo se nepodařilo změnit. Zkuste to znovu.';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'Tento účet má dočasné heslo a tento server jeho změnu zde neumožňuje. Změňte ho ve webové aplikaci Silo a pak se znovu přihlaste.';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'Vaše heslo bylo změněno. Přihlaste se novým heslem.';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'Z vašeho serveru';
 
   @override
   String get playlistSortReleaseDate => 'Datum vydání';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => 'Hodnocení kritiků';
 
   @override
   String get playlistSortRuntime => 'Doba běhu';
@@ -17829,157 +18009,160 @@ class AppLocalizationsCs extends AppLocalizations {
   String get playlistSortLastPlayed => 'Naposledy hráno';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => 'Počet přehrání';
 
   @override
-  String get playlistSortRandom => 'Random';
+  String get playlistSortRandom => 'Náhodný výběr';
 
   @override
   String playlistFilterActiveCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count aktivních',
+      many: '$count aktivního',
+      few: '$count aktivní',
+      one: '$count aktivní',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks =>
+      'Aktivním filtrům neodpovídají žádné stopy';
 
   @override
-  String get librarySortPlaylistOrder => 'Playlist Order';
+  String get librarySortPlaylistOrder => 'Pořadí v playlistu';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => 'Datum přidání';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Datum přidání dílu';
 
   @override
-  String get librarySortParentalRating => 'Parental Rating';
+  String get librarySortParentalRating => 'Věkové hodnocení';
 
   @override
-  String get librarySortMyRating => 'My Rating';
+  String get librarySortMyRating => 'Moje hodnocení';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Interpret alba';
 
   @override
   String get librarySortAlbum => 'Album';
 
   @override
-  String get librarySortArtist => 'Artist';
+  String get librarySortArtist => 'Interpret';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'Číslo skladby';
 
   @override
   String get librarySortGenre => 'Žánr';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'Nejdříve složky';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Délka';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Pozadí domovské obrazovky';
 
   @override
-  String get homeScreenBackdropFullScreen => 'Full Screen';
+  String get homeScreenBackdropFullScreen => 'Celá obrazovka';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => 'V rohu';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => 'Nahoře';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => 'Pozadí na obrazovce podrobností';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Náhodné střídání pozadí';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Zobrazovat pozadí v pořadí ze serveru nebo náhodně';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Doba zobrazení pozadí';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => 'Velikost pozadí';
 
   @override
-  String get detailsBackdropFullScreen => 'Full Screen';
+  String get detailsBackdropFullScreen => 'Celá obrazovka';
 
   @override
   String get detailsBackdropFit => 'Fit';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'Pozadí knihoven';
 
   @override
-  String get playbackInfoChannel => 'Channel';
+  String get playbackInfoChannel => 'Kanál';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => 'Pořad';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => 'Důvod';
 
   @override
   String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+      'Kontrola kompatibility serveru';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'Datový tok není k dispozici';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => 'Limit kvality';
 
   @override
-  String get playbackInfoFrameRate => 'Frame Rate';
+  String get playbackInfoFrameRate => 'Snímková frekvence';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => 'Způsob přenosu';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'Soubor';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => 'Technické údaje';
 
   @override
-  String get playbackInfoDevice => 'Device';
+  String get playbackInfoDevice => 'Zařízení';
 
   @override
-  String get playbackInfoAudioRoute => 'Audio Route';
+  String get playbackInfoAudioRoute => 'Zvukový výstup';
 
   @override
-  String get playbackInfoSurround51 => '5.1 surround';
+  String get playbackInfoSurround51 => '5.1 prostorový zvuk';
 
   @override
-  String get playbackInfoSurround71 => '7.1 surround';
+  String get playbackInfoSurround71 => '7.1 prostorový zvuk';
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$count kanálů';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn => 'Vypálené serverem';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (původně $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value (převedeno z $source)';
   }
 
   @override
@@ -17988,19 +18171,19 @@ class AppLocalizationsCs extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size, převedeno z $source)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay =>
+      'Přehrává se původní soubor bez úprav.';
 
   @override
   String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+      'Server přebaluje soubor bez převodu.';
 
   @override
-  String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+  String get playbackInfoNoteLiveRelay => 'Server předává kanál bez převodu.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -18008,31 +18191,31 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'hlavička streamu';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => 'naměřeno';
 
   @override
   String get playbackInfoRateSourceServer => 'server';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'Snímková frekvence serveru';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => 'Řádkování';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => 'Progresivní';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'Prokládané';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => 'Telecine (opakované půlsnímky)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'Výstup HDMI';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -18040,10 +18223,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'Korekce obnovovací frekvence';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => 'Výstup';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
@@ -18052,230 +18235,230 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'Dekódováno ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'Server převádí video, aby ho toto zařízení mohlo přehrát.';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'Server převádí zvuk, aby ho toto zařízení mohlo přehrát.';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'Server převádí video i zvuk, aby je toto zařízení mohlo přehrát.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'Server převádí tento soubor, aby ho toto zařízení mohlo přehrát.';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Server převádí video, aby nepřekročil limit streamování.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Server převádí zvuk, aby nepřekročil limit streamování.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Server převádí video i zvuk, aby nepřekročil limit streamování.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Server převádí tento soubor, aby nepřekročil limit streamování.';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'Přehrává se stažená kopie.';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced => 'Překódování je vynuceno v nastavení';
 
   @override
   String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+      'Datový tok překračuje limit streamování';
 
   @override
   String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+      'Toto zařízení nedokáže přehrát tento typ souboru';
 
   @override
   String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+      'Toto zařízení nedokáže přehrát tento formát videa';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr =>
+      'Toto zařízení nedokáže zobrazit tento formát HDR';
 
   @override
   String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+      'Toto zařízení nedokáže přehrát tento formát zvuku';
 
   @override
-  String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+  String get playbackInfoWhySubtitles => 'Titulky se vpalují do videa';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther => 'Soubor nebylo možné přehrát přímo';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return 'Datový tok $bitrate přesahuje limit pro streamování ($limit)';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'Toto zařízení nedokáže otevřít soubory $container';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'Toto zařízení nedokáže přehrát video $codec';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'Server nedokázal ověřit profil kodeku $codec tohoto streamu.';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'Toto zařízení nedokáže přehrát video $codec $profile';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'Toto zařízení nedokáže přehrát video $codec úrovně $level';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'Toto zařízení nedokáže přehrát ${bits}bitové video';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'Toto zařízení nedokáže přehrát video v rozlišení $resolution';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'Toto zařízení nedokáže přehrát video $fps fps';
   }
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+      'Toto zařízení nedokáže přehrát prokládané video';
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'Toto zařízení nedokáže přehrát anamorfní video';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'Toto zařízení nedokáže zobrazit $range';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'Toto zařízení nedokáže přehrát zvuk $format';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'Toto zařízení nedokáže přehrát formát $fullFormat';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'Toto zařízení nedokáže přehrát zvuk $channels';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'Toto zařízení nedokáže přehrát zvuk $rate kHz';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'Toto zařízení nedokáže přehrát ${bits}bitový zvuk';
   }
 
   @override
   String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+      'Zvuková stopa je v samostatném souboru';
 
   @override
   String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+      'Toto zařízení dokáže přehrát pouze první zvukovou stopu';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return 'Titulky $format se vypalují do videa';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'Zahozené snímky';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'Přehrát ze serveru';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
+  String get settingsApplePlayerUi => 'Přehrávač videa';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => 'Standardní';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Nativní styl Apple';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Tlačítka přehrávání';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'Zobrazit ovládání přehrávání, přeskakování a posunu uprostřed videa nebo ukotvené ve spodní liště';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => 'Na obrazovce';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => 'Ukotvená';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => 'Neúplné';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded z $expected min';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return 'Kompletní vysílání naplánováno: $dateTime';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return 'Kompletní kopie nahrána: $dateTime';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => 'Nenalezeno žádné úplné vysílání';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => 'Ponechat jako úplné';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => 'Označeno jako dokončené';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete => 'Nepodařilo se označit jako dokončené';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return 'Nahrát pořad $name';
   }
 
   @override
@@ -18284,175 +18467,182 @@ class AppLocalizationsCs extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+          'Tento pořad začal před $minutes minutami, takže začátek nahrávky bude chybět.',
+      many:
+          'Tento pořad začal před $minutes minuty, takže začátek nahrávky bude chybět.',
+      few:
+          'Tento pořad začal před $minutes minutami, takže začátek nahrávky bude chybět.',
+      one:
+          'Tento pořad začal před $minutes minutou, takže začátek nahrávky bude chybět.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+      'Nahrát i toto další vysílání, aby byla nahrávka kompletní?';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      'Nahrát automaticky i další vysílání, jakmile se najde, aby byla nahrávka kompletní?';
 
   @override
   String get recordPromptNow => 'Teď';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => 'Budoucí vysílání';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: '$minutes min již odvysíláno',
+      many: '$minutes min již odvysíláno',
+      few: '$minutes min již odvysílány',
+      one: '$minutes min již odvysílána',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+      'Spárováno pouze podle názvu a popisu. Zkontrolujte, zda jde o stejný pořad.';
 
   @override
   String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+      'Popisy se liší, takže může jít o jiný pořad.';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return 'Stejný díl (S$season:E$episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => 'Nahrávání je už naplánováno';
 
   @override
-  String get recordPromptTomorrow => 'Tomorrow';
+  String get recordPromptTomorrow => 'Zítra';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => 'Nahrát pouze nyní';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return 'Nahrát nyní i $when';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => 'Nahrát nyní i budoucí vysílání';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return 'Nahrát pouze $when';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => 'Nahrát pouze budoucí vysílání';
 
   @override
-  String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+  String get laterShowingOnlyRequested => 'Budoucí vysílání bude nahráno.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+      'Nahrávání budoucího vysílání se nepodařilo naplánovat, takže se nic nenahraje.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+      'Nahrávání bylo spuštěno. Budoucí vysílání se nahraje také.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+      'Nahrávání bylo spuštěno, ale nepodařilo se naplánovat budoucí vysílání.';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'Přihlásit se kódem';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'Naskenujte QR kód telefonem, nebo na libovolném přihlášeném zařízení přejděte na $address a zadejte tento kód:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'Zadejte tento kód v aplikaci Silo na zařízení, kde jste přihlášeni:';
 
   @override
   String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+      'Kód nalezen. Schvalte přihlášení na druhém zařízení.';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'Toto přihlášení bylo zamítnuto.';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => 'Získat nový kód';
 
   @override
   String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+      'Přihlášení pomocí kódu je na tomto serveru vypnuto.';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'Tento účet má dočasné heslo. Přihlaste se jednou pomocí hesla, abyste ho nahradili.';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'Schválit přihlášení';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint => 'Kód zobrazený na druhém zařízení';
 
   @override
   String get siloApproveSignInApprove => 'Schvalovat';
 
   @override
   String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+      'Schváleno. Druhé zařízení se přihlašuje.';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'Na tento kód nečeká žádné přihlášení. Zkontrolujte ho, nebo si na druhém zařízení vyžádejte nový.';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Připojit se přímo k Silo?';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'Tato adresa vede ke službě serveru $serverName kompatibilní s rozhraním Jellyfin. Moonfin se může připojit přímo k Silo na adrese $address a využívat jeho vlastní funkce.';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Použít Silo';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Ponechat Jellyfin';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'Tento server Silo vyžaduje novější verzi aplikace Moonfin. Chcete-li jej používat, aktualizujte Moonfin.';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'Tento server Silo je pro tuto verzi aplikace Moonfin příliš starý. Chcete-li jej používat, aktualizujte Silo.';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts =>
+      'Příliš mnoho pokusů. Zkuste to znovu později.';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Příliš mnoho pokusů. Zkuste to znovu za $wait.';
   }
 
   @override
   String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+      'Server je zaneprázdněný nebo se stále spouští. Zkuste to znovu později.';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'Server je zaneprázdněný nebo se stále spouští. Zkuste to znovu za $wait.';
   }
 
   @override
@@ -18460,8 +18650,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count sekund',
+      many: '$count sekundy',
+      few: '$count sekundy',
+      one: '$count sekunda',
     );
     return '$_temp0';
   }
@@ -18471,200 +18663,208 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count minut',
+      many: '$count minuty',
+      few: '$count minuty',
+      one: '$count minuta',
     );
     return '$_temp0';
   }
 
   @override
   String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+      'Přehrávání není na tomto serveru Silo k dispozici.';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'Tento server Silo vyžaduje k přehrávání novější verzi aplikace Moonfin.';
 
   @override
   String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+      'Přehrávání bylo na serveru Silo ukončeno.';
 
   @override
   String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+      'Přehrávání bylo zastaveno na serveru Silo.';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return 'PIN pro profil $name';
   }
 
   @override
   String get siloPinHint => 'PIN';
 
   @override
-  String get siloPinUnlock => 'Unlock';
+  String get siloPinUnlock => 'Odemknout';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'Zapamatovat si PIN na tomto zařízení';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'Zadaný PIN není správný.';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked =>
+      'Příliš mnoho nesprávných kódů PIN. Zkuste to znovu později.';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'Příliš mnoho nesprávných kódů PIN. Zkuste to znovu za $wait.';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed => 'Kód PIN se nepodařilo ověřit. Zkuste to znovu.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '$count upoutávek',
+      many: '$count upoutávky',
+      few: '$count upoutávky',
+      one: '$count upoutávka',
     );
     return '$_temp0';
   }
 
   @override
   String trailerNumber(int number) {
-    return 'Trailer $number';
+    return 'Upoutávka $number';
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => 'S titulky';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'Účet RomM';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'Propojte svůj účet RomM, abyste mohli hrát z vlastní knihovny RomM a uchovávat v RomM svůj postup.';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'Propojit účet RomM';
 
   @override
   String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+      'Přihlaste se do RomM a zadejte tento kód pro propojení účtu.';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'Naskenujte QR kód telefonem nebo přejděte na $url';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'Otevřít RomM';
 
   @override
-  String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+  String get rommWaitingForApproval => 'Čekáme na schválení kódu v RomM...';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return 'Propojeno jako $username';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'Váš účet RomM je propojen.';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      'Odpojením přestane Moonfin používat váš klíč RomM. Klíč zůstane v RomM, dokud ho tam neodstraníte ze svých API tokenů.';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => 'Odpojit';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      'Platnost kódu vypršela před jeho schválením. Propojte účet znovu a získejte nový.';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied => 'Propojení bylo v RomM odmítnuto.';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'Moonfin se nemohl připojit k RomM. Zkuste to za chvíli znovu.';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable => 'Tento server nemá žádnou knihovnu RomM.';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed => 'Váš účet RomM se nepodařilo načíst.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Recenze';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Recenze';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count recenzí',
+      many: '$count recenze',
+      few: '$count recenze',
+      one: '$count recenze',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'Číst na TMDB';
 
   @override
   String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+      'Podle adresy nebo pomocí účtu Plex či Emby Connect';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => 'Vyberte způsob připojení.';
 
   @override
   String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+      'Jellyfin, Emby nebo Silo ve vaší síti nebo online';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice => 'Vyhledat servery pomocí účtu Plex';
 
   @override
   String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+      'Stejná adresa, jakou byste otevřeli v prohlížeči, včetně portu.';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Funguje se servery Jellyfin, Emby a Silo. Adresa Plex otevře přihlášení k účtu Plex.';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return 'Kontrola adresy $address';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'Zkontrolujte adresu a port a ověřte, že server běží.';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'Server nalezen';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote => 'Pokračujte a vyberte, kdo se má přihlásit.';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => 'Použít jinou adresu';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count interpretů',
+      many: '$count interpreta',
+      few: '$count interpreti',
+      one: '$count interpret',
     );
     return '$_temp0';
   }
@@ -18674,8 +18874,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count skladeb',
+      many: '$count skladby',
+      few: '$count skladby',
+      one: '$count skladba',
     );
     return '$_temp0';
   }
@@ -18685,8 +18887,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count playlistů',
+      many: '$count playlistu',
+      few: '$count playlisty',
+      one: '$count playlist',
     );
     return '$_temp0';
   }
@@ -18696,70 +18900,72 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count přehrání',
+      many: '$count přehrání',
+      few: '$count přehrání',
+      one: '$count přehrání',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'Všichni interpreti';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Od Z do A';
 
   @override
-  String get musicSortYear => 'Year';
+  String get musicSortYear => 'Rok';
 
   @override
-  String get musicFilter => 'Filter';
+  String get musicFilter => 'Filtr';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'Filtrovat podle žánru';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'Otevřít album';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'Otevřít playlist';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'Všechny skladby A–Z';
 
   @override
   String get musicMix => 'Mix';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'Vše';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => '300 náhodných skladeb';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => 'Nejhranější';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'Vašich top 100';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => 'Čerstvé novinky';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => '100 nejnovějších skladeb';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => 'Znovu objevit';
 
   @override
   String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+      'Oblíbené, které jste v poslední době nepřehrávali';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'Nejvíce alb';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return 'Kniha $index z $total';
   }
 
   @override
@@ -18767,59 +18973,67 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count oblíbených položek',
+      many: '$count oblíbené položky',
+      few: '$count oblíbené položky',
+      one: '$count oblíbená položka',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Od Z do A';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'Nejvíce titulů';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'Překvapte mě';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'Přehrát audioknihy náhodně';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => 'Začít číst';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'Ostatní knihy';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Hledat v katalogu Open Library';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'Hledat v katalogu LibriVox';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => 'Doporučené';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide => 'Ovládání se skrývá automaticky';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible => 'Ovládání zůstává viditelné';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'Živý náhled';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return 'Zobrazuje se v náhledu obrazovky $screen';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'V náhledu se nezobrazuje';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Položky Alba, umělci a zvukové playlisty jsou všechny vypnuté. Pokud chcete některou zobrazit, přejděte do sekce Řádky, otevřete $group v části $disabled a zapněte ji.';
   }
 
   @override
@@ -18828,7 +19042,7 @@ class AppLocalizationsCs extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'Pokud chcete na domovské obrazovce zobrazit položky Alba, umělci nebo zvukové playlisty, zapněte nejprve $setting. Poté přejděte do sekce Řádky, otevřete $group v části $disabled a některou z nich zapněte.';
   }
 
   @override
@@ -18836,7 +19050,7 @@ class AppLocalizationsCs extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Řádek Kolekce je vypnutý. Chcete-li ho zobrazit, přejděte do sekce Řádky, otevřete $group v části $disabled a zapněte ho.';
   }
 
   @override
@@ -18845,300 +19059,301 @@ class AppLocalizationsCs extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'Chcete-li na obrazovce Domů zobrazit řádek Kolekce, nejprve zapněte $setting. Poté přejděte do sekce Řádky, otevřete $group v části $disabled a zapněte ho.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'Dětský režim tyto řádky na obrazovce Domů skrývá, takže tato nastavení nic nezmění.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return 'Zapněte řádek v sekci Řádky pod položkou $disabled';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return 'Zapněte $setting a poté zapněte řádek v sekci Řádky';
   }
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+      'Dětský režim toto na obrazovce Domů skrývá';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+      'Není k dispozici žádná hudba k zobrazení, takže obrazovka Domů tyto řádky vynechá.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+      'V těchto řádcích není co zobrazit, proto se na domovské obrazovce nezobrazují.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      'Nejsou k dispozici žádné kolekce k zobrazení, takže obrazovka Domů tento řádek vynechá.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      'Toto nastavení mění pouze řádky pro jednotlivou kolekci přidanou v sekci Řádky. Řádek Kolekce vypadá stejně.';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => 'Uloženo';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'Chytré vyhledávání';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return 'Chytré vyhledávání ve službě $seerr';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Kalendář';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'Zobrazit tlačítko Kalendář';
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+      'Zobrazit kalendář nadcházejících dílů a filmů v navigační liště';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => 'Celý kalendář';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => 'Nadcházející';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => 'Nedávno odvysílané';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'Připomenout';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'Připomenutí nastaveno';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => 'Připomenutí se nepodařilo uložit';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => 'Připraveno ke sledování';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => 'Chystá se tento týden';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => 'Žádné nadcházející tituly';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => 'Nedávno se nic nevysílalo';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'V tento den nic není';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => 'Začíná za';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => 'dní';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'h';
 
   @override
   String get calendarUnitMinutes => 'min';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day v $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => 'Celý den';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'Premiéra seriálu';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => 'Nová řada';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => 'Finále';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => 'Finále poloviny řady';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'Finále seriálu';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => 'NOVÉ';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'V knihovně';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => 'Nemonitorováno';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => 'Podrobnosti o filmu';
 
   @override
   String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+      'Kalendář je na tomto serveru dostupný pouze správcům.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'Aby se mohl kalendář načíst, musí se správce v aplikaci Moonfin nejprve přihlásit ke službě Seerr.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Zatím není propojen žádný server Sonarr ani Radarr.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => 'Kalendář se nepodařilo načíst.';
 
   @override
-  String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+  String get calendarSettingsSubtitle => 'Styl, filtry a akce pro kalendář';
 
   @override
   String get calendarSettingsView => 'Pohled';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'Styl kalendáře';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'Co otevře tlačítko Kalendář. Celý měsíc je v obou případech dostupný jedním tlačítkem.';
 
   @override
   String get calendarSettingsStyleAgenda => 'Agenda';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => 'Odpočet';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => 'Začátek týdne';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => 'Co zobrazit';
 
   @override
-  String get calendarSettingsScope => 'Show';
+  String get calendarSettingsScope => 'Zobrazit';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      'Možnost Moje seriály zachová jen seriály, které máte v oblíbených nebo které jste začali sledovat';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'Vše';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'Moje seriály';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => 'Zahrnout nemonitorované';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Zobrazovat i díly a filmy, které Sonarr a Radarr nemají nastavené ke stažení';
 
   @override
   String get calendarSettingsSpecials => 'Speciality';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      'Díly 0. řady, například bonusy a sváteční speciály';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => 'Štítky premiér a finále';
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+      'Označovat premiéry, finále a nové řady';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => 'Obarvit podle';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      'Typ odlišuje díly od filmů. Stav ukazuje, co je v knihovně, co se chystá nebo co chybí.';
 
   @override
   String get calendarSettingsColorByType => 'Typ';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'Obrázek karty';
 
   @override
   String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+      'Obrázky v řádcích Odpočet';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'Bez spoilerů';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      'Skryje názvy dílů a náhledy u seriálů, které ještě nemáte dokoukané';
 
   @override
   String get calendarSettingsActions => 'Akce';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => 'Výběr položky';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'Co udělá tlačítko OK nebo klepnutí na položku, která už je v knihovně';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => 'Otevřít podrobnosti';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => 'Přehrát, pokud je v knihovně';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'Tlačítko Požádat';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      'Zobrazit tlačítko pro požadavek přes Seerr u chybějících filmů a řad';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'Připomínky';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      'Zobrazit tlačítko „Připomenout“, které odešle oznámení, jakmile se titul objeví ve vaší knihovně';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => 'Karta Zobrazit vše';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      'Přidá na konec řad nadcházejících titulů kartu, která otevře kalendář';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Datum vysílání dalšího dílu na konci';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      'Pokud další díl ještě není v knihovně, karta na konci dílu ukáže datum jeho vysílání';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'After Hours odemčeno';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: 'Ještě $count stisknutí',
+      many: 'Ještě $count stisknutí',
+      few: 'Ještě $count stisknutí',
+      one: 'Ještě $count stisknutí',
     );
     return '$_temp0';
   }
@@ -19148,8 +19363,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: 'Ještě $count klepnutí',
+      many: 'Ještě $count klepnutí',
+      few: 'Ještě $count klepnutí',
+      one: 'Ještě $count klepnutí',
     );
     return '$_temp0';
   }
@@ -19158,388 +19375,389 @@ class AppLocalizationsCs extends AppLocalizations {
   String get afterHoursPlay => 'Přehrát';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'Žebříčky';
 
   @override
   String get afterHoursTop3 => 'Top 3';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return 'Skóre ze serveru $server';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'Skóre na tomto zařízení';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Konec hry';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return 'Nové $rank. místo v žebříčku';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Hrát znovu';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'Zpět do herny';
 
   @override
-  String get afterHoursArcade => 'Arcade';
+  String get afterHoursArcade => 'Arkády';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote => 'Během hraní se otočí na šířku';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'Dotyk';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => 'NOVÉ';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'Zatím žádné skóre';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'PERFEKTNÍ';
 
   @override
-  String get afterHoursBoxSet => 'BOX SET';
+  String get afterHoursBoxSet => 'KOMPLET';
 
   @override
   String get afterHoursBufferRun => 'Buffer Run';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre =>
+      'Nekonečná běhačka s přepínáním gravitace';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      'Běžec z načítací obrazovky má konečně kam běžet. Dvojitý skok obrátí gravitaci a pošle ho až na strop.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'OK skáče, ve vzduchu obrátí gravitaci. Dolů klouže. Na stropě se Nahoru a Dolů prohodí.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'Klepnutím skočíte, druhým ve vzduchu se převrátíte. Přejetím ke své straně sklouznete.';
 
   @override
   String get afterHoursFastForward => 'Fast Forward';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => 'Běhačka ve třech pruzích';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      'Sprint třemi uličkami ve foyer. Přeskakujte nízké překážky a pamatujte, že vozíky s popcornem nikomu neuhnou.';
 
   @override
   String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+      'Šipky nahoru a dolů mění pruh. OK skáče.';
 
   @override
   String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+      'Přejetím nahoru nebo dolů změníte uličku. Klepnutím skočíte.';
 
   @override
   String get afterHoursCableCrawl => 'Cable Crawl';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'Had na mřížce';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'Veďte kabel HDMI za televizním stolkem a připojte ho k signálu. Každá čárka ho prodlouží.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+      'Šipky zatáčejí. Kabel nikdy nezastavuje.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'Přejetím zatočíte.';
 
   @override
   String get afterHoursCaseStack => 'Case Stack';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'Stavěcí hra na jedno tlačítko';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'Postavte z krabiček Blu-ray věž až k polici, každou s titulem z vlastní knihovny. Co přečnívá přes okraj, se odřízne, takže je pokládejte úplně přesně.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'OK pustí obal.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => 'Klepnutím kamkoli krabičku pustíte.';
 
   @override
   String get afterHoursPixelPurge => 'Pixel Purge';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'Rozbíječ kostek s pálkou';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'Špatná komprese zaplnila obraz kostičkami a ty každou sekundu o kousek klesají. Odrážejte tlačítko přehrávání od posuvníku a odstraňte je dřív, než k němu dorazí.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+      'Vlevo a vpravo ovládáte posuvník. Míček vyletí sám.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch => 'Tažením pohybujete posuvníkem.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Jak hrát';
 
   @override
   String get afterHoursStart => 'Začátek';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Zpět do hry';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => 'Nepřátelé';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => 'Překážky';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Vylepšení';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => 'Štít, který vydrží jeden zásah.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '25 bodů za kus.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'Lagový netopýr';
 
   @override
   String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+      'Letí ve výšce hlavy. Podklouzněte pod ním.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'Šumový gremlin';
 
   @override
   String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+      'Skáče po zemi nebo stropě proti vám. Přeskočte ho.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Smotaný kabel';
 
   @override
   String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+      'Nízko na zemi nebo stropě. Přeskočte ho.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => 'Banner načítání';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+      'Podklouzněte pod cedulí. Z druhé strany je sloupek zeď.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'Přeskočit úvod';
 
   @override
   String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+      'Tři sekundy sprintu, který rozbije vše.';
 
   @override
   String get afterHoursCastPopcorn => 'Popcorn';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Uvolněná cívka';
 
   @override
   String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+      'Valí se vaším pruhem rychleji, než běžíte. Přeskočte ji.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => 'Uváděč';
 
   @override
-  String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+  String get afterHoursCastUsherLine => 'Jde proti vám a jednou změní pruh.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'Sametové lano';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine =>
+      'Nízké. Přeskočte ho nebo změňte pruh.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'Vozík s popcornem';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine =>
+      'Příliš vysoký na přeskok. Změňte pruh.';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => 'Propustka do 1. řady';
 
   @override
   String get afterHoursCastMagnet => 'Magnet';
 
   @override
   String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+      'Přitahuje vstupenky ze všech pruhů na osm sekund.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'Vstupenka';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => 'Rušivý brouk';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'Náhodně se toulá.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Spleť';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'Pomalu pronásleduje vaši zástrčku.';
 
   @override
   String get afterHoursCastStatic => 'Statické';
 
   @override
   String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+      'Mrtvé pole. Objeví se při každém třetím signálu.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => 'Napájecí zdroj';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine => 'Blok 2 × 2 při každém pátém signálu.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'Duch';
 
   @override
   String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+      'Pět sekund projdete vším kromě okraje.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Střih';
 
   @override
   String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+      'Přestřihne kabel napůl za bonusové body.';
 
   @override
-  String get afterHoursCastSignal => 'Signal';
+  String get afterHoursCastSignal => 'Signál';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'Body a dva další segmenty.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => 'Kočka na polici';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+      'Když obal přijíždí, plácne do něj a ten zrychlí.';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => 'Obal na Blu-ray';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+      'Titul z vaší knihovny. Přesahující část se ořízne.';
 
   @override
   String get afterHoursCastSteelbook => 'Steelbook';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+      'Každý desátý obal. Klouže mnohem rychleji.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'Perfektní dopad';
 
   @override
   String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+      'Když ho pustíte přesně, stoh se mírně rozšíří.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => 'Sběratelský box';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+      'Tři perfektní dopady za sebou stoh výrazně rozšíří.';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => 'Mrtvý pixel';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+      'Padá z rozbitých bloků. Když ho chytíte, zúží posuvník.';
 
   @override
-  String get afterHoursCastMacroblock => 'Macroblock';
+  String get afterHoursCastMacroblock => 'Makroblok';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => 'Zmizí po jednom zásahu.';
 
   @override
-  String get afterHoursCastKeyframe => 'Keyframe';
+  String get afterHoursCastKeyframe => 'Klíčový snímek';
 
   @override
   String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+      'Vydrží tři zásahy a vypadne z něj vylepšení.';
 
   @override
-  String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+  String get afterHoursCastHdrLine => 'Dvakrát širší posuvník na osm sekund.';
 
   @override
   String get afterHoursCastBufferNet => 'Buffer';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+      'Záchranná síť pod posuvníkem na jedno minutí.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'Klepnutím skočíte, znovu ve vzduchu změníte stranu. Přejetím ke své straně sklouznete.';
 
   @override
   String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+      'Vlevo a Vpravo pohybují posuvníkem.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle => 'Oznámení o vzdáleném přehrávání';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'Zobrazit systémové ovládání médií při sledování na jiném zařízení';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Sledujete v aplikaci Moonfin';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Posloucháte v aplikaci Moonfin';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'Povolit posun pomocí clickpadu';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      'Určuje, kdy lze tlačítky vlevo a vpravo a přejetím po dotykové ploše posouvat přehrávání. Jinak první z nich jen zobrazí ovládací prvky.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible => 'Při zobrazení ovládacích prvků';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => 'Pouze při pozastavení';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Styl horní lišty';
 
   @override
   String get topNavbarStyleClassic => 'Klasický';
@@ -19551,18 +19769,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get topNavbarStyleAtlas => 'Atlas';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'Standardní lišta';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Textové záložky s podtržením, bez pozadí';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'Záložky otevírají panel se zkratkami a grafikou';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Styl bočního panelu';
 
   @override
   String get sidebarStyleClassic => 'Klasický';
@@ -19574,212 +19792,221 @@ class AppLocalizationsCs extends AppLocalizations {
   String get sidebarStyleMosaic => 'Mosaic';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'Standardní boční panel';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => 'Kolo, které se otáčí mezi sekcemi';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint => 'Panel dlaždic s grafikou knihoven';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return 'Pokračovat v sekci $section';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Doporučeno: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Otevřít nabídku';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint =>
+      'Přejetím otočíte, klepnutím doprostřed vyberete';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return 'Protože vás baví $genres';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => 'Protože jste zhlédli';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return 'Protože jste zhlédli $title';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'Pro vás';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Skryté klenoty';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary =>
+      'Nejlépe hodnocené ve vaší knihovně';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Další ve vašich seriálech';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => 'Vybráno z vaší historie';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Populární na tomto serveru';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Oblíbené u podobných profilů';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Náhodný výběr';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks => 'Nedávno přidané audioknihy';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks => 'Nedávno přidané e-knihy';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return 'Nedávno přidané v knihovně $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => 'Nedávno přidaná manga';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => 'Nedávno přidané filmy';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => 'Nedávno přidané seriály';
 
   @override
   String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+      'Nedávno vydané audioknihy';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks => 'Nedávno vydané e-knihy';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return 'Nedávno vydané díly v knihovně $library';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return 'Nedávno vydané v knihovně $library';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => 'Nedávno vydaná manga';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies => 'Nedávno vydané filmy';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'Doporučeno pro vás';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => 'Vracející se seriály';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics => 'Vánoční klasika';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies => 'Vánoční komedie';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => 'Rodinné Vánoce';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites => 'Oblíbené vánoční tituly';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => 'Vánoce ve stylu Hallmark';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Vánoční romantické komedie';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => 'Velikonoční příběhy';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily => 'Velikonoční filmy';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites =>
+      'Oblíbené pro celou rodinu';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight => 'Rodinný filmový večer';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated => 'Animovaný Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => 'Rodinný Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites => 'Oblíbené na Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'Halloweenské horory';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'Halloweenské seriály';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => 'Novoroční filmy';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+      'Sobotní ranní pohádky';
 
   @override
   String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+      'Oblíbené na sobotní ráno';
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+      'Sobotní rána 90. let';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Irské filmy';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'Irské seriály';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters => 'Letní trháky';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer => 'Klasické letní filmy';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => 'Letní nostalgie';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites =>
+      'Filmy ke Dni díkůvzdání';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood =>
+      'Oblíbené na dobrou náladu';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites => 'Oblíbené na Valentýna';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Klasické milostné příběhy';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas =>
+      'Romantická dramata';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Valentýnské romantické komedie';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Sezónní tipy';
 
   @override
   String siloSectionTopGenre(String genre) {
@@ -19787,52 +20014,52 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => 'Dnešní nejlepší tipy';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => 'Nejlépe hodnocené';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => 'Nejlépe hodnocené filmy';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => 'Nejlépe hodnocené seriály';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'Trendy na serveru';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => 'Trendy tento týden';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Moje';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Všichni';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Moje nahrávky';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty => 'Zde se zobrazí nahrávky, které naplánujete.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Přidat do mých nahrávek';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Přidáno do mých nahrávek';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'Přidat seriál do mých nahrávek';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return 'Toto nahrává $name';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return 'Toto nahrávají $first a $second';
   }
 
   @override
@@ -19840,19 +20067,22 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '$count dalších uživatelů to nahrává',
+      many: '$count dalšího uživatele to nahrává',
+      few: '$count další uživatelé to nahrávají',
+      one: '$count další uživatel to nahrává',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return 'Na toto čeká také $name';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return 'Na toto čekají také $first a $second';
   }
 
   @override
@@ -19860,19 +20090,22 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: '$count dalších uživatelů na to také čeká',
+      many: '$count dalšího uživatele na to také čeká',
+      few: '$count další uživatelé na to také čekají',
+      one: '$count další uživatel na to také čeká',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return 'Tuto nahrávku má v sekci Moje nahrávky také $name. Zrušením ji zastavíte pro všechny.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return 'Tuto nahrávku mají v sekci Moje nahrávky také $first a $second. Zrušením ji zastavíte pro všechny.';
   }
 
   @override
@@ -19881,19 +20114,25 @@ class AppLocalizationsCs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          '$count dalších uživatelů to má také v Mých nahrávkách. Zrušením se zastaví pro všechny.',
+      many:
+          '$count dalšího uživatele to má také v Mých nahrávkách. Zrušením se zastaví pro všechny.',
+      few:
+          '$count další uživatelé to mají také v Mých nahrávkách. Zrušením se zastaví pro všechny.',
+      one:
+          '$count další uživatel to má také v Mých nahrávkách. Zrušením se zastaví pro všechny.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return '$name má tuto nahrávku také v sekci Moje nahrávky. Smazáním ji odstraníte pro všechny.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return '$first a $second mají tuto nahrávku také v sekci Moje nahrávky. Smazáním ji odstraníte pro všechny.';
   }
 
   @override
@@ -19902,7 +20141,13 @@ class AppLocalizationsCs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          '$count dalších uživatelů to má také v Mých nahrávkách. Smazáním se odstraní pro všechny.',
+      many:
+          '$count dalšího uživatele to má také v Mých nahrávkách. Smazáním se odstraní pro všechny.',
+      few:
+          '$count další uživatelé to mají také v Mých nahrávkách. Smazáním se odstraní pro všechny.',
+      one:
+          '$count další uživatel to má také v Mých nahrávkách. Smazáním se odstraní pro všechny.',
     );
     return '$_temp0';
   }
@@ -19911,199 +20156,201 @@ class AppLocalizationsCs extends AppLocalizations {
   String get sharedKeep => 'Nechat';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Zrušit pro všechny';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Smazat pro všechny';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Tento seriál nahrávají i další uživatelé. Změny se projeví u všech.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Ponechat beze změny';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Změnit pro všechny';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Zobrazit původní název';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Zobrazí na stránkách s podrobnostmi původní název, pokud se liší od lokalizovaného';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Zobrazí u položek v knihovně původní název, pokud se liší od lokalizovaného';
 
   @override
   String get originalTitleModeOff => 'Vypnuto';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Zobrazit původní název';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Zobrazit jako podnadpis';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Zobrazit v závorce';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Jedna stránka';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Dvě stránky';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'Svislé';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Zprava doleva (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Zleva doprava';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Náhledy';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Zvýraznit';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Zvýraznění uloženo';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Text vybrán';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Hledat v dokumentu';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Obsah';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Zvýraznění';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Zatím žádná zvýraznění';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Nastavení čtení';
 
   @override
   String get readerThemeOriginal => 'Originál';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Papír';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Tlumený';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Klidné';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Noc';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Systémové';
 
   @override
-  String get readerFontSerif => 'Serif';
+  String get readerFontSerif => 'Patkové';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'Bezpatkové';
 
   @override
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Zarovnat do bloku';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Tučné';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Posouvání';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Invertovat barvy';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Označit jako přečtené';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Načíst znovu';
 
   @override
   String get readerFontBook => 'Kniha';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Tento odkaz se nepodařilo otevřít';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Přizpůsobit stránce';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Přizpůsobit šířce';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Přizpůsobit výšce';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'Přiblížit';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Číst další číslo';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword =>
+      'Zadané heslo neodemkne tento soubor PDF';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'POMOZTE MI VYBRAT';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Otázka $current z $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current z $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'VAŠE ODPOVĚDI';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Změnit';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'OTÁZKA $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Film, nebo seriál?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub =>
+      'Vyberte jednu možnost, nebo to nechte otevřené.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Film';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Seriál';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Obojí';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Nechám to na náhodě';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Film nebo seriál';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20114,8 +20361,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString filmů',
+      many: '$countString filmu',
+      few: '$countString filmy',
+      one: '$countString film',
     );
     return '$_temp0';
   }
@@ -20129,8 +20378,10 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString seriálů',
+      many: '$countString seriálu',
+      few: '$countString seriály',
+      one: '$countString seriál',
     );
     return '$_temp0';
   }
@@ -20144,120 +20395,124 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString titulů',
+      many: '$countString titulu',
+      few: '$countString tituly',
+      one: '$countString titul',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Která knihovna?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Zobrazeny jsou pouze knihovny s filmy.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Zobrazeny jsou pouze knihovny se seriály.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Zobrazeny jsou pouze knihovny s filmy nebo seriály.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Všechny knihovny';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Máte na mysli nějaký žánr?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Vyberte jeden, nebo to nechte otevřené.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Jakýkoli žánr';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Kolik máte času?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub =>
+      'Vybereme jen filmy, které se do něj vejdou.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'Do 90 minut';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Něco krátkého';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Kolem 2 hodin';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Klasický filmový večer';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Velkofilm';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Delší filmy nevadí';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Nezáleží na tom';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Jakákoli délka';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Už jste to viděli?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Zvolte něco nového, nebo se vraťte k oblíbené klasice.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Něco nového';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Ještě nezhlédnuto';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Znovu zhlédnout';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Oblíbená klasika';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Zhlédnuté i nové';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Něco nového, nebo chcete pokračovat?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Začněte nový seriál, nebo se vraťte k rozkoukanému.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Začít něco nového';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Seriály, které jste ještě nezačali';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Pokračovat ve sledování';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Navázat tam, kde jste skončili';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Nové i rozkoukané';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Překvapte mě';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'VYBRÁNO PRO VÁS';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'NEJBLIŽŠÍ SHODA';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20265,44 +20520,48 @@ class AppLocalizationsCs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Žádný titul nesplnil vše, takže tento výběr ignoruje vaše odpovědi: $answers.',
+      many:
+          'Žádný titul nesplnil vše, takže tento výběr ignoruje vaši odpověď: $answers.',
+      few:
+          'Žádný titul nesplnil vše, takže tento výběr ignoruje vaše odpovědi: $answers.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Žádný titul nesplnil vše, takže tento výběr ignoruje vaši odpověď: $answers.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'zhlédnutí';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'nové nebo rozkoukané';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'délka';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'žánr';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'knihovna';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first a $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Více informací';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Tento ne';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Zamíchat znovu';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Začít znovu';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20313,238 +20572,241 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Návrh $current z $totalString shod',
+      many: 'Návrh $current z $totalString shody',
+      few: 'Návrh $current ze $totalString shod',
+      one: 'Návrh $current z $totalString shody',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'TAKÉ ODPOVÍDÁ';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Rozkoukáno';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Není z čeho vybírat';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Načítání ze serveru selhalo.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Synchronizovat se zvukem';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Synchronizovat';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Resetovat časování';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Původní časování';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Server analyzuje zvuk a přizpůsobí načasování titulků. U dlouhého videa to může trvat několik minut.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Čekání na server';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Analýza zvuku';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Zarovnávání titulků';
 
   @override
-  String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+  String get subtitleSyncAlreadySynced => 'Titulky už odpovídají zvuku.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Tyto titulky neodpovídají zvuku. Pravděpodobně jsou určeny pro jinou verzi.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'Server nedokáže přečíst zvukovou stopu tohoto videa.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Server teď nemůže synchronizovat titulky. Zkuste to znovu později.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Titulky se během synchronizace změnily. Zkuste to znovu.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => 'Titulky se nepodařilo synchronizovat.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Původní časování obnoveno.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Nepodařilo se spojit se synchronizací titulků na serveru.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'Tento účet nemůže synchronizovat titulky.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Synchronizováno ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Server stále synchronizuje. Nové načasování se zobrazí při příštím načtení titulků.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Oblíbené filmy';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Oblíbené seriály';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Oblíbené díly';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Oblíbené osoby';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Oblíbení interpreti';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Oblíbená hudební videa';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Oblíbená alba';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Oblíbené skladby';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'Seznamy IMDb';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Seřadit řádky žebříčků IMDb.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'Seznamy TMDB';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Seřadit řádky žebříčků TMDB.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Pro použití této funkce je potřeba v nastavení Moonbase zadat klíč TMDB API.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Řádky Seerr';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Nastavte řady objevování ze Seerr.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Vlastní řady';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'POKROČILÉ: Nastavte vlastní řádky na domovské obrazovce z různých zdrojů.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Odznaky typu média';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Zobrazovat štítky FILM / SERIÁL na kartách externích řad na domovské obrazovce';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Obnovit vlastní řádky';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Vynutit úplnou aktualizaci mezipaměti vlastních řádků.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle => 'Obnovování vlastních řádků';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Obnovujeme vaše vlastní řádky a aktualizujeme jejich mezipaměť...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Vlastní řádky byly obnoveny.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Vlastní řádky se nepodařilo obnovit: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Zhlédnout znovu';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Zobrazovat řádek „Zhlédnout znovu“';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Zobrazit řádek Zhlédnout znovu v sekcích domovské obrazovky.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Vyberte způsob řazení dokončených položek';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Naposledy zhlédnuté';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Náhodný výběr';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Zahrnout filmy';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Zobrazit zhlédnuté filmy v řádku Zhlédnout znovu';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Zahrnout seriály';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Zobrazit zhlédnuté seriály v řádku Zhlédnout znovu';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Zahrnout kolekce';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Zobrazit zhlédnuté kolekce v řádku Zhlédnout znovu';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Řada kolekcí';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Řada kolekcí ze serveru $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Řádek žánrů';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Řádek playlistů';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Zvukový řádek';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Po X dílech za sebou se zeptá, zda chcete pokračovat ve sledování.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Znovu rozpoznat a použít doporučené';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Znovu spustit detekci zvuku a obnovit doporučená nastavení.';
 }

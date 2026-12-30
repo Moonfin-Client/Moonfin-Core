@@ -2961,13 +2961,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Akış yükleniyor...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Önceki oynatma durduruluyor...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Konum geri yükleniyor...';
 
   @override
   String get failedToLoadRecordings => 'Kayıtlar yüklenemedi';
@@ -16632,6 +16632,51 @@ class AppLocalizationsTr extends AppLocalizations {
   String get seerrRuntime => 'Süre';
 
   @override
+  String get seerrStatusReturning => 'Devam Ediyor';
+
+  @override
+  String get seerrStatusPlanned => 'Planlanan';
+
+  @override
+  String get seerrStatusInProduction => 'Yapım Aşamasında';
+
+  @override
+  String get seerrStatusCanceled => 'İptal Edildi';
+
+  @override
+  String get seerrStatusPilot => 'Pilot';
+
+  @override
+  String seerrReleasedDecade(int year) {
+    return '$year yılları';
+  }
+
+  @override
+  String seerrReleasedBefore(int year) {
+    return '$year öncesi';
+  }
+
+  @override
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
+
+  @override
+  String seerrRuntimeUnder(String duration) {
+    return '$duration altı';
+  }
+
+  @override
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from – $to arası';
+  }
+
+  @override
+  String seerrRuntimeOver(String duration) {
+    return '$duration üzeri';
+  }
+
+  @override
   String get subtitleHdrSeparate => 'Ayrı HDR Stili';
 
   @override
@@ -18824,6 +18869,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsLivePreview => 'Canlı önizleme';
 
   @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
+
+  @override
   String settingsPreviewShowsOn(String screen) {
     return '$screen önizlemesinde gösterilir';
   }
@@ -20451,128 +20502,129 @@ class AppLocalizationsTr extends AppLocalizations {
   String get favoriteSongsRow => 'Favori Şarkılar';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'IMDb Listeleri';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'IMDb liste satırlarını sıralayın.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'TMDB Listeleri';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'TMDB liste satırlarını sıralayın.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Bu özelliği kullanmak için Moonbase ayarlarında bir TMDB API anahtarı yapılandırılmalıdır.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Seerr Satırları';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Seerr keşif satırlarını yapılandırın.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Özel Satırlar';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'GELİŞMİŞ: Çeşitli kaynaklardan özelleştirilmiş ana sayfa satırları yapılandırın.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Medya türü rozetleri';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Harici ana sayfa satırlarındaki kartlarda FİLM / DİZİ etiketlerini göster';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Özel Satırları Yenile';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Özel satır önbelleklerini tamamen yeniden güncelleyin.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle => 'Özel Satırlar Yenileniyor';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Özel satırlarınız yenileniyor ve önbellekleri güncelleniyor...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Özel satırlarınız yenilendi.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Özel satırlar yenilenemedi: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Yeniden İzle';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Tekrar İzle Satırını Göster';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Ana Sayfa Bölümlerinde Tekrar İzle satırını göster.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Tamamlanan öğeler için sıralama yöntemini seçin';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Son İzlenenler';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Rastgele';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Filmleri Dahil Et';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'İzlenen filmleri Tekrar İzle satırında göster';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Dizileri Dahil Et';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'İzlenen dizileri Tekrar İzle satırında göster';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Koleksiyonları Dahil Et';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'İzlenen koleksiyonları Tekrar İzle satırında göster';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Koleksiyon satırı';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return '$server sunucusundan koleksiyon satırı';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Tür satırı';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Oynatma listesi satırı';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Ses satırı';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Art arda X bölümden sonra izlemeye devam etmek isteyip istemediğiniz sorulur.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Yeniden algıla ve önerileni uygula';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Ses algılamayı yeniden çalıştırın ve önerilen ayarlara sıfırlayın.';
 }

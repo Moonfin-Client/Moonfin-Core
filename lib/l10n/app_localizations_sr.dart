@@ -58,7 +58,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get signIn => 'Пријава';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'Пријављивање...';
 
   @override
   String get empty => 'Празно';
@@ -100,7 +100,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Налог корисника $name тренутно није доступан.';
   }
 
   @override
@@ -108,8 +108,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Поново доступно за $minutes минута',
+      few: 'Поново доступно за $minutes минута',
+      one: 'Поново доступно за $minutes минут',
     );
     return '$_temp0';
   }
@@ -159,82 +160,82 @@ class AppLocalizationsSr extends AppLocalizations {
   String get whosWatching => 'Ко гледа?';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'Пријављено на овом уређају';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'Потребан PIN';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'Потребна лозинка';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return 'Настави као $name';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return 'Пребаци се на профил $name';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return 'Пријављени сте као $user на серверу $server';
   }
 
   @override
   String get accountActive => 'Активно';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Промени слику';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Уклони слику';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Промени слику профила';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Ова слика не може да се користи као слика профила на серверу $server';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Ажурирање слике профила није успело';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Изабери аватар';
 
   @override
   String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+      'Ово ће бити твоја слика профила на овом серверу.';
 
   @override
   String get avatarPickerPeople => 'Особе';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Животиње';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Користи овај аватар';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Слика профила је ажурирана';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Отпреми фотографију';
 
   @override
   String get avatarPickerNow => 'Сада';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Нова';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Твоја тренутна слика';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Задржи тренутну слику';
 
   @override
   String get addUser => 'Додај корисника';
@@ -313,7 +314,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Користи се за музику, књиге и плејлисте док је укључен распоред теме $themeName';
   }
 
   @override
@@ -551,29 +552,29 @@ class AppLocalizationsSr extends AppLocalizations {
   String get detailScreenStyleMinimalist => 'Минималистички';
 
   @override
-  String get detailScreenStyleStage => 'Stage';
+  String get detailScreenStyleStage => 'Сцена';
 
   @override
   String get detailScreenStylePremiere => 'Премијера';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'Брзи преглед';
 
   @override
-  String get detailScreenStyleFrost => 'Frost';
+  String get detailScreenStyleFrost => 'Мраз';
 
   @override
-  String get detailScreenStyleMarquee => 'Marquee';
+  String get detailScreenStyleMarquee => 'Биоскопска табла';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => 'Отвори целу страницу';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => 'Назад за затварање';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played од $total';
   }
 
   @override
@@ -591,11 +592,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Приказујте кодек, резолуцију и податке о стриму у сажетку банера';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Прикажи пун датум';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'Прикажи пун датум изласка или емитовања уместо само године на страницама са детаљима';
 
   @override
   String get recommendationSystem => 'Систем препорука';
@@ -614,7 +615,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get recommendationSystemTmdb => 'Сличност према ТМДБ-у (TMDb)';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Хибридно';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -632,47 +633,47 @@ class AppLocalizationsSr extends AppLocalizations {
       'Аутоматски стил се прилагођава вашем уређају. Изаберите Епл (Apple) или Материјал (Material) да бисте користили одређени изглед.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Икона апликације';
 
   @override
   String get appIconClassic => 'Класични';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Дубоко море';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Бисер';
 
   @override
   String get appIconAurora => 'Аурора';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Сумрак';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Жар';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Лагуна';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Позлата';
 
   @override
-  String get appIconNeon => 'Neon';
+  String get appIconNeon => 'Неон';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Графит';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Цват';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Звездана светлост';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Moonfin ће се затворити ради промене иконе. Отвори га поново преко нове иконе.';
 
   @override
   String get interfaceStyleAutomatic => 'Аутоматски';
@@ -1772,7 +1773,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get goToArtist => 'Иди на извођача';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Иди на албум или извођача';
 
   @override
   String get editMetadata => 'Уреди метаподатке';
@@ -1861,7 +1862,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get audioTrack => 'Аудио-запис';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'Нема других аудио записа';
 
   @override
   String get subtitleTrack => 'Титл';
@@ -1920,13 +1921,13 @@ class AppLocalizationsSr extends AppLocalizations {
   String get downloadQuality => 'Квалитет преузимања';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Висок';
 
   @override
   String get downloadQualityMedium => 'Средње';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Ниско';
 
   @override
   String get downloadQualityMobile => 'Мобилни';
@@ -1958,10 +1959,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Сви негледани филмови';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Све ставке';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Све неодгледане ставке';
 
   @override
   String get downloadScopeLoading => 'Учитавање ставки...';
@@ -2033,27 +2034,27 @@ class AppLocalizationsSr extends AppLocalizations {
   String get writers => 'СЦЕНАРИСТИ';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'Редитељ епизоде';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (редитељ епизоде)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'Сценариста епизоде';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (сценариста епизоде)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => 'Гостујућа звезда';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (гостујућа звезда)';
   }
 
   @override
@@ -2146,13 +2147,13 @@ class AppLocalizationsSr extends AppLocalizations {
   String get carServerUnreachable => 'Није могуће повезати се са сервером';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Слушај сада';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Недавно пуштано';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'Инстант микс';
 
   @override
   String downloadsCount(int count) {
@@ -2270,13 +2271,13 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Ред репродукције';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Претходна ставка у реду репродукције';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Следећа ставка у реду репродукције';
 
   @override
   String get queueIsEmpty => 'Ред чекања је празан';
@@ -2350,10 +2351,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get unknown => 'Непознато';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Непозната величина';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Непознат кодек';
 
   @override
   String get playbackInformation => 'Информације о репродукцији';
@@ -2365,22 +2366,22 @@ class AppLocalizationsSr extends AppLocalizations {
   String get hideMpvStats => 'Сакриј статистику плејера мпв (mpv) (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Прикажи статистику репродукције';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Сакриј статистику репродукције';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Активност мреже';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Стање бафера';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Меморија бафера';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Поновна баферовања';
 
   @override
   String get keyboardShortcutsTitle => 'Пречице на тастатури';
@@ -2644,7 +2645,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'Отвори у апликацији Moonfin на телефону, таблету или рачунару ради читања. Аудио-књиге се и даље пуштају овде.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2833,7 +2834,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get liveBadge => 'УЖИВО';
 
   @override
-  String get liveTvJumpToLive => 'Jump to Live';
+  String get liveTvJumpToLive => 'Пређи на пренос уживо';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2879,61 +2880,60 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Следеће снимање серије: $dateTime';
   }
 
   @override
   String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+      'Снимање серије је заказано, али у водичу нема предстојећих епизода';
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+      'Снимање серије ће прескочити ово емитовање';
 
   @override
-  String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+  String get seriesRecordingEpisodesQuestion => 'Које епизоде треба снимити?';
 
   @override
   String get seriesRecordingAllEpisodes => 'Све епизоде';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Свако емитовање, укључујући репризе';
 
   @override
   String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+      'Епизоде које још нису снимљене';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Прескаче епизоде које су већ у библиотеци и снима сваку епизоду само једном';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Само нове епизоде';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Само премијерна емитовања, без реприза';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'Подешавања серије';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'Снимање серије је ажурирано';
 
   @override
   String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+      'Није могуће ажурирати снимање серије';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'Сними ову епизоду';
 
   @override
-  String get recordCurrentProgram => 'Record This Program';
+  String get recordCurrentProgram => 'Сними ову емисију';
 
   @override
-  String get cancelCurrentRecording => 'Cancel This Recording';
+  String get cancelCurrentRecording => 'Откажи ово снимање';
 
   @override
   String get cancelRecordingAction => 'Откажи снимање';
@@ -2967,11 +2967,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get watchChannelLive => 'Гледај канал уживо';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Гледај од почетка';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Ова емисија се снима, па можеш да је гледаш од почетка.';
 
   @override
   String get close => 'Затвори';
@@ -2987,7 +2987,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'Овај уређај не може да пусти формат овог видеа. Покушај са спољним плејером.';
 
   @override
   String liveReconnecting(int attempt, int total) {
@@ -2996,17 +2996,17 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'Усклађивање приказа са $fps fps…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Учитавање стрима...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Заустављање претходне репродукције...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Враћање на претходну позицију...';
 
   @override
   String get failedToLoadRecordings => 'Учитавање снимака није успело';
@@ -3083,7 +3083,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Претрага још траје: $sources';
   }
 
   @override
@@ -3178,7 +3178,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season:E$first-$last';
+    return 'С$season:Е$first-$last';
   }
 
   @override
@@ -3188,7 +3188,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return 'Епизоде $first-$last';
   }
 
   @override
@@ -3449,17 +3449,17 @@ class AppLocalizationsSr extends AppLocalizations {
   String get focusBorderColor => 'Боја оквира фокуса';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Подразумевано за тему';
 
   @override
   String get watchedIndicators => 'Ознаке одгледаног';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'Ознаке на постерима';
 
   @override
   String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+      'Прикажи ознаке на постерима, као што су 4K или HDR.';
 
   @override
   String get always => 'Увек';
@@ -3652,15 +3652,15 @@ class AppLocalizationsSr extends AppLocalizations {
   String get seasonalDensityHeavy => 'Велика';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Пратилац фокуса';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'Празнични детаљ, попут планшете за Ноћ вештица, прати оно што изабереш на екрану Почетна';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Празнични детаљ, попут планшете за Ноћ вештица, замењује показивач миша на Почетној';
 
   @override
   String get seasonalRow => 'Сезонски ред';
@@ -3695,11 +3695,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Поништите избор празника да бисте сакрили његов ред.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => 'Приказуј целе године';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'Приказуј ред са празницима и ван датума празника, сваког дана други означени празник.';
 
   @override
   String get holidayNewYear => 'Нова година';
@@ -3831,14 +3831,14 @@ class AppLocalizationsSr extends AppLocalizations {
   String get playerRecroppingBlackBars => 'Поновно исецање црних трака';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => 'Црне траке су исечене';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => 'Црне траке нису пронађене';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      'Није могуће препознати црне траке. Покушај поново у светлијој сцени';
 
   @override
   String get stretch => 'Развуци';
@@ -3931,24 +3931,24 @@ class AppLocalizationsSr extends AppLocalizations {
       'Превуците нагоре или надоле преко плејера да бисте мењали осветљеност са леве стране и јачину звука са десне стране';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Превлачење за премотавање';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Превуци налево или надесно на плејеру за премотавање уназад или унапред док су контроле сакривене';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators => 'Обрни индикаторе покрета';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      'Прикажи индикаторе осветљености и јачине звука на истој или супротној страни екрана од превлачења';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => 'Исто';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => 'Обрнуто';
 
   @override
   String get osdButtons => 'Дугмад плејера';
@@ -3981,7 +3981,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Stage приказује највише 5 дугмади, Quick Look 6, а Frost 5 или 6 у зависности од екрана. Остала су под „Више“.';
 
   @override
   String get actionButtonsOnScreenAuto => 'Аутоматски (подразумевано за тему)';
@@ -4134,10 +4134,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get detailSectionSeerrStats => 'Статистика';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => 'Стриминг сервиси';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => 'Доступно на';
 
   @override
   String get detailSectionSeerrRecommendations => 'Препоруке';
@@ -4164,14 +4164,14 @@ class AppLocalizationsSr extends AppLocalizations {
   String get detailSectionBirthplace => 'Место рођења';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'Линкови';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB и друштвене мреже';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Приказује се на страницама које Minimalist препушта стилу Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Гостовања';
@@ -4200,76 +4200,80 @@ class AppLocalizationsSr extends AppLocalizations {
   String get upcomingEpisodeTomorrow => 'Сутра';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => 'Предстојећи филмови (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => 'Предстојеће серије (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => 'Предстојећа издања';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Календари сервиса Radarr и Sonarr';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Radarr календар';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Календар сервиса Sonarr';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: 'За $days дана',
+      few: 'За $days дана',
+      one: 'За $days дан',
+      zero: 'Данас',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => 'Биоскоп';
 
   @override
   String get calendarReleaseDigital => 'Дигитални';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'Физичко издање';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => 'Календари предстојећих издања';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Изабери шта приказују редови за Radarr и Sonarr.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema =>
+      'Прикажи предстојеће биоскопске премијере';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital =>
+      'Прикажи предстојећа дигитална издања';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical => 'Прикажи предстојећа физичка издања';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate =>
+      'Прикажи датум изласка на почетном екрану';
 
   @override
   String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+      'Сакриј филмове који су већ на серверу';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => 'Прикажи податке о епизоди';
 
   @override
   String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+      'Сакриј епизоде које су већ на серверу';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars => 'Споји календаре Sonarr и Radarr';
 
   @override
   String get moveUp => 'Помери нагоре';
@@ -4283,7 +4287,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a watch party';
+      'Приказује се само током заједничког гледања';
 
   @override
   String get orientationLock => 'Закључавање оријентације';
@@ -4308,7 +4312,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Изабери запис који је у датотеци означен као подразумевани пре упаривања језика.';
 
   @override
   String get preferAudioDescription => 'Предност аудио-описима';
@@ -4395,11 +4399,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Изаберите циљни формат у који ће се транскодирати вишеканални звук када изворни ток не може да се репродукује директно нити да се проследи.';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'Аудио кодеци за транскодирање';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'Сервер претвара звук у овим форматима уместо да га шаље у изворном облику.';
 
   @override
   String get settingsAudioFallbackCodecAuto =>
@@ -4489,18 +4493,18 @@ class AppLocalizationsSr extends AppLocalizations {
       'Како компримовани окружујући звук стиже до телевизора или пријемника.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Кашњење звука (декодирано)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Примењује се на сваки видео када овај уређај декодира звук. Негативна вредност пушта звук раније.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Кашњење звука (директни пролаз)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Примењује се на сваки видео када се звук прослеђује директно на ТВ или рисивер. Негативна вредност пушта звук раније.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
@@ -4516,7 +4520,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Твој Apple уређај сам одлучује који звук стиже до рисивера неизмењен. DTS и TrueHD се увек прво декодирају на уређају.';
 
   @override
   String get settingsAudioPassthroughOutput => 'Излаз за прослеђивање';
@@ -4538,30 +4542,31 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Паковање у апликацији само за TrueHD';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'Апликација (само TrueHD)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Ради са већином телевизора и рисивера. Почни одавде.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Испробај ово ако директни пролаз нема звука или прекида уз опцију „Аутоматски“.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Испробај ово ако се TrueHD пушта без Atmos звука уз опцију „Аутоматски“, али се други формати не покрећу уз паковање у апликацији.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback =>
+      'Декодирај директни пролаз без звука';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      'Ако излаз не може да пусти запис директним пролазом и остане без звука, декодирај га на овом уређају.';
 
   @override
   String get settingsDownmixToStereoDescription =>
@@ -4739,19 +4744,19 @@ class AppLocalizationsSr extends AppLocalizations {
   String get defaultSubtitleLanguage => 'Подразумевани језик титлова';
 
   @override
-  String get subtitleDownloadLanguages => 'Subtitle Download Languages';
+  String get subtitleDownloadLanguages => 'Језици за преузимање титлова';
 
   @override
   String get subtitleDownloadLanguagesDescription =>
-      'Languages to search when downloading subtitles, up to 5. Auto searches one language picked from your default subtitle language or the video.';
+      'Језици за претрагу при преузимању титлова, највише 5. „Аутоматски“ претражује један језик изабран на основу подразумеваног језика титлова или самог видеа.';
 
   @override
   String get preferredSecondarySubtitleLanguage =>
-      'Preferred Secondary Subtitle Language';
+      'Жељени језик секундарног титла';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      'Прикажи истовремено и други запис титла. Мени титлова ће тада прво питати да ли бираш примарни или секундарни запис';
 
   @override
   String get defaultToNoSubtitles => 'Подразумевано без титлова';
@@ -4763,25 +4768,25 @@ class AppLocalizationsSr extends AppLocalizations {
   String get subtitleSize => 'Величина титлова';
 
   @override
-  String get primarySubtitleSlot => 'Primary Track';
+  String get primarySubtitleSlot => 'Примарни запис';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary Track';
+  String get secondarySubtitleSlot => 'Секундарни запис';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitles';
+  String get secondarySubtitleTrack => 'Секундарни титлови';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment => 'Подешавање кашњења секундарног титла';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return 'Смањи: $setting';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return 'Повећај: $setting';
   }
 
   @override
@@ -5106,11 +5111,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get showLibrariesInButton => 'Прикажи библиотеке на траци са алаткама';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => 'Прикажи библиотеке појединачно';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      'Прикажи сваку библиотеку као засебно дугме у навигационој траци уместо у менију „Библиотеке“';
 
   @override
   String get navbarAlwaysExpanded => 'Увек прикажи ознаке навигационе траке';
@@ -5125,10 +5130,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get navbarColor => 'Боја навигационе траке';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Боја прекривног слоја';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Непрозирност прекривног слоја';
 
   @override
   String get gray => 'Сива';
@@ -5191,36 +5196,38 @@ class AppLocalizationsSr extends AppLocalizations {
       'Прикажи библиотеке са свих повезаних сервера';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType => 'Споји библиотеке филмова и серија';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'Када су библиотеке са више сервера укључене, прикажи једну библиотеку „Филмови“ и једну библиотеку „Серије“ за све сервере. Наслов који постоји на више сервера приказује се једном.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: 'На $count сервера',
+      few: 'На $count сервера',
+      one: 'На $count серверу',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return 'Није промењено на серверима: $servers';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => 'Недавно додато и објављено';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => 'Сакриј одгледано';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'Сакриј одгледани садржај из редова „Недавно додато“ и „Недавно објављено“ на почетној страни.';
 
   @override
   String get mergeRecentRowsByType =>
@@ -5234,15 +5241,15 @@ class AppLocalizationsSr extends AppLocalizations {
   String get libraryView => 'Приказ библиотеке';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Стил видео-библиотеке';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      '„Класични“ је изворно заглавље са дугмадима у облику иконица. „Модерни“ смешта претрагу и дугмад са називима за сортирање, груписање и филтрирање у једну траку. „Усидрени“ премешта контроле и слова у бочни панел.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      '„Класични“ је изворно заглавље са дугмадима у облику иконица. „Модерни“ додаје чипове са називима за сортирање, груписање и филтрирање испод претраге. „Усидрени“ држи контроле у траци на дну екрана.';
 
   @override
   String get libraryStyleClassic => 'Класични';
@@ -5254,63 +5261,64 @@ class AppLocalizationsSr extends AppLocalizations {
   String get libraryStyleDocked => 'Усидрена';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Стил библиотеке књига';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      '„Класични“ приказује изворне полице испод истакнутог наслова. „Читаоница“ на великим картицама истиче оно што тренутно читаш. „Књижара“ приказује целу библиотеку у мрежи.';
 
   @override
   String get bookLibraryStyleClassic => 'Класични';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'Читаоница';
 
   @override
-  String get bookLibraryStyleBookstore => 'Bookstore';
+  String get bookLibraryStyleBookstore => 'Књижара';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Стил музичке библиотеке';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      '„Класични“ приказује изворне редове испод картице „Брзи повратак“. „Брзи приступ“ почиње мрежом твојих недавних албума и плејлиста. „Имерзивни“ на прво место ставља албум који тренутно слушаш.';
 
   @override
   String get musicLibraryStyleClassic => 'Класични';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'Брзи приступ';
 
   @override
-  String get musicLibraryStyleImmersive => 'Immersive';
+  String get musicLibraryStyleImmersive => 'Имерзивно';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'Настави слушање';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'Твоје плејлисте';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'Са овог албума';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => 'Претражи музику';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count серијала',
+      few: '$count серијала',
+      one: '$count серијал',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count у току';
   }
 
   @override
@@ -5318,23 +5326,24 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Прегледај све наслове ($count)',
+      few: 'Прегледај све наслове ($count)',
+      one: 'Прегледај све наслове ($count)',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => 'Претражи књиге';
 
   @override
   String get libraryShowLabel => 'Прикажи';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'А до Ш';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => 'Пређи на слово';
 
   @override
   String get groupItemsIntoCollections => 'Групиши ставке у колекције';
@@ -5420,11 +5429,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Изаберите један од различитих стилова медијске траке или је искључите';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'Прикажи део редова на Почетној';
 
   @override
   String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+      'Приказује горњу половину првог реда дуж дна медијске траке';
 
   @override
   String get mediaBarModeMoonfin => 'Мунфин (Moonfin)';
@@ -5468,10 +5477,10 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Редослед приказивања изабраних слајдова на медијској траци';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Подразумевано за извор';
 
   @override
   String get mediaBarSortRandom => 'Насумично';
@@ -5483,69 +5492,71 @@ class AppLocalizationsSr extends AppLocalizations {
   String get mediaBarSortDateAddedOldest => 'Датум додавања (од најстаријег)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest =>
+      'Датум објављивања (прво најновије)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest =>
+      'Датум објављивања (прво најстарије)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => 'Банер за нова издања';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      'Колико дуго се епизода након емитовања и даље сматра новом.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => 'Нова серија';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => 'Нова сезона';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Нова епизода';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => 'Нове епизоде';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => 'Нови филм';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => 'Нова издања';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => 'Нова издања';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      'Означи нове серије, сезоне, епизоде и филмове.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'Ознаке';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => 'Период за нову епизоду';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Период за нови филм';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      'Колико дуго филм остаје означен као нов након изласка. Биоскопски филмови често стижу на сервере неко време након премијере, па подеси дужи период него за епизоде.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'Прикажи слоган';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      'Испод ознаке „Нови филм“ прикажи слоган филма. Ако га нема, ознака остаје сама.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Прво праћене серије';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Прво се приказују серије које сте започели или означили као омиљене.';
 
   @override
   String get moviesAndTvShows => 'Филмови и ТВ серије';
@@ -5588,10 +5599,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get enableTrailerAudio => 'Омогући звук трејлера у медијској траци';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Јачина звука трејлера';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription =>
+      'Јачина звука трејлера у медијској траци';
 
   @override
   String get trailerCaptions => 'Титлови трејлера';
@@ -5621,11 +5633,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get enablePreviewAudio => 'Омогући звук у прегледима медија';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Јачина звука прегледа';
 
   @override
   String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+      'Јачина звука при репродукцији прегледа на картицама';
 
   @override
   String get latestMedia => 'Недавно додати медији';
@@ -5688,17 +5700,17 @@ class AppLocalizationsSr extends AppLocalizations {
       'Обједини оба реда у један одељак на почетној страници';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Подразумевана радња';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      'Шта се дешава при избору ставке из реда „Настави гледање“ или „Следеће“';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => 'Отвори детаље';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'Пусти одмах';
 
   @override
   String get nextUpMaxDays => 'Највећи број дана у одељку „Следеће“';
@@ -5727,19 +5739,19 @@ class AppLocalizationsSr extends AppLocalizations {
       'Прилагодите размак између редова на почетној страници';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Размак класичних редова';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Размак модерних редова';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'Жанрови и студији';
 
   @override
   String get homeRowsExternalLists => 'Спољне листе';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => 'Стриминг сервиси';
 
   @override
   String get perRowSettings => 'Подешавања за сваки ред';
@@ -5786,11 +5798,11 @@ class AppLocalizationsSr extends AppLocalizations {
   String get enablePinCode => 'Омогући ПИН код';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'PIN се синхронизује';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'PIN на серверу није могао да се обрише. Ако је и даље постављен, замоли администратора сервера да га уклони.';
 
   @override
   String get requirePinToAccess => 'Захтевај ПИН за приступ налогу';
@@ -5840,22 +5852,22 @@ class AppLocalizationsSr extends AppLocalizations {
   String get dimmingLevel => 'Ниво затамњења';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio => 'Прикажи током музике и аудио-књига';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      'Дозволи покретање чувара екрана током репродукције звука, да омот не би сатима остајао на екрану.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'Дозволи мировање ТВ-а након';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'Затвори Moonfin након овог времена без притиска дугмета, како би се покренули чувар екрана и тајмер за искључивање ТВ-а. Све што је паузирано прво се зауставља, тако да чува тачку наставка.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'Након оволико времена без притиска на дугме, екран се препушта чувару екрана и подешавању мировања уређаја Apple TV. Moonfin остаје отворен, тако да можеш да наставиш тачно од места прекида.';
 
   @override
   String get maxAgeRating => 'Највиша старосна оцена';
@@ -5974,16 +5986,16 @@ class AppLocalizationsSr extends AppLocalizations {
   String get additionalRatings => 'Додатне оцене';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'Гледа се на MDBList';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return 'Гледа: $count';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return 'Тренутно гледа: $users · $movies филмова · $shows серија';
   }
 
   @override
@@ -5992,7 +6004,7 @@ class AppLocalizationsSr extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return 'Данас је гледало: $users · $movies филмова · $shows серија';
   }
 
   @override
@@ -6035,47 +6047,47 @@ class AppLocalizationsSr extends AppLocalizations {
       'Додатак на серверу тренутно није откривен. Локална подешавања и даље користе сачуване вредности или уграђене подразумеване вредности.';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Адреса сервиса Moonbase';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => 'Повезано';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Повезано, верзија $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => 'Синхронизација укључена';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => 'Синхронизација искључена';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      'Овај уређај се синхронизује са изабраним профилом док не изабереш други.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Примењује се свуда';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'Замењује глобална подешавања';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'Овај уређај';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => 'Учитај';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'Са сервера на овај уређај';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'Са овог уређаја на сервер';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return 'Ресетуј профил $profile';
   }
 
   @override
@@ -6163,14 +6175,14 @@ class AppLocalizationsSr extends AppLocalizations {
       'Прикажи беџеве доступности сезона на страницама са детаљима медија';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'Стил значке';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'Значка приказује тачкицу сервиса Seerr у углу. Банер приказује статус дуж горње ивице постера.';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => 'Значка';
 
   @override
   String get seerrNotificationsSection => 'Обавештења';
@@ -6203,11 +6215,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Све што се ново дода у библиотеку на серверу';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'Пошаљи пробно обавештење';
 
   @override
   String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+      'Провери испоруку пуш обавештења у апликацији и у позадини';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6219,83 +6231,85 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString уређаја',
+      few: '$countString уређаја',
+      one: '$countString уређај',
     );
-    return 'Dispatched to $_temp0.';
+    return 'Послато на $_temp0.';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'Обавештење у апликацији је послато. Пуш обавештења на серверу нису омогућена.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed =>
+      'Слање пробног обавештења није успело';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Пуш са сервера';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'Пуш на уређају';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => 'Регистровано';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => 'Није регистровано';
 
   @override
   String get notificationsTitle => 'Обавештења';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Обавештења са сервера, тихи сати и историја';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Изабери која обавештења о захтевима, проблемима и библиотеци желиш да примаш';
 
   @override
   String get notificationsLibrarySection => 'Библиотека';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Нове епизоде';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'За филмове увек стижу обавештења. Серије које гледаш су оне у омиљеним или започете.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Све серије';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching => 'Само серије које гледам';
 
   @override
   String get notificationsRecordings => 'Снимци';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Када се заказани снимак заврши или не успе';
 
   @override
   String get notificationsOtherSection => 'Остало';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Тихи сати';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Задржи обавештења на телефону и пошаљи један сажетак када се тихи сати заврше';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Почиње';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Завршава се';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Историја обавештења';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6307,15 +6321,16 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString непрочитаних',
+      few: '$countString непрочитана',
+      one: '$countString непрочитано',
+      zero: 'Нема непрочитаних',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Још нема обавештења';
 
   @override
   String testNotificationSent(num count) {
@@ -6327,10 +6342,11 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString уређаја',
+      few: '$countString уређаја',
+      one: '$countString уређај',
     );
-    return 'Sent to $_temp0.';
+    return 'Послато на $_temp0.';
   }
 
   @override
@@ -6343,8 +6359,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other: '$countString уређаја више није регистровано и уклоњено је.',
+      few: '$countString уређаја више нису регистрована и уклоњена су.',
+      one: '$countString уређај више није регистрован и уклоњен је.',
     );
     return '$_temp0';
   }
@@ -6359,39 +6376,40 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: '$countString уређаја није било доступно.',
+      few: '$countString уређаја нису била доступна.',
+      one: '$countString уређај није био доступан.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Обавештење у апликацији је послато. Ниједан уређај није регистрован за пуш обавештења.';
 
   @override
   String get notificationChannelGeneral => 'Опште';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Нови захтеви';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Ажурирања захтева';
 
   @override
   String get notificationChannelIssues => 'Проблеми';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Нови садржај';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Подсетници';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Поруке сервера';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Заједничко гледање';
 
   @override
   String get notificationChannelRecordings => 'Снимци';
@@ -6580,56 +6598,57 @@ class AppLocalizationsSr extends AppLocalizations {
   String get seerrImportingStatus => 'Увоз';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => 'Преузето, чека се увоз';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => 'Застало';
 
   @override
   String get seerrDownloadFailed => 'Преузимање није успело';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'Увоз блокиран';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'Још није пронађено';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'Претрага индексера';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return 'Још није пронађено · претражено $when';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'Још није доступно';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return 'Доступно: $date';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return 'Следећа епизода: $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => 'Потражи друго издање';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return '$service ће уклонити издање $release из клијента за преузимање, блокирати га да се не преузме поново и потражити друго издање.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return 'Уклоњено. $service тражи друго издање.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed =>
+      'Уклањање преузимања није успело';
 
   @override
   String itemsCount(int count) {
@@ -6706,25 +6725,25 @@ class AppLocalizationsSr extends AppLocalizations {
   String get keep => 'Задржи';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Уклони захтев';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'Твој неуспешан захтев за „$title“ биће обрисан. Можеш га поново затражити касније.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'Захтев није уклоњен. Поново је покренут или је део садржаја већ стигао.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return 'Неуспешан захтев за „$title“ корисника $name биће обрисан. Може га поново затражити касније.';
   }
 
   @override
   String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+      'Уклањање захтева није успело. Покушај поново.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -6770,15 +6789,15 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'Нисмо успели аутоматски да упаримо ову серију. Изабери одговарајућу испод.';
 
   @override
   String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+      'Нисмо пронашли подударање за ову серију, па је није могуће затражити.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Sonarr није пронашао подударање за ову серију или није доступан. Покушај поново или провери серију на сервису Seerr.';
 
   @override
   String get advancedOptions => 'Напредне опције';
@@ -6930,88 +6949,91 @@ class AppLocalizationsSr extends AppLocalizations {
   String get issueTypeAudio => 'Аудио';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Подаци или слике';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Погрешна верзија или издање';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Детаљи (опционо)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Опиши проблем да би био пријављен под „Остало“.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Унеси највише $max знакова.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'Само ти и администратори можете да видите своју пријаву.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Само ти и администратори можете да видите своју пријаву на серверу Silo. Пријава се, уз твоје име, шаље и у систем за праћење проблема који администратори користе.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Проблем је пријављен';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Одбачено';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count пријава',
+      few: '$count пријаве',
+      one: '$count пријава',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Пријавили: $name и још $count';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Коментари се такође шаљу у систем за праћење проблема који користе администратори твог сервера.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Повуци пријаву';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Повући пријаву проблема? Твој извештај и коментари биће обрисани.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Обрисати овај проблем? Његове пријаве и временска линија биће обрисане. Евентуална копија у систему за праћење проблема остаје.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'Пријава проблема је искључена на овом серверу.';
 
   @override
-  String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+  String get issueReportUnavailable => 'Овај наслов ти више није доступан.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Имаш превише отворених пријава. Моћи ћеш да пријавиш нове када неке буду решене.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Тренутно не можеш да пријавиш више проблема. Покушај поново касније.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed =>
+      'Није могуће пријавити овај проблем. Покушај поново.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Није могуће ажурирати овај проблем. Покушај поново.';
 
   @override
   String get whatsWrong => 'У чему је проблем?';
@@ -7310,83 +7332,82 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'За ТВ уживо је потребан Emby Premiere. Без њега сервер не увози канале и не снима ништа.';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'За израду и враћање резервних копија потребан је Emby Premiere након истека пробног периода.';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup => 'Покрени сервер при покретању система';
 
   @override
   String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+      'Отвори веб-апликацију у прегледачу када се сервер покрене';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'Текст банера на почетном екрану';
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Приказује се свим корисницима на почетном екрану';
 
   @override
-  String get adminGeneralSectionMaintenance => 'Maintenance mode';
+  String get adminGeneralSectionMaintenance => 'Режим одржавања';
 
   @override
-  String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+  String get adminGeneralMaintenanceMode => 'Пребаци сервер у режим одржавања';
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'Корисници виде само поруку о одржавању.';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'Порука о одржавању';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Остави празно за општу поруку на језику сваког корисника.';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => 'Аутоматска ажурирања';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'Аутоматски ажурирај сервер';
 
   @override
   String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+      'Аутоматски поново покрени ради примене ажурирања';
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'Сервер се поново покреће само када нема активних корисника.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'Након системског догађаја ($event)';
   }
 
   @override
   String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+      'Потребан је Emby Premiere након бесплатног пробног периода од 14 дана';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Emby прави резервне копије преко додатка Backup & Restore.';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      'Додатак Backup & Restore није инсталиран. Инсталирај га из каталога додатака за израду резервних копија овог сервера.';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => 'Направи резервну копију одмах';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'Потпуна резервна копија';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'Резервне копије базе података';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7395,1206 +7416,1224 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return 'Вратити резервну копију $name? Тиме се замењују библиотеке, подешавања, корисници и лозинке овог сервера, а сервер се гаси по завршетку. Можда ће бити потребно да га ручно поново покренеш.';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId => 'Врати ID сервера';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      'Искључи ово када враћаш исту резервну копију на више сервера.';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      'Враћање је завршено и сервер се гаси. Покрени га поново ако се не покрене сам.';
 
   @override
   String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+      'Сакриј са екрана за пријаву при удаљеном повезивању';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+      'Сакриј са екрана за пријаву на уређајима на којима се корисник никада није пријавио';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Ограничава колико видеа овај корисник може да пушта истовремено.';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => 'Неограничено';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality => 'Аутоматски удаљени квалитет (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Користи се при удаљеном приступу када је плејер подешен на аутоматски квалитет. Остави празно за аутоматско откривање.';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload => 'Дозволи отпремање са камере';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading => 'Дозволи преузимање титлова';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion => 'Дозволи конверзију садржаја';
 
   @override
   String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+      'Дозволи преузимања која захтевају транскодирање';
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Дозволи дељење плејлиста са другим корисницима';
 
   @override
   String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+      'Дозволи промену сопствене лозинке и слике профила';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'Режим ознака';
 
   @override
   String get adminEmbyConnect => 'Emby Connect';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser => 'Корисничко име или имејл за Emby Connect';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Омогућава овом кориснику да се пријави из било које апликације Emby без познавања адресе сервера.';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => 'Повежи';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => 'Прекини везу';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Повезано са Emby Connect';
 
   @override
   String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+      'Позивница је послата. Веза се успоставља када је прихвате.';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked =>
+      'Веза са налогом Emby Connect је уклоњена';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Не постоји Emby Connect налог са тим корисничким именом или имејлом.';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'Увези датотеке плејлиста';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => 'Изузми из глобалне претраге';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly => 'Преузимај само обавезне титлове';
 
   @override
   String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+      'Увези колекције преко сервиса за преузимање метаподатака';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval => 'Интервал сличица за преглед';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return 'На сваких $count секунди';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'На ознакама поглавља';
 
   @override
   String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+      'Чувај сличице за преглед у фасциклама медија';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'Ознаке увода';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'Откривај уводе';
 
   @override
   String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+      'Откривај уводе током скенирања библиотеке';
 
   @override
-  String get adminProviderEmbyGuide => 'Emby Guide Data';
+  String get adminProviderEmbyGuide => 'Emby подаци водича';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'Изабери програмску шему. Ако ниједна није наведена, провери поштански број. За програмске шеме је потребан Emby Premiere.';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer => 'Пробуди сервер за снимања';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'Канали за ТВ уживо';
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+      'Укључи или искључи канале и подеси њихов редослед';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'Још нема канала. Појавиће се овде када се подеси тјунер и сервер увезе његове канале.';
 
   @override
   String get adminTranscodingHwaAdvanced => 'Напредно';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Опција „Напредно“ омогућава да изабереш и поређаш хардверске кодеке.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders => 'Жељени хардверски декодери';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders => 'Жељени хардверски енкодери';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'Где транскодер чува радне датотеке. Остави празно да би се користила фасцикла са подацима сервера.';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      'Успорава транскодирање када се довољно баферује, ради мањег оптерећења процесора.';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      'Појачава звук при свођењу броја канала. Вредност 1 задржава оригиналну јачину.';
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+      'Дозволи издвајање фонтова у ходу';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution =>
+      'Максимална резолуција транскодирања';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'Ограничење за свако транскодирање, без обзира на квалитет који апликација затражи.';
 
   @override
   String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+      'Мапирање тонова при софтверском транскодирању';
 
   @override
   String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+      'Мапирање тонова при хардверском транскодирању';
 
   @override
   String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+      'Спречава да HDR видео изгледа тамно и испрано приликом транскодирања.';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'Локална IP адреса';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'Локална адреса коју сервер шаље апликацијама. Остави празно за аутоматско откривање.';
 
   @override
   String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+      'HTTPS саобраћај обрађује обрнути прокси';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => 'Спољни домен';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Домен или динамичко DNS име за удаљене везе, без протокола и порта. Неопходно је за прилагођени сертификат.';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp => 'Омогући аутоматско мапирање портова';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'Покушава да мапира јавни порт на локални помоћу протокола UPnP. Неки рутери ово не подржавају.';
 
   @override
   String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+      'Читај прокси-заглавља за адресе клијената';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'Користи заглавља попут X-Forwarded-For за одређивање адресе сваког клијента. Укључи ово само иза обрнутог проксија.';
 
   @override
   String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+      'Само када садрже удаљене адресе';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only => 'Користи IPv4 за одлазне захтеве';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'Када добављачи метаподатака и други сервиси нису доступни преко протокола IPv6.';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => 'Једна ставка по реду';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit =>
+      'Максималан број истовремених видео-стримова';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'Колико видео-снимака може да се пушта истовремено на серверу. Вредност 0 значи без ограничења.';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => 'Послови конверзије';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'Послови преузимања';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'Нема послова';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'Откажи посао';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return 'Желиш ли да откажеш ставку $name и уклониш је са листе?';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => 'Конвертује се';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => 'Спремно за пренос';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => 'Преноси се';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => 'Завршено са грешкама';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count ставки',
+      few: '$count ставке',
+      one: '$count ставка',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'База података';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase => 'Величина и одржавање кеша';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'Ово су напредне опције. Остави подразумеване вредности осим ако немаш разлог да их промениш.';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize => 'Величина кеша базе података (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      'Колики део сваке датотеке базе података сервер чува у меморији. Већа вредност може да убрза сервер. Примењује се након поновног покретања.';
 
   @override
   String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+      'Оптимизуј базу података при гашењу сервера';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      'Обично не ради ништа, али повремено покреће анализу која побољшава упите сервера. Гашење сервера може трајати дуже.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => 'Ограничење броја редова за анализу';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      'Отприлике колико редова сваког индекса чита корак оптимизације. Већи број редова даје боље резултате, али може успорити гашење.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum =>
+      'Сажми базу података при следећем покретању';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Поново гради датотеку базе података тако да заузима што мање простора, што може побољшати перформансе. Сервер не може да се користи док то траје и не приказује напредак, зато га немој принудно затварати. Опција се сама искључује након тог покретања.';
 
   @override
-  String get adminDrawerCinemaIntros => 'Cinema Intros';
+  String get adminDrawerCinemaIntros => 'Биоскопски уводи';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros => 'Трејлери и уводи пре репродукције';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'Пуштај уводе пре';
 
   @override
   String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+      'Укључи трејлере нових и предстојећих филмова';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder => 'Укључи трејлере старијих филмова';
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+      'Укључи трејлере филмова из мојих библиотека';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp =>
+      'Потребно је подесити локалне трејлере.';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => 'Број трејлера за репродукцију';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'Паметни родитељски надзор';
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+      'Бира само трејлере са истом или нижом старосном ознаком од садржаја који се гледа.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+      'Пуштај уводе само пре неодгледаног садржаја';
 
   @override
   String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+      'Пуштај само трејлере сличне садржају који се гледа';
 
   @override
   String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+      'На основу заједничких жанрова, ознака, студија и слично.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Прилагођени уводи';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Фасцикла за прилагођене уводе';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Фасцикла са видео-снимцима. Један се бира насумично и пушта након трејлера.';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'Фасцикла за уводе према кодеку';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      'Фасцикла са видео-снимцима. Снимак чији се назив датотеке подудара са видео-кодеком, аудио-кодеком, аудио-профилом или ознаком пушта се пре главног садржаја.';
 
   @override
-  String get adminDrawerDlna => 'DLNA';
+  String get adminDrawerDlna => 'ДЛНА (DLNA)';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => 'Play To и DLNA сервер';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'Омогући DLNA Play To';
 
   @override
   String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+      'Emby може да пронађе уређаје на твојој мрежи и да их даљински контролише.';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'Омогући DLNA сервер';
 
   @override
   String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+      'Омогућава серверу да стримује медије на DLNA уређаје.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Подразумевани корисник';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Чије библиотеке виде повезани уређаји. Профил уређаја може да замени ово подешавање.';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'Омогући DLNA дневник за отклањање грешака';
 
   @override
   String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+      'Прави велике датотеке дневника. Укључи ово само док отклањаш проблеме.';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'Отпремање са камере';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload =>
+      'Где се чувају фотографије са телефона';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'Фасцикла за отпремање са камере';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Остави празно да би се користила подразумевана фасцикла. Прилагођена фасцикла такође мора да се дода као библиотека.';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders =>
+      'Направи потфасциклу за сваки уређај';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => 'Конверзије';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions => 'Конвертовани медији и преузимања';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => 'Фасцикла за привремене датотеке';
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+      'Где се медији чувају док се конвертују.';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => 'Конвертуј пуном брзином';
 
   @override
   String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+      'Конверзије се подразумевано одвијају споро да би оптерећење било мање.';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'Статус лиценце и кључ';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive => 'Premiere је активан на овом серверу.';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive => 'Овај сервер нема Premiere кључ.';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'Кључ је постављен, али није активан. Можда је погрешно откуцан или је истекао.';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => 'Тренутни кључ';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Нови кључ';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'Налепи кључ из имејла за Emby Premiere.';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'Сачувај кључ';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'Уклони кључ';
 
   @override
   String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+      'Emby је сачувао кључ, али га није прихватио.';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed =>
+      'Није могуће учитати статус за Premiere';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Потребан је Emby Premiere';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'За ово је потребна активна Emby Premiere претплата на серверу.';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      'За ово је потребна активна Emby Premiere претплата. Emby чува подешавање, али га неће користити док Premiere не буде активан.';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => 'Сазнај више';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'Ипак сачувај';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'Унеси кључ';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Потребан је Emby Premiere. Сервер чува ово подешавање, али га неће користити док Premiere не буде активан.';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return '$name ID';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => 'Особа';
 
   @override
   String get adminExternalIdTypeArtist => 'Извођач';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Извођач албума';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Други извођач';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'Група издања';
 
   @override
   String get adminExternalIdTypeBook => 'Књига';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'Хардверско убрзање може бити нестабилно на неким системима. Редовно ажурирај оперативни систем и графичке драјвере и врати ово подешавање на „Ниједно“ ако видео престане да се репродукује.';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'Измене подешавања метаподатака примењују се на нови садржај. За ажурирање постојећег садржаја освежи га на страници са детаљима или освежи библиотеку.';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => 'Подешавања преузимача';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return 'Опције слика за тип $type';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => 'Преузимање слика';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops =>
+      'Максимални број позадинских слика по ставци';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth =>
+      'Минимална ширина позадинске слике за преузимање';
 
   @override
   String get adminImageTypeArt => 'Clearart';
 
   @override
-  String get adminImageTypeBox => 'Box';
+  String get adminImageTypeBox => 'Омот';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'Омот (задња страна)';
 
   @override
-  String get adminImageTypeDisc => 'Disc';
+  String get adminImageTypeDisc => 'Диск';
 
   @override
   String get adminImageTypeMenu => 'Мени';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'Детаљи медија';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      'нпр. 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => 'Оригинални језик';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Датум додавања';
 
   @override
   String get adminMetadataFieldArtists => 'Извођачи';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Извођачи албума';
 
   @override
   String get adminMetadataFieldAlbum => 'Албум';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'Назив серије';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Број епизоде';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'Број сезоне';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'Број нумере';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'Број диска';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => 'Време емитовања';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => 'Трајање у минутима';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => 'Место рођења';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => 'Датум рођења';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => 'Година рођења';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => 'Датум смрти';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => 'Оригинални однос страна';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason => 'Емитује се пре сезоне';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason => 'Емитује се после сезоне';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode => 'Емитује се пре епизоде';
 
   @override
-  String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+  String get adminMetadataNamesHelp => 'Одвоји више назива тачком и зарезом.';
 
   @override
   String get adminMetadataSectionRatings => 'Оцене';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'Метаподаци ове ставке су закључани. Откључај их пре идентификације.';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired => 'Унеси назив или спољни ID.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'Читачи метаподатака';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return 'Добављачи сличних ставки: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders => 'Добављачи медијских сегмената';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'Омогући библиотеку';
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Онемогућавање библиотеке скрива је из свих корисничких приказа.';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia =>
+      'Чувај текстове песама у фасциклама медија';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Користи прилагођени граничник ознака';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'Прилагођени граничник ознака';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'Знакови који служе као граничници за раздвајање ознака.';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => 'Бела листа граничника';
 
   @override
   String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+      'Ставке које се изузимају из раздвајања ознака, по једна у реду.';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'Језици за преузимање';
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Додај бар једну фасциклу у ову библиотеку.';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'Преименовањем библиотеке губе се сви њени метаподаци. Настави опрезно.';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return 'Уклонити библиотеку „$name“? Датотеке на диску се не бришу.';
   }
 
   @override
   String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+      'Ове локације медија биће уклоњене из библиотеке:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => 'Режим освежавања';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan => 'Скенирај нове и ажуриране датотеке';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => 'Потражи метаподатке који недостају';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages => 'Замени постојеће trickplay слике';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'Метаподаци се освежавају на основу подешавања и интернет-сервиса омогућених на контролној табли.';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown од $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'Тјунери и водич';
 
   @override
   String get adminLiveTvTabRecordings => 'Снимци';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Додај тјунер-уређај';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'Уреди тјунер-уређај';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'Тип тјунера';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'Пронађи моје уређаје';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Нису пронађени нови уређаји';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote => 'Канали са DRM заштитом неће бити увезени.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'Тјунер је сачуван';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'Обриши тјунер-уређај';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+      'Сигурно желиш да обришеш овај тјунер-уређај?';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider => 'Обриши добављача водича';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+      'Сигурно желиш да обришеш овог добављача водича?';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved => 'Добављач водича је сачуван';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Додај добављача';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'Освежи податке водича';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'Мапирај канале';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels => 'Нису пронађени канали тјунера';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'Путања или URL до XMLTV датотеке. Сервер је чита и проверава да ли има ажурирања. Креирање и ажурирање датотеке је твоја одговорност.';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return 'Направи налог на адреси $url';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'Пријава';
 
   @override
-  String get adminLiveTvSdLineup => 'Lineup';
+  String get adminLiveTvSdLineup => 'Понуда канала';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Изабери понуду канала. Ако ниједна није приказана, провери корисничко име, лозинку и поштански број.';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays =>
+      'Број дана за које се преузимају подаци водича';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      'Више дана омогућава заказивање даље унапред и преглед више емисија, али преузимање траје дуже. Опција „Аутоматски“ бира вредност на основу броја канала.';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'Подразумевана путања за снимке';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      'Место где се чувају снимци. Ако је поље празно, користи се фасцикла са програмским подацима сервера.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => 'Почни кад је могуће';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => 'Заустави кад је могуће';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => 'минута раније';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => 'минута касније';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => 'Подаци водича';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording =>
+      'Подразумевана подешавања снимања';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => 'Метаподаци снимака';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Последња активност $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => 'Тренутна лозинка';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'Приступ каналима';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'Приступ уређајима';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Све библиотеке';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'Овај корисник је онемогућен. Искључи опцију „Онемогућен“ у одељку „Дозволе“ да би могао поново да се пријави.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty => 'Нова лозинка не може бити празна';
 
   @override
   String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+      'Време почетка мора бити пре времена завршетка';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Обавештења';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Иди на почетни екран';
 
   @override
-  String get adminPlayMethodRemux => 'Remuxing';
+  String get adminPlayMethodRemux => 'Ремуксовање';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Директно стримовање';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Директна репродукција';
 
   @override
-  String get adminLogLevelTrace => 'Trace';
+  String get adminLogLevelTrace => 'Праћење';
 
   @override
-  String get adminLogLevelDebug => 'Debug';
+  String get adminLogLevelDebug => 'Отклањање грешака';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => 'Информације';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => 'Упозорење';
 
   @override
-  String get adminLogLevelError => 'Error';
+  String get adminLogLevelError => 'Грешка';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => 'Критично';
 
   @override
   String get adminLogLevelNone => 'Ниједан';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Сви корисници';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Последње покретање: $time, трајање: $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Неуспешно';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Отказано';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted => 'Прекинуто због гашења сервера';
 
   @override
   String adminDurationSecondsShort(String seconds) {
-    return '${seconds}s';
+    return '$secondsс';
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'Обриши окидач задатка';
 
   @override
   String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+      'Сигурно желиш да обришеш овај окидач задатка?';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return 'Сваких $minutes минута';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return 'Сваких $hours сати';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes минута';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours сати';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => 'Временско ограничење (сати)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor => 'Омогући хардверско декодирање за';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Највећи број нити које транскодирање може да користи. Мањи број нити смањује оптерећење процесора, али може бити преспор за глатку репродукцију.';
 
   @override
-  String get adminTranscodingThreadMax => 'Max';
+  String get adminTranscodingThreadMax => 'Максимум';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'Путања до програма FFmpeg';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'FFmpeg који сервер покреће. Подешава се на серверу, а не овде.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Стратегија премотавања звука';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'Како сервер обрађује звук приликом премотавања HLS стрима.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'Скрати копирани звук';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => 'Транскодирај звук';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+      'Минимално време за наставак аудио-књиге (минути)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+      'Аудио-књиге заустављене пре овог времена рачунају се као неодслушане.';
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+      'Преостали минути за наставак аудио-књиге';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      'Аудио-књиге заустављене са мање од овог броја преосталих минута рачунају се као одслушане.';
 
   @override
-  String get adminBrandingSplashSection => 'Splash screen';
+  String get adminBrandingSplashSection => 'Уводни екран';
 
   @override
-  String get adminBrandingSectionWebClient => 'Web client';
+  String get adminBrandingSectionWebClient => 'Веб-клијент';
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Прилагођене слике треба да имају однос страна 16x9 и минималну величину од 1920x1080.';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress => 'Подешавања адресе сервера';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'Подешавања за HTTPS';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess =>
+      'Подешавања удаљеног приступа';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'IP протоколи';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'Мрежно откривање';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall =>
+      'Подешавања заштитног зида и проксија';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'Број локалног HTTP порта';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+      'Број TCP порта за HTTP сервер.';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'Прима везе на HTTPS порту. Да би ово ступило на снагу, мора бити подешен и важећи сертификат.';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'Број локалног HTTPS порта';
 
   @override
   String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+      'Број TCP порта за HTTPS сервер.';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'Додаје поддиректоријум у URL сервера, на пример https://example.com/jellyfin.';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress => 'Вежи за локалну мрежну адресу';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'Замењује локалну IP адресу HTTP сервера. Остави празно да се веже за све адресе. Промена захтева поновно покретање.';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      'IP адресе или уноси облика IP/мрежна маска за мреже које се сматрају локалним у погледу ограничења пропусног опсега и удаљеног приступа. Остави празно да се све RFC1918 адресе сматрају локалним.';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'IP адресе или називи хостова прокси сервера испред овог сервера. Потребно за читање X-Forwarded-For заглавља. Промена захтева поновно покретање.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath =>
+      'Путања до прилагођеног SSL сертификата';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Путања до PKCS #12 датотеке са сертификатом и приватним кључем, за TLS на прилагођеном домену.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+      'Унеси лозинку ако је сертификат захтева.';
 
   @override
   String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+      'Дозволи удаљене везе са овим сервером';
 
   @override
   String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+      'Када је искључено, све удаљене везе су блокиране.';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'IP адресе или уноси облика IP/мрежна маска за удаљене мреже. Остави празно да се дозволе све удаљене адресе.';
 
   @override
   String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+      'Режим филтрирања удаљених IP адреса';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'Јавни порт мапиран на локални HTTP порт.';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'Јавни порт мапиран на локални HTTPS порт.';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel =>
+      'Омогући аутоматско откривање';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'Омогућава апликацијама да пронађу овај сервер на UDP порту 7359.';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      'Користи исти објављени URI сервера за унутрашњи и спољашњи приступ';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => 'Објављени URI сервера';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'Замењује URI који сервер шаље, на основу интерфејса или IP адресе клијента.';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => 'Унутрашњи URI';
 
   @override
   String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+      'Објављени URI сервера за унутрашњи приступ.';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => 'Спољашњи URI';
 
   @override
   String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+      'Објављени URI сервера за спољашњи приступ.';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris => 'Остале објављене URI адресе';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      'URI адресе за једну подмрежу или интерфејс, у облику subnet=URI.';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'Направи и врати снимке стања сервера. Могу да обухвате базу података, метаподатке, титлове и сличице за преглед при премотавању.';
 
   @override
   String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+      'У зависности од величине библиотеке, прављење резервне копије може потрајати.';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle => 'Заказани задаци се извршавају';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'Заустави ове задатке или сачекај да се заврше пре него што направиш резервну копију.';
 
   @override
   String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+      'Сервер није успео да пронађе ову архиву резервне копије.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Враћање у току';
 
   @override
   String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+      'Чека се да сервер поново постане доступан.';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => 'Враћање завршено';
 
   @override
   String get adminLogWatch => 'Гледај';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => 'Прекини гледање';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle => 'Потврди инсталацију додатка';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'Инсталирање додатка треће стране носи ризике. Може да садржи нестабилан или злонамеран код и да се промени у било ком тренутку. Инсталирај само додатке аутора којима верујеш и провери шта могу да раде, на пример да шаљу упите спољним сервисима, успоравају скенирање библиотеке или додају позадинске задатке.';
 
   @override
   String get adminGroupOverview => 'Преглед';
@@ -8609,114 +8648,116 @@ class AppLocalizationsSr extends AppLocalizations {
   String get adminGroupPeople => 'Особе';
 
   @override
-  String get adminGroupSystem => 'System';
+  String get adminGroupSystem => 'Системски';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Администраторске области';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Странице';
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Стање сервера, сесије и недавна активност';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics => 'Величине библиотека, кодеци и формати';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Све што се догодило на серверу';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks => 'Скенирања, чишћења и њихови покретачи';
 
   @override
   String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+      'Фасцикле, скенери и преузимачи метаподатака';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay => 'Како се библиотеке приказују корисницима';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'Подразумевани језик, земља и слике';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Читање и чување Kodi NFO датотека';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv => 'Тјунери, подаци водича и снимци';
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Хардверско убрзање, енкодери, мапирање тонова';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume =>
+      'Када се ставке рачунају као започете или завршене';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming =>
+      'Ограничење брзине протока за удаљени приступ';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'Сличице за преглед при премотавању';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'Налози, приступ и родитељски надзор';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices => 'Пријављени уређаји и њихови називи';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys => 'Кључеви за апликације и скрипте';
 
   @override
   String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+      'Назив сервера, језик, путање, перформансе';
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Порука при пријави, прилагођени CSS, уводни екран';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking => 'Портови, HTTPS, LAN и удаљени приступ';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins => 'Инсталирани додаци и каталог';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'Одакле се преузимају додаци';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups =>
+      'Прављење и враћање резервних копија сервера';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'Датотеке дневника сервера';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return 'Претражи $count подешавања';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => 'Нема одговарајућих подешавања';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => 'Очисти претрагу';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => 'Несачуване измене';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => 'Одбаци';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle => 'Одбацити несачуване измене?';
 
   @override
-  String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+  String get adminLeaveMessage => 'Измене на овој страници још нису сачуване.';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => 'Настави уређивање';
 
   @override
   String get adminDashboardLoadFailed =>
@@ -11821,13 +11862,15 @@ class AppLocalizationsSr extends AppLocalizations {
   String get syncPlayRepeat => 'Понављање';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle =>
+      'Понављање једне ставке или целог реда репродукције';
 
   @override
   String get syncPlayRepeatOne => 'Једна ставка';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle =>
+      'Пуштање реда репродукције редом или насумично';
 
   @override
   String get syncPlayShuffleModeShuffled => 'Насумичним редоследом';
@@ -11844,11 +11887,11 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => 'још ништа није у реду репродукције';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'Други могу да се придруже са свог SyncPlay екрана док ова група постоји.';
 
   @override
   String get syncPlaySyncCurrentQueue =>
@@ -11877,7 +11920,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+      'Гледај заједно са свима који се придруже';
 
   @override
   String get syncPlayGroupName => 'Назив групе';
@@ -11894,7 +11937,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return 'Доступне групе · $count';
   }
 
   @override
@@ -11902,7 +11945,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'Овде ће се појавити групе које други направе на овом серверу.';
 
   @override
   String get syncPlayJoinGroupQuestion =>
@@ -11914,7 +11957,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'Придруживање групи може заменити твој тренутни ред репродукције.';
 
   @override
   String get syncPlayJoin => 'Придружи се';
@@ -12122,125 +12165,126 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'На овом уређају није подешен PIN за Дечји режим, па Дечји режим остаје укључен. Искључује се брисањем података апликације.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Моје серије';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Кажи';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'Напиши';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Овде још нема серија';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Изабери слово';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return 'Нема ништа што се зове „$letters“';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother =>
+      'Пробај друго слово или изабери нешто од овога';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Моји филмови';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Овде још нема филмова';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Моје игре';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Овде још нема игара';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Здраво, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return 'Питај: $names';
   }
 
   @override
-  String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+  String get kidsModeAskSubtitle => 'Шаље им поруку да искључе Дечји режим';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first или $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return 'Чекамо да одговори $names';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title каже: да';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title каже: не сада';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded =>
+      'Нико није одговорио. Можеш да питаш поново касније.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => 'Порука није послата. Покушај поново.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return '$name жели да изађе из дечјег режима';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'Одобравањем се искључује дечји режим на уређају који користи $name.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return 'Дечји режим се искључује за профил $name';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return 'Дечји режим остаје укључен за профил $name';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return 'Већ је одговорено ($title)';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'Овај захтев више не важи';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'Овај уређај је у дечјем режиму, па одрасла особа мора да одговори на свом уређају.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return 'Унеси PIN за дечји режим да пређеш на профил $name';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Речи на екрану';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Скоро готово!';
 
   @override
   String get pinIncorrect => 'Погрешан ПИН';
@@ -12439,15 +12483,15 @@ class AppLocalizationsSr extends AppLocalizations {
   String get addToPlaylist => 'Додај на листу за репродукцију';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'Уклони са плејлисте';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return 'Уклонити ставку $item са плејлисте $playlist?';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed => 'Уклањање из плејлисте није успело';
 
   @override
   String get lyricsNotAvailable => 'Текст песме није доступан';
@@ -12519,13 +12563,14 @@ class AppLocalizationsSr extends AppLocalizations {
       'Искључи приказ изнад осталих прозора';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => 'Слика у слици';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture => 'Изађи из слике у слици';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture =>
+      'Репродукује се у режиму слика у слици';
 
   @override
   String get playerTooltipLockLandscape => 'Закључај положену оријентацију';
@@ -12543,10 +12588,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get playerTooltipSeekForward => 'Премотај унапред';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize => 'Умањи плејер';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'Отвори плејер';
 
   @override
   String get contextMenuMarkWatched => 'Означи као одгледано';
@@ -12561,7 +12606,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Уклони из омиљених';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Иди на сезону';
 
   @override
   String get contextMenuGoToSeries => 'Иди на серију';
@@ -12624,87 +12669,87 @@ class AppLocalizationsSr extends AppLocalizations {
       'Сертификат овог сервера није поуздан. Ако је сервер ваш и користи самопотписан или приватни сертификат, можете то да дозволите овде.';
 
   @override
-  String get clientCertTitle => 'Client certificate';
+  String get clientCertTitle => 'Сертификат клијента';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return 'Сертификат за сервер $host';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'Изабери датотеку';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => 'Лозинка сертификата';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'Пошаљи са телефона';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'Скенирај овај код телефоном или отвори адресу у његовом прегледачу, затим изабери датотеку и унеси њену лозинку.';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => 'Прекини чекање';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData =>
+      'Није могуће прочитати датотеку. Покушај поново.';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed => 'Није могуће отворити бирач датотека.';
 
   @override
   String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+      'Није могуће покренути страницу за отпремање. Покушај поново.';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Овај уређај нема безбедно складиште, па сертификат не може да се сачува. На систему Linux инсталирај libsecret и покушај поново.';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'Није могуће прочитати ту датотеку као сертификат. Провери да ли је у формату .p12 или .pfx.';
 
   @override
   String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+      'Та лозинка не откључава овај сертификат.';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'Овај сервер захтева клијентски сертификат (mTLS). Додај га за овај хост да наставиш.';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'Сертификат за овај сервер истекао је $date. Замени га да наставиш.';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Додај клијентски сертификат';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'Клијентски сертификати';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      'Сертификати које апликација прилаже серверима који то захтевају (mTLS)';
 
   @override
-  String get clientCertSubject => 'Subject';
+  String get clientCertSubject => 'Субјекат';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return 'Истиче $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => 'Замени';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Додај сертификат';
 
   @override
-  String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+  String get clientCertAddHostPrompt => 'Који хост сервера захтева сертификат?';
 
   @override
   String get itemBlockedByParentalControls => 'Ово није доступно';
@@ -12727,20 +12772,20 @@ class AppLocalizationsSr extends AppLocalizations {
       'Користи 24-часовни формат времена свуда где се приказује сат';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => 'Формат датума';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'Изабери формат месец-дан, дан-месец или подразумевани формат региона за календар и датуме објаве';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => 'Подразумевано за регион';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => 'Месец / дан (нов 10)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => 'Дан / месец (10. нов)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
@@ -13099,18 +13144,18 @@ class AppLocalizationsSr extends AppLocalizations {
       'За колико секунди треба премотати унапред након притиска на дугме за брзо премотавање унапред?';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'Сакриј контроле након';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      'Колико дуго контроле плејера остају на екрану након последњег притиска дугмета, додира или померања миша.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming => 'Затамни контроле у HDR-у';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'Бела боја делује знатно светлије поред HDR видеа, па се контроле плејера оволико затамњују током репродукције.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -13292,11 +13337,11 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'Пуштај Dolby Vision са HDR10+ као HDR10+';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'Уклони Dolby Vision слој из видео-снимака који имају и HDR10+. Укључи ову опцију ако ти снимци имају звук, али је екран црн.';
 
   @override
   String get subtitlesUseEmbeddedStyles => 'Користи уграђене стилове титлова';
@@ -13322,11 +13367,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Прикажи детаље о изабраној ставци на врху страница библиотеке.';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'Наслови испод постера';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'Приказује наслов и детаље сваке ставке испод слике у мрежама библиотека.';
 
   @override
   String get useDetailedSubHeadings => 'Користи детаљније поднаслове';
@@ -13374,7 +13419,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Преузимање ове теме није успело. Провери везу и покушај поново.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13399,7 +13444,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Теме са сервера и оне сачуване из Продавнице тема. Овде се могу обрисати само теме из Продавнице тема.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13420,44 +13465,44 @@ class AppLocalizationsSr extends AppLocalizations {
   String get themePreviewKeep => 'Задржи';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Врати';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return 'Тема $themeName има сопствени распоред';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Желиш ли да користиш њен распоред и на овом уређају? Мења се: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Користи њен распоред';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Задржи своје';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Врати претходни распоред';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Распоред странице са детаљима';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Распоред медијске траке';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Користи распоред теме';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return 'Тема $themeName приказује медијску траку на свој начин, уместо режима изнад';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return 'Тема $themeName приказује ову страницу на свој начин, уместо стила изнад';
   }
 
   @override
@@ -13480,7 +13525,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get homeRowsStyleModern => 'Модерни';
 
   @override
-  String get homeRowsStyleCarousel => 'Carousel';
+  String get homeRowsStyleCarousel => 'Карусел';
 
   @override
   String get homeRowsSection => 'Редови почетне странице';
@@ -13500,81 +13545,82 @@ class AppLocalizationsSr extends AppLocalizations {
       'Прикажи прилагодљиве постере који се увећавају када су у фокусу. Искључи ову опцију да би се увек приказивале водоравне сличице.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Сви редови';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Редови подешени на „Као за све редове“ користе ово';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Слика картице за редове подешене на „Као за све редове“';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => 'Панел са детаљима испод реда';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription =>
+      'Кратак ред са информацијама испод картице';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Избор типа слике, детаљи на врху Почетне';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Картице задржавају облик, без детаља';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Као за све редове';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return 'Тренутно: $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Као за све редове ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Детаљи укључени';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Детаљи искључени';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Прикажи детаље означене ставке у панелу испод реда';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Прикажи оцене и опис означене ставке испод њене картице';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Прикажи детаље означене ставке на врху Почетне';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'Слика картице за овај ред';
 
   @override
   String get homeRowOptions => 'Опције';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Прикажи на Почетној';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Музички редови задржавају квадратне омоте и никада не приказују детаље, па опције „Карусел“, „Тип слике“ и „Детаљи“ овде нису доступне.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Ред „Моји медији“ задржава плочице библиотека и никада не приказује детаље, па опције „Карусел“, „Тип слике“ и „Детаљи“ овде нису доступне.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Спојено са редом „Настави гледање“, који одређује изглед овог реда.';
 
   @override
   String get sortOrder => 'Редослед сортирања';
@@ -13661,34 +13707,34 @@ class AppLocalizationsSr extends AppLocalizations {
       'Прикажи ред студија у одељцима почетне странице.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => 'Након гледања';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => 'На основу одгледаног';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return 'Након гледања наслова „$title“';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return 'Ред „Након гледања“ $number';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows => 'Прикажи редове „Након гледања“';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'Прикажи и прилагоди редове „Након гледања“ у одељцима Почетне.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'Извор препорука';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'Изабери извор препорука (прилагођени локални алгоритам „Moonfin препоручује“, „Сервер препоручује“ са твог медијског сервера или метрике сличности сервиса TMDb. Напомена: онлајн препоруке захтевају интеграцију са сервисом Seerr).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Мунфинове препоруке';
@@ -13700,35 +13746,35 @@ class AppLocalizationsSr extends AppLocalizations {
   String get sinceYouWatchedSourceOnline => 'Сличност према ТМДБ-у (TMDb)';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'Тип извора';
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+      'Изабери тип ставки за препоруку';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'Изворна ставка';
 
   @override
   String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+      'Изабери изворну ставку на основу које се дају препоруке';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => 'Недавно одгледано';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => 'Број редова за додавање';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      'Изабери колико редова „Након гледања“ да се прикаже (1-5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched => 'Укључи раније одгледано';
 
   @override
   String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+      'Укључи одгледане ставке у препоруке';
 
   @override
   String get studiosRowSorting => 'Сортирање реда студија';
@@ -13816,43 +13862,43 @@ class AppLocalizationsSr extends AppLocalizations {
       'Сортирај аудио-редове растућим или опадајућим редоследом.';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => 'Сортирање';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'Сортирање IMDb редова';
 
   @override
   String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+      'Сортирај IMDb редове по називу, датуму изласка, оцени и другом.';
 
   @override
   String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+      'Сортирај IMDb редове у растућем или опадајућем редоследу.';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'Сортирање TMDB редова';
 
   @override
   String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+      'Сортирај TMDB редове по називу, датуму изласка, оцени и другом.';
 
   @override
   String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+      'Сортирај TMDB редове у растућем или опадајућем редоследу.';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Сортирање Seerr редова';
 
   @override
   String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+      'Сортирај Seerr редове по називу, датуму изласка, оцени и другом.';
 
   @override
   String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+      'Сортирај Seerr редове у растућем или опадајућем редоследу.';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'Подразумевано (редослед листе)';
 
   @override
   String get externalRowSortName => 'Име';
@@ -13861,10 +13907,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get externalRowSortReleaseDate => 'Датум изласка';
 
   @override
-  String get externalRowSortRating => 'Rating';
+  String get externalRowSortRating => 'Оцена';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => 'Популарност';
 
   @override
   String get externalRowSortShuffle => 'Насумично';
@@ -13956,101 +14002,105 @@ class AppLocalizationsSr extends AppLocalizations {
       'Користи ФФмпег (FFmpeg) за звук и либгејв1 (libgav1) за АВ1 (AV1) пре хардверских декодера. Искључи ову опцију ако пролазни пренос звука преко ХДМИ-ја (HDMI) престане да ради.';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay =>
+      'Директна репродукција HEVC (софтверско декодирање)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'Пуштај HEVC до 1080p из оригиналне датотеке уместо да тражиш од сервера да га транскодира. Овај Apple TV га декодира софтверски, па захтевне 10-битне датотеке или оне са великом брзином протока могу да сецкају.';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay =>
+      'Директна репродукција 4K AV1 (софтверско декодирање)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      'Пуштај AV1 изнад 1080p, укључујући HDR10, из оригиналне датотеке уместо да тражиш од сервера да га транскодира. Овај уређај декодира AV1 софтверски, па захтевне 4K датотеке или оне са великом брзином протока могу да сецкају.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => 'Глатких 24 fps на ТВ-у од 60 Hz';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      'Када је „Усклади брзину кадрова“ искључено, пуштај видео од 24 fps за 0,1% спорије да одговара ТВ-у без испуштених кадрова. Не користи се када се звук шаље директним пролазом до рисивера.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo =>
+      'Повећај резолуцију видеа испод 1080p';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'Изоштрава SD и 720p видео да се уклопи у екран. Захтева iOS, tvOS или macOS 26 и троши више енергије. HDR и Dolby Vision се пуштају уобичајено.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => 'Повећај резолуцију видеа од 1080p';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Изоштрава видео од 1080p на екранима изнад 1080p, као што је 4K ТВ. Захтева iOS, tvOS или macOS 26 и троши више енергије. На уређају Apple TV, Dolby Atmos у формату Dolby Digital Plus пушта се као обичан просторни звук.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt =>
+      'Повећај резолуцију анимеа (линијски цртеж)';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'Користи алгоритам за скалирање цртане анимације на анимираним серијама и свему у жанру „Аниме“, до 1080p. Захтева iOS, tvOS или macOS 26 и троши више енергије.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'HDR мапирање тонова';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Подеси ово на максималну осветљеност свог екрана, па ће се HDR10 наслови мастеровани са већом осветљеношћу мапирати на ту вредност у апликацији Moonfin уместо на екрану. Захтева tvOS или macOS 26. Dolby Vision и HDR10+ се пуштају уобичајено. На уређају Apple TV, Dolby Atmos у формату Dolby Digital Plus пушта се као обичан просторни звук.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Бинаурални звук за слушалице';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      'Пушта 5.1 и 7.1 звук као 3D стерео, тако да просторни звук долази са свих страна око тебе. Користи се само док су слушалице повезане.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Распоред звучника за Atmos';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Чува Dolby Atmos на видео-снимцима које Apple TV сам декодира, као што је AV1. Изабери распоред звучника свог рисивера или саундбара, или остави искључено ако нема подршку за Atmos.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Циљни ниво гласности';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Појачава тихо миксоване филмове и серије на уједначену гласност. Никада ништа не утишава. Док је укључено, Atmos се пушта као обичан просторни звук, а директни пролаз је искључен.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Стандардно (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Гласно (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Бафер унапред';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Колико унапред се видео учитава током репродукције. Већа вредност помаже на слабој вези, али заузима више простора за складиштење. Не утиче на ТВ уживо и транскодиране видео-снимке.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Цео видео';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => 'Укључи усклађивање брзине кадрова';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'Овај видео не може глатко да се пушта на тренутној брзини освежавања ТВ-а. На уређају Apple TV отвори Подешавања > Видео и звук > Усклади садржај и укључи „Усклади брзину кадрова“.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'Или укључи „Глатких 24 fps на ТВ-у од 60 Hz“ у апликацији Moonfin под Репродукција > Квалитет и декодирање.';
 
   @override
   String get useExternalPlayer => 'Увек користи спољни плејер';
@@ -14060,11 +14110,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Отвори репродукцију видеа у изабраној спољној апликацији на Андроид ТВ-у (Android TV).';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'Само ТВ уживо';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'Користи спољни плејер за ТВ уживо, а све остало пуштај у уграђеном плејеру.';
 
   @override
   String get automaticQueuing => 'Аутоматско додавање у ред';
@@ -14077,58 +14127,58 @@ class AppLocalizationsSr extends AppLocalizations {
       'При аутоматском избору дај предност титловима за глуве и наглуве (SDH/CC).';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'Предност текстуалним титловима';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      'Дај предност текстуалним титловима (SRT, VTT) у односу на графичке формате (PGS, VobSub).';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => 'Предност спољним титловима';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+      'Дај предност спољним датотекама титлова у односу на уграђене записе.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Титлови при кратком премотавању уназад';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Када су титлови искључени, премотавање до 30 секунди уназад приказује их док репродукција не стигне до тог места.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Брзи прекидач за титлове';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Притисни стрелицу нагоре док су контроле скривене или кратко притисни дугме CC на даљинском да укључиш или искључиш титлове. Дугим притиском на CC изабери запис.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'Додирни дугме за титлове да их укључиш или искључиш. Дугим притиском изабери запис.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Притисни тастер C или кликни на дугме за титлове да их укључиш или искључиш. Дугим притиском на дугме изабери запис.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => 'Обавештење о стању титлова';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Прикажи кратко обавештење при брзом укључивању и искључивању титлова.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Титлови: искључени';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Титлови: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Нема доступних титлова';
 
   @override
   String get webDiagnostics => 'Веб-дијагностика';
@@ -14323,300 +14373,303 @@ class AppLocalizationsSr extends AppLocalizations {
   String get crewContributionsSeerr => 'Доприноси екипе (Сир (Seerr))';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => 'Званични сајт';
 
   @override
   String get watchWithGroup => 'Гледај са групом';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => 'Титлови за све';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => 'Свако бира за себе';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'У лобију';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => 'Следеће';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'Подешавања собе';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'Код собе или позивни линк';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => 'Копирај линк за позив';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => 'Линк за позив је копиран';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote => 'Дозволи свима да гласају за филмове';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Додај филмове за гласање, па пусти онај који желиш. ТВ епизоде и даље бираш само ти.';
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+      'Гласај за оно што желиш да гледаш. Домаћин пушта један од њих.';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => 'Претражи филмове';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions => 'Још нема филмова за гласање.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Додато на гласање за заједничко гледање';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count гласова',
+      few: '$count гласа',
+      one: '$count глас',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchParty => 'Watch Party';
+  String get watchParty => 'Заједничко гледање';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable =>
+      'Овај сервер не подржава заједничко гледање.';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'Код собе';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'Покрени заједничко гледање';
 
   @override
   String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+      'Отвори наслов и изабери „Гледај у групи“ да одлучиш шта сви гледате.';
 
   @override
-  String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+  String get watchPartyWaitingForHost => 'Чека се да домаћин нешто изабере.';
 
   @override
   String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+      'Други се придружују овим кодом са екрана за заједничко гледање.';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => 'Поновно повезивање...';
 
   @override
-  String get watchPartyOffline => 'offline';
+  String get watchPartyOffline => 'ван мреже';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => 'Покрени за све';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return 'Настави од $time';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => 'Пусти испочетка';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return 'Место где је члан $name стао, најранија тачка до које је неко овде стигао.';
   }
 
   @override
   String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+      'Најранија тачка до које је неко овде стигао.';
 
   @override
   String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+      'Место где је гледање стало. Сви крећу одатле.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count особа још није почело да гледа.',
+      few: '$count особе још нису почеле да гледају.',
+      one: '$count особа још није почела да гледа.',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'Назад у лоби';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause => 'Гости могу да пуштају и паузирају';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => 'Заврши за све';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'Заједничко гледање је завршено.';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'Изабрано за заједничко гледање';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return 'Следеће: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'Синхронизовано гледање је омогућено';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'Тип заједничког гледања';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'Ћаскање, реакције и гласање. Ради на платформи Moonbase.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Изворно решење сервиса Jellyfin. Могу да се придруже и пријатељи из других Jellyfin апликација.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'Можеш да се придружиш собама обе врсте. Ово бира само шта ти покрећеш.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'Током заједничког гледања';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => 'Прикажи ћаскање преко видеа';
 
   @override
   String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+      'Нове поруке се приказују неколико секунди';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'Обавештења о заједничком гледању';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+      'Обавести ме када неко на овом серверу покрене заједничко гледање';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'Придружи се помоћу кода';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'На овом серверу';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return '$count на овом серверу';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      'За придруживање је потребан приступ ставци. Соба се затвара када последња особа изађе.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      'Овде се приказују заједничка гледања којима можеш да се придружиш. Имаш код од некога? Изабери „Придружи се помоћу кода“.';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      'Овде можеш и да налепиш линк за позив. На телефону линк отвара Moonfin директно у собу за гледање.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count особа гледа',
+      few: '$count особе гледају',
+      one: '$count особа гледа',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return 'Заједничко гледање: $name';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => 'Контрола за све';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => 'Гласање шта да се гледа';
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+      'За заједничко гледање је потребан Moonbase на овом серверу';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'Замоли особу која води сервер да инсталира додатак Moonbase. На сервису Jellyfin, SyncPlay и даље ради без њега.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin => 'Тај PIN није исправан. Покушај поново.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries => 'Превише покушаја. Сачекај минут.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'Заједничко гледање је попуњено.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'Не постоји соба са тим кодом.';
 
   @override
-  String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+  String get watchPartyNoAccess => 'Немаш приступ садржају који гледају.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved =>
+      'Домаћин те је уклонио са заједничког гледања.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'Твоје заједничко гледање';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      'Налепи га у било које ћаскање. Отвара страницу на овом серверу са дугметом „Отвори у апликацији Moonfin“.';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => 'Пошаљи позивницу';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'Скенирај телефоном да добијеш линк позивнице, па га пошаљи одатле. Или само подели код.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      'Репродукција чека свачији плејер, највише 10 секунди, а затим одбројава 3, 2, 1.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => 'Усклађено';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => 'Сустизање';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'Баферовање';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => 'Не гледа';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => 'Спреман';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => 'Придружује се';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => 'Домаћин';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return 'Чека се плејер члана $name';
   }
 
   @override
@@ -14624,156 +14677,159 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: 'Чека се $count плејера',
+      few: 'Чекају се $count плејера',
+      one: 'Чека се $count плејер',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return 'Ипак почиње за $seconds s';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'Почињемо заједно';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return '$name паузира';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return '$name наставља';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return '$name прескаче на $time';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return '$name се придружује';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return '$name напушта собу';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return '$name прелази на $title';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'Сада си ти домаћин';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return '$name је сада домаћин';
   }
 
   @override
   String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+      'Сви сада могу да контролишу репродукцију';
 
   @override
   String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+      'Сада само домаћин управља репродукцијом';
 
   @override
   String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+      'Само домаћин може да управља репродукцијом.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting =>
+      'Поновно повезивање на заједничко гледање...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'Поново си у соби';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return 'Заједничко гледање које води $name је завршено';
   }
 
   @override
-  String get watchPartyChat => 'Chat';
+  String get watchPartyChat => 'Ћаскање';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'Пошаљи свима';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => 'Назад за затварање';
 
   @override
   String get watchPartyType => 'Тип';
 
   @override
-  String get watchPartyReplyHaha => 'Haha';
+  String get watchPartyReplyHaha => 'Хаха';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'Нема шансе';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => 'Пауза, молим';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Одмах се враћам';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Поново!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Обожавам';
 
   @override
-  String get watchPartyReactionHaha => 'Haha';
+  String get watchPartyReactionHaha => 'Хаха';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => 'Вау';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Тужно';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Ватра';
 
   @override
-  String get watchPartyReactionPopcorn => 'Popcorn';
+  String get watchPartyReactionPopcorn => 'Кокице';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'Постави за домаћина';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls =>
+      'Сви могу да контролишу репродукцију';
 
   @override
   String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+      'Свако може да пушта, паузира и прескаче';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'PIN собе';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => 'Тражи PIN пре него што се неко придружи';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4 до 8 цифара';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => 'Напусти';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return 'Напусти · преузима $name';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return '$name покреће заједничко гледање';
   }
 
   @override
@@ -14781,18 +14837,20 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count особа у предворју',
+      few: '$title · $count особе у предворју',
+      one: '$title · $count особа у предворју',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome =>
+      'На првом је месту у одељку „Заједничко гледање“ на Почетној';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'Овај позив је за сервер који још немаш на листи: $address. Додај га и пријави се да се придружиш.';
   }
 
   @override
@@ -15659,17 +15717,17 @@ class AppLocalizationsSr extends AppLocalizations {
   String get analyticsNoLibrariesAvailable => 'Нема доступних медијатека.';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'Удео ставки по библиотеци';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => 'Најчешћа оцена';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => 'Уобичајено трајање';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return '$percent% ставки';
   }
 
   @override
@@ -16268,7 +16326,7 @@ class AppLocalizationsSr extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Брзина протока датотеке ($fileBitrate) премашује ограничење стриминга подешено на серверу ($maxBitrate).';
   }
 
   @override
@@ -16336,7 +16394,7 @@ class AppLocalizationsSr extends AppLocalizations {
       'Непосредна репродукција овог медијског формата није подржана.';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'Редослед сервера';
 
   @override
   String get sortAlphabetical => 'Азбучни редослед';
@@ -16352,7 +16410,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return 'Сортирање: $option';
   }
 
   @override
@@ -16360,12 +16418,12 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Сортирање: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'Филтер: $filter';
   }
 
   @override
@@ -16601,7 +16659,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get showAlphabeticalFilters => 'Прикажи абецеду';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'Приказ по фасциклама';
 
   @override
   String get personalRatingStyle => 'Стил личне оцене';
@@ -16616,16 +16674,16 @@ class AppLocalizationsSr extends AppLocalizations {
   String get personalRatingNumeric => 'Нумеричка оцена од 10';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Интервали оцењивања';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Цео број (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Половина (0,5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Четвртина (0,25)';
 
   @override
   String get rate => 'Оцени';
@@ -16716,6 +16774,51 @@ class AppLocalizationsSr extends AppLocalizations {
   String get seerrRuntime => 'Трајање';
 
   @override
+  String get seerrStatusReturning => 'Наставља се';
+
+  @override
+  String get seerrStatusPlanned => 'Планирано';
+
+  @override
+  String get seerrStatusInProduction => 'У продукцији';
+
+  @override
+  String get seerrStatusCanceled => 'Отказано';
+
+  @override
+  String get seerrStatusPilot => 'Пилот';
+
+  @override
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
+  }
+
+  @override
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
+
+  @override
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
+
+  @override
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
+
+  @override
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
   String get subtitleHdrSeparate => 'Посебан стил за ХДР (HDR)';
 
   @override
@@ -16723,34 +16826,34 @@ class AppLocalizationsSr extends AppLocalizations {
       'Бела боја је у ХДР-у (HDR) знатно светлија него у СДР-у (SDR), па ће тамнији стил овде смањити одсјај';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get subtitleBold => 'Подебљан текст';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get subtitleStrokeWidth => 'Дебљина обриса текста';
 
   @override
-  String get subtitleFont => 'Font';
+  String get subtitleFont => 'Фонт';
 
   @override
   String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
+      'Фонтови се преузимају са сервиса Google Fonts при првом одабиру';
 
   @override
   String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+    return 'Преузимање фонта $font није успело';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String get subtitleShadow => 'Сенка текста';
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String get subtitleShadowIntensity => 'Јачина сенке';
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String get subtitleShadowOffset => 'Померај сенке';
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String get subtitleShadowBlur => 'Замућење сенке';
 
   @override
   String get scrollSensitivity => 'Осетљивост померања';
@@ -16778,50 +16881,49 @@ class AppLocalizationsSr extends AppLocalizations {
       'Сакриј описни текст филма или епизоде.';
 
   @override
-  String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+  String get toggleMediaDescriptionVisibility => 'Приказ описа садржаја';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Сакриј описе садржаја на различитим страницама са детаљима.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle => 'Видљивост описа садржаја';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Странице филмова';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Сакриј описе на страницама са детаљима филмова';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Странице серија';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Сакриј описе на страницама са детаљима ТВ серија';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Странице сезона';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Сакриј описе на страницама са детаљима сезона';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Странице епизода';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Сакриј описе на страницама са детаљима епизода, листама епизода сезоне и у панелу плејера';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Странице колекција';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Сакриј описе на страницама колекција и комплета';
 
   @override
   String get detailUseSeriesThumbnails =>
@@ -16832,11 +16934,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Замени све сличице на класичној страници са детаљима сличицом серије';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'Минималистички детаљи епизода';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Прикажи опис, трајање и напредак сваке епизоде на картицама епизода у минималистичком стилу.';
 
   @override
   String get hideHomeMediaDescription =>
@@ -16847,18 +16949,18 @@ class AppLocalizationsSr extends AppLocalizations {
       'Сакриј описни текст филма или епизоде.';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => 'Сакриј напредак гледања';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      'Сакриј траку напретка на постерима започетих наслова.';
 
   @override
-  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+  String get hideHomeUnwatchedCount => 'Сакриј број неодгледаних';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+      'Сакриј значку са бројем преосталих епизода.';
 
   @override
   String get continueWatchingAndNextUpHeader => 'Настави гледање и следеће';
@@ -16905,7 +17007,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+      'Постери са великим панелом за детаље испод.';
 
   @override
   String get setupDetailClassicHint => 'Сав садржај поређан у једном низу.';
@@ -16936,104 +17038,105 @@ class AppLocalizationsSr extends AppLocalizations {
       'Илустрација, једно дугме за репродукцију и епизоде.';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'Сцена';
 
   @override
   String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+      'Постер у првом плану, дугме за репродукцију испод њега и детаљи поред њега.';
 
   @override
   String get setupStylePremiere => 'Премијера';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      'Наслов на средини позадинске слике преко целог екрана, а све остало ниже на страници.';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'Брзи преглед';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      'Панел преко тренутног екрана са опцијом за пуштање и основним подацима, док је пуна страница на један притисак.';
 
   @override
-  String get setupStyleFrost => 'Frost';
+  String get setupStyleFrost => 'Мраз';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'Наслов у стакленом оквиру преко замућене слике, са картицама испод дугмади.';
 
   @override
-  String get setupStyleMarquee => 'Marquee';
+  String get setupStyleMarquee => 'Биоскопска табла';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Осветљени језичци изнад наслова, улазница за репродукцију и сваки део странице у посебном језичку.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'На репертоару';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Редитељи и сценаристи';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Део колекције';
 
   @override
   String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+    return 'Е$episode';
   }
 
   @override
   String marqueeEpisodeRange(int first, int last) {
-    return 'E$first-$last';
+    return 'Е$first-$last';
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Директна репродукција на овом уређају';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Детаљи епизоде';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Отвори сезону';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Тренутно се чита';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, књига $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Поглавље $number од $count';
   }
 
   @override
-  String get marqueePerson => 'Person';
+  String get marqueePerson => 'Особа';
 
   @override
   String marqueeInTitles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: 'У $count наслова',
+      few: 'У $count наслова',
+      one: 'У $count наслову',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Ускоро';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Није у твојој библиотеци';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Затражено $date';
   }
 
   @override
@@ -17044,8 +17147,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count ставки',
+      few: '$count ставке',
+      one: '$count ставка',
     );
     return '$_temp0';
   }
@@ -17055,33 +17159,35 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '$count филмова',
+      few: '$count филма',
+      one: '$count филм',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position од $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count у твојој библиотеци';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Транскодира се на овом уређају';
 
   @override
   String get setupNavbarStyleQuestion => 'Како желите да изгледа доња трака?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion =>
+      'Како треба да изгледа горња трака?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Како треба да изгледа бочна трака?';
 
   @override
   String get setupNavbarStyleDockHint =>
@@ -17114,108 +17220,113 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return 'Корак $current од $total';
   }
 
   @override
-  String get setupCurrent => 'Current';
+  String get setupCurrent => 'Тренутно';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'Додај Moonbase на свој сервер';
 
   @override
   String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+      'Бесплатан додатак за сервер који откључава додатне могућности апликације Moonfin';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Moonbase је бесплатан и ради на твом серверу. Уз њега, Moonfin добија:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'Само администратор сервера може да га инсталира. Пошаљи му овај линк.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'Инсталација захтева неколико корака на серверу. Сви кораци су на овом линку.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Инсталирање додатка Moonbase...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Moonbase је инсталиран. Укључиће се након поновног покретања сервера, што ће прекинути све што се тренутно репродукује.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'Сервер се поново покреће. Moonbase се укључује чим поново буде доступан.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync =>
+      'Синхронизација подешавања на свим уређајима';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings => 'Додатне оцене и TMDB рецензије';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows =>
+      'Прилагођени редови са твојих омиљених листа';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames =>
+      'Ретро игре са синхронизацијом сачуваних позиција';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'Календар предстојећих наслова';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections =>
+      'Сопствени редослед за сваку колекцију';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages => 'Поруке администратора сервера';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Инсталација додатка Moonbase није успела. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'Горе и доле за преглед · OK за избор · Назад двапут за прескакање';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Картице на врху екрана.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint => 'Уска трака са иконицама дуж леве стране.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Картице дуж доње ивице, на дохват палца.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Велика позадинска слика преко које су приказани наслов, детаљи и опис.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint =>
+      'Велика позадинска слика са истакнутим логотипом наслова.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'Наслови поређани као хрбати књига, док је истакнути окренут предњом страном.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Истакнути наслов је проширен, а неколико следећих поређано је поред њега.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'Нижи банер изнад редова, па их више стаје на екран.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Слика у првом плану у уоквиреном панелу, са редовима одмах испод.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Без истакнутог дела. Почетна се отвара право на редове.';
 
   @override
   String get runSetupAgain => 'Поново покрени подешавање';
@@ -17245,11 +17356,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Прегледајте наслове са сервиса Опен лајбрари (Open Library) и ЛибриВокс (LibriVox) у библиотекама књига и аудио-књига';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'Третирај фасцикле књига као серијале';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'Третирај фасцикле са књигама као серије уместо да се ослањаш на метаподатке појединачних књига';
 
   @override
   String get autoDownloadNewEpisodes => 'Аутоматски преузимај нове епизоде';
@@ -17300,32 +17411,33 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Паметна преузимања';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Преузимај следеће епизоде';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Када одгледаш епизоду на било ком уређају, Moonfin преузима следеће. Епизоде које преузме бришу се након што их одгледаш.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'Епизоде које остају преузете';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Следећих $count епизода остаје преузето',
+      few: 'Следеће $count епизоде остају преузете',
+      one: 'Следећа $count епизода остаје преузета',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Већ преузете епизоде остају на уређају. Нови број важи за будућа преузимања.';
 
   @override
   String get autoDownloadSection => 'Аутоматска преузимања';
@@ -17348,35 +17460,35 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Када уклонити епизоде преузете за серије које пратиш, након што их одгледаш';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => 'Уклони одгледана преузимања';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Када уклонити епизоде и филмове које лично преузмеш. Уклањају се само они које одгледаш након укључивања ове опције';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Питај ме';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'Обрисати ово преузимање?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return 'Наслов $title је одгледан. Обриши преузимање да ослободиш простор или га задржи да те више не питамо.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Не сада';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Задржи преузето';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Никада не уклањај ово аутоматски након гледања';
 
   @override
   String get autoDownloadDeleteNever => 'Никада';
@@ -17680,161 +17792,162 @@ class AppLocalizationsSr extends AppLocalizations {
   String get navYou => 'Ви';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'Дугме за прескакање у биоскопском режиму';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Прикажи дугме „Прескочи“ током трејлера, реклама и других уводних клипова у биоскопском режиму.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Страница са детаљима';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Складиште и преузимања';
 
   @override
   String get integrations => 'Интеграције';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => 'Синхронизација подешавања';
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Синхронизација додатка Moonbase и профили прилагођавања';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Навигациона трака';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Редови';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Распореди редове';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Укључуј и искључуј редове и померај их тастерима лево и десно';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'Укључи или искључи редове и промени им редослед';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Опције редова';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Сортирање и садржај за сваки ред';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Тип слике по реду';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Спољни извори';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Квалитет и декодирање';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Брзина протока, резолуција, декодирање, HDR и Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Прескакање и аутоматска репродукција';
 
   @override
   String get advancedPlayback => 'Напредна репродукција';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Усмеравање плејера, спољни плејери и mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer => 'Отвори у спољном плејеру';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Транскодирање стрима: висок квалитет (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Транскодирање стрима: средњи квалитет (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Транскодирање стрима: низак квалитет (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Пријава, PIN код, дечји режим, родитељски надзор и синхронизација подешавања';
 
   @override
-  String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+  String get settingsGeneralSubtitle => 'Језик, сат, унос и перформансе';
 
   @override
   String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+      'Навигација, почетни екран, библиотеке, страница детаља и теме';
 
   @override
   String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+      'Редови, медијска трака, изглед и спољни извори';
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+      'Видљивост, редослед и странице библиотека';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+      'Распоред, дугмад, одељци, оцене и тематска музика';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+      'Плејер, квалитет, звук, титлови, прескакање и заједничко гледање';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Преузимања, локација складишта и кеш слика';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr и значке достигнућа';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Пријава';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Породица';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Сервери';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Језик';
 
   @override
-  String get settingsInputSection => 'Input';
+  String get settingsInputSection => 'Унос';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'Покрети';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Садржај';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'Изглед';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Звук и титлови';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection => 'Прескакање и ред репродукције';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection =>
+      'Синхронизовано гледање је омогућено';
 
   @override
   String get settingsAdvancedSection => 'Напредно';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => 'Декодирање и рендеровање';
 
   @override
   String get settingsAudioStreamSection => 'Аудио стрим';
@@ -17843,81 +17956,85 @@ class AppLocalizationsSr extends AppLocalizations {
   String get settingsAudioOutputSection => 'Аудио излаз';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection =>
+      'Подешавања директног пролаза';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection =>
+      'Seerr редови на почетној страни';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection =>
+      'Сачувани прилагођени редови на почетној страни';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'Поновно гледање';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => 'Промени приказ';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Контроле, премотавање, дугмад плејера и сличице сцена';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => 'Изабери нову лозинку';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'Овај налог има привремену лозинку. Изабери нову да завршиш пријаву.';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => 'Нова лозинка';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => 'Потврди нову лозинку';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'Промени лозинку';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Користи најмање $count знакова',
+      few: 'Користи најмање $count знака',
+      one: 'Користи најмање $count знак',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong => 'Та лозинка је предугачка';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch => 'Лозинке се не подударају';
 
   @override
   String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+      'Изабери лозинку различиту од привремене';
 
   @override
   String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+      'Промена лозинке није успела. Покушај поново.';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'Овај налог има привремену лозинку, а овај сервер не дозвољава њену промену овде. Промени је у веб-апликацији Silo, па се поново пријави.';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'Лозинка је промењена. Пријави се новом лозинком.';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'Са твог сервера';
 
   @override
   String get playlistSortReleaseDate => 'Датум изласка';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => 'Оцена критике';
 
   @override
   String get playlistSortRuntime => 'Рунтиме';
@@ -17926,7 +18043,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get playlistSortLastPlayed => 'Последње пуштено';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => 'Број репродукција';
 
   @override
   String get playlistSortRandom => 'Насумично';
@@ -17936,23 +18053,25 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count активних',
+      few: '$count активна',
+      one: '$count активан',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks =>
+      'Ниједна нумера не одговара активним филтерима';
 
   @override
   String get librarySortPlaylistOrder => 'Редослед на листи за репродукцију';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => 'Датум додавања';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Датум додавања епизоде';
 
   @override
   String get librarySortParentalRating => 'Родитељска оцена';
@@ -17961,7 +18080,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get librarySortMyRating => 'Моја оцена';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Извођач албума';
 
   @override
   String get librarySortAlbum => 'Албум';
@@ -17970,44 +18089,44 @@ class AppLocalizationsSr extends AppLocalizations {
   String get librarySortArtist => 'Извођач';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'Број нумере';
 
   @override
   String get librarySortGenre => 'Жанр';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'Прво фасцикле';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Трајање';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Позадинска слика почетног екрана';
 
   @override
   String get homeScreenBackdropFullScreen => 'Цео екран';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => 'Угао';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => 'Врх';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => 'Позадинска слика на екрану са детаљима';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Насумичне позадинске слике';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Приказуј позадинске слике по редоследу са сервера или насумично';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Трајање позадинске слике';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => 'Величина позадинске слике';
 
   @override
   String get detailsBackdropFullScreen => 'Цео екран';
@@ -18016,67 +18135,67 @@ class AppLocalizationsSr extends AppLocalizations {
   String get detailsBackdropFit => 'Фит';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'Позадинске слике библиотека';
 
   @override
   String get playbackInfoChannel => 'Канал';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => 'Емисија';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => 'Разлог';
 
   @override
   String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+      'Провера компатибилности сервера';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'Брзина протока није доступна';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => 'Ограничење квалитета';
 
   @override
-  String get playbackInfoFrameRate => 'Frame Rate';
+  String get playbackInfoFrameRate => 'Брзина кадрова';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => 'Начин приказа';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'Датотека';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => 'Технички подаци';
 
   @override
-  String get playbackInfoDevice => 'Device';
+  String get playbackInfoDevice => 'Уређај';
 
   @override
-  String get playbackInfoAudioRoute => 'Audio Route';
+  String get playbackInfoAudioRoute => 'Аудио излаз';
 
   @override
-  String get playbackInfoSurround51 => '5.1 surround';
+  String get playbackInfoSurround51 => '5.1 просторни звук';
 
   @override
-  String get playbackInfoSurround71 => '7.1 surround';
+  String get playbackInfoSurround71 => '7.1 просторни звук';
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$count канала';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn => 'Урезани на серверу';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (изворно: $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value (конвертовано из $source)';
   }
 
   @override
@@ -18085,19 +18204,20 @@ class AppLocalizationsSr extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size, конвертовано из $source)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay =>
+      'Репродукује се оригинална датотека без измена.';
 
   @override
   String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+      'Сервер препакује датотеку без конвертовања.';
 
   @override
   String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+      'Сервер прослеђује канал без конверзије.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -18105,31 +18225,31 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'заглавље стрима';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => 'измерено';
 
   @override
-  String get playbackInfoRateSourceServer => 'server';
+  String get playbackInfoRateSourceServer => 'сервер';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'Број кадрова у секунди (сервер)';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => 'Скенирање';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => 'Прогресивно';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'Испреплетано';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => 'Телесине (поновљена поља)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'HDMI излаз';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -18137,242 +18257,244 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'Корекције брзине освежавања';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => 'Излаз';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Passthrough ($codec)';
+    return 'Директни пролаз ($codec)';
   }
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'Декодирано ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'Сервер конвертује видео како би овај уређај могао да га репродукује.';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'Сервер конвертује звук како би овај уређај могао да га репродукује.';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'Сервер конвертује видео и звук како би овај уређај могао да их репродукује.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'Сервер конвертује ову датотеку како би овај уређај могао да је репродукује.';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Сервер конвертује видео како не би премашио ограничење стриминга.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Сервер конвертује звук како не би премашио ограничење стриминга.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Сервер конвертује видео и звук како не би премашио ограничење стриминга.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Сервер конвертује ову датотеку како не би премашио ограничење стриминга.';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'Репродукује се преузета копија.';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced =>
+      'Транскодирање је принудно укључено у подешавањима';
 
   @override
   String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+      'Брзина протока премашује ограничење стриминга';
 
   @override
   String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+      'Овај уређај не може да репродукује овај тип датотеке';
 
   @override
   String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+      'Овај уређај не може да репродукује овај видео формат';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr =>
+      'Овај уређај не може да прикаже овај HDR формат';
 
   @override
   String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+      'Овај уређај не може да репродукује овај аудио формат';
 
   @override
-  String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+  String get playbackInfoWhySubtitles => 'Титлови се уграђују у видео';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther =>
+      'Датотека није могла директно да се репродукује';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return '$bitrate премашује ограничење за стриминг од $limit';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'Овај уређај не може да отвори датотеке формата $container';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'Овај уређај не може да репродукује видео у формату $codec';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'Сервер није могао да провери профил кодека $codec за овај стрим.';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'Овај уређај не може да репродукује видео у формату $codec $profile';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'Овај уређај не може да репродукује видео у формату $codec (ниво $level)';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'Овај уређај не може да репродукује $bits-битни видео';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'Овај уређај не може да репродукује видео у резолуцији $resolution';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'Овај уређај не може да репродукује видео од $fps fps';
   }
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+      'Овај уређај не може да репродукује испреплетени видео';
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'Овај уређај не може да репродукује анаморфни видео';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'Овај уређај не може да прикаже формат $range';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'Овај уређај не може да репродукује звук у формату $format';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'Овај уређај не може да репродукује формат $fullFormat';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'Овај уређај не може да репродукује звук ($channels)';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'Овај уређај не може да репродукује звук од $rate kHz';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'Овај уређај не може да репродукује $bits-битни звук';
   }
 
   @override
   String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+      'Аудио запис је у засебној датотеци';
 
   @override
   String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+      'Овај уређај може да репродукује само први аудио запис';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return 'Титлови формата $format урезују се у видео';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'Испуштени кадрови';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'Пусти са сервера';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
+  String get settingsApplePlayerUi => 'Видео-плејер';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => 'Стандардно';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Изворни Apple стил';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Дугмад за репродукцију';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'Прикажи дугмад за репродукцију, прескакање и премотавање на средини видеа или у доњој траци';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => 'На екрану';
 
   @override
   String get playerTransportDocked => 'Усидрена';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => 'Непотпуно';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded од $expected мин';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return 'Потпуно емитовање заказано за $dateTime';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return 'Комплетна копија снимљена $dateTime';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => 'Није пронађено потпуно емитовање';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => 'Задржи као потпуно';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => 'Означено као завршено';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete => 'Није могуће означити као завршено';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return 'Сними $name';
   }
 
   @override
@@ -18381,162 +18503,164 @@ class AppLocalizationsSr extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+          'Ово емитовање је почело пре $minutes минута, па почетак неће бити снимљен.',
+      few:
+          'Ово емитовање је почело пре $minutes минута, па почетак неће бити снимљен.',
+      one:
+          'Ово емитовање је почело пре $minutes минута, па почетак неће бити снимљен.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+      'Да ли да се сними и будуће емитовање ради комплетног снимка?';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      'Да ли да се аутоматски сними и неко будуће емитовање чим се пронађе, ради комплетног снимка?';
 
   @override
   String get recordPromptNow => 'Сада';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => 'Будуће приказивање';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: 'Већ је емитовано $minutes мин.',
+      few: 'Већ су емитована $minutes мин.',
+      one: 'Већ је емитован $minutes мин.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+      'Упарено само по наслову и опису. Провери да ли је реч о истом програму.';
 
   @override
   String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+      'Описи се разликују, па је ово можда друга емисија.';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return 'Иста епизода (S$season:E$episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => 'Већ је заказано снимање';
 
   @override
   String get recordPromptTomorrow => 'Сутра';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => 'Сними само сада';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return 'Сними сада и $when';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => 'Сними сада и наредно емитовање';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return 'Сними само $when';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => 'Сними само наредно емитовање';
 
   @override
-  String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+  String get laterShowingOnlyRequested => 'Будуће емитовање ће бити снимљено.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+      'Није могуће затражити будуће приказивање, па ништа неће бити снимљено.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+      'Снимање је почело. Биће снимљено и наредно емитовање.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+      'Снимање је почело, али захтев за наредно емитовање није успео.';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'Пријава помоћу кода';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'Скенирај QR код телефоном или отвори адресу $address на било ком пријављеном уређају и унеси овај код:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'Унеси овај код у апликацији Silo на већ пријављеном уређају:';
 
   @override
   String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+      'Код је пронађен. Одобри пријаву на другом уређају.';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'Ова пријава је одбијена.';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => 'Затражи нови код';
 
   @override
   String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+      'Пријава помоћу кода је искључена на овом серверу.';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'Овај налог има привремену лозинку. Пријави се једном помоћу лозинке да је замениш.';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'Одобри пријаву';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint => 'Код приказан на другом уређају';
 
   @override
   String get siloApproveSignInApprove => 'Одобри';
 
   @override
-  String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+  String get siloApproveSignInDone => 'Одобрено. Други уређај се пријављује.';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'Ниједна пријава не чека са тим кодом. Провери га или затражи нови код на другом уређају.';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Повезати се директно са сервером Silo?';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'Ова адреса је сервис компатибилан са платформом Jellyfin за сервер $serverName. Moonfin може директно да се повеже са сервером Silo на адреси $address, уз све функције платформе Silo.';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Користи Silo';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Задржи Jellyfin';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'Овај Silo сервер захтева новију верзију апликације Moonfin. Ажурирај Moonfin за коришћење овог сервера.';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'Овај Silo сервер је престар за ову верзију апликације Moonfin. Ажурирај Silo за даље коришћење.';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts => 'Превише покушаја. Покушај поново касније.';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
@@ -18545,11 +18669,11 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+      'Сервер је заузет или се још покреће. Покушај поново касније.';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'Сервер је заузет или се још покреће. Покушај поново за $wait.';
   }
 
   @override
@@ -18557,8 +18681,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count секунди',
+      few: '$count секунде',
+      one: '$count секунда',
     );
     return '$_temp0';
   }
@@ -18568,200 +18693,207 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count минута',
+      few: '$count минута',
+      one: '$count минут',
     );
     return '$_temp0';
   }
 
   @override
   String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+      'Репродукција није доступна на овом Silo серверу.';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'За репродукцију на овом Silo серверу потребна је новија верзија апликације Moonfin.';
 
   @override
   String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+      'Репродукција је прекинута на Silo серверу.';
 
   @override
   String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+      'Репродукција је заустављена на серверу Silo.';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return 'PIN за профил $name';
   }
 
   @override
   String get siloPinHint => 'PIN';
 
   @override
-  String get siloPinUnlock => 'Unlock';
+  String get siloPinUnlock => 'Откључај';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'Запамти PIN на овом уређају';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'Тај PIN није тачан.';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked =>
+      'Превише погрешних уноса PIN кода. Покушај поново касније.';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'Превише погрешних уноса PIN кода. Покушај поново за $wait.';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed => 'Провера PIN кода није успела. Покушај поново.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '$count трејлера',
+      few: '$count трејлера',
+      one: '$count трејлер',
     );
     return '$_temp0';
   }
 
   @override
   String trailerNumber(int number) {
-    return 'Trailer $number';
+    return 'Трејлер $number';
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => 'С титловима';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'RomM налог';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'Повежи свој RomM налог да играш из своје RomM библиотеке и чуваш напредак у сервису RomM.';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'Повежи RomM налог';
 
   @override
   String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+      'Пријави се на RomM и унеси овај код да повежеш налог.';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'Скенирај QR код телефоном или отвори $url';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'Отвори RomM';
 
   @override
   String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+      'Чека се одобрење кода у сервису RomM...';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return 'Повезано као $username';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'Твој RomM налог је повезан.';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      'Прекидом везе Moonfin престаје да користи твој RomM кључ. Кључ остаје сачуван у сервису RomM док га тамо не уклониш из API токена.';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => 'Прекини везу';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      'Код је истекао пре одобрења. Повежи налог поново да затражиш нови.';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied =>
+      'Захтев за повезивање је одбијен у апликацији RomM.';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'Moonfin не може да приступи сервису RomM. Покушај поново за тренутак.';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable => 'Овај сервер нема RomM библиотеку.';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed => 'Учитавање RomM налога није успело.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Рецензије';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Рецензије';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count рецензија',
+      few: '$count рецензије',
+      one: '$count рецензија',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'Прочитај на сајту TMDB';
 
   @override
   String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+      'Преко адресе или са налогом за Plex или Emby Connect';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => 'Изабери како желиш да се повежеш.';
 
   @override
   String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+      'Jellyfin, Emby или Silo на твојој мрежи или на интернету';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice =>
+      'Користи свој Plex налог да пронађеш његове сервере';
 
   @override
   String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+      'Иста адреса коју отвараш у прегледачу, укључујући и порт.';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Ради са серверима Jellyfin, Emby и Silo. Адреса за Plex отвара пријаву на Plex.';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return 'Провера адресе $address';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'Провери адресу и порт и увери се да сервер ради.';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'Сервер је пронађен';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote => 'Настави да изабереш ко се пријављује.';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => 'Користи другу адресу';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count извођача',
+      few: '$count извођача',
+      one: '$count извођач',
     );
     return '$_temp0';
   }
@@ -18771,8 +18903,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count песама',
+      few: '$count песме',
+      one: '$count песма',
     );
     return '$_temp0';
   }
@@ -18782,8 +18915,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count плејлиста',
+      few: '$count плејлисте',
+      one: '$count плејлиста',
     );
     return '$_temp0';
   }
@@ -18793,70 +18927,70 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count пуштања',
+      few: '$count пуштања',
+      one: '$count пуштање',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'Сви извођачи';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Од Ш до А';
 
   @override
   String get musicSortYear => 'Година';
 
   @override
-  String get musicFilter => 'Filter';
+  String get musicFilter => 'Филтрирај';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'Филтрирај по жанру';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'Отвори албум';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'Отвори плејлисту';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'Све песме од А до Ш';
 
   @override
-  String get musicMix => 'Mix';
+  String get musicMix => 'Микс';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'Све';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => '300 насумичних песама';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => 'Најслушаније';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'Твојих топ 100';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => 'Тек пристигло';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => '100 најновијих песама';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => 'Откриј поново';
 
   @override
-  String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+  String get musicMixRediscoverSubtitle => 'Омиљено што није скоро пуштано';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'Највише албума';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return 'Књига $index од $total';
   }
 
   @override
@@ -18864,59 +18998,66 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count омиљених ставки',
+      few: '$count омиљене ставке',
+      one: '$count омиљена ставка',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Од Ш до А';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'Највише наслова';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'Изненади ме';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'Пусти аудио-књиге насумично';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => 'Почни читање';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'Остале књиге';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Претражи Open Library';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'Претражи LibriVox';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => 'Истакнуто';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide => 'Контроле се аутоматски скривају';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible => 'Контроле остају видљиве';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'Преглед уживо';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return 'Приказује се у прегледу екрана $screen';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'Не приказује се у прегледу';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Албуми, извођачи и аудио плејлисте су искључени. Да прикажеш неки од тих редова, иди у „Редови“, отвори групу $group у одељку $disabled и укључи га.';
   }
 
   @override
@@ -18925,7 +19066,7 @@ class AppLocalizationsSr extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'Да би се на почетној страни приказивали албуми, извођачи или аудио плејлисте, прво укључи опцију $setting. Затим иди у „Редови“, отвори групу $group у одељку $disabled и укључи један од тих редова.';
   }
 
   @override
@@ -18933,7 +19074,7 @@ class AppLocalizationsSr extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Ред „Колекције“ је искључен. Да би се приказао, иди у одељак „Редови“, отвори „$group“ под „$disabled“ и укључи га.';
   }
 
   @override
@@ -18942,300 +19083,300 @@ class AppLocalizationsSr extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'Да би се ред „Колекције“ приказивао на Почетној, прво укључи „$setting“. Затим иди у одељак „Редови“, отвори „$group“ под „$disabled“ и укључи га.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'Дечји режим скрива ове редове са Почетне, па ова подешавања не утичу на њу.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return 'Укључи ред у одељку „Редови“, под „$disabled“';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return 'Укључи „$setting“, па укључи ред у одељку „Редови“';
   }
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+      'Дечји режим скрива ово са Почетне';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+      'Нема музике за приказ, па Почетна изоставља ове редове.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+      'У овим редовима нема ничега за приказ, па их почетна страна изоставља.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      'Нема колекција за приказ, па Почетна изоставља овај ред.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      'Ово мења само редове за појединачну колекцију додату у одељку „Редови“. Ред „Колекције“ изгледа исто.';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => 'Сачувано';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'Паметна претрага';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return 'Паметна претрага ($seerr)';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Календар';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'Прикажи дугме за календар';
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+      'Приказује календар предстојећих епизода и филмова у навигационој траци';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => 'Цео календар';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => 'Предстојеће';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => 'Недавно емитовано';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'Подсети ме';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'Подсетник постављен';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => 'Чување подсетника није успело';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => 'Спремно за гледање';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => 'Стиже ове недеље';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => 'Нема предстојећих наслова';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => 'Ништа није скоро емитовано';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'Нема ничега овог дана';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => 'Почиње за';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => 'дана';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'ч';
 
   @override
-  String get calendarUnitMinutes => 'min';
+  String get calendarUnitMinutes => 'мин';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day у $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => 'Цео дан';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'Премијера серије';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => 'Нова сезона';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => 'Финале';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => 'Финале полусезоне';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'Финале серије';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => 'НОВО';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'У библиотеци';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => 'Не прати се';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => 'Детаљи филма';
 
   @override
   String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+      'Календар је на овом серверу ограничен на администраторе.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'Администратор мора да се пријави на Seerr у апликацији Moonfin да би календар могао да се учита.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Још није повезан ниједан Sonarr или Radarr сервер.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => 'Није могуће учитати календар.';
 
   @override
-  String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+  String get calendarSettingsSubtitle => 'Стил, филтери и радње за календар';
 
   @override
   String get calendarSettingsView => 'Погледај';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'Стил календара';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'Шта отвара дугме „Календар“. Цео месец је у оба случаја на један притисак.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => 'Распоред';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => 'Одбројавање';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => 'Први дан у недељи';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => 'Шта се приказује';
 
   @override
   String get calendarSettingsScope => 'Прикажи';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      'Опција „Моје серије“ задржава серије у омиљеним или оне које су већ започете';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'Све';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'Моје серије';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => 'Укључи непраћене';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Прикажи и епизоде и филмове за које сервиси Sonarr и Radarr немају подешено преузимање';
 
   @override
   String get calendarSettingsSpecials => 'Специјалне епизоде';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      'Епизоде сезоне 0, као што су додаци и празнични специјали';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => 'Ознаке премијера и финала';
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+      'Означи премијере, финала и нове сезоне';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => 'Обоји према';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      '„Тип“ разликује епизоде од филмова. „Статус“ показује шта је у библиотеци, шта тек долази или шта недостаје.';
 
   @override
   String get calendarSettingsColorByType => 'Тип';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'Слика картице';
 
   @override
   String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+      'Слика на редовима за одбројавање';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'Без спојлера';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      'Сакриј наслове и сличице епизода за серије са којима касниш';
 
   @override
   String get calendarSettingsActions => 'Радње';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => 'Избор ставке';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'Шта ради притисак на ОК или додир ставке која је већ у твојој библиотеци';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => 'Отвори детаље';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => 'Пусти када је у библиотеци';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'Дугме „Затражи“';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      'Прикажи дугме за захтев (Seerr) на филмовима и сезонама који недостају';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'Подсетници';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      'Прикажи опцију „Подсети ме“, која шаље обавештење када наслов стигне у библиотеку';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => 'Картица „Прикажи све“';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      'Заврши редове надолазећих наслова картицом која отвара календар';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Датум следећег емитовања на крају';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      'Када следећа епизода још није у твојој библиотеци, картица на крају епизоде приказује када се емитује';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'After Hours је откључан';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: 'Још $count притисака',
+      few: 'Још $count притиска',
+      one: 'Још $count притисак',
     );
     return '$_temp0';
   }
@@ -19245,8 +19386,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: 'Још $count додира',
+      few: 'Још $count додира',
+      one: 'Још $count додир',
     );
     return '$_temp0';
   }
@@ -19255,681 +19397,691 @@ class AppLocalizationsSr extends AppLocalizations {
   String get afterHoursPlay => 'Пусти';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'Ранг-листе';
 
   @override
-  String get afterHoursTop3 => 'Top 3';
+  String get afterHoursTop3 => 'Топ 3';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return 'Резултати са сервера $server';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'Резултати на овом уређају';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Крај игре';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return 'Ново место на листи: #$rank';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Играј поново';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'Назад у аркаду';
 
   @override
-  String get afterHoursArcade => 'Arcade';
+  String get afterHoursArcade => 'Аркада';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote => 'Окреће екран водоравно током игре';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'Додир';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => 'НОВО';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'Још нема резултата';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'САВРШЕНО';
 
   @override
-  String get afterHoursBoxSet => 'BOX SET';
+  String get afterHoursBoxSet => 'БОКС СЕТ';
 
   @override
-  String get afterHoursBufferRun => 'Buffer Run';
+  String get afterHoursBufferRun => 'Трка кроз бафер';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre =>
+      'Бескрајна трка уз обртање гравитације';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      'Тркач са екрана за учитавање коначно има куда да крене. Двоструки скок и гравитација окрећу га на плафон.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'ОК: скок, опет у ваздуху: обрт. Доле: клизање. На плафону горе и доле мењају места.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'Додирни за скок, опет у ваздуху за окрет. Превуци ка страни по којој трчиш за клизање.';
 
   @override
-  String get afterHoursFastForward => 'Fast Forward';
+  String get afterHoursFastForward => 'Брзо премотавање';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => 'Трка у три траке';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      'Спринт кроз три пролаза у фоајеу. Прескачи ниске препреке и не заборави да се колица за кокице никоме не склањају.';
 
   @override
   String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+      'Горе и доле мењају траку. ОК служи за скок.';
 
   @override
   String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+      'Превуци горе или доле да пређеш у други пролаз. Додирни за скок.';
 
   @override
-  String get afterHoursCableCrawl => 'Cable Crawl';
+  String get afterHoursCableCrawl => 'Провлачење кабла';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'Змијица на мрежи';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'Води HDMI кабл иза ТВ ормарића и укључи га у сигнал. Свака цртица га продужава.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+      'Стрелице скрећу. Кабл се никад не зауставља.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'Превуци да скренеш.';
 
   @override
-  String get afterHoursCaseStack => 'Case Stack';
+  String get afterHoursCaseStack => 'Слагање кутија';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'Слагање једним тастером';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'Сагради кулу од Blu-ray кутија до висине полице — свака је наслов из твоје библиотеке. Све што вири преко ивице одсеца се, зато их спуштај савршено поравнате.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'ОК спушта кутију.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => 'Додирни било где да спустиш.';
 
   @override
-  String get afterHoursPixelPurge => 'Pixel Purge';
+  String get afterHoursPixelPurge => 'Чишћење пиксела';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'Разбијач блокова';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'Лоше кодирање оставило је слику пуну коцкастих артефаката, који се сваке секунде помало спуштају. Одбијај дугме за репродукцију од траке за премотавање да их очистиш пре него што стигну до ње.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+      'Лево и десно померају траку за премотавање. Лоптица креће сама.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch =>
+      'Превуци да помериш траку за премотавање.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Како се игра';
 
   @override
   String get afterHoursStart => 'Почетак';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Назад у игру';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => 'Непријатељи';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => 'Препреке';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Појачања';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => 'Штит који прима један ударац.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '25 поена по комаду.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'Лаг-шишмиш';
 
   @override
   String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+      'Налеће у висини главе. Уклизај испод.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'Гремлин сметњи';
 
   @override
   String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+      'Скакуће по поду или плафону ка теби. Прескочи га.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Смотуљак кабла';
 
   @override
   String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+      'Ниско на поду или плафону. Прескочи га.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => 'Знак баферовања';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+      'Уклизај испод знака. Стуб је зид с друге стране.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'Прескочи увод';
 
   @override
   String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+      'Три секунде јуриша који руши све пред собом.';
 
   @override
-  String get afterHoursCastPopcorn => 'Popcorn';
+  String get afterHoursCastPopcorn => 'Кокице';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Одбегла ролна';
 
   @override
   String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+      'Котрља се твојом траком брже од тебе. Прескочи је.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => 'Разводник';
 
   @override
-  String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+  String get afterHoursCastUsherLine => 'Иде ка теби и једном мења траку.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'Плишано уже';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine =>
+      'Ниско је. Прескочи га или промени траку.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'Колица с кокицама';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine =>
+      'Превисока су за прескакање. Промени траку.';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => 'Пропусница за први ред';
 
   @override
-  String get afterHoursCastMagnet => 'Magnet';
+  String get afterHoursCastMagnet => 'Магнет';
 
   @override
   String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+      'Привлачи улазнице из свих трака осам секунди.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'Улазница';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => 'Буба сметњи';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'Лута насумично.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Клупко кабла';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'Полако јури твој утикач.';
 
   @override
   String get afterHoursCastStatic => 'Статични';
 
   @override
   String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+      'Мртво поље. Појављује се на сваки трећи сигнал.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => 'Блок напајања';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine => 'Блок 2×2 на сваки пети сигнал.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'Дух';
 
   @override
   String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+      'Пет секунди пролазиш кроз све осим ивице.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Рез';
 
   @override
-  String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+  String get afterHoursCastSnipLine => 'Сече кабл напола за додатне поене.';
 
   @override
-  String get afterHoursCastSignal => 'Signal';
+  String get afterHoursCastSignal => 'Сигнал';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'Поени и још два сегмента.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => 'Мачка на полици';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+      'Гурне кутију при уласку, па она клизи брже.';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => 'Blu-ray кутија';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+      'Наслов из твоје библиотеке. Вишак се одсеца.';
 
   @override
-  String get afterHoursCastSteelbook => 'Steelbook';
+  String get afterHoursCastSteelbook => 'Метална кутија';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+      'Свака десета кутија. Клизи много брже.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'Савршено спуштање';
 
   @override
   String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+      'Спусти је потпуно тачно и кула постаје мало шира.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => 'Бокс-сет';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+      'Три савршена спуштања заредом знатно шире кулу.';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => 'Мртав пиксел';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+      'Пада из разбијених блокова. Хватање смањује клизач.';
 
   @override
-  String get afterHoursCastMacroblock => 'Macroblock';
+  String get afterHoursCastMacroblock => 'Макроблок';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => 'Један ударац га уклања.';
 
   @override
-  String get afterHoursCastKeyframe => 'Keyframe';
+  String get afterHoursCastKeyframe => 'Кључни кадар';
 
   @override
   String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+      'Трпи три ударца и испушта појачање.';
 
   @override
-  String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+  String get afterHoursCastHdrLine => 'Клизач двоструко шири осам секунди.';
 
   @override
-  String get afterHoursCastBufferNet => 'Buffer';
+  String get afterHoursCastBufferNet => 'Бафер';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+      'Мрежа испод клизача која спасава један промашај.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'Додирни за скок, опет у ваздуху за другу страну. Превуци ка својој за клизање.';
 
   @override
-  String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+  String get afterHoursPixelPurgeCardRemote => 'Лево и десно померају клизач.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle =>
+      'Обавештење о удаљеној репродукцији';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'Прикажи системске контроле медија током гледања на другом уређају';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Гледање у апликацији Moonfin';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Слушање у апликацији Moonfin';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'Дозволи премотавање кликпедом';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      'Када тастери лево, десно и превлачење по тачпеду могу да премотавају. У супротном, први потез приказује контроле.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible => 'Док су контроле приказане';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => 'Само док је паузирано';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Стил горње траке';
 
   @override
   String get topNavbarStyleClassic => 'Класични';
 
   @override
-  String get topNavbarStyleTabline => 'Tabline';
+  String get topNavbarStyleTabline => 'Линија картица';
 
   @override
-  String get topNavbarStyleAtlas => 'Atlas';
+  String get topNavbarStyleAtlas => 'Атлас';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'Стандардна трака';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Подвучене текстуалне картице, без оквира';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'Картице отварају панел са пречицама и сликама';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Стил бочне траке';
 
   @override
   String get sidebarStyleClassic => 'Класични';
 
   @override
-  String get sidebarStyleReel => 'Reel';
+  String get sidebarStyleReel => 'Ролна';
 
   @override
-  String get sidebarStyleMosaic => 'Mosaic';
+  String get sidebarStyleMosaic => 'Мозаик';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'Стандардна бочна трака';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => 'Точак који се окреће кроз одредишта';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint => 'Панел плочица са сликама библиотека';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return 'Настави у одељку $section';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Издвојено: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Отвори мени';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint =>
+      'Превуци да завртиш, додирни средину да отвориш';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return 'Зато што волиш: $genres';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => 'На основу одгледаног';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return 'На основу одгледаног наслова $title';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'За тебе';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Скривени драгуљи';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary =>
+      'Високо оцењено у твојој библиотеци';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Следеће у твојим серијама';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => 'Одабрано из твоје историје';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Популарно на овом серверу';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Свидело се сличним профилима';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Насумични избор';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks => 'Недавно додате аудио-књиге';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks => 'Недавно додате е-књиге';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return 'Недавно додато у библиотеци $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => 'Недавно додате манге';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => 'Недавно додати филмови';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => 'Недавно додате серије';
 
   @override
   String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+      'Недавно објављене аудио-књиге';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks => 'Недавно објављене е-књиге';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return 'Недавно објављене епизоде у библиотеци $library';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return 'Недавно објављено у библиотеци $library';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => 'Недавно објављене манге';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies => 'Недавно објављени филмови';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'Препоручено за тебе';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => 'Серије које се враћају';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics => 'Божићни класици';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies => 'Божићне комедије';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => 'Породични Божић';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites => 'Омиљено за Божић';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Божић';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Божићне романтичне комедије';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => 'Ускршње приче';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily => 'Ускршњи филмови';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites =>
+      'Омиљено за целу породицу';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight => 'Породично филмско вече';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated => 'Анимирана Ноћ вештица';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => 'Породична Ноћ вештица';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites => 'Омиљено за Ноћ вештица';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'Хорор за Ноћ вештица';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'ТВ за Ноћ вештица';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => 'Новогодишњи филмови';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+      'Суботњи јутарњи цртани филмови';
 
   @override
   String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+      'Омиљено за суботње јутро';
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+      'Суботња јутра 90-их';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Ирски филм';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'Ирске ТВ серије';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters => 'Летњи блокбастери';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer => 'Класични летњи филмови';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => 'Летња носталгија';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites =>
+      'Филмови за Дан захвалности';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood =>
+      'Омиљено за добро расположење';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites =>
+      'Омиљено за Дан заљубљених';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Класичне љубавне приче';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas => 'Романтичне драме';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Романтичне комедије за Дан заљубљених';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Сезонски избор';
 
   @override
   String siloSectionTopGenre(String genre) {
-    return 'Top $genre';
+    return 'Најбоље из жанра $genre';
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => 'Издвојено данас';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => 'Најбоље оцењено';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => 'Најбоље оцењени филмови';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => 'Најбоље оцењене ТВ серије';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'Популарно на серверу';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => 'Популарно ове недеље';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Моји';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Сви';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Моји снимци';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty => 'Овде ће се појавити снимци које закажеш.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Додај у „Моји снимци“';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Додато у „Моји снимци“';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'Додај серију у „Моји снимци“';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name снима ово';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first и $second снимају ово';
   }
 
   @override
@@ -19937,19 +20089,21 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '$count других корисника ово снима',
+      few: '$count друга корисника ово снимају',
+      one: '$count други корисник ово снима',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return '$name такође чека ово';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first и $second такође чекају ово';
   }
 
   @override
@@ -19957,19 +20111,21 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: '$count других корисника такође чека ово',
+      few: '$count друга корисника такође чекају ово',
+      one: '$count други корисник такође чека ово',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return '$name такође има ово у одељку „Моји снимци“. Отказивање прекида снимање за све.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return '$first и $second такође имају ово у одељку „Моји снимци“. Отказивање прекида снимање за све.';
   }
 
   @override
@@ -19978,19 +20134,23 @@ class AppLocalizationsSr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          '$count других корисника такође има ово у одељку „Моји снимци“. Отказивање зауставља снимање за све.',
+      few:
+          '$count друга корисника такође имају ово у одељку „Моји снимци“. Отказивање зауставља снимање за све.',
+      one:
+          '$count други корисник такође има ово у одељку „Моји снимци“. Отказивање зауставља снимање за све.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return '$name такође има ово у „Моји снимци“. Брисањем се уклања за све.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return '$first и $second такође имају ово у „Моји снимци“. Брисањем се уклања за све.';
   }
 
   @override
@@ -19999,7 +20159,11 @@ class AppLocalizationsSr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          '$count других корисника такође има ово у одељку „Моји снимци“. Брисање уклања снимак за све.',
+      few:
+          '$count друга корисника такође имају ово у одељку „Моји снимци“. Брисање уклања снимак за све.',
+      one:
+          '$count други корисник такође има ово у одељку „Моји снимци“. Брисање уклања снимак за све.',
     );
     return '$_temp0';
   }
@@ -20008,199 +20172,199 @@ class AppLocalizationsSr extends AppLocalizations {
   String get sharedKeep => 'Задржи';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Откажи за све';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Обриши за све';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'И други корисници снимају ову серију. Измене важе за све.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Остави како јесте';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Измени за све';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Прикажи оригинални наслов';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Приказуј оригинални наслов на страницама са детаљима када се разликује од локализованог наслова';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Приказуј оригинални наслов на ставкама у библиотеци када се разликује од локализованог наслова';
 
   @override
   String get originalTitleModeOff => 'Искључено';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Прикажи оригинални наслов';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Прикажи као поднаслов';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Прикажи у загради';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Једна страна';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Две стране';
 
   @override
   String get readerLayoutVertical => 'Усправно';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Здесна налево (манга)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Слева надесно';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Сличице';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Истакни';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Истицање је сачувано';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Текст је изабран';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Претражи документ';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Садржај';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Истицања';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Још нема истицања';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Подешавања читања';
 
   @override
   String get readerThemeOriginal => 'Оригинални';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Папир';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Пригушено';
 
   @override
   String get readerThemeCalm => 'Смирена';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Ноћ';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Системски';
 
   @override
-  String get readerFontSerif => 'Serif';
+  String get readerFontSerif => 'Серифни';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'Бессерифни';
 
   @override
   String get readerFontMono => 'Моно';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Обострано поравнање';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Подебљано';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Скроловање';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Обрни боје';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Означи као прочитано';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Учитај поново';
 
   @override
   String get readerFontBook => 'Књига';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Није могуће отворити овај линк';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Уклопи страну';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Уклопи ширину';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Уклопи висину';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'Увећај';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Читај следећи број';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword => 'Та лозинка не отвара овај PDF';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'ПОМОЗИ МИ ДА ИЗАБЕРЕМ';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Питање $current од $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current од $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'ТВОЈИ ОДГОВОРИ';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Промени';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'ПИТАЊЕ $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Филм или серија?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => 'Изабери једно или остави обе опције.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Филм';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Серија';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Свеједно';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Све долази у обзир';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Филм или серија';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20211,8 +20375,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString филмова',
+      few: '$countString филма',
+      one: '$countString филм',
     );
     return '$_temp0';
   }
@@ -20226,8 +20391,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString серија',
+      few: '$countString серије',
+      one: '$countString серија',
     );
     return '$_temp0';
   }
@@ -20241,120 +20407,122 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString наслова',
+      few: '$countString наслова',
+      one: '$countString наслов',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Која библиотека?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Приказане су само библиотеке са филмовима.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Приказане су само библиотеке са серијама.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Приказане су само библиотеке са филмовима или серијама.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Све библиотеке';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Имаш ли неки жанр на уму?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Изабери један или остави све опције.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Било који жанр';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Колико времена имаш?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub => 'Изабраћемо само филмове који се уклапају.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'Краће од 90 минута';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Нешто кратко';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Око 2 сата';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Обично филмско вече';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Епски филм';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Дуги филмови су добродошли';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Свеједно';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Било које трајање';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Већ гледано?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Држи се нових наслова или се врати старом фавориту.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Нешто ново';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Још није одгледано';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Поновно гледање';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Стари фаворит';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Одгледано или не';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Нешто ново или да наставиш гледање?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Започни нову серију или настави неку започету.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Започни нешто ново';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Серије које још нису започете';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Настави гледање';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Настави одакле је стало';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Ново или започето';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Изненади ме';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'ИЗАБРАНО ЗА ТЕБЕ';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'НАЈБЛИЖЕ ПОКЛАПАЊЕ';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20362,44 +20530,46 @@ class AppLocalizationsSr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Ништа није одговарало свим одговорима, па овај предлог занемарује твоје одговоре ($answers).',
+      few:
+          'Ништа није одговарало свим одговорима, па овај предлог занемарује твоје одговоре ($answers).',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Ништа није одговарало свим одговорима, па овај предлог занемарује твоје одговоре ($answers).',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'да ли је одгледано';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'ново или започето';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'трајање';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'жанр';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'библиотека';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first и $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Више информација';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Нешто друго';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Промешај поново';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Почни испочетка';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20410,238 +20580,239 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Предлог $current од $totalString подударања',
+      few: 'Предлог $current од $totalString подударања',
+      one: 'Предлог $current од $totalString подударања',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'ТАКОЂЕ ОДГОВАРА';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'У току';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Нема ничега за избор';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Учитавање са сервера није успело.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Синхронизуј са звуком';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Синхронизуј';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Ресетуј тајминг';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Изворни тајминг';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Сервер слуша звук и помера титлове да се ускладе. Код дужег видеа ово може потрајати неколико минута.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Чека се сервер';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Слушање звука';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Усклађивање титлова';
 
   @override
-  String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+  String get subtitleSyncAlreadySynced => 'Титлови су већ усклађени са звуком.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Ови титлови не одговарају звуку. Вероватно су за друго издање.';
 
   @override
-  String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+  String get subtitleSyncNoAudio => 'Сервер не може да учита звук овог видеа.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Сервер тренутно не може да синхронизује титлове. Покушај поново касније.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Титлови су се променили током синхронизације. Покушај поново.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => 'Синхронизација титлова није успела.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Враћен је изворни тајминг.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Није могуће приступити синхронизацији титлова на серверу.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'Овај налог не може да синхронизује титлове.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Усклађено ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Сервер и даље синхронизује. Ново време биће приказано при следећем учитавању титлова.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Омиљени филмови';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Омиљене серије';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Омиљене епизоде';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Омиљене особе';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Омиљени извођачи';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Омиљени музички спотови';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Омиљени албуми';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Омиљене песме';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'IMDb листе';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Сортирај редове IMDb топ-листа.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'TMDB листе';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Сортирај редове TMDB топ-листа.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'За коришћење ове функције потребно је подесити TMDB API кључ у подешавањима додатка Moonbase.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Seerr редови';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Подеси Seerr редове за откривање.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Прилагођени редови';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'НАПРЕДНО: Подеси прилагођене редове на почетној страни из различитих извора.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Значке типа медија';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Приказује ознаке ФИЛМ / СЕРИЈА на картицама спољних редова на почетној страни';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Освежи прилагођене редове';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Присилно ажурирај цео кеш прилагођених редова.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle => 'Освежавање прилагођених редова';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Освежавање прилагођених редова и ажурирање њиховог кеша...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Прилагођени редови су освежени.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Освежавање прилагођених редова није успело: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Поновно гледање';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Прикажи ред за поновно гледање';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Прикажи ред „Поновно гледање“ у одељцима почетне.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Изаберите начин сортирања за завршене ставке';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Недавно одгледано';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Насумично';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Укључи филмове';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Прикажи одгледане филмове у реду „Поновно гледање“';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Укључи серије';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Прикажи одгледане ТВ серије у реду „Поновно гледање“';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Укључи колекције';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Прикажи одгледане колекције у реду „Поновно гледање“';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Ред колекција';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Ред колекција са сервера $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Ред жанрова';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Ред са плејлистама';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Аудио ред';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Упит за наставак гледања након X узастопних епизода.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Поново откриј и примени препоручено';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Поново покрени откривање звука и врати на препоручена подешавања.';
 }

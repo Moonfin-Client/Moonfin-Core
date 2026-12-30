@@ -13,40 +13,40 @@ class AppLocalizationsCy extends AppLocalizations {
   String get appTitle => 'Moonfin';
 
   @override
-  String get animeMarkerFiller => 'Filler';
+  String get animeMarkerFiller => 'Llenwad';
 
   @override
-  String get animeMarkerMixed => 'Mixed';
+  String get animeMarkerMixed => 'Cymysg';
 
   @override
-  String get animeMarkerAnimeCanon => 'Anime Canon';
+  String get animeMarkerAnimeCanon => 'Canon Anime';
 
   @override
-  String get animeMarkerMangaCanon => 'Manga Canon';
+  String get animeMarkerMangaCanon => 'Canon Manga';
 
   @override
-  String get animeMarkerSubbed => 'Subbed';
+  String get animeMarkerSubbed => 'Isdeitledig';
 
   @override
-  String get animeMarkerDubbed => 'Dubbed';
+  String get animeMarkerDubbed => 'Trosleisiedig';
 
   @override
-  String get animeMarkerSubbedAndDubbed => 'Subbed/Dubbed';
+  String get animeMarkerSubbedAndDubbed => 'Isdeitledig/Trosleisiedig';
 
   @override
-  String get animeMarkerSubbedShort => 'Sub';
+  String get animeMarkerSubbedShort => 'Isd';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => 'Tros';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => 'Isd/Tros';
 
   @override
   String get animeMarkerPending => 'Arfaeth';
 
   @override
-  String get animeMarkerRecap => 'Recap';
+  String get animeMarkerRecap => 'Crynodeb';
 
   @override
   String get interfaceLanguage => 'Iaith y Rhyngwyneb';
@@ -58,7 +58,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get signIn => 'Mewngofnodwch';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'Yn mewngofnodi…';
 
   @override
   String get empty => 'Gwag';
@@ -86,21 +86,21 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Neu sganiwch hwn gyda ffôn sydd wedi mewngofnodi i\'ch gweinydd';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Tapiwch i gymeradwyo yn eich porwr, neu sganiwch hwn gyda dyfais arall';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Mae\'r amser ar ben';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'Nid yw\'r cyfrif hwn ar gael ar hyn o bryd.';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Nid yw cyfrif $name ar gael ar hyn o bryd.';
   }
 
   @override
@@ -108,25 +108,29 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Yn ôl mewn $minutes munud',
+      many: 'Yn ôl mewn $minutes munud',
+      few: 'Yn ôl mewn $minutes munud',
+      two: 'Yn ôl mewn $minutes funud',
+      one: 'Yn ôl mewn $minutes munud',
+      zero: 'Yn ôl mewn $minutes o funudau',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return 'Gallwch ei ddefnyddio eto heddiw am $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return 'Gallwch ei ddefnyddio eto yfory am $time.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return 'Gallwch ei ddefnyddio eto ar $day am $time.';
   }
 
   @override
@@ -143,7 +147,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get loginForbidden =>
-      'This account can\'t sign in right now. It may be outside its allowed hours, locked or disabled. Try again later or ask an administrator.';
+      'Ni all y cyfrif hwn fewngofnodi ar hyn o bryd. Efallai ei fod y tu allan i\'w oriau a ganiateir, wedi\'i gloi neu wedi\'i anablu. Rhowch gynnig arall arni nes ymlaen neu gofynnwch i weinyddwr.';
 
   @override
   String quickConnectUnavailable(String detail) {
@@ -159,82 +163,82 @@ class AppLocalizationsCy extends AppLocalizations {
   String get whosWatching => 'Pwy sy\'n gwylio?';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'Wedi mewngofnodi ar y ddyfais hon';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'Angen PIN';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'Angen cyfrinair';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return 'Parhau fel $name';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return 'Newid i $name';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return 'Wedi mewngofnodi fel $user ar $server';
   }
 
   @override
   String get accountActive => 'Actif';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Newid llun';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Dileu llun';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Newid llun proffil';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Ni ellir defnyddio\'r ddelwedd hon fel lun proffil ar $server';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Methwyd â diweddaru\'r llun proffil';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Dewis afatar';
 
   @override
   String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+      'Hwn fydd eich llun proffil ar y gweinydd hwn.';
 
   @override
   String get avatarPickerPeople => 'Pobl';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Anifeiliaid';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Defnyddio\'r afatar hwn';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Diweddarwyd y llun proffil';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Uwchlwytho ffoto';
 
   @override
   String get avatarPickerNow => 'Yn awr';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Newydd';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Eich llun nawr';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Cadw eich llun presennol';
 
   @override
   String get addUser => 'Ychwanegu Defnyddiwr';
@@ -313,7 +317,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Defnyddir ar gyfer cerddoriaeth, llyfrau a rhestrau chwarae tra bod cynllun $themeName ymlaen';
   }
 
   @override
@@ -323,54 +327,58 @@ class AppLocalizationsCy extends AppLocalizations {
   String get detailScreenStyleModern => 'Modern';
 
   @override
-  String get detailScreenStyleSpotlight => 'Spotlight';
+  String get detailScreenStyleSpotlight => 'Sbotolau';
 
   @override
-  String get spotlightMoreActions => 'More Actions';
+  String get spotlightMoreActions => 'Mwy o Weithredoedd';
 
   @override
-  String get spotlightCastCrewStudios => 'Cast, Crew, and Studios';
+  String get spotlightCastCrewStudios => 'Cast, Criw a Stiwdios';
 
   @override
-  String get spotlightChaptersExtras => 'Chapters and Extras';
+  String get spotlightChaptersExtras => 'Penodau ac Ychwanegion';
 
   @override
-  String get spotlightFileDetails => 'File Details';
+  String get spotlightFileDetails => 'Manylion y Ffeil';
 
   @override
-  String get spotlightSimilarRecommendations => 'Similar and Recommendations';
+  String get spotlightSimilarRecommendations => 'Tebyg ac Argymhellion';
 
   @override
-  String get spotlightSeasonsEpisodes => 'Seasons and Episodes';
+  String get spotlightSeasonsEpisodes => 'Tymhorau a Phenodau';
 
   @override
-  String get spotlightMoreEpisodes => 'More Episodes';
+  String get spotlightMoreEpisodes => 'Mwy o Benodau';
 
   @override
-  String get spotlightFilmography => 'Filmography';
+  String get spotlightFilmography => 'Ffilmograffeg';
 
   @override
   String get spotlightCollectionsCard => 'Casgliadau';
 
   @override
-  String get spotlightPlaylistOrder => 'Playlist Order';
+  String get spotlightPlaylistOrder => 'Trefn y Rhestr Chwarae';
 
   @override
-  String get spotlightMoviesAndShows => 'Movies & Shows';
+  String get spotlightMoviesAndShows => 'Ffilmiau a Chyfresi';
 
   @override
-  String get spotlightSimilarSeerr => 'Similar (Seerr)';
+  String get spotlightSimilarSeerr => 'Tebyg (Seerr)';
 
   @override
-  String get spotlightRecommendationsSeerr => 'Recommendations (Seerr)';
+  String get spotlightRecommendationsSeerr => 'Argymhellion (Seerr)';
 
   @override
   String spotlightPeopleCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count person',
+      many: '$count pherson',
+      few: '$count pherson',
+      two: '$count berson',
+      one: '$count person',
+      zero: '$count o bobl',
     );
     return '$_temp0';
   }
@@ -380,8 +388,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '$count ffaith',
+      many: '$count ffaith',
+      few: '$count ffaith',
+      two: '$count ffaith',
+      one: '$count ffaith',
+      zero: '$count o ffeithiau',
     );
     return '$_temp0';
   }
@@ -391,8 +403,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: '$count tag',
+      many: '$count thag',
+      few: '$count thag',
+      two: '$count dag',
+      one: '$count tag',
+      zero: '$count o dagiau',
     );
     return '$_temp0';
   }
@@ -402,8 +418,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count studios',
-      one: '1 studio',
+      other: '$count stiwdio',
+      many: '$count stiwdio',
+      few: '$count stiwdio',
+      two: '$count stiwdio',
+      one: '$count stiwdio',
+      zero: '$count o stiwdios',
     );
     return '$_temp0';
   }
@@ -413,8 +433,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chapters',
-      one: '1 chapter',
+      other: '$count pennod',
+      many: '$count phennod',
+      few: '$count pennod',
+      two: '$count bennod',
+      one: '$count bennod',
+      zero: '$count o benodau',
     );
     return '$_temp0';
   }
@@ -424,8 +448,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count extras',
-      one: '1 extra',
+      other: '$count ychwanegiad',
+      many: '$count ychwanegiad',
+      few: '$count ychwanegiad',
+      two: '$count ychwanegiad',
+      one: '$count ychwanegiad',
+      zero: '$count o ychwanegiadau',
     );
     return '$_temp0';
   }
@@ -435,8 +463,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seasons',
-      one: '1 season',
+      other: '$count tymor',
+      many: '$count thymor',
+      few: '$count thymor',
+      two: '$count dymor',
+      one: '$count tymor',
+      zero: '$count o dymhorau',
     );
     return '$_temp0';
   }
@@ -446,8 +478,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count pennod',
+      many: '$count phennod',
+      few: '$count pennod',
+      two: '$count bennod',
+      one: '$count bennod',
+      zero: '$count o benodau',
     );
     return '$_temp0';
   }
@@ -457,8 +493,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movies',
-      one: '1 movie',
+      other: '$count ffilm',
+      many: '$count ffilm',
+      few: '$count ffilm',
+      two: '$count ffilm',
+      one: '$count ffilm',
+      zero: '$count o ffilmiau',
     );
     return '$_temp0';
   }
@@ -468,8 +508,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count shows',
-      one: '1 show',
+      other: '$count cyfres',
+      many: '$count chyfres',
+      few: '$count cyfres',
+      two: '$count gyfres',
+      one: '$count gyfres',
+      zero: '$count o gyfresi',
     );
     return '$_temp0';
   }
@@ -479,8 +523,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks',
-      one: '1 track',
+      other: '$count trac',
+      many: '$count thrac',
+      few: '$count thrac',
+      two: '$count drac',
+      one: '$count trac',
+      zero: '$count o draciau',
     );
     return '$_temp0';
   }
@@ -490,8 +538,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count eitem',
+      many: '$count eitem',
+      few: '$count eitem',
+      two: '$count eitem',
+      one: '$count eitem',
+      zero: '$count o eitemau',
     );
     return '$_temp0';
   }
@@ -501,8 +553,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
-      one: '1 album',
+      other: '$count albwm',
+      many: '$count albwm',
+      few: '$count albwm',
+      two: '$count albwm',
+      one: '$count albwm',
+      zero: '$count o albymau',
     );
     return '$_temp0';
   }
@@ -512,8 +568,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count collections',
-      one: '1 collection',
+      other: '$count casgliad',
+      many: '$count chasgliad',
+      few: '$count chasgliad',
+      two: '$count gasgliad',
+      one: '$count casgliad',
+      zero: '$count o gasgliadau',
     );
     return '$_temp0';
   }
@@ -523,8 +583,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count titles',
-      one: '1 title',
+      other: '$count teitl',
+      many: '$count theitl',
+      few: '$count theitl',
+      two: '$count deitl',
+      one: '$count teitl',
+      zero: '$count o deitlau',
     );
     return '$_temp0';
   }
@@ -533,32 +597,32 @@ class AppLocalizationsCy extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
-  String get detailScreenStyleMinimalist => 'Minimalist';
+  String get detailScreenStyleMinimalist => 'Minimalaidd';
 
   @override
-  String get detailScreenStyleStage => 'Stage';
+  String get detailScreenStyleStage => 'Llwyfan';
 
   @override
   String get detailScreenStylePremiere => 'Première';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'Cipolwg Cyflym';
 
   @override
-  String get detailScreenStyleFrost => 'Frost';
+  String get detailScreenStyleFrost => 'Barug';
 
   @override
   String get detailScreenStyleMarquee => 'Marquee';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => 'Agor tudalen lawn';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => 'Yn ôl i gau';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played o $total';
   }
 
   @override
@@ -576,11 +640,11 @@ class AppLocalizationsCy extends AppLocalizations {
       'Dangos gwybodaeth am y codec, y cydraniad a\'r ffrwd yng nghrynodeb y faner';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Dangos y Dyddiad Llawn';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'Dangos y dyddiad rhyddhau neu ddarlledu llawn yn lle dim ond y flwyddyn ar dudalennau manylion';
 
   @override
   String get recommendationSystem => 'System Argymell';
@@ -593,7 +657,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get recommendationSystemMoonfin => 'Moonfin Recommends';
 
   @override
-  String get recommendationSystemJellyfin => 'Server Recommends';
+  String get recommendationSystemJellyfin => 'Argymhellion y Gweinydd';
 
   @override
   String get recommendationSystemTmdb => 'Tebygrwydd TMDb';
@@ -617,47 +681,47 @@ class AppLocalizationsCy extends AppLocalizations {
       'Mae Awtomatig yn cydweddu â\'ch dyfais. Dewiswch Apple neu Material i orfodi golwg benodol.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Eicon yr Ap';
 
   @override
   String get appIconClassic => 'Clasurol';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Môr Dwfn';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Perl';
 
   @override
   String get appIconAurora => 'Aurora';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Cyfnos';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Marwor';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Lagŵn';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Euredig';
 
   @override
   String get appIconNeon => 'Neon';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Graffit';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Blagur';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Golau Sêr';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Bydd Moonfin yn cau i newid ei eicon. Agorwch ef eto o\'r eicon newydd.';
 
   @override
   String get interfaceStyleAutomatic => 'Awtomatig';
@@ -669,11 +733,11 @@ class AppLocalizationsCy extends AppLocalizations {
   String get interfaceStyleMaterial => 'Material';
 
   @override
-  String get interfaceLayout => 'Interface Layout';
+  String get interfaceLayout => 'Cynllun y Rhyngwyneb';
 
   @override
   String get interfaceLayoutSubtitle =>
-      'Override the detected layout when this device is read wrong. Restart Moonfin for changes to take effect.';
+      'Diystyru\'r cynllun a ganfuwyd os darllenwyd y ddyfais hon yn anghywir. Ailgychwynnwch Moonfin er mwyn i\'r newidiadau ddod i rym.';
 
   @override
   String get interfaceLayoutAutomatic => 'Awtomatig';
@@ -685,23 +749,23 @@ class AppLocalizationsCy extends AppLocalizations {
   String get interfaceLayoutDesktop => 'Penbwrdd';
 
   @override
-  String get interfaceLayoutPhone => 'Phone';
+  String get interfaceLayoutPhone => 'Ffôn';
 
   @override
   String get glassQuality => 'Ansawdd y Gwydr';
 
   @override
-  String get oledMode => 'OLED Mode';
+  String get oledMode => 'Modd OLED';
 
   @override
   String get oledModeSubtitle =>
-      'Deepen blacks and enrich artwork. Best on OLED displays.';
+      'Dyfnhau\'r duon a chyfoethogi gwaith celf. Gorau ar sgriniau OLED.';
 
   @override
-  String get oledModeSubtle => 'Subtle';
+  String get oledModeSubtle => 'Cynnil';
 
   @override
-  String get oledModeVivid => 'Vivid';
+  String get oledModeVivid => 'Bywiog';
 
   @override
   String get glassQualitySubtitle =>
@@ -721,23 +785,23 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      'Mae Awtomatig yn mesur y ddyfais hon ac yn cyfyngu ar ddyfeisiau sy\'n brin o gof, gan gadw llai o ddelweddau yn y cof a gadael trelars fel luniau llonydd. Daw i rym yn llawn y tro nesaf i chi agor yr ap.';
 
   @override
   String get performanceModeAuto => 'Awto';
 
   @override
-  String get performanceModeStandard => 'Standard';
+  String get performanceModeStandard => 'Safonol';
 
   @override
-  String get performanceModeReduced => 'Reduced';
+  String get performanceModeReduced => 'Gostyngedig';
 
   @override
-  String get rendererMode => 'Renderer';
+  String get rendererMode => 'Rendrwr';
 
   @override
   String get rendererModeSubtitle =>
-      'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
+      'Mae Awtomatig yn defnyddio Impeller ar ddyfeisiau lle mae\'r graffeg yn ei redeg yn llyfn, a Skia ym mhobman arall. Dewiswch Skia os yw animeiddiadau neu fideo yn edrych yn anghywir. Daw i rym y tro nesaf i chi agor yr ap.';
 
   @override
   String get rendererModeAuto => 'Awto';
@@ -747,7 +811,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get trailerPreviewHeldBack =>
-      'Off because Performance is set to Reduced for this device';
+      'I ffwrdd am fod Perfformiad wedi\'i osod i Gostyngedig ar gyfer y ddyfais hon';
 
   @override
   String get settingsAppearanceThemeSubtitle =>
@@ -761,14 +825,14 @@ class AppLocalizationsCy extends AppLocalizations {
       'Mae themâu personol yn newid elfennau gweledol ar draws Moonfin. Dewiswch un o\'r opsiynau hyn i weddu i\'ch arddull.';
 
   @override
-  String get keyboardStyle => 'Keyboard Style';
+  String get keyboardStyle => 'Arddull y Bysellfwrdd';
 
   @override
   String get keyboardStyleDescription =>
-      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+      'Mae Brodorol yn defnyddio bysellfwrdd eich teledu ei hun. Clasurol yw bysellfwrdd gwreiddiol Moonfin. Mae Gwydr yn banel barugog gyda bysellau mwy. Mae Wedi\'i docio yn llenwi gwaelod y sgrin ac yn dangos beth rydych yn ei deipio uwchben y bysellau.';
 
   @override
-  String get keyboardStyleNative => 'Native';
+  String get keyboardStyleNative => 'Brodorol';
 
   @override
   String get keyboardStyleClassic => 'Clasurol';
@@ -777,26 +841,26 @@ class AppLocalizationsCy extends AppLocalizations {
   String get keyboardStyleGlass => 'Gwydr';
 
   @override
-  String get keyboardStyleDocked => 'Docked';
+  String get keyboardStyleDocked => 'Wedi\'i ddocio';
 
   @override
-  String get keyboardSpace => 'space';
+  String get keyboardSpace => 'bwlch';
 
   @override
-  String get keyboardHoldForAccents => 'hold for accents';
+  String get keyboardHoldForAccents => 'dal am acenion';
 
   @override
-  String get keyboardClose => 'close';
+  String get keyboardClose => 'cau';
 
   @override
-  String get controller => 'Controller';
+  String get controller => 'Rheolydd';
 
   @override
-  String get gamepadNavigation => 'Gamepad Navigation';
+  String get gamepadNavigation => 'Llywio â Rheolydd Gêm';
 
   @override
   String get gamepadNavigationDescription =>
-      'Let a connected game controller move focus and select items';
+      'Caniatáu i reolydd gêm cysylltiedig symud ffocws a dewis eitemau';
 
   @override
   String get themeMoonfin => 'Moonfin';
@@ -859,26 +923,27 @@ class AppLocalizationsCy extends AppLocalizations {
       'Gwall rhwydwaith wrth gysylltu ag Emby Connect neu\'r gweinydd a ddewiswyd';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Mewngofnodi gyda Plex';
 
   @override
   String get plexLinkInstructions =>
-      'Go to plex.tv/link on any device and enter this code';
+      'Ewch i plex.tv/link ar unrhyw ddyfais a rhowch y cod hwn i mewn';
 
   @override
-  String get plexOpenLink => 'Open plex.tv/link';
+  String get plexOpenLink => 'Agor plex.tv/link';
 
   @override
-  String get plexWaitingForApproval => 'Waiting for you to approve the code...';
+  String get plexWaitingForApproval => 'Yn aros i chi gymeradwyo\'r cod…';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'Mewngofnodi gyda chyfrinair';
 
   @override
-  String get plexVerificationCode => 'Verification code';
+  String get plexVerificationCode => 'Cod dilysu';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers =>
+      'Dim gweinyddion Plex wedi\'u canfod ar y cyfrif hwn';
 
   @override
   String get loadingLinkedServers =>
@@ -927,17 +992,17 @@ class AppLocalizationsCy extends AppLocalizations {
   String get gameFastForward => 'Chwarae ymlaen';
 
   @override
-  String get gameOrientation => 'Game orientation';
+  String get gameOrientation => 'Cyfeiriadedd gêm';
 
   @override
   String get gameOrientationSubtitle =>
-      'Screen orientation while playing games';
+      'Cyfeiriadedd y sgrin wrth chwarae gemau';
 
   @override
-  String get landscape => 'Landscape';
+  String get landscape => 'Tirlun';
 
   @override
-  String get portrait => 'Portrait';
+  String get portrait => 'Portread';
 
   @override
   String get gameEmulatorSettings => 'Gosodiadau\'r efelychydd';
@@ -950,20 +1015,20 @@ class AppLocalizationsCy extends AppLocalizations {
   String get gameHoldToOpenMenu => 'Daliwch i agor y ddewislen';
 
   @override
-  String get gameKeepPlaying => 'Keep playing';
+  String get gameKeepPlaying => 'Parhau i chwarae';
 
   @override
-  String get gameSaveAndExit => 'Save & exit';
+  String get gameSaveAndExit => 'Cadw a gadael';
 
   @override
-  String get gameExitGame => 'Exit game';
+  String get gameExitGame => 'Gadael y gêm';
 
   @override
-  String get gameSavingBeforeExit => 'Saving…';
+  String get gameSavingBeforeExit => 'Yn cadw…';
 
   @override
   String get gameSaveFailedStillPlaying =>
-      'Could not save state. Still playing.';
+      'Ni ellid cadw\'r cyflwr. Yn dal i chwarae.';
 
   @override
   String get gamePlaybackUnsupported =>
@@ -1075,7 +1140,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get ended => 'Wedi dod i ben';
 
   @override
-  String get seriesStatusUnreleased => 'Unreleased';
+  String get seriesStatusUnreleased => 'Heb ei rhyddhau';
 
   @override
   String get sortAndFilter => 'Trefnu a Hidlo';
@@ -1108,19 +1173,19 @@ class AppLocalizationsCy extends AppLocalizations {
   String get extraLarge => 'Mawr Ychwanegol';
 
   @override
-  String get uiScaleGrandparents => 'Grandparents';
+  String get uiScaleGrandparents => 'Nain a Thaid';
 
   @override
-  String get uiScaleGreatGrandparents => 'Great-Grandparents';
+  String get uiScaleGreatGrandparents => 'Hen Neiniau a Theidiau';
 
   @override
-  String get scrollDirection => 'Scroll Direction';
+  String get scrollDirection => 'Cyfeiriad Sgrolio';
 
   @override
-  String get scrollDirectionVertical => 'Vertical';
+  String get scrollDirectionVertical => 'Fertigol';
 
   @override
-  String get scrollDirectionHorizontal => 'Horizontal';
+  String get scrollDirectionHorizontal => 'Llorweddol';
 
   @override
   String libraryGenresTitle(String name) {
@@ -1198,7 +1263,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get scrollRight => 'Sgroliwch i\'r dde';
 
   @override
-  String get scrollToTop => 'Scroll to top';
+  String get scrollToTop => 'Sgrolio i\'r brig';
 
   @override
   String get couldNotLoadGenre => 'Methu llwytho\'r genre hwn ar hyn o bryd.';
@@ -1381,10 +1446,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get latestAudiobooks => 'Llyfrau Sain Diweddaraf';
 
   @override
-  String get latestComics => 'Latest Comics';
+  String get latestComics => 'Comigau Diweddaraf';
 
   @override
-  String get comics => 'Comics';
+  String get comics => 'Comigau';
 
   @override
   String bookSeriesItemCount(int count) {
@@ -1406,14 +1471,14 @@ class AppLocalizationsCy extends AppLocalizations {
   String get bookFormatAudiobook => 'Llyfr sain';
 
   @override
-  String get bookFormatComic => 'Comic';
+  String get bookFormatComic => 'Comig';
 
   @override
   String get noBooksFound => 'Ni chafwyd hyd i lyfrau ar gyfer yr awdur hwn.';
 
   @override
   String get noBooksFoundDescription =>
-      'This library does not contain any books, audiobooks, or comics yet.';
+      'Nid yw\'r llyfrgell hon yn cynnwys unrhyw lyfrau, llyfrau sain na chomics eto.';
 
   @override
   String bookPercentRead(int percent) {
@@ -1628,7 +1693,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get extras => 'Ychwanegion';
 
   @override
-  String get additionalParts => 'Additional Parts';
+  String get additionalParts => 'Rhannau Ychwanegol';
 
   @override
   String get behindTheScenes => 'Y Tu Ôl i\'r Llenni';
@@ -1724,18 +1789,22 @@ class AppLocalizationsCy extends AppLocalizations {
   String get downloaded => 'Wedi\'i lawrlwytho';
 
   @override
-  String get finalizingDownload => 'Finalizing…';
+  String get finalizingDownload => 'Yn cwblhau…';
 
   @override
-  String get queuedDownload => 'Queued';
+  String get queuedDownload => 'Yn y ciw';
 
   @override
   String queuedMoreCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more queued',
-      one: '1 more queued',
+      other: '$count arall yn y ciw',
+      many: '$count arall yn y ciw',
+      few: '$count arall yn y ciw',
+      two: '$count arall yn y ciw',
+      one: '$count arall yn y ciw',
+      zero: '$count o rai eraill yn y ciw',
     );
     return '$_temp0';
   }
@@ -1759,7 +1828,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get goToArtist => 'Ewch i Artist';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Mynd i\'r Albwm neu\'r Artist';
 
   @override
   String get editMetadata => 'Golygu Metadata';
@@ -1791,7 +1860,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String failedToDeleteItemWithError(String error) {
-    return 'Deletion operation failed with the following error: $error';
+    return 'Methodd y broses ddileu gyda\'r gwall canlynol: $error';
   }
 
   @override
@@ -1849,7 +1918,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get audioTrack => 'Trac Sain';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'Dim traciau sain eraill';
 
   @override
   String get subtitleTrack => 'Trac Isdeitl';
@@ -1868,13 +1937,13 @@ class AppLocalizationsCy extends AppLocalizations {
   String get downloadSubtitles => 'Lawrlwythwch Isdeitlau';
 
   @override
-  String get searchingSubtitles => 'Searching for subtitles…';
+  String get searchingSubtitles => 'Yn chwilio am isdeitlau…';
 
   @override
-  String get fetchingSubtitles => 'Fetching subtitles';
+  String get fetchingSubtitles => 'Yn nôl isdeitlau';
 
   @override
-  String get downloadingSubtitle => 'Downloading subtitle…';
+  String get downloadingSubtitle => 'Yn llawrlwytho isdeitl…';
 
   @override
   String get selectedSubtitleInvalid =>
@@ -1909,13 +1978,13 @@ class AppLocalizationsCy extends AppLocalizations {
   String get downloadQuality => 'Ansawdd Lawrlwytho';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Uchel';
 
   @override
   String get downloadQualityMedium => 'Canolig';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Isel';
 
   @override
   String get downloadQualityMobile => 'Symudol';
@@ -1930,40 +1999,41 @@ class AppLocalizationsCy extends AppLocalizations {
   String get noEpisodesLoaded => 'Dim penodau wedi\'u llwytho';
 
   @override
-  String get downloadScopeTitle => 'What to download';
+  String get downloadScopeTitle => 'Beth i\'w lawrlwytho';
 
   @override
-  String get downloadAllEpisodes => 'All episodes';
+  String get downloadAllEpisodes => 'Pob pennod';
 
   @override
-  String get downloadUnwatchedEpisodes => 'All unwatched episodes';
+  String get downloadUnwatchedEpisodes => 'Pob pennod heb wylio';
 
   @override
-  String get downloadAllMovies => 'All movies';
+  String get downloadAllMovies => 'Pob ffilm';
 
   @override
-  String get downloadUnwatchedMovies => 'All unwatched movies';
+  String get downloadUnwatchedMovies => 'Pob ffilm heb wylio';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Pob eitem';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Pob eitem heb wylio';
 
   @override
-  String get downloadScopeLoading => 'Loading items...';
+  String get downloadScopeLoading => 'Yn llwytho eitemau...';
 
   @override
-  String get downloadScopeLoadFailed => 'Could not load items to download';
+  String get downloadScopeLoadFailed =>
+      'Ni ellid llwytho eitemau i\'w llawrlwytho';
 
   @override
   String downloadEstimateTotal(String size) {
-    return '~$size total';
+    return '~$size i gyd';
   }
 
   @override
   String downloadBytesOfTotal(String received, String total) {
-    return '$received of $total';
+    return '$received o $total';
   }
 
   @override
@@ -1973,12 +2043,12 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String downloadSizeTotal(String size) {
-    return '$size total';
+    return '$size i gyd';
   }
 
   @override
   String downloadEstimateUnknownCount(int count) {
-    return '$count unknown';
+    return '$count anhysbys';
   }
 
   @override
@@ -2008,7 +2078,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get director => 'CYFARWYDDWR';
 
   @override
-  String get starring => 'STARRING';
+  String get starring => 'YN SERENNU';
 
   @override
   String get directors => 'CYFARWYDDWYR';
@@ -2020,27 +2090,27 @@ class AppLocalizationsCy extends AppLocalizations {
   String get writers => 'SGRIPTWYR';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'Cyfarwyddwr Pennod';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (Cyfarwyddwr Pennod)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'Ysgrifennwr Pennod';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (Ysgrifennwr Pennod)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => 'Seren Wadd';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (Seren Wadd)';
   }
 
   @override
@@ -2126,7 +2196,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get shuffle => 'Cymysgu';
 
   @override
-  String get shuffleAll => 'Shuffle All';
+  String get shuffleAll => 'Cymysgu Popeth';
 
   @override
   String get shuffleAllMusic => 'Hapchwarae\'r holl gerddoriaeth';
@@ -2138,13 +2208,13 @@ class AppLocalizationsCy extends AppLocalizations {
   String get carServerUnreachable => 'Methu cyrraedd eich gweinydd';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Gwrando Nawr';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Chwaraewyd yn Ddiweddar';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'Cymysgedd Sydyn';
 
   @override
   String downloadsCount(int count) {
@@ -2155,10 +2225,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get perfectMatch => 'Cydweddiad perffaith';
 
   @override
-  String get aiTranslated => 'AI Translated';
+  String get aiTranslated => 'Cyfieithiad AI';
 
   @override
-  String get machineTranslated => 'Machine Translated';
+  String get machineTranslated => 'Cyfieithiad Peirianyddol';
 
   @override
   String get hearingImpaired => 'SDH';
@@ -2263,13 +2333,13 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Ciw chwarae';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Eitem flaenorol yn y ciw';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Eitem nesaf yn y ciw';
 
   @override
   String get queueIsEmpty => 'Mae\'r ciw yn wag';
@@ -2343,74 +2413,74 @@ class AppLocalizationsCy extends AppLocalizations {
   String get unknown => 'Anhysbys';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Maint Anhysbys';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Codec Anhysbys';
 
   @override
   String get playbackInformation => 'Gwybodaeth Chwarae';
 
   @override
-  String get showMpvStats => 'Show mpv Statistics (Shift+I)';
+  String get showMpvStats => 'Dangos Ystadegau mpv (Shift+I)';
 
   @override
-  String get hideMpvStats => 'Hide mpv Statistics (Shift+I)';
+  String get hideMpvStats => 'Cuddio Ystadegau mpv (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Dangos Ystadegau Chwarae';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Cuddio Ystadegau Chwarae';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Gweithgarwch y Rhwydwaith';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Iechyd y Byffer';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Cof Byffer';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Ail-fyffriadau';
 
   @override
-  String get keyboardShortcutsTitle => 'Keyboard shortcuts';
+  String get keyboardShortcutsTitle => 'Llwybrau byr bysellfwrdd';
 
   @override
   String get keyboardShortcutsSubtitle =>
-      'Keys for the app, video player and reader';
+      'Bysellau ar gyfer yr ap, y chwaraewr fideo a\'r darllenydd';
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Press ? or F1 while a video plays to see this list without leaving the player.';
+      'Pwyswch ? neu F1 tra bo fideo yn chwarae i weld y rhestr hon heb adael y chwaraewr.';
 
   @override
-  String get keyboardShortcutsSectionApp => 'Everywhere';
+  String get keyboardShortcutsSectionApp => 'Ym mhobman';
 
   @override
-  String get keyboardShortcutsSectionAppScope => 'On any screen';
+  String get keyboardShortcutsSectionAppScope => 'Ar unrhyw sgrin';
 
   @override
-  String get keyboardShortcutsSectionPlayer => 'Video player';
+  String get keyboardShortcutsSectionPlayer => 'Chwaraewr fideo';
 
   @override
   String get keyboardShortcutsSectionPlayerScope =>
-      'While a video is open, playing or paused';
+      'Tra bo fideo ar agor, yn chwarae neu ar saib';
 
   @override
-  String get keyboardShortcutsSectionReader => 'Book and comic reader';
+  String get keyboardShortcutsSectionReader => 'Darllenydd llyfrau a chomics';
 
   @override
   String get keyboardShortcutsSectionReaderScope =>
-      'While reading a book or comic';
+      'Wrth ddarllen llyfr neu gomig';
 
   @override
-  String get keyNameArrowKeys => 'Arrow keys';
+  String get keyNameArrowKeys => 'Bysellau saeth';
 
   @override
-  String get keyNameSpace => 'Space';
+  String get keyNameSpace => 'Bwlch';
 
   @override
   String get keyNameEnter => 'Enter';
@@ -2419,22 +2489,22 @@ class AppLocalizationsCy extends AppLocalizations {
   String get keyNameEsc => 'Esc';
 
   @override
-  String get keyNameBackspace => 'Backspace';
+  String get keyNameBackspace => 'Gofod cefn';
 
   @override
   String get keyNameDelete => 'Dileu';
 
   @override
-  String get keyNamePageUp => 'Page Up';
+  String get keyNamePageUp => 'Tudalen i Fyny';
 
   @override
-  String get keyNamePageDown => 'Page Down';
+  String get keyNamePageDown => 'Tudalen i Lawr';
 
   @override
   String get keyNameHome => 'Hafan';
 
   @override
-  String get keyNameEnd => 'End';
+  String get keyNameEnd => 'Diwedd';
 
   @override
   String get keyNameShift => 'Shift';
@@ -2446,105 +2516,106 @@ class AppLocalizationsCy extends AppLocalizations {
   String get keyNameAlt => 'Alt';
 
   @override
-  String get keyNameScrollWheel => 'Scroll wheel';
+  String get keyNameScrollWheel => 'Olwyn sgrolio';
 
   @override
-  String get shortcutMoveFocus => 'Move between items';
+  String get shortcutMoveFocus => 'Symud rhwng eitemau';
 
   @override
-  String get shortcutActivate => 'Open the selected item';
+  String get shortcutActivate => 'Agor yr eitem a ddewiswyd';
 
   @override
-  String get shortcutGoBack => 'Go back';
+  String get shortcutGoBack => 'Mynd yn ôl';
 
   @override
-  String get shortcutToggleFullscreen => 'Fullscreen on or off';
+  String get shortcutToggleFullscreen => 'Sgrin lawn ymlaen neu i ffwrdd';
 
   @override
-  String get shortcutQuit => 'Quit Moonfin';
+  String get shortcutQuit => 'Gadael Moonfin';
 
   @override
-  String get shortcutPlayPause => 'Play or pause';
+  String get shortcutPlayPause => 'Chwarae neu oedi';
 
   @override
   String get shortcutShowControlsOrPlayPause =>
-      'Show controls, or play/pause if shown';
+      'Dangos y rheolyddion, neu chwarae/oedi os ydynt i\'w gweld';
 
   @override
-  String get shortcutSeekBack => 'Seek back (hold for bigger jumps)';
+  String get shortcutSeekBack => 'Symud yn ôl (dal am neidiau mwy)';
 
   @override
-  String get shortcutSeekForward => 'Seek forward (hold for bigger jumps)';
+  String get shortcutSeekForward => 'Symud ymlaen (dal am neidiau mwy)';
 
   @override
-  String get shortcutVolumeUp => 'Volume up';
+  String get shortcutVolumeUp => 'Cynyddu\'r sain';
 
   @override
-  String get shortcutVolumeDown => 'Volume down';
+  String get shortcutVolumeDown => 'Gostwng y sain';
 
   @override
-  String get shortcutMute => 'Mute or unmute';
+  String get shortcutMute => 'Tewi neu ddad-dewi';
 
   @override
-  String get shortcutToggleSubtitles => 'Subtitles on or off';
+  String get shortcutToggleSubtitles => 'Isdeitlau ymlaen neu i ffwrdd';
 
   @override
-  String get shortcutSlower => 'Slow down';
+  String get shortcutSlower => 'Arafu';
 
   @override
-  String get shortcutFaster => 'Speed up';
+  String get shortcutFaster => 'Cyflymu';
 
   @override
-  String get shortcutPlaybackInfo => 'Show playback information';
+  String get shortcutPlaybackInfo => 'Dangos gwybodaeth chwarae';
 
   @override
-  String get shortcutMpvStats => 'mpv statistics on or off';
+  String get shortcutMpvStats => 'Ystadegau mpv ymlaen neu i ffwrdd';
 
   @override
-  String get shortcutRecropBlackBars => 'Recrop black bars';
+  String get shortcutRecropBlackBars => 'Aildocio bariau duon';
 
   @override
   String get shortcutLeaveFullscreenOrStop =>
-      'Exit fullscreen, or stop if not fullscreen';
+      'Gadael sgrin lawn, neu stopio os nad yw mewn sgrin lawn';
 
   @override
-  String get shortcutHideControls => 'Hide controls';
+  String get shortcutHideControls => 'Cuddio\'r rheolyddion';
 
   @override
-  String get shortcutStopPlayback => 'Stop playback';
+  String get shortcutStopPlayback => 'Stopio chwarae';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => 'Eitem nesaf';
 
   @override
-  String get shortcutPreviousItem => 'Previous item';
+  String get shortcutPreviousItem => 'Eitem flaenorol';
 
   @override
-  String get shortcutSkipSegment => 'Skip intro or credits when offered';
+  String get shortcutSkipSegment =>
+      'Hepgor rhagarweiniad neu gredydau pan fydd ar gael';
 
   @override
-  String get shortcutShowShortcuts => 'Show this list';
+  String get shortcutShowShortcuts => 'Dangos y rhestr hon';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => 'Tudalen nesaf';
 
   @override
-  String get shortcutPreviousPage => 'Previous page';
+  String get shortcutPreviousPage => 'Tudalen flaenorol';
 
   @override
-  String get shortcutScrollPage => 'Scroll the page (ebooks)';
+  String get shortcutScrollPage => 'Sgrolio\'r dudalen (e-lyfrau)';
 
   @override
-  String get shortcutFirstPage => 'First page, or start of chapter';
+  String get shortcutFirstPage => 'Tudalen gyntaf, neu ddechrau pennod';
 
   @override
-  String get shortcutLastPage => 'Last page, or end of chapter';
+  String get shortcutLastPage => 'Tudalen olaf, neu ddiwedd pennod';
 
   @override
-  String get shortcutZoom => 'Zoom in or out (comics)';
+  String get shortcutZoom => 'Chwyddo i mewn neu allan (comics)';
 
   @override
-  String get shortcutResetZoom => 'Reset zoom (comics)';
+  String get shortcutResetZoom => 'Ailosod chwyddo (comics)';
 
   @override
   String get playback => 'Chwarae yn ôl';
@@ -2583,20 +2654,21 @@ class AppLocalizationsCy extends AppLocalizations {
   String get hdr => 'HDR';
 
   @override
-  String get videoRenderer => 'Video Renderer';
+  String get videoRenderer => 'Rendrwr Fideo';
 
   @override
   String get videoRendererDescription =>
-      'Native window gives the smoothest motion and sends HDR to the display untouched. Try another option if video misbehaves.';
+      'Mae ffenestr frodorol yn rhoi\'r symudiad llyfnaf ac yn anfon HDR i\'r sgrin heb ei newid. Rhowch gynnig ar opsiwn arall os nad yw\'r fideo yn gweithio\'n iawn.';
 
   @override
-  String get videoRendererNativeWindow => 'Native window (recommended)';
+  String get videoRendererNativeWindow => 'Ffenestr frodorol (argymhellir)';
 
   @override
-  String get videoRendererNativeHdrOnly => 'Native window for HDR only';
+  String get videoRendererNativeHdrOnly =>
+      'Ffenestr frodorol ar gyfer HDR yn unig';
 
   @override
-  String get videoRendererInApp => 'In-app (legacy)';
+  String get videoRendererInApp => 'Yn yr ap (etifeddol)';
 
   @override
   String get track => 'Trac';
@@ -2628,11 +2700,12 @@ class AppLocalizationsCy extends AppLocalizations {
       'Nid yw mewn-app rendro EPUB ar gael ar y platfform hwn eto.';
 
   @override
-  String get bookReadingUnavailableTitle => 'Books can\'t be read on Apple TV';
+  String get bookReadingUnavailableTitle =>
+      'Ni ellir darllen llyfrau ar Apple TV';
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'Agorwch ef yn Moonfin ar ffôn, tabled neu gyfrifiadur i\'w ddarllen. Mae llyfrau sain yn dal i chwarae yma.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2815,13 +2888,13 @@ class AppLocalizationsCy extends AppLocalizations {
   String get noChannelsFound => 'Heb ganfod sianeli';
 
   @override
-  String get noProgramData => 'No program data';
+  String get noProgramData => 'Dim data rhaglenni';
 
   @override
   String get liveBadge => 'BYW';
 
   @override
-  String get liveTvJumpToLive => 'Jump to Live';
+  String get liveTvJumpToLive => 'Neidio i\'r Darllediad Byw';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2867,61 +2940,61 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Recordiad cyfres nesaf: $dateTime';
   }
 
   @override
   String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+      'Mae recordiad y gyfres wedi\'i drefnu, ond nid oes gan y canllaw unrhyw benodau i ddod';
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+      'Bydd y recordiad cyfres yn hepgor y dangosiad hwn';
 
   @override
   String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+      'Pa benodau ddylid eu recordio?';
 
   @override
   String get seriesRecordingAllEpisodes => 'Pob Pennod';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Pob dangosiad, gan gynnwys ailddarllediadau';
 
   @override
   String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+      'Penodau Heb eu Recordio Eto';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Hepgor penodau sydd eisoes yn eich llyfrgell a recordio pob pennod unwaith';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Penodau Newydd yn Unig';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Darllediadau cyntaf yn unig, dim ailddarllediadau';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'Gosodiadau\'r Gyfres';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'Diweddarwyd recordiad y gyfres';
 
   @override
   String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+      'Methu â diweddaru recordiad cyfres';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'Recordio\'r Bennod Hon';
 
   @override
-  String get recordCurrentProgram => 'Record This Program';
+  String get recordCurrentProgram => 'Recordio\'r Rhaglen Hon';
 
   @override
-  String get cancelCurrentRecording => 'Cancel This Recording';
+  String get cancelCurrentRecording => 'Canslo\'r Recordiad Hwn';
 
   @override
   String get cancelRecordingAction => 'Canslo Recordio';
@@ -2936,30 +3009,29 @@ class AppLocalizationsCy extends AppLocalizations {
   String get unableToCreateRecording => 'Methu creu recordiad';
 
   @override
-  String get recordSeries => 'Record Series';
+  String get recordSeries => 'Recordio\'r Gyfres';
 
   @override
-  String get seriesSetToRecord => 'Series set to record';
+  String get seriesSetToRecord => 'Gosodwyd y gyfres i recordio';
 
   @override
-  String get seriesRecordingCancelled => 'Series recording cancelled';
+  String get seriesRecordingCancelled => 'Canslwyd recordiad y gyfres';
 
   @override
-  String get unableToCreateSeriesRecording =>
-      'Unable to create series recording';
+  String get unableToCreateSeriesRecording => 'Methu â chreu recordiad cyfres';
 
   @override
   String get watch => 'Gwylio';
 
   @override
-  String get watchChannelLive => 'Watch channel live';
+  String get watchChannelLive => 'Gwylio\'r sianel yn fyw';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Gwylio o\'r dechrau';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Mae\'r rhaglen hon yn cael ei recordio, felly gallwch ei gwylio o\'r dechrau.';
 
   @override
   String get close => 'Cau';
@@ -2970,31 +3042,30 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get playbackStreamLost =>
-      'Playback stopped and could not be recovered.';
+  String get playbackStreamLost => 'Stopiodd y chwarae ac ni ellid ei adfer.';
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'Ni all y ddyfais hon chwarae fformat y fideo hwn. Rhowch gynnig ar chwaraewr allanol.';
 
   @override
   String liveReconnecting(int attempt, int total) {
-    return 'Reconnecting… ($attempt of $total)';
+    return 'Yn ailgysylltu… ($attempt o $total)';
   }
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'Yn cyfateb y sgrin i $fps fps…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Yn Llwytho\'r Ffrwd…';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Yn stopio\'r chwarae blaenorol...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Yn adfer y safle...';
 
   @override
   String get failedToLoadRecordings => 'Wedi methu llwytho recordiadau';
@@ -3071,7 +3142,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Yn dal i chwilio $sources';
   }
 
   @override
@@ -3175,7 +3246,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return 'Pennod $first-$last';
   }
 
   @override
@@ -3233,52 +3304,58 @@ class AppLocalizationsCy extends AppLocalizations {
   String get downloadedItems => 'Eitemau wedi\'u Lawrlwytho';
 
   @override
-  String get activeDownloads => 'Active Downloads';
+  String get activeDownloads => 'Lawrlwythiadau Actif';
 
   @override
   String savedMediaCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count eitem',
+      many: '$count eitem',
+      few: '$count eitem',
+      two: '$count eitem',
+      one: '$count eitem',
+      zero: '$count o eitemau',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used o $limit';
   }
 
   @override
-  String get savedMediaSelectItems => 'Select items';
+  String get savedMediaSelectItems => 'Dewis eitemau';
 
   @override
-  String get savedMediaNoDownloads => 'Nothing saved yet';
+  String get savedMediaNoDownloads => 'Dim byd wedi\'i gadw eto';
 
   @override
   String get savedMediaNoDownloadsDetail =>
-      'Downloads you start appear here and play without a connection.';
+      'Mae lawrlwythiadau rydych yn eu dechrau yn ymddangos yma ac yn chwarae heb gysylltiad.';
 
   @override
-  String get savedMediaNoActiveDownloads => 'Nothing downloading right now';
+  String get savedMediaNoActiveDownloads =>
+      'Dim byd yn lawrlwytho ar hyn o bryd';
 
   @override
-  String get savedMediaNoResults => 'No downloads match that search';
+  String get savedMediaNoResults =>
+      'Nid oes lawrlwythiadau yn cyfateb i\'r chwiliad hwnnw';
 
   @override
-  String get savedMediaPlayFromStart => 'Play from start';
+  String get savedMediaPlayFromStart => 'Chwarae o\'r dechrau';
 
   @override
-  String get savedMediaGoToDetails => 'Go to details';
+  String get savedMediaGoToDetails => 'Mynd i\'r manylion';
 
   @override
-  String get savedMediaDeleteDownload => 'Delete download';
+  String get savedMediaDeleteDownload => 'Dileu lawrlwythiad';
 
   @override
   String savedMediaDeleteSeason(String season) {
-    return 'Delete $season';
+    return 'Dileu $season';
   }
 
   @override
@@ -3286,32 +3363,36 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: 'Dileu $count pennod',
+      many: 'Dileu $count phennod',
+      few: 'Dileu $count pennod',
+      two: 'Dileu $count bennod',
+      one: 'Dileu $count bennod',
+      zero: 'Dileu $count o benodau',
     );
     return '$_temp0';
   }
 
   @override
-  String get savedMediaOpenShow => 'Open show';
+  String get savedMediaOpenShow => 'Agor y gyfres';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched => 'Chwarae\'r bennod nesaf heb wylio';
 
   @override
   String get savedMediaRead => 'Darllen';
 
   @override
-  String get savedMediaCancelDownload => 'Cancel download';
+  String get savedMediaCancelDownload => 'Canslo lawrlwythiad';
 
   @override
-  String get sortBySize => 'Size';
+  String get sortBySize => 'Maint';
 
   @override
   String get sortByName => 'Enw';
 
   @override
-  String get sortByDateAdded => 'Date added';
+  String get sortByDateAdded => 'Dyddiad ychwanegu';
 
   @override
   String get storageLimit => 'Terfyn Storio';
@@ -3355,7 +3436,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get settings => 'Gosodiadau';
 
   @override
-  String get settingsSearchHint => 'Search settings';
+  String get settingsSearchHint => 'Chwilio gosodiadau';
 
   @override
   String get authentication => 'Dilysu';
@@ -3438,23 +3519,23 @@ class AppLocalizationsCy extends AppLocalizations {
   String get focusBorderColor => 'Lliw Ffin Ffocws';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Rhagosodiad y Thema';
 
   @override
   String get watchedIndicators => 'Dangosyddion Gwylio';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'Labeli Posterau';
 
   @override
   String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+      'Dangos y labeli ar bosterau, fel 4K neu HDR.';
 
   @override
   String get always => 'Bob amser';
 
   @override
-  String get mixedRowsOnly => 'Mixed rows only';
+  String get mixedRowsOnly => 'Rhesi cymysg yn unig';
 
   @override
   String get hideUnwatched => 'Cuddio Heb ei wylio';
@@ -3506,38 +3587,39 @@ class AppLocalizationsCy extends AppLocalizations {
       'Effeithiau gweledol ac addurniadau tymhorol';
 
   @override
-  String get loadingAnimation => 'Loading Animation';
+  String get loadingAnimation => 'Animeiddiad Llwytho';
 
   @override
   String get loadingAnimationDescription =>
-      'Customize the loading animations used throughout Moonfin';
+      'Addasu\'r animeiddiadau llwytho a ddefnyddir ar draws Moonfin';
 
   @override
-  String get loadingAnimationConfiguration => 'Loading Animation Configuration';
+  String get loadingAnimationConfiguration =>
+      'Ffurfweddiad Animeiddiad Llwytho';
 
   @override
-  String get loadingAnimationImage => 'Image';
+  String get loadingAnimationImage => 'Delwedd';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin Logo';
+  String get loadingAnimationImageMoonfinLogo => 'Logo Moonfin';
 
   @override
-  String get loadingAnimationImageSpinner => 'Spinner';
+  String get loadingAnimationImageSpinner => 'Troellwr';
 
   @override
-  String get loadingAnimationImageRunner => 'Runner';
+  String get loadingAnimationImageRunner => 'Rhedwr';
 
   @override
-  String get loadingAnimationImageMoonPhases => 'Moon Phases';
+  String get loadingAnimationImageMoonPhases => 'Gweddau\'r Lleuad';
 
   @override
-  String get loadingAnimationImageMoonfinPhases => 'Moonfin Phases';
+  String get loadingAnimationImageMoonfinPhases => 'Gweddau Moonfin';
 
   @override
-  String get loadingAnimationImageNeonfinPhases => 'Neonfin Phases';
+  String get loadingAnimationImageNeonfinPhases => 'Gweddau Neonfin';
 
   @override
-  String get loadingAnimationSize => 'Animation Size';
+  String get loadingAnimationSize => 'Maint yr Animeiddiad';
 
   @override
   String get loadingAnimationSizeThumbnail => 'Mân-lun';
@@ -3552,58 +3634,58 @@ class AppLocalizationsCy extends AppLocalizations {
   String get loadingAnimationSizeLarge => 'Mawr';
 
   @override
-  String get loadingAnimationPosition => 'Animation Position';
+  String get loadingAnimationPosition => 'Lleoliad yr Animeiddiad';
 
   @override
-  String get loadingAnimationPositionTopLeft => 'Top-Left';
+  String get loadingAnimationPositionTopLeft => 'Chwith Uchaf';
 
   @override
-  String get loadingAnimationPositionTopCenter => 'Top-Center';
+  String get loadingAnimationPositionTopCenter => 'Canol Uchaf';
 
   @override
-  String get loadingAnimationPositionTopRight => 'Top-Right';
+  String get loadingAnimationPositionTopRight => 'De Uchaf';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => 'Canol-Chwith';
 
   @override
-  String get loadingAnimationPositionMiddle => 'Middle';
+  String get loadingAnimationPositionMiddle => 'Canol';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => 'Canol-Dde';
 
   @override
-  String get loadingAnimationPositionBottomLeft => 'Bottom-Left';
+  String get loadingAnimationPositionBottomLeft => 'Gwaelod-Chwith';
 
   @override
-  String get loadingAnimationPositionBottomCenter => 'Bottom-Center';
+  String get loadingAnimationPositionBottomCenter => 'Gwaelod-Canol';
 
   @override
-  String get loadingAnimationPositionBottomRight => 'Bottom-Right';
+  String get loadingAnimationPositionBottomRight => 'Gwaelod-De';
 
   @override
   String get loadingAnimationPositionBouncing => 'Yn bownsio';
 
   @override
-  String get loadingAnimationSpeed => 'Animation Speed';
+  String get loadingAnimationSpeed => 'Cyflymder yr Animeiddiad';
 
   @override
-  String get loadingAnimationSpeedSlow => 'Slow';
+  String get loadingAnimationSpeedSlow => 'Araf';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => 'Cymedrol';
 
   @override
-  String get loadingAnimationSpeedFast => 'Fast';
+  String get loadingAnimationSpeedFast => 'Cyflym';
 
   @override
-  String get loadingAnimationSpeedUltra => 'Ultra';
+  String get loadingAnimationSpeedUltra => 'Uwch-gyflym';
 
   @override
-  String get showLoadingAnimationText => 'Show Text';
+  String get showLoadingAnimationText => 'Dangos Testun';
 
   @override
-  String get loadingAnimationPreview => 'Preview';
+  String get loadingAnimationPreview => 'Rhagolwg';
 
   @override
   String get snow => 'Eira';
@@ -3618,49 +3700,49 @@ class AppLocalizationsCy extends AppLocalizations {
   String get fallingLeaves => 'Dail yn Cwympo';
 
   @override
-  String get seasonalChristmas => 'Christmas';
+  String get seasonalChristmas => 'Nadolig';
 
   @override
-  String get seasonalPetals => 'Spring Petals';
+  String get seasonalPetals => 'Petalau\'r Gwanwyn';
 
   @override
-  String get seasonalFireflies => 'Fireflies';
+  String get seasonalFireflies => 'Pryfed Tân';
 
   @override
-  String get seasonalHalloween => 'Halloween';
+  String get seasonalHalloween => 'Calan Gaeaf';
 
   @override
-  String get seasonalDensity => 'Density';
+  String get seasonalDensity => 'Dwysedd';
 
   @override
-  String get seasonalDensityLight => 'Light';
+  String get seasonalDensityLight => 'Ysgafn';
 
   @override
   String get seasonalDensityNormal => 'Arferol';
 
   @override
-  String get seasonalDensityHeavy => 'Heavy';
+  String get seasonalDensityHeavy => 'Trwm';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Dilynwr Ffocws';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'Mae elfen wyliau, fel planchette Calan Gaeaf, yn dilyn yr hyn rydych yn ei ddewis ar yr Hafan';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Mae eitem wyliau, fel planchette Calan Gaeaf, yn disodli pwyntydd y llygoden ar yr Hafan';
 
   @override
-  String get seasonalRow => 'Seasonal Row';
+  String get seasonalRow => 'Rhes Dymhorol';
 
   @override
   String get seasonalRowDescription =>
-      'Show a row of holiday movies from your library, with Seerr suggestions when available.';
+      'Dangos rhes o ffilmiau gwyliau o\'ch llyfrgell, gydag awgrymiadau Seerr pan fyddant ar gael.';
 
   @override
-  String get seasonalRowSubtitle => 'Seasonal';
+  String get seasonalRowSubtitle => 'Tymhorol';
 
   @override
   String get seasonalRowCountry => 'Gwlad';
@@ -3669,7 +3751,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get seasonalRowCountryAuto => 'Awtomatig';
 
   @override
-  String get countryUnitedStates => 'United States';
+  String get countryUnitedStates => 'Yr Unol Daleithiau';
 
   @override
   String get countryCanada => 'Canada';
@@ -3678,41 +3760,42 @@ class AppLocalizationsCy extends AppLocalizations {
   String get seasonalRowCountryOther => 'Arall';
 
   @override
-  String get seasonalRowHolidays => 'Holidays';
+  String get seasonalRowHolidays => 'Gwyliau';
 
   @override
-  String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
+  String get seasonalRowHolidaysHint =>
+      'Tynnwch y tic oddi ar ŵyl i guddio ei rhes.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => 'Dangos Gydol y Flwyddyn';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'Dangos rhes gŵyl y tu allan i ddyddiadau\'r gwyliau hefyd, gŵyl wahanol wedi\'i thicio bob dydd.';
 
   @override
-  String get holidayNewYear => 'New Year\'s';
+  String get holidayNewYear => 'Blwyddyn Newydd';
 
   @override
-  String get holidayValentines => 'Valentine\'s Day';
+  String get holidayValentines => 'Dydd San Ffolant';
 
   @override
-  String get holidayEaster => 'Easter';
+  String get holidayEaster => 'Y Pasg';
 
   @override
-  String get holidayPride => 'Pride';
+  String get holidayPride => 'Balchder';
 
   @override
-  String get holidayHalloween => 'Halloween';
+  String get holidayHalloween => 'Calan Gaeaf';
 
   @override
-  String get holidayThanksgiving => 'Thanksgiving';
+  String get holidayThanksgiving => 'Gŵyl Ddiolchgarwch';
 
   @override
-  String get holidayChristmas => 'Christmas Movies';
+  String get holidayChristmas => 'Ffilmiau Nadolig';
 
   @override
-  String get holidayLunarNewYear => 'Lunar New Year';
+  String get holidayLunarNewYear => 'Blwyddyn Newydd y Lleuad';
 
   @override
   String get holidayDiwali => 'Diwali';
@@ -3749,7 +3832,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get detailsBackgroundBlur => 'Manylion Blur Cefndir';
 
   @override
-  String get detailsBackgroundOpacity => 'Background Opacity';
+  String get detailsBackgroundOpacity => 'Anhryloywder y Cefndir';
 
   @override
   String pixelValue(int value) {
@@ -3794,37 +3877,37 @@ class AppLocalizationsCy extends AppLocalizations {
   String get autoCrop => 'Cnwd Auto';
 
   @override
-  String get cropBlackBars => 'Crop Black Bars';
+  String get cropBlackBars => 'Tocio Bariau Duon';
 
   @override
   String get settingsCropBlackBarsDescription =>
-      'Detect encoded letterbox bars after playback starts, crop them, then fill the screen. Recrop from the player zoom button.';
+      'Canfod bariau letterbox sydd wedi\'u hamgodio ar ôl i\'r chwarae ddechrau, eu tocio, ac yna llenwi\'r sgrin. Aildociwch o fotwm chwyddo\'r chwaraewr.';
 
   @override
-  String get cropBlackBarsRecropInterval => 'Recrop Interval';
+  String get cropBlackBarsRecropInterval => 'Cyfwng Aildocio';
 
   @override
-  String get cropBlackBarsOnce => 'Once at start';
+  String get cropBlackBarsOnce => 'Unwaith ar y dechrau';
 
   @override
-  String get cropBlackBarsEverySecond => 'Every second';
+  String get cropBlackBarsEverySecond => 'Bob eiliad';
 
   @override
   String get settingsCropBlackBarsIntervalDescription =>
-      'Follow aspect ratio changes during playback.';
+      'Dilyn newidiadau cymhareb agwedd yn ystod chwarae.';
 
   @override
-  String get playerRecroppingBlackBars => 'Recropping black bars';
+  String get playerRecroppingBlackBars => 'Yn aildocio bariau duon';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => 'Bariau duon wedi\'u tocio';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => 'Ni chanfuwyd bariau duon';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      'Ni ellid canfod bariau duon. Rhowch gynnig arall arni mewn golygfa lacharach';
 
   @override
   String get stretch => 'Ymestyn';
@@ -3836,10 +3919,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get disabled => 'Wedi\'i analluogi';
 
   @override
-  String get manual => 'Manual';
+  String get manual => 'Â Llaw';
 
   @override
-  String get autoDetect => 'Auto Detect';
+  String get autoDetect => 'Canfod yn Awtomatig';
 
   @override
   String get scaleOnTv => 'Graddfa ar y teledu';
@@ -3855,37 +3938,37 @@ class AppLocalizationsCy extends AppLocalizations {
       'Dangos mân-luniau rhagolwg wrth geisio';
 
   @override
-  String get trickplayDisplayStyleSingle => 'Single Thumbnail';
+  String get trickplayDisplayStyleSingle => 'Mân-lun Unigol';
 
   @override
-  String get trickplayDisplayStyleStrip => 'Filmstrip';
+  String get trickplayDisplayStyleStrip => 'Llain Ffilm';
 
   @override
-  String get trickplayModeFull => 'Full Screen';
+  String get trickplayModeFull => 'Sgrin Lawn';
 
   @override
   String get trickplaySettingsPreviewHint =>
-      'Drag the slider to preview scrubbing';
+      'Llusgwch y llithrydd i gael rhagolwg o symud drwy\'r fideo';
 
   @override
-  String get trickplayPreviewScale => 'Preview Size';
+  String get trickplayPreviewScale => 'Maint y Rhagolwg';
 
   @override
-  String get trickplayVerticalOffset => 'Distance From Seekbar';
+  String get trickplayVerticalOffset => 'Pellter o\'r Bar Chwarae';
 
   @override
-  String get trickplayFollowScrubPosition => 'Follow Scrub Position';
+  String get trickplayFollowScrubPosition => 'Dilyn Safle\'r Llithrydd';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Preview slides along the seekbar as you scrub, instead of staying centered';
+      'Mae\'r rhagolwg yn llithro ar hyd y bar chwarae wrth i chi symud, yn lle aros wedi\'i ganoli';
 
   @override
-  String get trickplayPauseWhileScrubbing => 'Pause While Scrubbing';
+  String get trickplayPauseWhileScrubbing => 'Oedi wrth Lywio';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
-      'Playback pauses while you seek and resumes when you press play. Turn this off to keep playing and jump straight to the new spot';
+      'Mae chwarae yn oedi wrth i chi lywio drwy\'r fideo ac yn ailddechrau pan fyddwch yn pwyso chwarae. Diffoddwch hwn i barhau i chwarae a neidio\'n syth i\'r man newydd';
 
   @override
   String get showDescriptionOnPause => 'Dangos Disgrifiad ar Saib';
@@ -3895,11 +3978,11 @@ class AppLocalizationsCy extends AppLocalizations {
       'Pylu\'r fideo a dangos testun trosolwg wrth oedi';
 
   @override
-  String get showChapterMarkers => 'Chapter Marks';
+  String get showChapterMarkers => 'Marciau Penodau';
 
   @override
   String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+      'Marcio lle mae pob pennod yn dechrau ar y bar chwarae';
 
   @override
   String get osdLockButton => 'Botwm Clo OSD';
@@ -3909,139 +3992,140 @@ class AppLocalizationsCy extends AppLocalizations {
       'Dangoswch fotwm clo sy\'n rhwystro mewnbwn cyffwrdd nes ei fod wedi\'i wasgu\'n hir';
 
   @override
-  String get playerSwipeGestures => 'Volume and Brightness Swipes';
+  String get playerSwipeGestures => 'Llithriadau Sain a Disgleirdeb';
 
   @override
   String get playerSwipeGesturesDescription =>
-      'Slide up or down on the player to change brightness on the left and volume on the right';
+      'Llithrwch i fyny neu i lawr ar y chwaraewr i newid disgleirdeb ar y chwith a sain ar y dde';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Llithro i Symud yn y Fideo';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Llithrwch i\'r chwith neu i\'r dde ar y chwaraewr i fynd yn ôl neu ymlaen tra bod y rheolyddion wedi\'u cuddio';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators => 'Gwrthdroi Dangosyddion Ystumiau';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      'Rhoi dangosyddion gweledol disgleirdeb a sain ar yr un ochr o\'r sgrin â\'r llithriad neu ar yr ochr gyferbyniol';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => 'Yr un ochr';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => 'Wedi\'i wrthdroi';
 
   @override
-  String get osdButtons => 'Player Buttons';
+  String get osdButtons => 'Botymau\'r Chwaraewr';
 
   @override
-  String get osdButtonsDescription => 'Choose which buttons the player shows';
+  String get osdButtonsDescription =>
+      'Dewiswch pa fotymau mae\'r chwaraewr yn eu dangos';
 
   @override
   String get osdButtonsSectionDescription =>
-      'Playback controls are always shown. Everything below is up to you, and each kind of device keeps its own list.';
+      'Mae\'r rheolyddion chwarae yn cael eu dangos bob amser. Chi sy\'n dewis popeth isod, ac mae gan bob math o ddyfais ei restr ei hun.';
 
   @override
-  String get detailButtons => 'Action Buttons';
+  String get detailButtons => 'Botymau Gweithredu';
 
   @override
   String get detailButtonsDescription =>
-      'Choose which buttons the details screen shows';
+      'Dewiswch pa fotymau mae sgrin y manylion yn eu dangos';
 
   @override
   String get detailButtonsSectionDescription =>
-      'Play is always first and the locked buttons are always shown. Everything else is up to you, and each kind of device keeps its own list.';
+      'Mae Chwarae bob amser yn gyntaf ac mae\'r botymau sydd wedi\'u cloi yn cael eu dangos bob amser. Chi sy\'n dewis popeth arall, ac mae gan bob math o ddyfais ei restr ei hun.';
 
   @override
-  String get actionButtonsOnScreen => 'Action Buttons on Screen';
+  String get actionButtonsOnScreen => 'Botymau Gweithredu ar y Sgrin';
 
   @override
   String get actionButtonsOnScreenDescription =>
-      'Customize how many action buttons appear before folding into the More Actions menu.';
+      'Addasu faint o fotymau gweithredu sy\'n ymddangos cyn mynd i\'r ddewislen Mwy o Weithredoedd.';
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Mae Stage yn dangos hyd at 5 botwm, Quick Look 6, a Frost 5 neu 6 yn dibynnu ar y sgrin. Mae\'r gweddill o dan Mwy.';
 
   @override
-  String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
+  String get actionButtonsOnScreenAuto => 'Awtomatig (Rhagosodiad y Thema)';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenPlayOnly => '1 (Chwarae yn unig)';
 
   @override
-  String get actionButtonsOnScreenAll => 'All (Horizontal Scroll)';
+  String get actionButtonsOnScreenAll => 'Pob un (Sgrolio Llorweddol)';
 
   @override
-  String get detailMetadata => 'Metadata Row';
+  String get detailMetadata => 'Rhes Metadata';
 
   @override
   String get detailMetadataDescription =>
-      'Choose and reorder what metadata the details screen shows';
+      'Dewiswch ac aildrefnwch pa fetadata mae sgrin y manylion yn ei ddangos';
 
   @override
   String get detailMetadataSectionDescription =>
-      'Turn metadata items on or off, and arrange the order they appear on the details screen. Each kind of device keeps its own list.';
+      'Trowch eitemau metadata ymlaen neu i ffwrdd, a threfnwch y drefn y maent yn ymddangos ynddi ar sgrin y manylion. Mae gan bob math o ddyfais ei restr ei hun.';
 
   @override
-  String get detailMetadataYear => 'Release Year';
+  String get detailMetadataYear => 'Blwyddyn Rhyddhau';
 
   @override
-  String get detailMetadataParentalRating => 'Parental Rating';
+  String get detailMetadataParentalRating => 'Graddfa Oedran';
 
   @override
-  String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
+  String get detailMetadataRuntimeAndSeasons => 'Hyd a Thymhorau';
 
   @override
   String get detailMetadataStatus => 'Statws y Gyfres';
 
   @override
   String get detailMetadataStatusSubtitle =>
-      'Shows whether the series is continuing, ended, or returning';
+      'Dangos a yw\'r gyfres yn parhau, wedi dod i ben, neu\'n dychwelyd';
 
   @override
   String get detailMetadataGenres => 'Genres';
 
   @override
-  String get detailMetadataSeerrAvailability => 'Seerr Availability';
+  String get detailMetadataSeerrAvailability => 'Argaeledd Seerr';
 
   @override
   String get detailMetadataSeerrAvailabilitySubtitle =>
-      'Shows request and media availability status from Seerr';
+      'Yn dangos statws ceisiadau ac argaeledd cyfryngau o Seerr';
 
   @override
-  String get detailMetadataUpcomingEpisodeDate => 'Upcoming Episodes';
+  String get detailMetadataUpcomingEpisodeDate => 'Penodau ar Ddod';
 
   @override
   String get detailMetadataUpcomingEpisodeDateSubtitle =>
-      'Uses Sonarr and TMDB to show upcoming release dates';
+      'Yn defnyddio Sonarr a TMDB i ddangos dyddiadau rhyddhau sydd ar ddod';
 
   @override
-  String get detailSections => 'Sections';
+  String get detailSections => 'Adrannau';
 
   @override
   String get detailSectionsDescription =>
-      'Choose which parts of the Details screen to show';
+      'Dewiswch pa rannau o sgrin y manylion i\'w dangos';
 
   @override
   String get detailSectionsScreenDescription =>
-      'Only the sections the current Details screen style can show are listed. Hiding one hides it in every style that has it.';
+      'Dim ond yr adrannau y gall arddull bresennol y sgrin Manylion eu dangos sy\'n cael eu rhestru. Mae cuddio un yn ei chuddio ym mhob arddull sy\'n ei chynnwys.';
 
   @override
-  String get detailSectionGroupHeader => 'Header';
+  String get detailSectionGroupHeader => 'Pennyn';
 
   @override
-  String get detailSectionGroupSections => 'Sections';
+  String get detailSectionGroupSections => 'Adrannau';
 
   @override
-  String get detailSectionGroupPerson => 'Person pages';
+  String get detailSectionGroupPerson => 'Tudalennau pobl';
 
   @override
-  String get detailSectionGroupCollection => 'Collection pages';
+  String get detailSectionGroupCollection => 'Tudalennau casgliad';
 
   @override
   String get detailSectionGroupOther => 'Arall';
@@ -4050,7 +4134,8 @@ class AppLocalizationsCy extends AppLocalizations {
   String get detailSectionLogo => 'Logo';
 
   @override
-  String get detailSectionLogoSubtitle => 'Shows the title as text when off';
+  String get detailSectionLogoSubtitle =>
+      'Yn dangos y teitl fel testun pan fydd i ffwrdd';
 
   @override
   String get detailSectionTagline => 'Slogan';
@@ -4059,7 +4144,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get detailSectionPoster => 'Poster';
 
   @override
-  String get detailSectionVersionBadge => 'Version badge';
+  String get detailSectionVersionBadge => 'Bathodyn fersiwn';
 
   @override
   String get detailSectionUpNext => 'Nesaf Up';
@@ -4071,10 +4156,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get detailSectionCast => 'Castio';
 
   @override
-  String get detailSectionCastSubtitle => 'Also on collection pages';
+  String get detailSectionCastSubtitle => 'Ar dudalennau casgliad hefyd';
 
   @override
-  String get detailSectionCrew => 'Directors & writers';
+  String get detailSectionCrew => 'Cyfarwyddwyr ac ysgrifenwyr';
 
   @override
   String get detailSectionStudios => 'Stiwdios';
@@ -4093,164 +4178,169 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get detailSectionMoreLikeThisSubtitle =>
-      'Also similar albums and artists';
+      'Albwmau ac artistiaid tebyg hefyd';
 
   @override
-  String get detailSectionMoreEpisodes => 'More episodes';
+  String get detailSectionMoreEpisodes => 'Rhagor o benodau';
 
   @override
-  String get detailSectionMoreEpisodesSubtitle => 'On episode pages';
+  String get detailSectionMoreEpisodesSubtitle => 'Ar dudalennau penodau';
 
   @override
-  String get detailSectionMediaInfo => 'Media info';
+  String get detailSectionMediaInfo => 'Gwybodaeth cyfryngau';
 
   @override
   String get detailSectionMediaInfoSubtitle =>
-      'File, streams and Direct Play check';
+      'Ffeil, ffrydiau a gwiriad Chwarae Uniongyrchol';
 
   @override
-  String get detailSectionSeerrGenresTags => 'Genres & tags';
+  String get detailSectionSeerrGenresTags => 'Genreau a thagiau';
 
   @override
-  String get detailSectionSeerrStats => 'Stats';
+  String get detailSectionSeerrStats => 'Ystadegau';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => 'Gwasanaethau ffrydio';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => 'Yn ffrydio ar';
 
   @override
   String get detailSectionSeerrRecommendations => 'Argymhellion';
 
   @override
-  String get detailSectionSeerrSimilar => 'Similar titles';
+  String get detailSectionSeerrSimilar => 'Teitlau tebyg';
 
   @override
-  String get detailSectionSeerrCollection => 'Collection banner';
+  String get detailSectionSeerrCollection => 'Baner y casgliad';
 
   @override
   String get detailSectionSeerrPersonAppearances => 'Ymddangosiadau';
 
   @override
-  String get detailSectionSeerrPersonCrew => 'Crew credits';
+  String get detailSectionSeerrPersonCrew => 'Credydau criw';
 
   @override
-  String get detailSectionPersonPagesSubtitle => 'On person pages';
+  String get detailSectionPersonPagesSubtitle => 'Ar dudalennau pobl';
 
   @override
   String get detailSectionBiography => 'Bywgraffiad Biography I thank Mr';
 
   @override
-  String get detailSectionBirthplace => 'Birthplace';
+  String get detailSectionBirthplace => 'Man Geni';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'Dolenni';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle =>
+      'IMDb, TMDB a chyfryngau cymdeithasol';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Yn cael ei ddangos ar dudalennau y mae Minimalist yn eu trosglwyddo i Spotlight';
 
   @override
-  String get detailSectionGuestAppearances => 'Guest appearances';
+  String get detailSectionGuestAppearances => 'Ymddangosiadau gwadd';
 
   @override
-  String get detailSectionMusicVideos => 'Music videos';
+  String get detailSectionMusicVideos => 'Fideos cerddoriaeth';
 
   @override
-  String get detailSectionPlaylistOrder => 'Playlist order';
+  String get detailSectionPlaylistOrder => 'Trefn y rhestr chwarae';
 
   @override
-  String get detailSectionBookGenres => 'Book genres';
+  String get detailSectionBookGenres => 'Genres llyfrau';
 
   @override
-  String get detailSectionPhotoExif => 'Photo details';
+  String get detailSectionPhotoExif => 'Manylion y llun';
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return 'Nesaf: $date (S$season:E$episode)';
   }
 
   @override
   String get upcomingEpisodeToday => 'Heddiw';
 
   @override
-  String get upcomingEpisodeTomorrow => 'Tomorrow';
+  String get upcomingEpisodeTomorrow => 'Yfory';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => 'Ffilmiau ar Ddod (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => 'Cyfresi Teledu ar Ddod (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => 'Rhyddhadau ar Ddod';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Calendrau Radarr a Sonarr';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Calendr Radarr';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Calendr Sonarr';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: 'Mewn $days diwrnod',
+      many: 'Mewn $days diwrnod',
+      few: 'Mewn $days diwrnod',
+      two: 'Mewn $days ddiwrnod',
+      one: 'Yfory',
+      zero: 'Heddiw',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => 'Sinema';
 
   @override
-  String get calendarReleaseDigital => 'Digital';
+  String get calendarReleaseDigital => 'Digidol';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'Ffisegol';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => 'Calendrau ar Ddod';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Dewiswch beth mae\'r rhesi Radarr a Sonarr yn ei ddangos.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema => 'Dangos Rhyddhadau Sinema ar Ddod';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital => 'Dangos Rhyddhadau Digidol ar Ddod';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical => 'Dangos Rhyddhadau Ffisegol ar Ddod';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate =>
+      'Dangos Dyddiad Rhyddhau ar Sgrin yr Hafan';
 
   @override
   String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+      'Cuddio Ffilmiau Sydd Eisoes ar y Gweinydd';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => 'Dangos Gwybodaeth am y Bennod';
 
   @override
   String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+      'Cuddio Penodau Sydd Eisoes ar y Gweinydd';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars => 'Cyfuno Calendrau Sonarr a Radarr';
 
   @override
   String get moveUp => 'Symud i Fyny';
@@ -4260,17 +4350,17 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get buttonOrderHint =>
-      'Use the arrows to change the order. On a remote, left and right move the highlighted button. Switching one off drops it below the rest.';
+      'Defnyddiwch y saethau i newid y drefn. Ar reolydd pell, mae chwith a de yn symud y botwm sydd wedi\'i amlygu. Mae diffodd un yn ei roi o dan y gweddill.';
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a watch party';
+      'Dim ond i\'w weld pan fyddwch mewn parti gwylio';
 
   @override
-  String get orientationLock => 'Orientation Lock';
+  String get orientationLock => 'Clo Cyfeiriadedd';
 
   @override
-  String get fullscreen => 'Fullscreen';
+  String get fullscreen => 'Sgrin Lawn';
 
   @override
   String get audioBehavior => 'Ymddygiad Clywedol';
@@ -4289,7 +4379,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Dewis y trac y mae\'r ffeil yn ei farcio fel rhagosodedig cyn cyfateb ieithoedd.';
 
   @override
   String get preferAudioDescription => 'Ffafrio Traciau Disgrifiad Sain';
@@ -4376,11 +4466,11 @@ class AppLocalizationsCy extends AppLocalizations {
       'Dewiswch y fformat targed ar gyfer trawsgodio sain aml-sianel pan na ellir chwarae\'r ffrwd ffynhonnell yn uniongyrchol na\'i throsglwyddo.';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'Codecau Sain i\'w Trawsgodio';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'Mae\'r gweinydd yn trosi sain yn y fformatau hyn yn lle ei hanfon fel y mae.';
 
   @override
   String get settingsAudioFallbackCodecAuto =>
@@ -4463,97 +4553,101 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeDescription =>
-      'How compressed surround sound reaches your TV or receiver.';
+      'Sut mae sain amgylchynol wedi\'i chywasgu yn cyrraedd eich teledu neu dderbynnydd.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Oediad Sain (Wedi\'i Dadgodio)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Yn cael ei gymhwyso i bob fideo pan fydd y ddyfais hon yn dadgodio\'r sain. Mae gwerth negyddol yn chwarae\'r sain yn gynharach.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough =>
+      'Oediad Sain (Trosglwyddo Uniongyrchol)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Yn cael ei gymhwyso i bob fideo pan gaiff y sain ei throsglwyddo\'n uniongyrchol i\'ch teledu neu dderbynnydd. Mae gwerth negyddol yn chwarae\'r sain yn gynharach.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
-      'Disabled (always decode on this device)';
+      'Wedi\'i analluogi (dadgodio bob amser ar y ddyfais hon)';
 
   @override
   String get settingsAudioPassthroughModeAuto =>
-      'Auto (match detected device support)';
+      'Awtomatig (cyfateb â\'r gefnogaeth a ganfuwyd ar y ddyfais)';
 
   @override
   String get settingsAudioPassthroughModeManual =>
-      'Manual (choose formats below)';
+      'Â llaw (dewiswch fformatau isod)';
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Mae eich dyfais Apple yn penderfynu ar ei phen ei hun pa sain sy\'n cyrraedd eich derbynnydd heb ei newid. Mae DTS a TrueHD bob amser yn cael eu dadgodio ar y ddyfais yn gyntaf.';
 
   @override
-  String get settingsAudioPassthroughOutput => 'Passthrough Output';
+  String get settingsAudioPassthroughOutput =>
+      'Allbwn Trosglwyddo Uniongyrchol';
 
   @override
   String get settingsAudioPassthroughOutputDescription =>
-      'Who packs bitstreams for the HDMI link. Try the app packer if passthrough is silent or glitchy on this device.';
+      'Beth sy\'n pacio ffrydiau didau ar gyfer y cysylltiad HDMI. Rhowch gynnig ar baciwr yr ap os yw trosglwyddo uniongyrchol yn dawel neu â namau ar y ddyfais hon.';
 
   @override
   String get settingsAudioPassthroughOutputPlatform =>
-      'Automatic, system packer (AudioTrack RAW)';
+      'Awtomatig, paciwr y system (AudioTrack RAW)';
 
   @override
-  String get settingsAudioPassthroughOutputIec => 'App packer (AudioTrack IEC)';
+  String get settingsAudioPassthroughOutputIec =>
+      'Paciwr yr ap (AudioTrack IEC)';
 
   @override
-  String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
+  String get settingsAudioPassthroughOutputIecLabel => 'Ap (IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Paciwr yr ap ar gyfer TrueHD yn unig';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'Ap (TrueHD yn unig)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Yn gweithio gyda\'r rhan fwyaf o setiau teledu a derbynyddion. Dechreuwch yma.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Rhowch gynnig ar hwn os yw trosglwyddo uniongyrchol yn dawel neu â namau gydag Awtomatig.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Rhowch gynnig ar hwn os yw TrueHD yn chwarae heb Atmos ar Awtomatig, ond nad yw fformatau eraill yn cychwyn gyda phaciwr yr ap.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback =>
+      'Dadgodio Trosglwyddo Uniongyrchol Tawel';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      'Os nad yw\'r allbwn yn gallu chwarae trac trosglwyddo uniongyrchol a\'i fod yn aros yn dawel, dadgodiwch ef ar y ddyfais hon yn lle hynny.';
 
   @override
   String get settingsDownmixToStereoDescription =>
-      'Mix all decoded audio down to two channels.';
+      'Cymysgu\'r holl sain sydd wedi\'i datgodio i lawr i ddwy sianel.';
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, including Dolby Atmos (JOC).';
+      'Trosglwyddo llif didau E-AC-3, gan gynnwys Dolby Atmos (JOC).';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, including DTS:X.';
+      'Trosglwyddo llif didau DTS-HD, gan gynnwys DTS:X.';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, including Dolby Atmos.';
+      'Trosglwyddo llif didau TrueHD, gan gynnwys Dolby Atmos.';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'Trosglwyddo TrueHD';
@@ -4713,19 +4807,19 @@ class AppLocalizationsCy extends AppLocalizations {
   String get defaultSubtitleLanguage => 'Iaith Isdeitl Diofyn';
 
   @override
-  String get subtitleDownloadLanguages => 'Subtitle Download Languages';
+  String get subtitleDownloadLanguages => 'Ieithoedd Lawrlwytho Isdeitlau';
 
   @override
   String get subtitleDownloadLanguagesDescription =>
-      'Languages to search when downloading subtitles, up to 5. Auto searches one language picked from your default subtitle language or the video.';
+      'Ieithoedd i\'w chwilio wrth lawrlwytho isdeitlau, hyd at 5. Mae Awtomatig yn chwilio am un iaith a ddewisir o\'ch iaith isdeitlau ragosodedig neu o\'r fideo.';
 
   @override
   String get preferredSecondarySubtitleLanguage =>
-      'Preferred Secondary Subtitle Language';
+      'Iaith Isdeitlau Eilaidd a Ffafrir';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      'Dangos ail drac isdeitlau ar yr un pryd. Yna mae\'r ddewislen isdeitlau yn gofyn am y prif drac neu\'r trac eilaidd yn gyntaf';
 
   @override
   String get defaultToNoSubtitles => 'Rhagosodedig i Dim Is-deitlau';
@@ -4737,25 +4831,25 @@ class AppLocalizationsCy extends AppLocalizations {
   String get subtitleSize => 'Maint Isdeitl';
 
   @override
-  String get primarySubtitleSlot => 'Primary Track';
+  String get primarySubtitleSlot => 'Prif Drac';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary Track';
+  String get secondarySubtitleSlot => 'Trac Eilaidd';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitles';
+  String get secondarySubtitleTrack => 'Isdeitlau Eilaidd';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment => 'Addasiad Oedi Eilaidd';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return 'Lleihau $setting';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return 'Cynyddu $setting';
   }
 
   @override
@@ -4859,16 +4953,16 @@ class AppLocalizationsCy extends AppLocalizations {
   String get semiTransparentBlack => 'Du lled-dryloyw';
 
   @override
-  String get semiTransparentWhite => 'Semi-transparent White';
+  String get semiTransparentWhite => 'Gwyn Lled-dryloyw';
 
   @override
-  String get lightGray => 'Light Gray';
+  String get lightGray => 'Llwyd Golau';
 
   @override
-  String get darkGray => 'Dark Gray';
+  String get darkGray => 'Llwyd Tywyll';
 
   @override
-  String get blue => 'Blue';
+  String get blue => 'Glas';
 
   @override
   String get magenta => 'Magenta';
@@ -4905,36 +4999,36 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String resetProfileTitle(String profile) {
-    return 'Reset $profile?';
+    return 'Ailosod $profile?';
   }
 
   @override
   String resetProfileDescription(String profile) {
-    return 'This deletes the $profile profile from the server and puts every synced setting on this device back to its default.';
+    return 'Mae hyn yn dileu\'r proffil $profile o\'r gweinydd ac yn ailosod pob gosodiad wedi\'i gysoni ar y ddyfais hon i\'w ragosodiad.';
   }
 
   @override
   String get resetGlobalProfileDescription =>
-      'This deletes every saved profile from the server and puts every synced setting on this device back to its default.';
+      'Mae hyn yn dileu pob proffil a gadwyd o\'r gweinydd ac yn ailosod pob gosodiad wedi\'i gysoni ar y ddyfais hon i\'w ragosodiad.';
 
   @override
   String profileReset(String profile) {
-    return 'Reset $profile profile to defaults.';
+    return 'Ailosodwyd y proffil $profile i\'r rhagosodiadau.';
   }
 
   @override
-  String get resetRatingsTitle => 'Reset ratings?';
+  String get resetRatingsTitle => 'Ailosod graddfeydd?';
 
   @override
   String get resetRatingsDescription =>
-      'This puts every ratings setting back to its default, including which sources show and the order they appear in.';
+      'Mae hyn yn ailosod pob gosodiad graddfeydd i\'w ragosodiad, gan gynnwys pa ffynonellau a ddangosir a\'r drefn y maent yn ymddangos ynddi.';
 
   @override
-  String get ratingsReset => 'Reset ratings to defaults.';
+  String get ratingsReset => 'Ailosodwyd y graddfeydd i\'r rhagosodiadau.';
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return 'Methwyd ag ailosod y proffil $profile.';
   }
 
   @override
@@ -4957,11 +5051,11 @@ class AppLocalizationsCy extends AppLocalizations {
   String get wifiOnlyDownloads => 'Dadlwythiadau WiFi yn Unig';
 
   @override
-  String get tvOfflineDownloads => 'Enable Offline Downloads';
+  String get tvOfflineDownloads => 'Galluogi Lawrlwythiadau All-lein';
 
   @override
   String get tvOfflineDownloadsSubtitle =>
-      'Show download actions on item pages';
+      'Dangos gweithredoedd lawrlwytho ar dudalennau eitemau';
 
   @override
   String get reportDownloadsActivity => 'Dangos lawrlwythiadau ar y gweinydd';
@@ -4993,11 +5087,11 @@ class AppLocalizationsCy extends AppLocalizations {
   String get defaultLabel => 'Diofyn';
 
   @override
-  String get sdCard => 'SD card';
+  String get sdCard => 'Cerdyn SD';
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Mae Android yn gadael i Moonfin ysgrifennu i\'r ffolderi sy\'n perthyn iddo yn unig, ac nid oes gan y ddyfais hon storfa symudol. Trowch Cadw i\'r ffolder Lawrlwythiadau ymlaen uchod i gadw lawrlwythiadau mewn lle y gall apiau eraill ei gyrraedd.';
 
   @override
   String get saveToDownloadsFolder => 'Cadw i ffolder Lawrlwythiadau';
@@ -5038,7 +5132,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get transcodingTimeRemainingUnavailable =>
-      'Transcoding: Time Remaining Unavailable';
+      'Trawsgodio: Amser ar Ôl Ddim ar Gael';
 
   @override
   String get enable => 'Galluogi';
@@ -5069,20 +5163,20 @@ class AppLocalizationsCy extends AppLocalizations {
   String get showFavoritesButton => 'Dangos y Botwm Ffefrynnau';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'Dangos Botwm Teledu Byw';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'Dangos Botwm Lawrlwythiadau';
 
   @override
   String get showLibrariesInButton => 'Dangos Llyfrgelloedd yn y Bar Offer';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => 'Dangos Llyfrgelloedd yn Unigol';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      'Dangos pob llyfrgell fel ei botwm ei hun yn y bar llywio yn hytrach nag yn y ddewislen Llyfrgelloedd';
 
   @override
   String get navbarAlwaysExpanded => 'Dangos Labeli\'r Bar Llywio Bob Amser';
@@ -5097,10 +5191,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get navbarColor => 'Lliw Navbar';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Lliw Troshaen';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Anhryloywder Troshaen';
 
   @override
   String get gray => 'Llwyd';
@@ -5163,57 +5257,64 @@ class AppLocalizationsCy extends AppLocalizations {
       'Dangos llyfrgelloedd o bob gweinydd cysylltiedig';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType =>
+      'Cyfuno Llyfrgelloedd Ffilmiau a Rhaglenni Teledu';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'Gyda llyfrgelloedd aml-weinydd ymlaen, dangosir un llyfrgell Ffilmiau ac un llyfrgell Rhaglenni Teledu ar gyfer pob gweinydd. Rhestrir teitl sydd ar sawl gweinydd unwaith.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: 'Ar $count gweinydd',
+      many: 'Ar $count gweinydd',
+      few: 'Ar $count gweinydd',
+      two: 'Ar $count weinydd',
+      one: 'Ar $count gweinydd',
+      zero: 'Ar $count o weinyddion',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return 'Heb ei newid ar $servers';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased =>
+      'Wedi\'u Hychwanegu a\'u Rhyddhau\'n Ddiweddar';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => 'Cuddio Eitemau Wedi Gwylio';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'Cuddio cynnwys wedi\'i wylio o\'r rhesi Ychwanegwyd yn Ddiweddar a Rhyddhawyd yn Ddiweddar ar yr Hafan.';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType => 'Cyfuno Rhesi Diweddar yn ôl Math';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
-      'Combine separate libraries of the same type for Recently Added and Recently Released home rows.';
+      'Cyfuno llyfrgelloedd gwahanol o\'r un math ar gyfer y rhesi Ychwanegwyd yn Ddiweddar a Rhyddhawyd yn Ddiweddar ar yr Hafan.';
 
   @override
-  String get libraryView => 'Library View';
+  String get libraryView => 'Golwg Llyfrgell';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Arddull Llyfrgell Fideo';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      'Clasurol yw\'r pennawd gwreiddiol gyda botymau eicon. Mae Modern yn rhoi chwilio a botymau trefnu, grwpio a hidlo â label mewn un bar. Mae Dociedig yn symud y rheolaethau a\'r llythrennau i banel ochr.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      'Clasurol yw\'r pennawd gwreiddiol gyda botymau eicon. Mae Modern yn ychwanegu tagiau trefnu, grwpio a hidlo â label o dan y bar chwilio. Mae Dociedig yn cadw\'r rheolaethau mewn bar ar waelod y sgrin.';
 
   @override
   String get libraryStyleClassic => 'Clasurol';
@@ -5222,66 +5323,70 @@ class AppLocalizationsCy extends AppLocalizations {
   String get libraryStyleModern => 'Modern';
 
   @override
-  String get libraryStyleDocked => 'Docked';
+  String get libraryStyleDocked => 'Wedi\'i ddocio';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Arddull y Llyfrgell Lyfrau';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      'Clasurol yw\'r silffoedd gwreiddiol o dan deitl dan sylw. Mae Ystafell Ddarllen yn arwain gyda\'r hyn rydych yn ei ddarllen ar gardiau mawr. Mae Siop Lyfrau yn pori\'r llyfrgell gyfan mewn grid.';
 
   @override
   String get bookLibraryStyleClassic => 'Clasurol';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'Ystafell Ddarllen';
 
   @override
-  String get bookLibraryStyleBookstore => 'Bookstore';
+  String get bookLibraryStyleBookstore => 'Siop Lyfrau';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Arddull Llyfrgell Gerddoriaeth';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      'Clasurol yw\'r rhesi gwreiddiol o dan gerdyn Neidio yn Ôl. Mae Mynediad Cyflym yn dechrau gyda grid o\'ch albymau a\'ch rhestrau chwarae diweddar. Mae Trochol yn arwain gyda\'r albwm rydych yn gwrando arno.';
 
   @override
   String get musicLibraryStyleClassic => 'Clasurol';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'Mynediad Cyflym';
 
   @override
-  String get musicLibraryStyleImmersive => 'Immersive';
+  String get musicLibraryStyleImmersive => 'Trochol';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'Ailddechrau Gwrando';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'Eich Rhestrau Chwarae';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'O\'r Albwm Hwn';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => 'Chwilio Cerddoriaeth';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count cyfres',
+      many: '$count chyfres',
+      few: '$count cyfres',
+      two: '$count gyfres',
+      one: '$count gyfres',
+      zero: '$count o gyfresi',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count ar y gweill';
   }
 
   @override
@@ -5289,23 +5394,27 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Pori\'r $count teitl i gyd',
+      many: 'Pori\'r $count theitl i gyd',
+      few: 'Pori\'r $count theitl i gyd',
+      two: 'Pori\'r $count deitl i gyd',
+      one: 'Pori $count teitl',
+      zero: 'Pori $count o deitlau',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => 'Chwilio llyfrau';
 
   @override
-  String get libraryShowLabel => 'Show';
+  String get libraryShowLabel => 'Dangos';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'A i Z';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => 'Neidio i lythyren';
 
   @override
   String get groupItemsIntoCollections => 'Grwpio Eitemau\'n Gasgliadau';
@@ -5336,21 +5445,21 @@ class AppLocalizationsCy extends AppLocalizations {
   String get showInLatestMedia => 'Dangoswch yn y cyfryngau diweddaraf';
 
   @override
-  String get libraryOrder => 'Library Order';
+  String get libraryOrder => 'Trefn y Llyfrgelloedd';
 
   @override
-  String get libraryOrderSubtitle => 'Choose the order of your libraries';
+  String get libraryOrderSubtitle => 'Dewiswch drefn eich llyfrgelloedd';
 
   @override
   String get libraryOrderDescription =>
-      'Your libraries appear in this order on My Media, the recently added rows and the navigation bar. The order is saved to your server account, so other apps you sign in to use it too.';
+      'Mae eich llyfrgelloedd yn ymddangos yn y drefn hon ar Fy Nghyfryngau, y rhesi a ychwanegwyd yn ddiweddar a\'r bar llywio. Mae\'r drefn yn cael ei chadw i\'ch cyfrif gweinydd, felly mae apiau eraill rydych yn mewngofnodi iddynt yn ei defnyddio hefyd.';
 
   @override
   String get libraryOrderTvHint =>
-      'Press left or right to move the highlighted library.';
+      'Pwyswch chwith neu dde i symud y llyfrgell sydd wedi\'i hamlygu.';
 
   @override
-  String get libraryOrderSaveFailed => 'Couldn\'t save the library order';
+  String get libraryOrderSaveFailed => 'Ni ellid cadw trefn y llyfrgelloedd';
 
   @override
   String get sourceLibraries => 'Llyfrgelloedd Ffynhonnell';
@@ -5389,11 +5498,11 @@ class AppLocalizationsCy extends AppLocalizations {
       'Dewiswch rhwng gwahanol arddulliau bar cyfryngau, neu diffoddwch y bar cyfryngau';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'Cipolwg ar Resi\'r Hafan';
 
   @override
   String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+      'Dangos hanner uchaf y rhes gyntaf ar hyd gwaelod y bar cyfryngau';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -5405,10 +5514,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get mediaBarModeOff => 'I ffwrdd';
 
   @override
-  String get mediaBarModeBookshelf => 'Bookshelf';
+  String get mediaBarModeBookshelf => 'Silff Lyfrau';
 
   @override
-  String get mediaBarModeGallery => 'Gallery';
+  String get mediaBarModeGallery => 'Oriel';
 
   @override
   String get mediaBarModeBanner => 'Baner';
@@ -5427,23 +5536,23 @@ class AppLocalizationsCy extends AppLocalizations {
   String get contentType => 'Math o Gynnwys';
 
   @override
-  String get mediaBarSourceType => 'Source';
+  String get mediaBarSourceType => 'Ffynhonnell';
 
   @override
-  String get mediaBarSourceRandom => 'Random';
+  String get mediaBarSourceRandom => 'Ar Hap';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Trefn Sortio';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Y drefn y dangosir sleidiau\'r bar cyfryngau a ddewiswyd';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Rhagosodiad y Ffynhonnell';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Ar Hap';
 
   @override
   String get mediaBarSortDateAddedNewest =>
@@ -5454,69 +5563,71 @@ class AppLocalizationsCy extends AppLocalizations {
       'Dyddiad Ychwanegu (Hynaf yn Gyntaf)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest =>
+      'Dyddiad Rhyddhau (Newyddaf yn Gyntaf)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest =>
+      'Dyddiad Rhyddhau (Hynaf yn Gyntaf)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => 'Baner Ryddhad Newydd';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      'Pa mor hir ar ôl darlledu pennod y mae\'n dal i gyfrif fel un newydd.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => 'Cyfres Newydd';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => 'Tymor Newydd';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Pennod Newydd';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => 'Penodau Newydd';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => 'Ffilm Newydd';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => 'Newydd eu Rhyddhau';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => 'Newydd eu Rhyddhau';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      'Nodi cyfresi, tymhorau, penodau a ffilmiau newydd.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'Labeli';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => 'Cyfnod Pennod Newydd';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Cyfnod Ffilm Newydd';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      'Pa mor hir y mae ffilm yn aros yn newydd ar ôl iddi gael ei rhyddhau. Mae ffilmiau sinema yn aml yn cyrraedd gweinyddion beth amser ar ôl eu rhyddhau, felly rhowch gyfnod hirach nag ar gyfer penodau.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'Dangos Arwyddair';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      'O dan Ffilm Newydd, dangosir arwyddair y ffilm. Os nad oes un, mae\'r label yn aros ar ei ben ei hun.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Cyfresi a Ddilynir yn Gyntaf';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Daw cyfresi rydych wedi\'u dechrau neu eu marcio fel ffefryn yn gyntaf.';
 
   @override
   String get moviesAndTvShows => 'Ffilmiau a Sioeau Teledu';
@@ -5560,16 +5671,18 @@ class AppLocalizationsCy extends AppLocalizations {
       'Galluogi sain ar gyfer rhaghysbysebion yn y bar cyfryngau';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Cyfaint Trelars';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription =>
+      'Pa mor uchel y mae trelars y bar cyfryngau yn chwarae';
 
   @override
-  String get trailerCaptions => 'Trailer Captions';
+  String get trailerCaptions => 'Capsiynau Trelar';
 
   @override
-  String get trailerCaptionsDescription => 'Show captions on YouTube trailers';
+  String get trailerCaptionsDescription =>
+      'Dangos isdeitlau ar drelars YouTube';
 
   @override
   String get episodePreview => 'Rhagolwg o Bennod';
@@ -5593,11 +5706,11 @@ class AppLocalizationsCy extends AppLocalizations {
       'Galluogi sain ar gyfer rhagolygiadau rhaghysbysebion a rhaghysbysebion';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Uchder Sain Rhagolwg';
 
   @override
   String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+      'Pa mor uchel y mae rhagolygon cyfryngau ar gardiau yn chwarae';
 
   @override
   String get latestMedia => 'Cyfryngau Diweddaraf';
@@ -5606,11 +5719,12 @@ class AppLocalizationsCy extends AppLocalizations {
   String get recentlyReleased => 'Rhyddhawyd yn Ddiweddar';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType =>
+      'Trefn Cyfresi a Ryddhawyd yn Ddiweddar';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'Trefnu rhesi\'r Hafan ar gyfer Cyfresi a Ryddhawyd yn Ddiweddar yn ôl dyddiad darlledu\'r gyfres, y tymor diweddaraf, neu\'r bennod ddiweddaraf';
 
   @override
   String get myMedia => 'Fy Cyfryngau';
@@ -5637,7 +5751,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get liveTV => 'Teledu byw';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'Hoff Sianeli';
 
   @override
   String get resetToDefaults => 'Ailosod i ragosodiadau';
@@ -5656,28 +5770,28 @@ class AppLocalizationsCy extends AppLocalizations {
   String get combineBothRows => 'Cyfunwch y ddwy res yn un adran gartref';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Gweithred Ragosodedig';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      'Beth sy\'n digwydd wrth ddewis eitem Parhau i Wylio neu Nesaf';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => 'Mynd i\'r Manylion';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'Chwarae ar unwaith';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => 'Uchafswm diwrnodau yn Nesaf';
 
   @override
   String get nextUpMaxDaysDescription =>
-      'How long a show stays in Next Up after you last watched it';
+      'Pa mor hir mae cyfres yn aros yn Nesaf ar ôl i chi ei gwylio ddiwethaf';
 
   @override
   String daysValue(int days) {
-    return '$days days';
+    return '$days diwrnod';
   }
 
   @override
@@ -5688,26 +5802,26 @@ class AppLocalizationsCy extends AppLocalizations {
       'Cyfyngu rhesi cartref i 1 rhes fesul sgrin';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => 'Padio Rhesi';
 
   @override
   String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+      'Addasu\'r gofod rhwng rhesi\'r Hafan';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Padio Rhesi Clasurol';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Padio Rhesi Modern';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'Genres a Stiwdios';
 
   @override
   String get homeRowsExternalLists => 'Rhestrau Allanol';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => 'Gwasanaethau Ffrydio';
 
   @override
   String get perRowSettings => 'Gosodiadau Fesul Rhes';
@@ -5754,11 +5868,11 @@ class AppLocalizationsCy extends AppLocalizations {
   String get enablePinCode => 'Galluogi Cod PIN';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'PIN wedi\'i gysoni';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'Ni ellid clirio\'r PIN ar y gweinydd. Os yw wedi\'i osod o hyd, gofynnwch i weinyddwr y gweinydd ei dynnu.';
 
   @override
   String get requirePinToAccess => 'Mae angen PIN i gael mynediad i\'ch cyfrif';
@@ -5808,22 +5922,23 @@ class AppLocalizationsCy extends AppLocalizations {
   String get dimmingLevel => 'Lefel pylu';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio =>
+      'Dangos yn Ystod Cerddoriaeth a Llyfrau Sain';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      'Caniatáu i\'r arbedwr sgrin ddechrau tra bod sain yn chwarae, fel nad yw celf y clawr yn aros ar y sgrin am oriau.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'Gadael i\'r Teledu Gysgu ar Ôl';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'Cau Moonfin ar ôl y cyfnod hwn heb bwyso botwm fel y gall arbedwr sgrin ac amserydd cysgu eich teledu gymryd drosodd. Caiff unrhyw beth sydd ar saib ei stopio yn gyntaf, fel ei fod yn cadw ei bwynt ailddechrau.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'Ar ôl cymaint â hyn o amser heb wasgu botwm, rhowch y sgrin yn ôl i arbedwr sgrin a gosodiad cysgu eich Apple TV ei hun. Mae Moonfin yn aros ar agor, felly gallwch barhau yn union lle gwnaethoch orffen.';
 
   @override
   String get maxAgeRating => 'Sgôr Oed Uchaf';
@@ -5856,10 +5971,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get screensaverGeneralSettings => 'Gosodiadau Cyffredinol';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => 'Cydrannau Gweledol';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'Cynnwys Llyfrgell';
 
   @override
   String get screensaverBackdrop => 'Cefndir';
@@ -5871,7 +5986,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => 'Tawel';
 
   @override
   String get screensaverBackdropNeonPulse => 'Pwls Neon';
@@ -5880,25 +5995,25 @@ class AppLocalizationsCy extends AppLocalizations {
   String get screensaverBackdropAurora => 'Aurora';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => 'Cydran Ychwanegol';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin Logo';
+  String get screensaverComponentMoonfinLogo => 'Logo Moonfin';
 
   @override
-  String get screensaverComponentRunner => 'Runner';
+  String get screensaverComponentRunner => 'Rhedwr';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => 'Symudiad Cydran';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => 'Lleoliad Cydran';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => 'Maint Cydran';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'Pob un (Rhagosodedig)';
 
   @override
   String get rottenTomatoesCritics => 'Tomatos pwdr (beirniaid)';
@@ -5940,16 +6055,16 @@ class AppLocalizationsCy extends AppLocalizations {
   String get additionalRatings => 'Graddfeydd Ychwanegol';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'Yn Gwylio ar MDBList';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return '$count yn gwylio';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return '$users yn gwylio nawr · $movies ffilm · $shows cyfres';
   }
 
   @override
@@ -5958,7 +6073,7 @@ class AppLocalizationsCy extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return '$users wedi gwylio heddiw · $movies ffilm · $shows cyfres';
   }
 
   @override
@@ -6001,47 +6116,47 @@ class AppLocalizationsCy extends AppLocalizations {
       'Nid yw ategyn gweinydd wedi\'i ganfod ar hyn o bryd. Mae gosodiadau lleol yn dal i ddefnyddio eu gwerthoedd sydd wedi\'u cadw neu eu rhagosodiadau adeiledig.';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Cyfeiriad Moonbase';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => 'Wedi cysylltu';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Wedi cysylltu, fersiwn $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => 'Cysoni ymlaen';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => 'Cysoni i ffwrdd';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      'Mae\'r ddyfais hon yn cysoni â\'r proffil a ddewiswch nes i chi ddewis un arall.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Yn berthnasol ym mhobman';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'Yn Disodli Cyffredinol';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'Y ddyfais hon';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => 'Llwytho';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'O\'r gweinydd i\'r ddyfais hon';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'Y ddyfais hon i\'r gweinydd';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return 'Ailosod Proffil $profile';
   }
 
   @override
@@ -6081,16 +6196,16 @@ class AppLocalizationsCy extends AppLocalizations {
   String get tags => 'Tagiau';
 
   @override
-  String get genresAndTags => 'Genres and Tags';
+  String get genresAndTags => 'Genres a Thagiau';
 
   @override
   String get seerrDiscoveryRows => 'Rhesi Darganfod Seerr';
 
   @override
-  String get seerrDiscoverSliders => 'Seerr Discover Sliders';
+  String get seerrDiscoverSliders => 'Llithryddion Darganfod Seerr';
 
   @override
-  String get yourWatchlist => 'Your Watchlist';
+  String get yourWatchlist => 'Eich Rhestr Wylio';
 
   @override
   String get resetRowsToDefaults => 'Ailosod rhesi i ragosodiadau';
@@ -6113,28 +6228,29 @@ class AppLocalizationsCy extends AppLocalizations {
   String get hideAdultContent => 'Cuddio cynnwys oedolion yn y canlyniadau';
 
   @override
-  String get showMissingCollectionItems => 'Show Missing Collection Items';
+  String get showMissingCollectionItems => 'Dangos Eitemau Casgliad ar Goll';
 
   @override
   String get showMissingCollectionItemsDesc =>
-      'Include missing items on Collection pages';
+      'Cynnwys eitemau coll ar dudalennau Casgliad';
 
   @override
-  String get showSeerrAvailabilityBadges => 'Show Seerr Availability Badges';
+  String get showSeerrAvailabilityBadges =>
+      'Dangos Bathodynnau Argaeledd Seerr';
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show the Seerr status on posters and seasons across the app';
+      'Dangos statws Seerr ar bosterau a thymhorau ledled yr ap';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'Arddull y Bathodyn';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'Mae Bathodyn yn rhoi dot Seerr mewn cornel. Mae Baner yn dangos y statws ar draws pen y poster.';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => 'Bathodyn';
 
   @override
   String get seerrNotificationsSection => 'Hysbysiadau';
@@ -6161,18 +6277,18 @@ class AppLocalizationsCy extends AppLocalizations {
       'Materion newydd, atebion a datrysiadau';
 
   @override
-  String get seerrNotifyNewMediaTitle => 'New Media Added';
+  String get seerrNotifyNewMediaTitle => 'Cyfryngau Newydd wedi\'u hychwanegu';
 
   @override
   String get seerrNotifyNewMediaSubtitle =>
-      'Anything new added to the server library';
+      'Unrhyw beth newydd a ychwanegir at lyfrgell y gweinydd';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'Anfon Hysbysiad Prawf';
 
   @override
   String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+      'Gwirio danfon hysbysiadau gwthio yn yr ap ac yn y cefndir';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6184,83 +6300,88 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString dyfais',
+      many: '$countString dyfais',
+      few: '$countString dyfais',
+      two: '$countString ddyfais',
+      one: '$countString ddyfais',
+      zero: '$countString o ddyfeisiau',
     );
-    return 'Dispatched to $_temp0.';
+    return 'Dosbarthwyd i $_temp0.';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'Anfonwyd yr hysbysiad yn yr ap. Nid yw hysbysiadau gwthio\'r gweinydd wedi\'u galluogi.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed => 'Methwyd anfon hysbysiad prawf';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Gwthio o\'r Gweinydd';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'Gwthio ar y Ddyfais';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => 'Wedi cofrestru';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => 'Heb gofrestru';
 
   @override
   String get notificationsTitle => 'Hysbysiadau';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Rhybuddion o\'ch gweinydd, oriau tawel a hanes';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Dewiswch pa rybuddion cais, problem a llyfrgell a gewch';
 
   @override
   String get notificationsLibrarySection => 'Llyfrgell';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Penodau Newydd';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'Mae ffilmiau bob amser yn anfon hysbysiad. Y cyfresi rydych yn eu gwylio yw\'r rhai rydych wedi\'u hychwanegu at ffefrynnau neu wedi\'u dechrau.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Pob cyfres';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching =>
+      'Dim ond cyfresi rydw i\'n eu gwylio';
 
   @override
   String get notificationsRecordings => 'Recordiadau';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Pan fydd recordiad rydych wedi\'i drefnu yn gorffen neu\'n methu';
 
   @override
   String get notificationsOtherSection => 'Arall';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Oriau Tawel';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Dal hysbysiadau ffôn ac anfon un crynodeb pan fyddant yn dod i ben';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Dechrau';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Diwedd';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Hanes Hysbysiadau';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6272,15 +6393,18 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString heb eu darllen',
+      many: '$countString heb eu darllen',
+      few: '$countString heb eu darllen',
+      two: '$countString heb eu darllen',
+      one: '$countString heb ei ddarllen',
+      zero: 'Dim byd heb ei ddarllen',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Dim hysbysiadau eto';
 
   @override
   String testNotificationSent(num count) {
@@ -6292,10 +6416,14 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString dyfais',
+      many: '$countString dyfais',
+      few: '$countString dyfais',
+      two: '$countString ddyfais',
+      one: '$countString ddyfais',
+      zero: '$countString o ddyfeisiau',
     );
-    return 'Sent to $_temp0.';
+    return 'Anfonwyd i $_temp0.';
   }
 
   @override
@@ -6308,8 +6436,18 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other:
+          'Nid yw $countString dyfais wedi\'u cofrestru mwyach ac fe\'u tynnwyd.',
+      many:
+          'Nid yw $countString dyfais wedi\'u cofrestru mwyach ac fe\'u tynnwyd.',
+      few:
+          'Nid yw $countString dyfais wedi\'u cofrestru mwyach ac fe\'u tynnwyd.',
+      two:
+          'Nid yw $countString ddyfais wedi\'u cofrestru mwyach ac fe\'u tynnwyd.',
+      one:
+          'Nid yw $countString ddyfais wedi\'i chofrestru mwyach ac fe\'i tynnwyd.',
+      zero:
+          'Nid yw $countString o ddyfeisiau wedi\'u cofrestru mwyach ac fe\'u tynnwyd.',
     );
     return '$_temp0';
   }
@@ -6324,39 +6462,43 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: 'Ni ellid cyrraedd $countString dyfais.',
+      many: 'Ni ellid cyrraedd $countString dyfais.',
+      few: 'Ni ellid cyrraedd $countString dyfais.',
+      two: 'Ni ellid cyrraedd $countString ddyfais.',
+      one: 'Ni ellid cyrraedd $countString ddyfais.',
+      zero: 'Ni ellid cyrraedd $countString o ddyfeisiau.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Anfonwyd yr hysbysiad yn yr ap. Nid oes unrhyw ddyfais wedi\'i chofrestru ar gyfer hysbysiadau gwthio.';
 
   @override
   String get notificationChannelGeneral => 'Cyffredinol';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Ceisiadau newydd';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Diweddariadau ceisiadau';
 
   @override
   String get notificationChannelIssues => 'Materion';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Cyfryngau newydd';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Nodiadau atgoffa';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Negeseuon y gweinydd';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Partïon gwylio';
 
   @override
   String get notificationChannelRecordings => 'Recordiadau';
@@ -6522,7 +6664,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'Yn lawrlwytho · $done / $total';
   }
 
   @override
@@ -6544,56 +6686,57 @@ class AppLocalizationsCy extends AppLocalizations {
   String get seerrImportingStatus => 'Wrthi\'n mewnforio';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => 'Wedi lawrlwytho, yn aros am fewnforio';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => 'Wedi sefyll';
 
   @override
-  String get seerrDownloadFailed => 'Download failed';
+  String get seerrDownloadFailed => 'Methodd y llawrlwythiad';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'Mewnforio wedi\'i rwystro';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'Heb ei ganfod eto';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'Yn chwilio\'r mynegeiwyr';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return 'Heb ei chanfod eto · chwiliwyd $when';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'Ddim ar gael eto';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return 'Ar gael $date';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return 'Pennod nesaf $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => 'Cael rhyddhad arall';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return 'Bydd $service yn tynnu $release o\'r cleient lawrlwytho, yn ei rwystro fel na chaiff ei gipio eto, ac yn chwilio am ryddhad arall.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return 'Wedi\'i dynnu. Mae $service yn chwilio am ryddhad arall.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed =>
+      'Methwyd â thynnu\'r lawrlwythiad';
 
   @override
   String itemsCount(int count) {
@@ -6607,28 +6750,28 @@ class AppLocalizationsCy extends AppLocalizations {
   String get requestMore => 'Cais Mwy';
 
   @override
-  String get requestMore4k => 'Request More in 4K';
+  String get requestMore4k => 'Gwneud Cais am Fwy mewn 4K';
 
   @override
   String get request => 'Cais';
 
   @override
-  String get request4k => 'Request 4K';
+  String get request4k => 'Gwneud Cais am 4K';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => 'Gwnaed Cais am 4K';
 
   @override
   String get cancelRequest => 'Canslo Cais';
 
   @override
-  String get cancelRequest4k => 'Cancel 4K Request';
+  String get cancelRequest4k => 'Canslo Cais 4K';
 
   @override
   String get playInMoonfin => 'Chwarae yn Moonfin';
 
   @override
-  String get requestedByLabel => 'Requested by';
+  String get requestedByLabel => 'Cais gan';
 
   @override
   String requestedByName(String name) {
@@ -6636,13 +6779,13 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get manageRequests => 'Manage Requests';
+  String get manageRequests => 'Rheoli Ceisiadau';
 
   @override
-  String get watchlist => 'Watchlist';
+  String get watchlist => 'Rhestr Wylio';
 
   @override
-  String get onWatchlist => 'On Watchlist';
+  String get onWatchlist => 'Ar y Rhestr Wylio';
 
   @override
   String get approve => 'Cymeradwyo';
@@ -6670,25 +6813,25 @@ class AppLocalizationsCy extends AppLocalizations {
   String get keep => 'Cadw';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Tynnu Cais';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'Bydd eich cais a fethodd am \"$title\" yn cael ei ddileu. Gallwch wneud cais amdano eto yn ddiweddarach.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'Ni chafodd y cais ei dynnu. Cafodd ei ailgeisio, neu mae rhan ohono wedi cyrraedd.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return 'Bydd y cais a fethodd am \"$title\" gan $name yn cael ei ddileu. Gallan nhw wneud cais amdano eto yn ddiweddarach.';
   }
 
   @override
   String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+      'Ni ellid tynnu\'r cais. Rhowch gynnig arall arni.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -6719,7 +6862,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Request 4K $type';
+    return 'Gwneud Cais am $type 4K';
   }
 
   @override
@@ -6730,19 +6873,19 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get seerrSeriesContinuing =>
-      'Series Continuing · Future Seasons Can Be Requested';
+      'Cyfres yn Parhau · Gellir Gwneud Cais am Dymhorau i Ddod';
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'Ni allem gydweddu\'r gyfres hon yn awtomatig. Dewiswch yr un gywir isod.';
 
   @override
   String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+      'Ni allem ddod o hyd i gydweddiad ar gyfer y gyfres hon, felly ni ellir gwneud cais amdani.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Ni allodd Sonarr ddod o hyd i gydweddiad ar gyfer y gyfres hon, neu ni ellid ei gyrraedd. Rhowch gynnig arall, neu wiriwch y gyfres ar Seerr.';
 
   @override
   String get advancedOptions => 'Dewisiadau Uwch';
@@ -6893,88 +7036,95 @@ class AppLocalizationsCy extends AppLocalizations {
   String get issueTypeAudio => 'Sain';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Manylion neu waith celf';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Fersiwn neu argraffiad anghywir';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Manylion (dewisol)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Disgrifiwch y broblem er mwyn adrodd amdani o dan Arall.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Defnyddiwch $max nod neu lai.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'Dim ond chi a\'r gweinyddwyr all weld eich adroddiad.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Dim ond chi a\'r gweinyddwyr all weld eich adroddiad yn Silo. Caiff ei anfon hefyd, gyda\'ch enw, at y system olrhain problemau y mae\'r gweinyddwyr yn ei defnyddio.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Adroddwyd am y broblem';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Diystyrwyd';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count adroddiad',
+      many: '$count adroddiad',
+      few: '$count adroddiad',
+      two: '$count adroddiad',
+      one: '$count adroddiad',
+      zero: '$count o adroddiadau',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Adroddwyd gan $name a $count arall';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Mae sylwadau hefyd yn mynd at y system olrhain problemau y mae gweinyddwyr eich gweinydd yn ei defnyddio.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Tynnu problem yn ôl';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Tynnu\'r broblem hon yn ôl? Caiff eich adroddiad a\'ch sylwadau eu dileu.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Dileu\'r broblem hon? Caiff ei hadroddiadau a\'i llinell amser eu dileu. Mae unrhyw gopi yn y traciwr problemau yn aros.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'Mae adrodd am broblemau wedi\'i ddiffodd ar y gweinydd hwn.';
 
   @override
   String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+      'Nid yw\'r teitl hwn ar gael i chi mwyach.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Mae gennych ormod o broblemau agored. Gallwch adrodd am ragor unwaith y bydd rhai wedi\'u datrys.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Ni allwch adrodd am ragor o broblemau ar hyn o bryd. Rhowch gynnig arall arni yn nes ymlaen.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed =>
+      'Methwyd adrodd am y broblem hon. Rhowch gynnig arall arni.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Methwyd diweddaru\'r broblem hon. Rhowch gynnig arall arni.';
 
   @override
   String get whatsWrong => 'Beth sy\'n bod?';
@@ -7273,83 +7423,83 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'Mae angen Emby Premiere ar gyfer Teledu Byw. Hebddo nid yw\'r gweinydd yn mewnforio sianeli nac yn recordio dim byd.';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'Mae angen Emby Premiere ar gyfer Copi Wrth Gefn ac Adfer unwaith y daw ei gyfnod prawf i ben.';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup => 'Rhedeg y gweinydd wrth gychwyn';
 
   @override
   String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+      'Agor yr ap gwe mewn porwr pan fydd y gweinydd yn cychwyn';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'Testun baner y sgrin hafan';
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Dangosir i bob defnyddiwr ar ei sgrin hafan';
 
   @override
-  String get adminGeneralSectionMaintenance => 'Maintenance mode';
+  String get adminGeneralSectionMaintenance => 'Modd cynnal a chadw';
 
   @override
   String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+      'Rhoi\'r gweinydd yn y modd cynnal a chadw';
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'Dim ond y neges cynnal a chadw y mae defnyddwyr yn ei gweld.';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'Neges cynnal a chadw';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Gadewch hi\'n wag ar gyfer neges gyffredinol yn iaith pob defnyddiwr.';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => 'Diweddariadau awtomatig';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'Diweddaru\'r gweinydd yn awtomatig';
 
   @override
   String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+      'Ailgychwyn yn awtomatig i gymhwyso diweddariadau';
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'Dim ond pan nad oes defnyddwyr yn actif y mae\'r gweinydd yn ailgychwyn.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'Ar ôl digwyddiad system ($event)';
   }
 
   @override
   String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+      'Mae angen Emby Premiere ar ôl treial am ddim o 14 diwrnod';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Mae Emby yn gwneud copi wrth gefn drwy ei ategyn Copi Wrth Gefn ac Adfer.';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      'Nid yw\'r ategyn Copi Wrth Gefn ac Adfer wedi\'i osod. Gosodwch ef o\'r catalog ategion i wneud copi wrth gefn o\'r gweinydd hwn.';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => 'Gwneud copi wrth gefn nawr';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'Copi wrth gefn llawn';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'Copïau wrth gefn o\'r gronfa ddata';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7358,534 +7508,550 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return 'Adfer $name? Mae\'n disodli llyfrgelloedd, gosodiadau, defnyddwyr a chyfrineiriau\'r gweinydd hwn, ac mae\'r gweinydd yn cau pan fydd wedi gorffen. Efallai y bydd angen i chi ei gychwyn eto eich hun.';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId => 'Adfer ID y gweinydd';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      'Trowch hwn i ffwrdd pan fyddwch yn adfer yr un copi wrth gefn ar fwy nag un gweinydd.';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      'Mae\'r adferiad wedi gorffen ac mae\'r gweinydd yn cau. Cychwynnwch ef eto os nad yw\'n ailgychwyn ar ei ben ei hun.';
 
   @override
   String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+      'Cuddio o sgriniau mewngofnodi wrth gysylltu o bell';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+      'Cuddio o sgriniau mewngofnodi ar ddyfeisiau nad ydynt erioed wedi mewngofnodi arnynt';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Yn cyfyngu ar sawl fideo y gall y defnyddiwr hwn ei chwarae ar yr un pryd.';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => 'Diderfyn';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality => 'Ansawdd awtomatig o bell (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Defnyddir o bell pan fydd y chwaraewr wedi\'i osod i ansawdd awtomatig. Gadewch yn wag i\'w ganfod.';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload => 'Caniatáu uwchlwytho o\'r camera';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading => 'Caniatáu lawrlwytho isdeitlau';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion => 'Caniatáu trosi cyfryngau';
 
   @override
   String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+      'Caniatáu lawrlwythiadau sydd angen trawsgodio';
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Caniatáu rhannu rhestrau chwarae â defnyddwyr eraill';
 
   @override
   String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+      'Caniatáu newid eu cyfrinair a\'u llun proffil eu hunain';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'Modd tagiau';
 
   @override
   String get adminEmbyConnect => 'Cyswllt Emby';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser => 'Enw defnyddiwr neu e-bost Emby Connect';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Yn caniatáu i\'r defnyddiwr hwn fewngofnodi o unrhyw ap Emby heb wybod cyfeiriad y gweinydd.';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => 'Cysylltu';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => 'Datgysylltu';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Wedi\'i gysylltu ag Emby Connect';
 
   @override
   String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+      'Anfonwyd gwahoddiad. Bydd y cysylltiad yn cael ei greu unwaith y byddan nhw\'n ei dderbyn.';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked => 'Tynnwyd y cysylltiad ag Emby Connect';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Nid oes gan unrhyw gyfrif Emby Connect yr enw defnyddiwr na\'r e-bost hwnnw.';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'Mewnforio ffeiliau rhestr chwarae';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => 'Eithrio o\'r chwiliad cyffredinol';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly =>
+      'Lawrlwytho isdeitlau gorfodol yn unig';
 
   @override
   String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+      'Mewnforio casgliadau o lawrlwythwyr metadata';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval => 'Cyfwng mân-luniau rhagolwg';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return 'Bob $count eiliad';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'Wrth farcwyr penodau';
 
   @override
   String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+      'Cadw mân-luniau rhagolwg mewn ffolderi cyfryngau';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'Marcwyr rhagarweiniad';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'Canfod rhagarweiniadau';
 
   @override
   String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+      'Canfod rhagarweiniadau wrth sganio\'r llyfrgell';
 
   @override
-  String get adminProviderEmbyGuide => 'Emby Guide Data';
+  String get adminProviderEmbyGuide => 'Data Canllaw Emby';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'Dewiswch restr sianeli. Os nad oes yr un wedi\'i rhestru, gwiriwch y cod post. Mae angen Emby Premiere ar gyfer rhestri sianeli.';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer => 'Deffro\'r gweinydd ar gyfer recordiadau';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'Sianeli Teledu Byw';
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+      'Troi sianeli ymlaen ac i ffwrdd a gosod eu trefn';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'Dim sianeli eto. Byddan nhw\'n ymddangos yma unwaith y bydd tiwniwr wedi\'i sefydlu a\'r gweinydd wedi mewnforio ei sianeli.';
 
   @override
   String get adminTranscodingHwaAdvanced => 'Uwch';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Mae Uwch yn gadael i chi ddewis a threfnu\'r codecau caledwedd.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders => 'Datgodwyr caledwedd a ffefrir';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders => 'Amgodwyr caledwedd a ffefrir';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'Ble mae\'r trawsgodiwr yn cadw ei ffeiliau gwaith. Gadewch hwn yn wag i ddefnyddio ffolder data\'r gweinydd.';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      'Yn arafu trawsgodio unwaith y bydd digon wedi\'i fyffro, er mwyn lleihau defnydd CPU.';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      'Yn codi lefel y sain wrth gymysgu sain i lawr. Mae 1 yn cadw\'r lefel wreiddiol.';
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+      'Caniatáu echdynnu ffontiau wrth fynd';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution => 'Cydraniad trawsgodio mwyaf';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'Terfyn ar bob trawsgodiad, waeth pa ansawdd mae\'r ap yn gofyn amdano.';
 
   @override
   String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+      'Mapio tôn mewn trawsgodiadau meddalwedd';
 
   @override
   String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+      'Mapio tôn mewn trawsgodiadau caledwedd';
 
   @override
   String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+      'Yn atal fideo HDR rhag edrych yn dywyll ac yn welw pan gaiff ei drawsgodio.';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'Cyfeiriad IP lleol';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'Y cyfeiriad lleol mae\'r gweinydd yn ei roi i apiau. Gadewch hwn yn wag i\'w ganfod yn awtomatig.';
 
   @override
   String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+      'Mae HTTPS yn cael ei drin gan ddirprwy gwrthdro';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => 'Parth allanol';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Parth neu enw DNS deinamig ar gyfer cysylltiadau o bell, heb y protocol na\'r porth. Mae angen hwn ar dystysgrif addasedig.';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp => 'Galluogi mapio pyrth yn awtomatig';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'Yn ceisio mapio\'r porth cyhoeddus i\'r porth lleol gan ddefnyddio UPnP. Nid yw rhai llwybryddion yn ei gefnogi.';
 
   @override
   String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+      'Darllen penynnau dirprwy ar gyfer cyfeiriadau cleientiaid';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'Yn defnyddio penynnau fel X-Forwarded-For i ganfod cyfeiriad pob cleient. Trowch hwn ymlaen y tu ôl i ddirprwy gwrthdro yn unig.';
 
   @override
   String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+      'Dim ond pan fyddan nhw\'n cynnwys cyfeiriadau o bell';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only =>
+      'Defnyddio IPv4 ar gyfer ceisiadau sy\'n mynd allan';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'Ar gyfer achosion lle nad oes modd cyrraedd darparwyr metadata a gwasanaethau eraill dros IPv6.';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => 'Un fesul llinell';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit =>
+      'Uchafswm ffrydiau fideo ar yr un pryd';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'Sawl fideo sy\'n gallu chwarae ar yr un pryd ar draws y gweinydd. Mae 0 yn golygu dim terfyn.';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => 'Tasgau trosi';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'Tasgau lawrlwytho';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'Dim tasgau';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'Canslo\'r dasg';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return 'Canslo $name a\'i thynnu o\'r rhestr?';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => 'Yn trosi';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => 'Yn barod i\'w drosglwyddo';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => 'Yn trosglwyddo';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => 'Wedi cwblhau gyda gwallau';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count eitem',
+      many: '$count eitem',
+      few: '$count eitem',
+      two: '$count eitem',
+      one: '$count eitem',
+      zero: '$count o eitemau',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'Cronfa Ddata';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase =>
+      'Maint y storfa dros dro a\'i chynnal a chadw';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'Opsiynau uwch yw\'r rhain. Gadewch nhw ar eu gosodiadau rhagosodedig oni bai bod gennych reswm i\'w newid.';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize =>
+      'Maint storfa dros dro\'r gronfa ddata (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      'Faint o bob ffeil gronfa ddata mae\'r gweinydd yn ei chadw yn y cof. Gall mwy wneud y gweinydd yn gyflymach. Daw i rym ar ôl ailgychwyn.';
 
   @override
   String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+      'Optimeiddio\'r gronfa ddata pan fydd y gweinydd yn cau';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      'Fel arfer nid yw hyn yn gwneud dim, ond o bryd i\'w gilydd mae\'n rhedeg dadansoddiad sy\'n helpu ymholiadau\'r gweinydd. Gall cau gymryd yn hirach.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => 'Terfyn rhesi dadansoddiad';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      'Tua faint o resi o bob mynegai mae\'r cam optimeiddio yn eu darllen. Mae mwy o resi\'n gweithio\'n well ond gallan nhw arafu cau\'r gweinydd.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum =>
+      'Cywasgu\'r gronfa ddata ar y cychwyn nesaf';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Yn ailadeiladu ffeil y gronfa ddata fel ei bod yn cymryd y lleiaf o le, sy\'n gallu helpu perfformiad. Nid oes modd defnyddio\'r gweinydd tra bydd yn rhedeg ac nid yw\'n dangos unrhyw gynnydd, felly peidiwch â\'i orfodi i gau. Mae\'n diffodd ei hun yn ôl ar ôl y cychwyn hwnnw.';
 
   @override
-  String get adminDrawerCinemaIntros => 'Cinema Intros';
+  String get adminDrawerCinemaIntros => 'Rhagarweiniadau Sinema';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros =>
+      'Trelars a rhagarweiniadau cyn chwarae';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'Chwarae rhagarweiniadau cyn';
 
   @override
   String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+      'Cynnwys trelars o ffilmiau newydd a rhai sydd ar ddod';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder => 'Cynnwys trelars o ffilmiau hŷn';
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+      'Cynnwys trelars o ffilmiau yn fy llyfrgelloedd';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp =>
+      'Mae angen bod trelars lleol wedi\'u sefydlu.';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => 'Nifer y trelars i\'w chwarae';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'Rheolaeth rhieni glyfar';
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+      'Dim ond yn dewis trelars sydd â\'r un raddfa â\'r hyn sy\'n cael ei wylio, neu\'n is.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+      'Chwarae rhagarweiniadau cyn cynnwys heb wylio yn unig';
 
   @override
   String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+      'Chwarae trelars tebyg i\'r hyn sy\'n cael ei wylio yn unig';
 
   @override
   String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+      'Yn seiliedig ar genres, tagiau, stiwdios cyffredin, ac ati.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Rhagarweiniadau addasedig';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Ffolder rhagarweiniadau addasedig';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Ffolder o fideos. Caiff un ei ddewis ar hap a\'i chwarae ar ôl y trelars.';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'Ffolder rhagarweiniadau codec';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      'Ffolder o fideos. Mae un y mae enw ei ffeil yn cyfateb i\'r codec fideo, y codec sain, y proffil sain neu dag yn chwarae cyn y brif ffilm.';
 
   @override
-  String get adminDrawerDlna => 'DLNA';
+  String get adminDrawerDlna => '_ARB_TERM_0__';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => 'Play To a\'r gweinydd DLNA';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'Galluogi DLNA Play To';
 
   @override
   String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+      'Gall Emby ganfod dyfeisiau ar eich rhwydwaith a\'u rheoli o bell.';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'Galluogi\'r gweinydd DLNA';
 
   @override
   String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+      'Yn gadael i\'r gweinydd ffrydio cyfryngau i ddyfeisiau DLNA.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Defnyddiwr rhagosodedig';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Llyfrgelloedd pwy mae dyfeisiau cysylltiedig yn eu gweld. Gall proffil dyfais ddisodli hyn.';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'Galluogi cofnodi dadfygio DLNA';
 
   @override
   String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+      'Yn creu ffeiliau log mawr. Trowch hwn ymlaen wrth ddatrys problemau yn unig.';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'Uwchlwytho o\'r Camera';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload =>
+      'Ble mae lluniau o ffonau yn cael eu cadw';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'Ffolder uwchlwytho o\'r camera';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Gadewch hwn yn wag i ddefnyddio\'r ffolder rhagosodedig. Rhaid ychwanegu ffolder addasedig fel llyfrgell hefyd.';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders =>
+      'Creu is-ffolder ar gyfer pob dyfais';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => 'Trosiadau';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions =>
+      'Cyfryngau wedi\'u trosi a lawrlwythiadau';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => 'Ffolder ffeiliau dros dro';
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+      'Ble mae cyfryngau\'n cael eu cadw tra maen nhw\'n cael eu trosi.';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => 'Trosi ar gyflymder llawn';
 
   @override
   String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+      'Mae trosiadau\'n rhedeg yn araf yn rhagosodedig i gadw\'r llwyth yn isel.';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'Statws ac allwedd y drwydded';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive => 'Mae Premiere yn actif ar y gweinydd hwn.';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive =>
+      'Nid oes gan y gweinydd hwn allwedd Premiere.';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'Mae allwedd wedi\'i gosod ond nid yw\'n actif. Efallai ei bod wedi\'i theipio\'n anghywir neu wedi dod i ben.';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => 'Allwedd gyfredol';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Allwedd newydd';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'Gludwch yr allwedd o\'ch e-bost Emby Premiere.';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'Cadw Allwedd';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'Tynnu Allwedd';
 
   @override
   String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+      'Cadwodd Emby yr allwedd ond ni wnaeth ei derbyn.';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed => 'Methwyd â llwytho statws Premiere';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Mae angen Emby Premiere';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'Mae hyn yn gofyn am danysgrifiad Emby Premiere actif ar y gweinydd.';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      'Mae hyn yn gofyn am danysgrifiad Emby Premiere actif. Mae Emby yn cadw\'r gosodiad ond ni fydd yn ei ddefnyddio nes bod Premiere yn actif.';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => 'Dysgu Mwy';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'Cadw Beth Bynnag';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'Mewnosod Allwedd';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Mae angen Emby Premiere. Mae\'r gweinydd yn cadw\'r gosodiad hwn ond ni fydd yn ei ddefnyddio nes bod Premiere yn actif.';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return 'ID $name';
   }
 
   @override
@@ -7895,407 +8061,414 @@ class AppLocalizationsCy extends AppLocalizations {
   String get adminExternalIdTypeArtist => 'Artist';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Artist yr Albwm';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Artist Arall';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'Grŵp Rhyddhau';
 
   @override
   String get adminExternalIdTypeBook => 'Llyfr';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'Gall cyflymu caledwedd fod yn ansefydlog ar rai systemau. Cadwch y system weithredu a\'r gyrwyr fideo yn gyfredol, a gosodwch hwn yn ôl i Dim os bydd fideo\'n stopio chwarae.';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'Mae newidiadau i osodiadau metadata yn berthnasol i gynnwys newydd. I ddiweddaru cynnwys presennol, adnewyddwch ef o\'i dudalen fanylion neu adnewyddwch y llyfrgell.';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => 'Gosodiadau Nôl';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return 'Opsiynau Delweddau ar gyfer $type';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => 'Nôl delweddau';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops => 'Nifer uchaf o gefndiroedd fesul eitem';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth => 'Isafswm lled llawrlwytho cefndir';
 
   @override
   String get adminImageTypeArt => 'Clearart';
 
   @override
-  String get adminImageTypeBox => 'Box';
+  String get adminImageTypeBox => 'Blwch';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'Blwch (cefn)';
 
   @override
-  String get adminImageTypeDisc => 'Disc';
+  String get adminImageTypeDisc => 'Disg';
 
   @override
   String get adminImageTypeMenu => 'Dewislen';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'Manylion Cyfryngau';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      'e.e. 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => 'Iaith wreiddiol';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Dyddiad ychwanegu';
 
   @override
   String get adminMetadataFieldArtists => 'Artistiaid';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Artistiaid albwm';
 
   @override
   String get adminMetadataFieldAlbum => 'Albwm';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'Enw\'r gyfres';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Rhif y bennod';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'Rhif y tymor';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'Rhif y trac';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'Rhif y ddisg';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => 'Amser darlledu';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => 'Hyd mewn munudau';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => 'Man geni';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => 'Dyddiad geni';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => 'Blwyddyn eni';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => 'Dyddiad marwolaeth';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => 'Cymhareb agwedd wreiddiol';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason => 'Darlledir cyn tymor';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason => 'Darlledir ar ôl tymor';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode => 'Darlledir cyn pennod';
 
   @override
-  String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+  String get adminMetadataNamesHelp => 'Gwahanwch sawl enw gyda hanner colon.';
 
   @override
   String get adminMetadataSectionRatings => 'Graddfeydd';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'Mae metadata\'r eitem hon wedi\'i gloi. Datglowch ef cyn i chi adnabod yr eitem.';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired => 'Rhowch enw neu ID allanol.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'Darllenwyr Metadata';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return 'Darparwyr eitemau tebyg: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders => 'Darparwyr Segmentau Cyfryngau';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'Galluogi\'r llyfrgell';
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Mae analluogi\'r llyfrgell yn ei chuddio o holl olygon defnyddwyr.';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia =>
+      'Cadw geiriau caneuon i ffolderi cyfryngau';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Defnyddio gwahanydd tagiau cyfaddas';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'Gwahanydd tagiau cyfaddas';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'Nodau i\'w trin fel wahanyddion sy\'n gwahanu tagiau.';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => 'Rhestr ganiataol gwahanyddion';
 
   @override
   String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+      'Eitemau i\'w gadael allan wrth rannu tagiau, un fesul llinell.';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'Ieithoedd i\'w llawrlwytho';
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Ychwanegwch o leiaf un ffolder i\'r llyfrgell hon.';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'Mae ailenwi llyfrgell yn colli ei holl fetadata. Ewch ymlaen yn ofalus.';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return 'Tynnu\'r llyfrgell \"$name\"? Nid yw ffeiliau ar y disg yn cael eu dileu.';
   }
 
   @override
   String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+      'Bydd y lleoliadau cyfryngau hyn yn cael eu tynnu o\'r llyfrgell:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => 'Modd adnewyddu';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan =>
+      'Sganio am ffeiliau newydd a rhai wedi\'u diweddaru';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => 'Chwilio am fetadata coll';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages =>
+      'Disodli delweddau trickplay presennol';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'Adnewyddir metadata yn seiliedig ar y gosodiadau a\'r gwasanaethau rhyngrwyd sydd wedi\'u galluogi yn y dangosfwrdd.';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown o $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'Tiwnwyr a Chanllaw';
 
   @override
   String get adminLiveTvTabRecordings => 'Recordiadau';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Ychwanegu Dyfais Diwniwr';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'Golygu Dyfais Diwniwr';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'Math o diwniwr';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'Canfod fy Nyfeisiau';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Ni chanfuwyd dyfeisiau newydd';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote =>
+      'Ni fydd sianeli â DRM yn cael eu mewnforio.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'Tiwniwr wedi\'i gadw';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'Dileu Dyfais Diwniwr';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+      'Ydych chi\'n siŵr eich bod am ddileu\'r ddyfais diwniwr hon?';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider => 'Dileu Darparwr Canllaw';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+      'Ydych chi\'n siŵr eich bod am ddileu\'r darparwr canllaw hwn?';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved => 'Darparwr canllaw wedi\'i gadw';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Ychwanegu Darparwr';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'Adnewyddu Data\'r Canllaw';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'Mapio Sianeli';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels => 'Ni chanfuwyd sianeli tiwniwr';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'Llwybr neu URL i ffeil XMLTV. Mae\'r gweinydd yn ei darllen ac yn ei gwirio am ddiweddariadau. Chi sy\'n gyfrifol am greu a diweddaru\'r ffeil.';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return 'Crëwch gyfrif yn $url';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'Mewngofnodwch';
 
   @override
-  String get adminLiveTvSdLineup => 'Lineup';
+  String get adminLiveTvSdLineup => 'Rhestr sianeli';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Dewiswch restr sianeli. Os nad oes yr un wedi\'i rhestru, gwiriwch eich enw defnyddiwr, eich cyfrinair a\'ch cod post.';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays =>
+      'Nifer y diwrnodau o ddata canllaw i\'w llawrlwytho';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      'Mae mwy o ddiwrnodau yn caniatáu i chi amserlennu ymhellach ymlaen a gweld mwy o restrau, ond mae\'r llawrlwythiad yn cymryd mwy o amser. Mae Awtomatig yn dewis gwerth yn ôl nifer y sianeli.';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'Llwybr recordio rhagosodedig';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      'Lle caiff recordiadau eu cadw. Os yw\'n wag, defnyddir ffolder data rhaglen y gweinydd.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => 'Dechrau pan fydd modd';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => 'Stopio pan fydd modd';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => 'munud cyn';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => 'munud ar ôl';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => 'Data\'r Canllaw';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording =>
+      'Gosodiadau Recordio Rhagosodedig';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => 'Metadata Recordio';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Gweithgaredd diwethaf $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => 'Cyfrinair cyfredol';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'Mynediad at sianeli';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'Mynediad at ddyfeisiau';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Pob llyfrgell';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'Mae\'r defnyddiwr hwn wedi\'i analluogi. Diffoddwch Wedi\'i analluogi o dan Ganiatadau i adael iddynt fewngofnodi eto.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty => 'Ni all y cyfrinair newydd fod yn wag';
 
   @override
   String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+      'Rhaid i\'r amser dechrau fod cyn yr amser gorffen';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Rhybuddion';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Mynd i\'r Hafan';
 
   @override
-  String get adminPlayMethodRemux => 'Remuxing';
+  String get adminPlayMethodRemux => 'Yn ail-bacio';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Yn ffrydio\'n uniongyrchol';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Yn chwarae\'n uniongyrchol';
 
   @override
-  String get adminLogLevelTrace => 'Trace';
+  String get adminLogLevelTrace => 'Olrhain';
 
   @override
-  String get adminLogLevelDebug => 'Debug';
+  String get adminLogLevelDebug => 'Dadfygio';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => 'Gwybodaeth';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => 'Rhybudd';
 
   @override
-  String get adminLogLevelError => 'Error';
+  String get adminLogLevelError => 'Gwall';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => 'Critigol';
 
   @override
   String get adminLogLevelNone => 'Dim';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Pob defnyddiwr';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Rhedodd ddiwethaf $time, gan gymryd $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Wedi methu';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Canslwyd';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted =>
+      'Terfynwyd wrth i\'r gweinydd gau i lawr';
 
   @override
   String adminDurationSecondsShort(String seconds) {
@@ -8303,261 +8476,266 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'Dileu sbardun tasg';
 
   @override
   String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+      'Ydych chi\'n siŵr eich bod am ddileu\'r sbardun tasg hwn?';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return 'Bob $minutes munud';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return 'Bob $hours awr';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes munud';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours awr';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => 'Terfyn amser (oriau)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor =>
+      'Galluogi datgodio caledwedd ar gyfer';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Y nifer fwyaf o edafedd y gall trawsgodiad eu defnyddio. Mae llai o edafedd yn lleihau defnydd CPU ond gall fod yn rhy araf ar gyfer chwarae esmwyth.';
 
   @override
-  String get adminTranscodingThreadMax => 'Max';
+  String get adminTranscodingThreadMax => 'Uchafswm';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'Llwybr FFmpeg';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'Yr FFmpeg y mae\'r gweinydd yn ei redeg. Mae\'n cael ei osod ar y gweinydd, nid yma.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Strategaeth neidio mewn sain';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'Sut mae\'r gweinydd yn trin sain pan fyddwch chi\'n neidio i bwynt mewn ffrwd HLS.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'Tocio sain a gopïwyd';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => 'Trawsgodio sain';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+      'Isafswm amser i ailddechrau llyfr sain (munudau)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+      'Mae llyfrau sain a ataliwyd cyn yr amser hwn yn cyfrif fel rhai heb eu chwarae.';
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+      'Munudau sy\'n weddill i ailddechrau llyfr sain';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      'Mae llyfrau sain a ataliwyd gyda llai na\'r nifer hwn o funudau yn weddill yn cyfrif fel rhai wedi\'u chwarae.';
 
   @override
-  String get adminBrandingSplashSection => 'Splash screen';
+  String get adminBrandingSplashSection => 'Sgrin groeso';
 
   @override
-  String get adminBrandingSectionWebClient => 'Web client';
+  String get adminBrandingSectionWebClient => 'Cleient gwe';
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Dylai delweddau cyfaddas fod â chymhareb agwedd 16x9 ac o leiaf 1920x1080 o faint.';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress =>
+      'Gosodiadau cyfeiriad y gweinydd';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'Gosodiadau HTTPS';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess => 'Gosodiadau mynediad o bell';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'Protocolau IP';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'Darganfod rhwydwaith';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall => 'Gosodiadau wal dân a dirprwy';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'Rhif porth HTTP lleol';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+      'Rhif porth TCP ar gyfer y gweinydd HTTP.';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'Gwrando ar y porth HTTPS. Rhaid gosod tystysgrif ddilys hefyd er mwyn i hyn ddod i rym.';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'Rhif porth HTTPS lleol';
 
   @override
   String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+      'Rhif porth TCP ar gyfer y gweinydd HTTPS.';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'Yn ychwanegu is-gyfeiriadur at URL y gweinydd, er enghraifft https://example.com/jellyfin.';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress =>
+      'Rhwymo i gyfeiriad rhwydwaith lleol';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'Yn disodli cyfeiriad IP lleol y gweinydd HTTP. Gadewch ef yn wag i rwymo i bob cyfeiriad. Mae angen ailgychwyn ar ôl gwneud newid.';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      'Cyfeiriadau IP neu gofnodion IP/masg rhwydwaith ar gyfer rhwydweithiau sy\'n cael eu trin fel rhai lleol o ran terfynau lled band a mynediad o bell. Gadewch ef yn wag i drin pob cyfeiriad RFC1918 fel cyfeiriad lleol.';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'Cyfeiriadau IP neu enwau gwesteiwr y dirprwyon o flaen y gweinydd hwn. Mae eu hangen i ddarllen penawdau X-Forwarded-For. Mae angen ailgychwyn ar ôl gwneud newid.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath => 'Llwybr tystysgrif SSL gyfaddas';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Llwybr i ffeil PKCS #12 â thystysgrif ac allwedd breifat, ar gyfer TLS ar barth cyfaddas.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+      'Rhowch y cyfrinair os oes angen un ar eich tystysgrif.';
 
   @override
   String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+      'Caniatáu cysylltiadau o bell i\'r gweinydd hwn';
 
   @override
   String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+      'Pan fydd i ffwrdd, mae pob cysylltiad o bell yn cael ei rwystro.';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'Cyfeiriadau IP neu gofnodion IP/masg rhwydwaith ar gyfer rhwydweithiau o bell. Gadewch ef yn wag i ganiatáu pob cyfeiriad o bell.';
 
   @override
   String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+      'Modd hidlo cyfeiriadau IP o bell';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'Y porth cyhoeddus a fapiwyd i\'r porth HTTP lleol.';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'Y porth cyhoeddus a fapiwyd i\'r porth HTTPS lleol.';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel =>
+      'Galluogi darganfod awtomatig';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'Yn gadael i apiau ddod o hyd i\'r gweinydd hwn ar borth UDP 7359.';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      'Defnyddio\'r un URI gweinydd cyhoeddedig ar gyfer mynediad mewnol ac allanol';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => 'URI gweinydd cyhoeddedig';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'Yn disodli\'r URI mae\'r gweinydd yn ei roi allan, yn seiliedig ar y rhyngwyneb neu gyfeiriad IP y cleient.';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => 'URI mewnol';
 
   @override
   String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+      'URI gweinydd cyhoeddedig ar gyfer mynediad mewnol.';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => 'URI allanol';
 
   @override
   String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+      'URI gweinydd cyhoeddedig ar gyfer mynediad allanol.';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris => 'URIs cyhoeddedig eraill';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      'URIs ar gyfer un is-rwydwaith neu ryngwyneb, wedi\'u hysgrifennu fel is-rwydwaith=URI.';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'Creu ac adfer cipluniau o\'ch gweinydd. Gallan nhw gynnwys y gronfa ddata, metadata, isdeitlau a delweddau trickplay.';
 
   @override
   String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+      'Yn dibynnu ar faint eich llyfrgell, gall y copi wrth gefn gymryd dipyn o amser.';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle =>
+      'Mae tasgau wedi\'u hamserlennu yn rhedeg';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'Ataliwch y tasgau hyn neu arhoswch iddyn nhw orffen cyn i chi greu copi wrth gefn.';
 
   @override
   String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+      'Nid oedd y gweinydd yn gallu dod o hyd i\'r archif gopi wrth gefn hon.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Wrthi\'n adfer';
 
   @override
   String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+      'Yn aros i\'r gweinydd ddod yn ôl.';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => 'Cwblhawyd yr adferiad';
 
   @override
   String get adminLogWatch => 'Gwylio';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => 'Rhoi\'r gorau i fonitro';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle => 'Cadarnhau gosod ategyn';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'Mae gosod ategyn trydydd parti yn dod â risgiau. Gall gynnwys cod ansefydlog neu faleisus, a gall newid ar unrhyw adeg. Gosodwch ategion gan awduron rydych chi\'n ymddiried ynddyn nhw yn unig, a gwnewch yn siŵr eich bod yn gwybod beth allan nhw ei wneud, fel holi gwasanaethau allanol, arafu sganiau llyfrgell neu ychwanegu gwaith cefndir.';
 
   @override
   String get adminGroupOverview => 'Trosolwg';
@@ -8575,111 +8753,115 @@ class AppLocalizationsCy extends AppLocalizations {
   String get adminGroupSystem => 'System';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Ardaloedd gweinyddol';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Tudalennau';
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Iechyd y gweinydd, sesiynau a gweithgaredd diweddar';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics =>
+      'Meintiau llyfrgell, codeciau a fformatau';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Popeth a ddigwyddodd ar y gweinydd';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks => 'Sganiau, gwaith glanhau a\'u sbardunau';
 
   @override
-  String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+  String get adminPageDescLibraries => 'Ffolderi, sganwyr a chyrchwyr metadata';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay =>
+      'Sut mae llyfrgelloedd yn ymddangos i ddefnyddwyr';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'Iaith, gwlad a delweddau rhagosodedig';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Darllen a chadw ffeiliau NFO Kodi';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv => 'Tiwnwyr, data canllaw a recordiadau';
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Cyflymu caledwedd, amgodwyr, mapio tôn';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume =>
+      'Pryd mae eitemau\'n cyfrif fel rhai wedi\'u dechrau neu eu chwarae';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming => 'Terfyn cyfradd ddidau o bell';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'Mân-luniau rhagolwg wrth neidio';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers => 'Cyfrifon, mynediad a rheolaethau rhieni';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices =>
+      'Dyfeisiau sydd wedi mewngofnodi a\'u henwau';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys => 'Allweddi ar gyfer apiau a sgriptiau';
 
   @override
   String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+      'Enw\'r gweinydd, iaith, llwybrau, perfformiad';
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Neges mewngofnodi, CSS cyfaddas, sgrin groeso';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking => 'Pyrth, HTTPS, LAN a mynediad o bell';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins => 'Ategion wedi\'u gosod a\'r catalog';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'O ble mae ategion yn dod';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups =>
+      'Creu ac adfer copïau wrth gefn o\'r gweinydd';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'Ffeiliau log y gweinydd';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return 'Chwilio $count gosodiad';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => 'Dim gosodiadau yn cyfateb';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => 'Clirio\'r chwiliad';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => 'Newidiadau heb eu cadw';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => 'Gwaredu';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle => 'Gwaredu\'r newidiadau heb eu cadw?';
 
   @override
   String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+      'Nid yw\'r newidiadau ar y dudalen hon wedi\'u cadw eto.';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => 'Parhau i olygu';
 
   @override
   String get adminDashboardLoadFailed => 'Wedi methu llwytho dangosfwrdd';
@@ -10643,7 +10825,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get adminMetadataFieldCriticRating => 'Gradd feirniadol';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'Graddfa gyfaddas';
 
   @override
   String get adminMetadataFieldTagline => 'Slogan';
@@ -10652,154 +10834,155 @@ class AppLocalizationsCy extends AppLocalizations {
   String get adminMetadataFieldOverview => 'Trosolwg';
 
   @override
-  String get adminMetadataFieldDisplayOrder => 'Display order';
+  String get adminMetadataFieldDisplayOrder => 'Trefn arddangos';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Aired';
+  String get adminMetadataDisplayOrderAired => 'Darlledwyd';
 
   @override
-  String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
+  String get adminMetadataDisplayOrderOriginalAirDate =>
+      'Dyddiad darlledu gwreiddiol';
 
   @override
-  String get adminMetadataDisplayOrderAbsolute => 'Absolute';
+  String get adminMetadataDisplayOrderAbsolute => 'Absoliwt';
 
   @override
   String get adminMetadataDisplayOrderDvd => 'DVD';
 
   @override
-  String get adminMetadataDisplayOrderDigital => 'Digital';
+  String get adminMetadataDisplayOrderDigital => 'Digidol';
 
   @override
-  String get adminMetadataDisplayOrderStoryArc => 'Story arc';
+  String get adminMetadataDisplayOrderStoryArc => 'Arc stori';
 
   @override
-  String get adminMetadataDisplayOrderProduction => 'Production';
+  String get adminMetadataDisplayOrderProduction => 'Cynhyrchiad';
 
   @override
   String get adminMetadataDisplayOrderTv => 'teledu';
 
   @override
-  String get adminMetadataDisplayOrderAlternate => 'Alternate';
+  String get adminMetadataDisplayOrderAlternate => 'Amgen';
 
   @override
-  String get adminMetadataDisplayOrderRegional => 'Regional';
+  String get adminMetadataDisplayOrderRegional => 'Rhanbarthol';
 
   @override
-  String get adminMetadataDisplayOrderAlternateDvd => 'Alternate DVD';
+  String get adminMetadataDisplayOrderAlternateDvd => 'DVD amgen';
 
   @override
-  String get adminMetadataDisplayOrderDateModified => 'Date modified';
+  String get adminMetadataDisplayOrderDateModified => 'Dyddiad addasu';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => 'Enw trefnu';
 
   @override
-  String get adminMetadataDisplayOrderReleaseDate => 'Release date';
+  String get adminMetadataDisplayOrderReleaseDate => 'Dyddiad rhyddhau';
 
   @override
-  String get adminMetadataSettings => 'Metadata Settings';
+  String get adminMetadataSettings => 'Gosodiadau Metadata';
 
   @override
-  String get adminMetadataDownloadLanguage => 'Preferred download language';
+  String get adminMetadataDownloadLanguage => 'Iaith lawrlwytho a ffefrir';
 
   @override
-  String get adminMetadataCountryRegion => 'Country/Region';
+  String get adminMetadataCountryRegion => 'Gwlad/Rhanbarth';
 
   @override
   String get adminMetadataInheritHelp =>
-      'Leave this on Default to inherit the setting from a parent item, or from the server default.';
+      'Gadewch hwn ar Rhagosodedig i etifeddu\'r gosodiad o eitem riant, neu o ragosodiad y gweinydd.';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => 'Fformat 3D';
 
   @override
   String get adminMetadataPersonKindActor => 'Actor';
 
   @override
-  String get adminMetadataPersonKindDirector => 'Director';
+  String get adminMetadataPersonKindDirector => 'Cyfarwyddwr';
 
   @override
-  String get adminMetadataPersonKindComposer => 'Composer';
+  String get adminMetadataPersonKindComposer => 'Cyfansoddwr';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => 'Awdur';
 
   @override
-  String get adminMetadataPersonKindGuestStar => 'Guest star';
+  String get adminMetadataPersonKindGuestStar => 'Seren wadd';
 
   @override
-  String get adminMetadataPersonKindProducer => 'Producer';
+  String get adminMetadataPersonKindProducer => 'Cynhyrchydd';
 
   @override
-  String get adminMetadataPersonKindConductor => 'Conductor';
+  String get adminMetadataPersonKindConductor => 'Arweinydd';
 
   @override
-  String get adminMetadataPersonKindLyricist => 'Lyricist';
+  String get adminMetadataPersonKindLyricist => 'Awdur geiriau';
 
   @override
-  String get adminMetadataPersonKindArranger => 'Arranger';
+  String get adminMetadataPersonKindArranger => 'Trefnydd';
 
   @override
-  String get adminMetadataPersonKindEngineer => 'Engineer';
+  String get adminMetadataPersonKindEngineer => 'Peiriannydd';
 
   @override
-  String get adminMetadataPersonKindMixer => 'Mixer';
+  String get adminMetadataPersonKindMixer => 'Cymysgwr';
 
   @override
-  String get adminMetadataPersonKindRemixer => 'Remixer';
+  String get adminMetadataPersonKindRemixer => 'Ailgymysgwr';
 
   @override
-  String get adminMetadataPersonKindCreator => 'Creator';
+  String get adminMetadataPersonKindCreator => 'Creawdwr';
 
   @override
   String get adminMetadataPersonKindArtist => 'Artist';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Artist albwm';
 
   @override
   String get adminMetadataPersonKindAuthor => 'Awdur';
 
   @override
-  String get adminMetadataPersonKindIllustrator => 'Illustrator';
+  String get adminMetadataPersonKindIllustrator => 'Darlunydd';
 
   @override
-  String get adminMetadataPersonKindPenciller => 'Penciller';
+  String get adminMetadataPersonKindPenciller => 'Arlunydd pensil';
 
   @override
-  String get adminMetadataPersonKindInker => 'Inker';
+  String get adminMetadataPersonKindInker => 'Arlunydd inc';
 
   @override
-  String get adminMetadataPersonKindColorist => 'Colorist';
+  String get adminMetadataPersonKindColorist => 'Lliwiwr';
 
   @override
-  String get adminMetadataPersonKindLetterer => 'Letterer';
+  String get adminMetadataPersonKindLetterer => 'Llythrennydd';
 
   @override
-  String get adminMetadataPersonKindCoverArtist => 'Cover artist';
+  String get adminMetadataPersonKindCoverArtist => 'Arlunydd clawr';
 
   @override
-  String get adminMetadataPersonKindEditor => 'Editor';
+  String get adminMetadataPersonKindEditor => 'Golygydd';
 
   @override
-  String get adminMetadataPersonKindTranslator => 'Translator';
+  String get adminMetadataPersonKindTranslator => 'Cyfieithydd';
 
   @override
-  String get adminMetadataPersonKindNarrator => 'Narrator';
+  String get adminMetadataPersonKindNarrator => 'Adroddwr';
 
   @override
-  String get adminMetadataAirDays => 'Air days';
+  String get adminMetadataAirDays => 'Diwrnodau darlledu';
 
   @override
   String get adminMetadataLockItem =>
-      'Lock this item to prevent future metadata changes';
+      'Cloi\'r eitem hon i atal newidiadau metadata yn y dyfodol';
 
   @override
-  String get adminMetadataEnabledFields => 'Enabled Fields';
+  String get adminMetadataEnabledFields => 'Meysydd wedi\'u Galluogi';
 
   @override
   String get adminMetadataEnabledFieldsHelp =>
-      'Uncheck a field to lock it and prevent its data from being changed.';
+      'Tynnwch y tic o faes i\'w gloi ac atal ei ddata rhag cael ei newid.';
 
   @override
   String get adminMetadataLockFieldName => 'Enw';
@@ -10811,17 +10994,17 @@ class AppLocalizationsCy extends AppLocalizations {
   String get adminMetadataLockFieldGenres => 'Genres';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => 'Graddfa oedran';
 
   @override
   String get adminMetadataLockFieldCast => 'Pobl';
 
   @override
   String get adminMetadataLockFieldProductionLocations =>
-      'Production locations';
+      'Lleoliadau cynhyrchu';
 
   @override
-  String get adminMetadataLockFieldBirthLocation => 'Birth location';
+  String get adminMetadataLockFieldBirthLocation => 'Man geni';
 
   @override
   String get adminMetadataLockFieldRuntime => 'Amser rhedeg';
@@ -10950,7 +11133,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get adminPluginsRestart => 'Ailgychwyn';
 
   @override
-  String get adminPluginsRestartRequired => 'Restart required';
+  String get adminPluginsRestartRequired => 'Mae angen ailgychwyn';
 
   @override
   String get adminPluginsNoSearchResults =>
@@ -10960,11 +11143,11 @@ class AppLocalizationsCy extends AppLocalizations {
   String get adminPluginsNoneInstalled => 'Dim ategion wedi\'u gosod';
 
   @override
-  String get adminPluginsNoneActive => 'No active plugins';
+  String get adminPluginsNoneActive => 'Dim ategion actif';
 
   @override
   String get adminPluginsNoneRequireRestart =>
-      'No plugins require a server restart';
+      'Dim ategion sydd angen ailgychwyn y gweinydd';
 
   @override
   String adminPluginsUpdateAvailable(String version) {
@@ -11774,13 +11957,13 @@ class AppLocalizationsCy extends AppLocalizations {
   String get syncPlayRepeat => 'Ailadrodd';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle => 'Ailchwarae un eitem neu\'r ciw cyfan';
 
   @override
   String get syncPlayRepeatOne => 'Un';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle => 'Chwarae\'r ciw mewn trefn neu ar hap';
 
   @override
   String get syncPlayShuffleModeShuffled => 'Wedi\'i gymysgu';
@@ -11789,7 +11972,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get syncPlayShuffleModeSorted => 'Wedi\'i drefnu';
 
   @override
-  String get syncPlayParticipantYou => 'You';
+  String get syncPlayParticipantYou => 'Chi';
 
   @override
   String syncPlayGroupSubtitle(String participants, String detail) {
@@ -11797,11 +11980,11 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => 'dim yn y ciw eto';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'Gall eraill ymuno o\'u sgrin SyncPlay tra bod y grŵp hwn yn bodoli.';
 
   @override
   String get syncPlaySyncCurrentQueue => 'Cysoni ciw chwarae cyfredol';
@@ -11828,8 +12011,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get syncPlayCreateNewGroup => 'Creu grŵp newydd';
 
   @override
-  String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+  String get syncPlayCreateGroupSubtitle => 'Gwyliwch gyda phawb sy\'n ymuno';
 
   @override
   String get syncPlayGroupName => 'Enw grŵp';
@@ -11845,7 +12027,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return 'Grwpiau ar gael · $count';
   }
 
   @override
@@ -11853,7 +12035,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'Bydd grwpiau y mae pobl eraill yn eu creu ar y gweinydd hwn yn ymddangos yma.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'Ymuno â grŵp SyncPlay?';
@@ -11864,7 +12046,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'Gall ymuno â grŵp ddisodli eich ciw chwarae presennol.';
 
   @override
   String get syncPlayJoin => 'Ymuno';
@@ -12056,146 +12238,147 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get kidsMode => 'Kids Mode';
+  String get kidsMode => 'Modd Plant';
 
   @override
   String get kidsModeSubtitle =>
-      'Simplify the app and lock the way out with a PIN';
+      'Symleiddio\'r ap a chloi\'r ffordd allan â chod PIN';
 
   @override
-  String get kidsModeExit => 'Exit Kids Mode';
+  String get kidsModeExit => 'Gadael Modd Plant';
 
   @override
-  String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
+  String get kidsModeExitSubtitle => 'Rhowch eich PIN i adfer yr ap llawn';
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'Nid oes PIN Modd Plant ar y ddyfais hon, felly mae Modd Plant yn aros ymlaen. Bydd clirio data\'r ap yn ei ddiffodd.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Fy Sioeau';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Dweud';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'Sillafu';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Dim sioeau yma eto';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Dewiswch lythyren';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return 'Dim byd o\'r enw “$letters”';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother =>
+      'Rhowch gynnig ar lythyren arall, neu dewiswch un o\'r rhain';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Fy Ffilmiau';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Dim ffilmiau yma eto';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Fy Ngemau';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Dim gemau yma eto';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Helo, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return 'Gofyn i $names';
   }
 
   @override
   String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+      'Yn anfon neges atynt i ddiffodd Modd Plant';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first neu $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return 'Yn aros i $names ateb';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return 'Dywedodd $title ie';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return 'Dywedodd $title ddim nawr';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded => 'Ni atebodd neb. Gallwch ofyn eto nes ymlaen.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => 'Ni aeth y neges drwodd. Ceisiwch eto.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return 'Mae $name eisiau gadael Modd Plant';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'Bydd cymeradwyo\'n diffodd Modd Plant ar y ddyfais y mae $name yn ei defnyddio.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return 'Mae Modd Plant yn diffodd ar gyfer $name';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return 'Mae Modd Plant yn aros ymlaen ar gyfer $name';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return 'Mae $title eisoes wedi ateb';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'Mae\'r cais hwn wedi dod i ben';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'Mae\'r ddyfais hon ym Modd Plant, felly mae\'n rhaid i oedolyn ateb ar ei ddyfais ei hun.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return 'Rhowch PIN Modd Plant i newid i $name';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Geiriau ar y sgrin';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Bron wedi gorffen!';
 
   @override
   String get pinIncorrect => 'PIN anghywir';
 
   @override
   String pinTryAgainIn(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Gormod o ymgeisiau. Rhowch gynnig arall arni ymhen $wait.';
   }
 
   @override
@@ -12383,15 +12566,15 @@ class AppLocalizationsCy extends AppLocalizations {
   String get addToPlaylist => 'Ychwanegu at y Rhestr Chwarae';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'Tynnu o\'r Rhestr Chwarae';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return 'Tynnu $item o $playlist?';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed => 'Methwyd tynnu o\'r rhestr chwarae';
 
   @override
   String get lyricsNotAvailable => 'Dim geiriau ar gael';
@@ -12461,13 +12644,14 @@ class AppLocalizationsCy extends AppLocalizations {
   String get playerTooltipExitFloatOnTop => 'Analluogi fflôt ar ei ben';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => 'Llun mewn llun';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture => 'Gadael llun mewn llun';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture =>
+      'Yn chwarae yn y modd llun mewn llun';
 
   @override
   String get playerTooltipLockLandscape => 'Tirwedd clo';
@@ -12485,10 +12669,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get playerTooltipSeekForward => 'Ceisio ymlaen';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize => 'Lleihau\'r chwaraewr';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'Agor y chwaraewr';
 
   @override
   String get contextMenuMarkWatched => 'Marciwch fel y\'i Gwyliwyd';
@@ -12503,7 +12687,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Tynnu o Ffefrynnau';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Mynd i\'r Tymor';
 
   @override
   String get contextMenuGoToSeries => 'Ewch i Gyfres';
@@ -12518,15 +12702,15 @@ class AppLocalizationsCy extends AppLocalizations {
   String get contextMenuAddToCollection => 'Ychwanegu at Gasgliad';
 
   @override
-  String get contextMenuRemoveFromCollection => 'Remove from Collection';
+  String get contextMenuRemoveFromCollection => 'Tynnu o\'r Casgliad';
 
   @override
   String removeFromCollectionConfirm(String item, String collection) {
-    return 'Remove $item from $collection? The item stays in your library.';
+    return 'Tynnu $item o $collection? Bydd yr eitem yn aros yn eich llyfrgell.';
   }
 
   @override
-  String get removeFromCollectionFailed => 'Failed to remove from collection';
+  String get removeFromCollectionFailed => 'Methwyd tynnu o\'r casgliad';
 
   @override
   String get settingsAdministrationSubtitle =>
@@ -12562,100 +12746,101 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get untrustedServerCertificate =>
-      'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
+      'Ni ellir ymddiried yn nhystysgrif y gweinydd hwn. Os mai eich gweinydd chi yw hwn a\'i fod yn defnyddio tystysgrif hunan-lofnodedig neu breifat, gallwch ei chaniatáu yma.';
 
   @override
-  String get clientCertTitle => 'Client certificate';
+  String get clientCertTitle => 'Tystysgrif gleient';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return 'Tystysgrif ar gyfer $host';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'Dewis ffeil';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => 'Cyfrinair y dystysgrif';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'Anfon o ffôn';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'Sganiwch y cod hwn â\'ch ffôn, neu agorwch y cyfeiriad yn ei borwr, yna dewiswch y ffeil a rhowch ei chyfrinair.';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => 'Rhoi\'r gorau i aros';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData =>
+      'Nid oedd modd darllen y ffeil. Rhowch gynnig arall arni.';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed => 'Nid oedd modd agor y dewiswr ffeiliau.';
 
   @override
   String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+      'Nid oedd modd cychwyn y dudalen uwchlwytho. Rhowch gynnig arall arni.';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Nid oes storfa ddiogel gan y ddyfais hon, felly nid oes modd cadw\'r dystysgrif. Ar Linux, gosodwch libsecret a rhowch gynnig arall arni.';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'Nid oedd modd darllen y ffeil honno fel dystysgrif. Gwnewch yn siŵr ei bod yn ffeil .p12 neu .pfx.';
 
   @override
   String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+      'Nid yw\'r cyfrinair hwnnw yn datgloi\'r dystysgrif hon.';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'Mae angen tystysgrif gleient (mTLS) ar y gweinydd hwn. Ychwanegwch un ar gyfer y gwesteiwr hwn i barhau.';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'Daeth y dystysgrif ar gyfer y gweinydd hwn i ben ar $date. Amnewidiwch hi i barhau.';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Ychwanegu tystysgrif gleient';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'Tystysgrifau cleient';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      'Tystysgrifau y mae\'r ap hwn yn eu cyflwyno i weinyddion sydd angen un (mTLS)';
 
   @override
-  String get clientCertSubject => 'Subject';
+  String get clientCertSubject => 'Pwnc';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return 'Yn dod i ben ar $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => 'Amnewid';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Ychwanegu tystysgrif';
 
   @override
   String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+      'Pa westeiwr gweinydd sydd angen tystysgrif?';
 
   @override
-  String get itemBlockedByParentalControls => 'This isn\'t available';
+  String get itemBlockedByParentalControls => 'Nid yw hyn ar gael';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Blocking a rating also blocks everything stronger than it.';
+      'Mae blocio graddfa hefyd yn blocio popeth sy\'n gryfach na hi.';
 
   @override
-  String get blockedRatingsUnrankedSection => 'Only blocks itself';
+  String get blockedRatingsUnrankedSection => 'Yn rhwystro ei hun yn unig';
 
   @override
   String get settingsHomePage => 'Tudalen Gartref';
@@ -12668,20 +12853,20 @@ class AppLocalizationsCy extends AppLocalizations {
       'Defnyddiwch fformatio amser 24 awr lle bynnag y dangosir y cloc';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => 'Fformat Dyddiad';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'Dewiswch rhwng mis-diwrnod, diwrnod-mis, neu ragosodiad lleoliad ar gyfer dyddiadau calendr a rhyddhau';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => 'Rhagosodiad y Lleoliad';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => 'Mis / Diwrnod (Tach 10)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => 'Diwrnod / Mis (10 Tach)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
@@ -12697,7 +12882,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'Dangos y botwm Teledu Byw yn y bar llywio pan fydd gan y gweinydd lyfrgell Teledu Byw';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
@@ -12726,74 +12911,77 @@ class AppLocalizationsCy extends AppLocalizations {
   String get settingsSeasonalSurprise => 'Syndod Tymhorol';
 
   @override
-  String get useNativeEmulator => 'Native Emulation';
+  String get useNativeEmulator => 'Efelychu Brodorol';
 
   @override
   String get useNativeEmulatorSubtitle =>
-      'Play games with native cores instead of the EmulatorJS web player';
+      'Chwarae gemau gyda chreiddiau brodorol yn lle chwaraewr gwe EmulatorJS';
 
   @override
-  String get emulatorCores => 'Emulator Cores';
+  String get emulatorCores => 'Creiddiau Efelychydd';
 
   @override
-  String get emulatorCoresSubtitle => 'Download systems to play games natively';
+  String get emulatorCoresSubtitle =>
+      'Llawrlwytho systemau i chwarae gemau\'n frodorol';
 
   @override
   String get emulatorCoresDescription =>
-      'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
+      'Dewiswch pa systemau i\'w gosod. Darperir creiddiau gan brosiect libretro ac maent yn caniatáu i gemau redeg yn frodorol yn lle mewn golwg porwr.';
 
   @override
   String get emulatorCoreDownloading => 'Wrthi\'n llwytho i lawr';
 
   @override
-  String get emulatorCoreUnavailable => 'Not available for this device';
+  String get emulatorCoreUnavailable => 'Ddim ar gael ar gyfer y ddyfais hon';
 
   @override
   String get emulatorCoreDownloadFailed =>
-      'Could not download the core. Check your connection and try again.';
+      'Nid oedd modd llawrlwytho\'r craidd. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.';
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Reset $system settings to defaults';
+    return 'Ailosod gosodiadau $system i\'r rhagosodiadau';
   }
 
   @override
-  String get emulatorCoreSettingsReset => 'Settings reset to defaults.';
+  String get emulatorCoreSettingsReset =>
+      'Ailosodwyd y gosodiadau i\'r gwerthoedd rhagosodedig.';
 
   @override
   String get emulatorCoreResetSettingsFailed =>
-      'Could not reset settings. Check your connection and try again.';
+      'Nid oedd modd ailosod y gosodiadau. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.';
 
   @override
-  String get downloadedGames => 'Downloaded Games';
+  String get downloadedGames => 'Gemau wedi\'u Llawrlwytho';
 
   @override
-  String get downloadedGamesSubtitle => 'Free up space used by game files';
+  String get downloadedGamesSubtitle =>
+      'Rhyddhau lle a ddefnyddir gan ffeiliau gemau';
 
   @override
   String get downloadedGamesDescription =>
-      'Games are copied to this device before they play. Remove the ones you have finished to free up space. Saves are kept on the server and are not deleted.';
+      'Caiff gemau eu copïo i\'r ddyfais hon cyn iddynt chwarae. Tynnwch y rhai rydych wedi\'u gorffen i ryddhau lle. Cedwir ffeiliau cadw ar y gweinydd ac nid ydynt yn cael eu dileu.';
 
   @override
   String get downloadedGamesEmpty =>
-      'No games have been downloaded to this device yet.';
+      'Nid oes gemau wedi\'u llawrlwytho i\'r ddyfais hon eto.';
 
   @override
   String downloadedGamesTotal(int count, String size) {
-    return '$count games, $size';
+    return '$count gêm, $size';
   }
 
   @override
-  String get removeAllDownloadedGames => 'Remove All';
+  String get removeAllDownloadedGames => 'Tynnu Popeth';
 
   @override
   String removeDownloadedGameConfirm(String title) {
-    return 'Remove $title from this device? It will download again the next time you play it.';
+    return 'Tynnu $title o\'r ddyfais hon? Bydd yn llawrlwytho eto\'r tro nesaf y byddwch yn ei chwarae.';
   }
 
   @override
   String get removeAllDownloadedGamesConfirm =>
-      'Remove all downloaded games from this device? They will download again the next time you play them.';
+      'Tynnu\'r gemau i gyd sydd wedi\'u llawrlwytho o\'r ddyfais hon? Byddant yn llawrlwytho eto\'r tro nesaf y byddwch yn eu chwarae.';
 
   @override
   String get settingsHigh => 'Uchel';
@@ -12888,7 +13076,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return 'Segmentau $segment';
   }
 
   @override
@@ -12904,11 +13092,12 @@ class AppLocalizationsCy extends AppLocalizations {
   String get settingsNone => 'Dim';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide =>
+      'Cuddio\'r Botwm Hepgor yn Awtomatig';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'Cau\'r botwm hepgor rhagarweiniad a diweddglo yn awtomatig ar ôl ychydig eiliadau.';
 
   @override
   String get settingsPromptUser => 'Defnyddiwr Prydlon';
@@ -12945,29 +13134,30 @@ class AppLocalizationsCy extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (etifeddiaeth)';
 
   @override
-  String get settingsRedetectDisplay => 'Re-detect display';
+  String get settingsRedetectDisplay => 'Ailganfod y sgrin';
 
   @override
   String get settingsRedetectDisplayDescription =>
-      'Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.';
+      'Gofynwch i\'r teledu eto pa fformatau HDR y mae\'n eu cefnogi. Defnyddiwch hwn os yw teitlau Dolby Vision neu HDR10 yn cael eu trawsgodio ar ôl troi\'r teledu neu\'r derbynnydd ymlaen yn hwyr.';
 
   @override
-  String get settingsDisplayIsSdr => 'My TV is not HDR';
+  String get settingsDisplayIsSdr => 'Nid yw fy nheledu yn HDR';
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Stop advertising HDR support for this display. Use this only if detection keeps reporting HDR your TV can\'t actually show.';
+      'Rhoi\'r gorau i hysbysebu cefnogaeth HDR ar gyfer y sgrin hon. Defnyddiwch hyn dim ond os yw\'r broses ganfod yn parhau i nodi HDR na all eich teledu ei ddangos mewn gwirionedd.';
 
   @override
   String settingsDisplayRedetected(String formats) {
-    return 'Display re-detected: $formats';
+    return 'Ailganfuwyd y sgrin: $formats';
   }
 
   @override
-  String get settingsDisplayNoHdrDetected => 'No HDR formats detected';
+  String get settingsDisplayNoHdrDetected =>
+      'Ni chanfuwyd unrhyw fformatau HDR';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Display saved as SDR';
+  String get settingsDisplayMarkedSdr => 'Cadwyd y sgrin fel SDR';
 
   @override
   String get settingsDolbyVisionFallback => 'Dolby Vision wrth gefn';
@@ -13033,18 +13223,18 @@ class AppLocalizationsCy extends AppLocalizations {
       'Sawl eiliad i neidio ymlaen ar ôl pwyso\'r botwm cyflym ymlaen.';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'Cuddio Rheolyddion ar Ôl';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      'Pa mor hir y mae rheolyddion y chwaraewr yn aros ar y sgrin ar ôl y tro diwethaf i chi wasgu botwm, tapio neu symud y llygoden.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming => 'Pylu Rheolyddion mewn HDR';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'Mae gwyn yn edrych yn llawer disgleiriach wrth ochr fideo HDR, felly mae rheolyddion y chwaraewr yn pylu cymaint â hyn tra\'i fod yn chwarae.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -13058,11 +13248,11 @@ class AppLocalizationsCy extends AppLocalizations {
       'Chwarae trelars/rhaglenni cyn prif nodwedd';
 
   @override
-  String get settingsCinemaModeEpisodes => 'Cinema Mode for episodes';
+  String get settingsCinemaModeEpisodes => 'Modd Sinema ar gyfer penodau';
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+      'Chwarae clipiau rhagarweiniol hefyd cyn benodau teledu';
 
   @override
   String get settingsNextUpDisplayDescription =>
@@ -13224,11 +13414,11 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'Chwarae Dolby Vision gyda HDR10+ fel HDR10+';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'Hepgor yr haen Dolby Vision o fideos sydd hefyd â HDR10+. Trowch hyn ymlaen os yw\'r fideos hynny\'n chwarae gyda sain ond sgrin ddu.';
 
   @override
   String get subtitlesUseEmbeddedStyles =>
@@ -13254,11 +13444,11 @@ class AppLocalizationsCy extends AppLocalizations {
       'Dangos manylion yr eitem a ddewiswyd ar frig tudalennau\'r Llyfrgell.';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'Teitlau o dan Bosterau';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'Dangos teitl a manylion pob eitem o dan ei gwaith celf mewn gridiau llyfrgell.';
 
   @override
   String get useDetailedSubHeadings => 'Defnyddiwch Is-benawdau Manwl';
@@ -13306,7 +13496,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Methwyd â llawrlwytho\'r thema hon. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13332,7 +13522,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Themâu o\'ch gweinydd a\'r rhai rydych wedi\'u cadw o\'r Siop Themâu. Dim ond themâu o\'r Siop Themâu y gellir eu dileu yma.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13347,50 +13537,50 @@ class AppLocalizationsCy extends AppLocalizations {
       'Rheoli themâu ategyn wedi\'u lawrlwytho ar y ddyfais hon';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Rhagolwg';
 
   @override
   String get themePreviewKeep => 'Cadw';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Adfer';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return 'Mae gan $themeName ei chynllun ei hun';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Defnyddio ei chynllun ar y ddyfais hon hefyd? Mae\'n newid: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Defnyddio ei chynllun';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Cadw fy rhai i';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Adfer fy nghynllun blaenorol';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Cynllun Tudalen Manylion';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Cynllun Bar Cyfryngau';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Defnyddio Cynllun y Thema';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return 'Mae $themeName yn trefnu\'r bar cyfryngau yn ei ffordd ei hun, yn lle\'r modd uchod';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return 'Mae $themeName yn trefnu\'r dudalen hon yn ei ffordd ei hun, yn lle\'r arddull uchod';
   }
 
   @override
@@ -13413,7 +13603,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get homeRowsStyleModern => 'Modern';
 
   @override
-  String get homeRowsStyleCarousel => 'Carousel';
+  String get homeRowsStyleCarousel => 'Carwsél';
 
   @override
   String get homeRowsSection => 'Rhesi Cartref';
@@ -13426,97 +13616,99 @@ class AppLocalizationsCy extends AppLocalizations {
       'Mae Classic yn cadw\'r math o ddelwedd fesul rhes a throshaen gwybodaeth. Mae Modern yn defnyddio rhesi portread-i-gefndir.';
 
   @override
-  String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
+  String get modernCardsOnMyMediaRow => 'Cardiau modern ar res Fy Nghyfryngau';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'Dangos posterau y gellir eu haddasu sy\'n ehangu pan gânt eu hamlygu. Analluogwch hwn i ddangos mân-lun tirlun bob amser.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Pob Rhes';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Mae rhesi sydd â\'r gosodiad Dilyn Pob Rhes yn defnyddio hyn';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Delwedd y cerdyn ar gyfer rhesi sydd â\'r gosodiad Dilyn Pob Rhes';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => 'Panel manylion o dan y rhes';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription =>
+      'Llinell wybodaeth fer o dan y cerdyn';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Dewiswch fath o ddelwedd, manylion ar frig yr Hafan';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Mae cardiau\'n cadw eu siâp, dim manylion';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Dilyn Pob Rhes';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return '$type ar hyn o bryd';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Dilyn Pob Rhes ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Manylion ymlaen';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Manylion i ffwrdd';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Dangos manylion yr eitem dan ffocws yn y panel o dan y rhes';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Dangos graddfeydd a chrynodeb yr eitem dan ffocws o dan ei cherdyn';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Dangos manylion yr eitem dan ffocws ar frig yr Hafan';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription =>
+      'Delwedd y cerdyn ar gyfer y rhes hon';
 
   @override
   String get homeRowOptions => 'Opsiynau';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Dangos ar yr Hafan';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Mae rhesi cerddoriaeth yn cadw cloriau sgwâr ac nid ydynt byth yn dangos manylion, felly nid yw Carwsél, Math o Ddelwedd na Manylion ar gael yma.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Mae Fy Nghyfryngau yn cadw ei deils llyfrgell ac nid yw byth yn dangos manylion, felly nid yw Carwsél, Math o Ddelwedd na Manylion ar gael yma.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Wedi\'i huno â\'r rhes Parhau i Wylio, sy\'n pennu golwg y rhes hon.';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get sortOrder => 'Trefn Sortio';
 
   @override
-  String get ascending => 'Ascending';
+  String get ascending => 'Esgynnol';
 
   @override
-  String get descending => 'Descending';
+  String get descending => 'Disgynnol';
 
   @override
   String get displayFavoritesRows => 'Dangos Rhesi Ffefrynnau';
@@ -13534,7 +13726,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'Trefnu rhesi Ffefrynnau mewn trefn esgynnol neu ddisgynnol.';
 
   @override
   String get displayCollectionsRows => 'Rhesi Casgliadau Arddangos';
@@ -13552,14 +13744,14 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'Trefnu rhesi Casgliadau mewn trefn esgynnol neu ddisgynnol.';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => 'Dangos Penodau Unigol';
 
   @override
   String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Ehangu sioeau teledu i ddangos pob pennod ar wahân.';
 
   @override
   String get displayGenresRows => 'Rhesi Genres Arddangos';
@@ -13577,7 +13769,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+      'Trefnu rhesi Genres mewn trefn esgynnol neu ddisgynnol.';
 
   @override
   String get genresRowItems => 'Eitemau Rhes Genres';
@@ -13587,122 +13779,125 @@ class AppLocalizationsCy extends AppLocalizations {
       'Dangos Ffilmiau, Cyfresi, neu\'r ddau yn rhesi Genres.';
 
   @override
-  String get displayStudiosRows => 'Display Studio Row';
+  String get displayStudiosRows => 'Dangos Rhes Stiwdio';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle =>
+      'Dangos y rhes Stiwdio yn Adrannau\'r Hafan.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => 'Ers i Chi Wylio';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => 'Gan eich bod wedi gwylio';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return 'Gan eich bod wedi gwylio \"$title\"';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return 'Rhes Gan eich Bod Wedi Gwylio $number';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows =>
+      'Dangos Rhesi Gan eich Bod Wedi Gwylio';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'Dangos ac addasu rhesi Gan eich Bod Wedi Gwylio yn Adrannau\'r Hafan.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'Ffynhonnell Argymhellion';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'Dewiswch ffynhonnell argymhellion (algorithm lleol personol Argymhellion Moonfin, Argymhellion y Gweinydd o\'ch gweinydd cyfryngau, neu fetrigau tebygrwydd TMDb. Noder: Mae angen integreiddio Seerr ar gyfer argymhellion ar-lein).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Moonfin Recommends';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Server Recommends';
+  String get sinceYouWatchedSourceServer => 'Argymhellion y Gweinydd';
 
   @override
   String get sinceYouWatchedSourceOnline => 'Tebygrwydd TMDb';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'Math o Ffynhonnell';
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+      'Dewiswch y math o eitemau i\'w hargymell';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'Eitem Ffynhonnell';
 
   @override
   String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+      'Dewiswch pa eitem ffynhonnell i seilio argymhellion arni';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => 'Gwyliwyd yn Ddiweddar';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => 'Nifer y Rhesi i\'w Hychwanegu';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      'Dewiswch faint o resi Gan eich Bod Wedi Gwylio i\'w dangos (1-5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched =>
+      'Cynnwys Rhai a Wyliwyd o\'r Blaen';
 
   @override
   String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+      'Cynnwys eitemau wedi\'u gwylio mewn argymhellion';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get studiosRowSorting => 'Trefnu Rhesi Stiwdio';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+      'Rhes stiwdios yn ôl enw, wedi\'u hychwanegu\'n ddiweddar, a mwy.';
 
   @override
   String get studiosRowSortOrderDescription =>
-      'Choose Ascending or Descending sort order.';
+      'Dewiswch drefn esgynnol neu ddisgynnol.';
 
   @override
-  String get selectStudiosToInclude => 'Select Studios to Include';
+  String get selectStudiosToInclude => 'Dewis Stiwdios i\'w Cynnwys';
 
   @override
   String get selectStudiosToIncludeDescription =>
-      'Select which studios should be included on the home row.';
+      'Dewiswch pa stiwdios y dylid eu cynnwys ar res yr hafan.';
 
   @override
   String get selectAllStudios => 'Dewiswch Pawb';
 
   @override
-  String get deselectAllStudios => 'Deselect All';
+  String get deselectAllStudios => 'Dad-ddewis y Cyfan';
 
   @override
-  String get tvStudiosFilter => 'TV Studios';
+  String get tvStudiosFilter => 'Stiwdios Teledu';
 
   @override
-  String get movieStudiosFilter => 'Movie Studios';
+  String get movieStudiosFilter => 'Stiwdios Ffilm';
 
   @override
-  String get selectedStudiosFilter => 'Selected Studios';
+  String get selectedStudiosFilter => 'Stiwdios a Ddewiswyd';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => 'Stiwdios na Ddewiswyd';
 
   @override
   String get filtersHeader => 'Hidlau';
 
   @override
-  String get showHeader => 'Show';
+  String get showHeader => 'Dangos';
 
   @override
   String get displayPlaylistsRows => 'Dangos Rhesi Rhestrau Chwarae';
@@ -13720,14 +13915,14 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+      'Trefnu rhesi Rhestr Chwarae mewn trefn esgynnol neu ddisgynnol.';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => 'Dangos Penodau Unigol';
 
   @override
   String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Ehangu sioeau teledu i ddangos pob pennod ar wahân.';
 
   @override
   String get displayAudioRows => 'Dangos Rhesi Sain';
@@ -13745,46 +13940,46 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+      'Trefnu rhesi Sain mewn trefn esgynnol neu ddisgynnol.';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => 'Trefnu';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'Trefnu Rhesi IMDb';
 
   @override
   String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+      'Trefnwch resi IMDb yn ôl enw, dyddiad rhyddhau, graddfa, a mwy.';
 
   @override
   String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+      'Trefnwch resi IMDb mewn trefn esgynnol neu ddisgynnol.';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'Trefnu Rhesi TMDB';
 
   @override
   String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+      'Trefnwch resi TMDB yn ôl enw, dyddiad rhyddhau, graddfa a mwy.';
 
   @override
   String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+      'Trefnwch resi TMDB mewn trefn esgynnol neu ddisgynnol.';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Trefnu Rhesi Seerr';
 
   @override
   String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+      'Trefnwch resi Seerr yn ôl enw, dyddiad rhyddhau, graddfa, a mwy.';
 
   @override
   String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+      'Trefnwch resi Seerr mewn trefn esgynnol neu ddisgynnol.';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'Rhagosodedig (Trefn y Rhestr)';
 
   @override
   String get externalRowSortName => 'Enw';
@@ -13793,10 +13988,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get externalRowSortReleaseDate => 'Dyddiad Rhyddhau';
 
   @override
-  String get externalRowSortRating => 'Rating';
+  String get externalRowSortRating => 'Graddfa';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => 'Poblogrwydd';
 
   @override
   String get externalRowSortShuffle => 'Cymysgu';
@@ -13847,10 +14042,10 @@ class AppLocalizationsCy extends AppLocalizations {
   String get connection => 'Cysylltiad';
 
   @override
-  String get locallyDecodedCodecs => 'Locally Decoded Codecs';
+  String get locallyDecodedCodecs => 'Codecau a Ddadgodir yn Lleol';
 
   @override
-  String get transcodeTargetCodecs => 'Transcode Target Codecs';
+  String get transcodeTargetCodecs => 'Codecau Targed Trawsgodio';
 
   @override
   String get passthrough => 'Trosglwyddo';
@@ -13889,101 +14084,103 @@ class AppLocalizationsCy extends AppLocalizations {
       'Defnyddiwch FFmpeg (sain) a libgav1 (AV1) cyn datgodyddion caledwedd. Analluoga os yw passthrough sain HDMI yn torri.';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay =>
+      'Chwarae Uniongyrchol HEVC (Dadgodio Meddalwedd)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'Chwarae HEVC hyd at 1080p o\'r ffeil wreiddiol yn lle gofyn i\'r gweinydd ei thrawsgodio. Mae\'r Apple TV hwn yn ei dadgodio mewn meddalwedd, felly gall ffeiliau 10-did trwm neu rhai â chyfradd ddidau uchel chwarae\'n ysbeidiol.';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay =>
+      'Chwarae Uniongyrchol 4K AV1 (Dadgodio Meddalwedd)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      'Chwarae AV1 uwchlaw 1080p, gan gynnwys HDR10, o\'r ffeil wreiddiol yn lle gofyn i\'r gweinydd ei thrawsgodio. Mae\'r ddyfais hon yn dadgodio AV1 mewn meddalwedd, felly gall ffeiliau 4K trwm neu rhai â chyfradd ddidau uchel chwarae\'n ysbeidiol.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => '24 fps llyfn ar deledu 60 Hz';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      'Pan fydd Cydweddu Cyfradd Fframiau wedi\'i ddiffodd, chwaraewch fideo 24 fps 0.1% yn arafach fel ei fod yn cyd-fynd â\'r teledu heb golli fframiau. Nid yw\'n cael ei ddefnyddio pan gaiff sain ei throsglwyddo\'n uniongyrchol i dderbynnydd.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo => 'Uwchraddio fideo is na 1080p';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'Yn hogi fideo SD a 720p i gyd-fynd â\'ch sgrin. Mae angen iOS, tvOS neu macOS 26 ac mae\'n defnyddio mwy o bŵer. Mae HDR a Dolby Vision yn chwarae fel arfer.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => 'Uwchraddio fideo 1080p';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Yn hogi fideo 1080p ar sgriniau uwch na 1080p, fel teledu 4K. Mae angen iOS, tvOS neu macOS 26 ac mae\'n defnyddio mwy o bŵer. Ar Apple TV, mae Dolby Atmos mewn Dolby Digital Plus yn chwarae fel sain amgylchynol arferol.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt => 'Uwchraddio anime gyda chelf llinell';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'Yn defnyddio graddiwr ar gyfer animeiddio wedi\'i luniadu ar raglenni animeiddiedig ac unrhyw beth yn y genre Anime, hyd at 1080p. Mae angen iOS, tvOS neu macOS 26 ac mae\'n defnyddio mwy o bŵer.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'Mapio tôn HDR';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Gosodwch hwn i ddisgleirdeb uchaf eich sgrin, a chaiff teitlau HDR10 a feistrolwyd yn fwy llachar eu mapio iddo yn Moonfin yn lle gan y sgrin. Mae angen tvOS neu macOS 26. Mae Dolby Vision a HDR10+ yn chwarae fel arfer. Ar Apple TV, mae Dolby Atmos mewn Dolby Digital Plus yn chwarae fel sain amgylchynol arferol.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Sain ddeuclustiog ar gyfer clustffonau';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      'Yn chwarae sain 5.1 a 7.1 fel stereo 3D, fel bod sain amgylchynol yn dod o\'ch cwmpas. Defnyddir dim ond tra bod clustffonau wedi\'u cysylltu.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Cynllun seinyddion Atmos';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Yn cadw Dolby Atmos ar fideos y mae\'r Apple TV yn eu dadgodio ei hun, fel AV1. Dewiswch gynllun seinyddion eich derbynnydd neu far sain, neu gadewch ef wedi\'i ddiffodd os nad oes Atmos ganddo.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Targed cryfder sain';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Yn codi ffilmiau a rhaglenni a gymysgwyd yn dawel i gryfder sain cyfartal. Nid yw byth yn troi dim byd i lawr. Tra bo hwn ymlaen, mae Atmos yn chwarae fel sain amgylchynol arferol ac mae trosglwyddo sain yn uniongyrchol wedi\'i ddiffodd.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Safonol (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Uchel (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Byffro Ymlaen Llaw';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Pa mor bell ymlaen y mae fideo yn llwytho wrth chwarae. Mae mwy yn helpu ar gysylltiad gwan ond yn defnyddio mwy o storfa. Nid yw hyn yn effeithio ar Deledu Byw na fideos wedi\'u trawsgodio.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Y fideo cyfan';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => 'Troi Cydweddu Cyfradd Fframiau Ymlaen';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'Ni all y fideo hwn chwarae\'n llyfn ar gyfradd adnewyddu bresennol eich teledu. Ar eich Apple TV, agorwch Gosodiadau > Fideo a Sain > Cydweddu Cynnwys a throwch Cydweddu Cyfradd Fframiau ymlaen.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'Neu drowch 24 fps llyfn ar deledu 60 Hz ymlaen yn Moonfin o dan Chwarae > Ansawdd a Dadgodio.';
 
   @override
   String get useExternalPlayer => 'Defnyddiwch chwaraewr allanol';
@@ -13993,11 +14190,11 @@ class AppLocalizationsCy extends AppLocalizations {
       'Agorwch chwarae fideo yn eich ap allanol dethol ar Android TV.';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'Teledu Byw yn Unig';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'Defnyddiwch y chwaraewr allanol ar gyfer Teledu Byw a chadwch bopeth arall yn y chwaraewr mewnol.';
 
   @override
   String get automaticQueuing => 'Ciwio Awtomatig';
@@ -14010,58 +14207,58 @@ class AppLocalizationsCy extends AppLocalizations {
       'Blaenoriaethu traciau is-deitl SDH/CC wrth ddewis yn awtomatig.';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'Ffafrio Isdeitlau Testun';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      'Rhoi blaenoriaeth i isdeitlau testun (SRT, VTT) dros fformatau delwedd (PGS, VobSub).';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => 'Ffafrio Isdeitlau Allanol';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+      'Rhoi blaenoriaeth i ffeiliau isdeitlau allanol dros draciau wedi\'u hymgorffori.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Isdeitlau wrth Ailddirwyn Byr';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Gyda\'r isdeitlau wedi\'u diffodd, mae mynd yn ôl 30 eiliad neu lai yn eu dangos nes bod y chwarae yn dal i fyny.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Newid Isdeitlau\'n Gyflym';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Pwyswch I Fyny tra bo\'r rheolyddion wedi\'u cuddio neu bwyswch yn fyr ar fotwm CC y teclyn rheoli i droi isdeitlau ymlaen ac i ffwrdd. Pwyswch yn hir ar CC i ddewis trac.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'Tapiwch y botwm isdeitlau i droi isdeitlau ymlaen ac i ffwrdd. Pwyswch yn hir arno i ddewis trac.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Pwyswch C neu gliciwch y botwm isdeitlau i droi isdeitlau ymlaen ac i ffwrdd. Pwyswch yn hir ar y botwm i ddewis trac.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => 'Hysbysiad Newid Isdeitlau';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Dangos hysbysiad byr wrth droi isdeitlau ymlaen neu i ffwrdd yn gyflym.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Isdeitlau: I ffwrdd';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Isdeitlau: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Dim isdeitlau ar gael';
 
   @override
   String get webDiagnostics => 'Diagnosteg gwe';
@@ -14255,300 +14452,315 @@ class AppLocalizationsCy extends AppLocalizations {
   String get crewContributionsSeerr => 'Cyfraniadau\'r Criw (Seerr)';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => 'Gwefan swyddogol';
 
   @override
   String get watchWithGroup => 'Gwyliwch gyda\'r grŵp';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => 'Isdeitlau i bawb';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => 'Dewis pob person';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'Yn y lobi';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => 'Nesaf';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'Gosodiadau\'r ystafell';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'Cod ystafell neu ddolen wahodd';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => 'Copïo dolen wahodd';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => 'Copïwyd y ddolen wahodd';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote =>
+      'Gadael i bawb bleidleisio ar ffilmiau';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Ychwanegwch ffilmiau i bawb bleidleisio arnynt, yna chwaraewch yr un rydych chi am ei gwylio. Chi sy\'n dewis penodau teledu o hyd.';
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+      'Pleidleisiwch dros yr hyn rydych chi am ei wylio. Bydd y gwesteiwr yn chwarae un.';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => 'Chwilio am ffilmiau';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions =>
+      'Dim ffilmiau i bleidleisio arnynt eto.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Ychwanegwyd at bleidlais y Parti Gwylio';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count pleidlais',
+      many: '$count phleidlais',
+      few: '$count pleidlais',
+      two: '$count bleidlais',
+      one: '$count bleidlais',
+      zero: '$count o bleidleisiau',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchParty => 'Watch Party';
+  String get watchParty => 'Parti Gwylio';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable =>
+      'Nid yw\'r gweinydd hwn yn cynnig Parti Gwylio.';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'Cod ystafell';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'Dechrau parti gwylio';
 
   @override
   String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+      'Agorwch deitl a dewiswch Gwylio gyda grŵp i ddewis beth mae pawb yn ei wylio.';
 
   @override
   String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+      'Yn aros i\'r gwesteiwr ddewis rhywbeth.';
 
   @override
   String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+      'Mae eraill yn ymuno gyda\'r cod hwn o\'u sgrin Parti Gwylio.';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => 'Yn ailgysylltu…';
 
   @override
-  String get watchPartyOffline => 'offline';
+  String get watchPartyOffline => 'all-lein';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => 'Dechrau i bawb';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return 'Ailddechrau o $time';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => 'Cychwyn o\'r dechrau';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return 'Lle stopiodd $name, y pwynt cynharaf y mae unrhyw un yma wedi\'i gyrraedd.';
   }
 
   @override
   String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+      'Y pwynt cynharaf y mae unrhyw un yma wedi\'i gyrraedd.';
 
   @override
   String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+      'Lle y gwnaethoch stopio. Mae pawb yn dechrau o\'r fan honno.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: 'Nid yw $count person wedi dechrau eto.',
+      many: 'Nid yw $count pherson wedi dechrau eto.',
+      few: 'Nid yw $count pherson wedi dechrau eto.',
+      two: 'Nid yw $count berson wedi dechrau eto.',
+      one: 'Nid yw $count person wedi dechrau eto.',
+      zero: 'Nid yw $count o bobl wedi dechrau eto.',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'Yn ôl i\'r lobi';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause => 'Gall gwesteion chwarae ac oedi';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => 'Gorffen i bawb';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'Mae\'r Parti Gwylio wedi dod i ben.';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'Dewiswyd ar gyfer y Parti Gwylio';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return 'Nesaf: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'Wedi galluogi SyncPlay';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'Dechrau partïon gyda';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'Sgwrsio, ymatebion a phleidleisio. Yn rhedeg ar Moonbase.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Nodwedd Jellyfin ei hun. Gall ffrindiau ar apiau Jellyfin eraill ymuno.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'Gallwch ymuno ag ystafelloedd o\'r ddau fath. Mae hyn dim ond yn dewis beth rydych yn ei ddechrau.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'Yn ystod parti';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => 'Dangos sgwrs dros y fideo';
 
   @override
   String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+      'Mae negeseuon newydd yn ymddangos am ychydig eiliadau';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'Rhybuddion parti';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+      'Rhowch wybod i mi pan fydd rhywun ar y gweinydd hwn yn dechrau un';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'Ymuno â chod';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'Ar y gweinydd hwn';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return '$count ar y gweinydd hwn';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      'Mae angen mynediad at yr eitem arnoch i ymuno. Mae ystafell yn cau pan fydd y person olaf yn gadael.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      'Mae partïon y gallwch eu gwylio yn ymddangos yma. Oes gennych chi god gan rywun? Dewiswch Ymuno â chod.';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      'Mae gludo dolen wahodd yma\'n gweithio hefyd. Ar ffôn, mae\'r ddolen yn agor Moonfin yn syth i mewn i\'r parti.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count yn gwylio',
+      many: '$count yn gwylio',
+      few: '$count yn gwylio',
+      two: '$count yn gwylio',
+      one: '$count yn gwylio',
+      zero: '$count yn gwylio',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return 'Parti $name';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => 'Pawb yn rheoli';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => 'Yn pleidleisio ar beth i\'w wylio';
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+      'Mae angen Moonbase ar y gweinydd hwn ar gyfer Partïon Gwylio';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'Gofynnwch i bwy bynnag sy\'n rhedeg y gweinydd osod ategyn Moonbase. Ar Jellyfin, mae SyncPlay yn dal i weithio hebddo.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin => 'Ni weithiodd y PIN hwnnw. Ceisiwch eto.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries => 'Gormod o ymgeisiau. Arhoswch funud.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'Mae\'r parti hwn yn llawn.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'Does dim ystafell gyda\'r cod hwnnw.';
 
   @override
   String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+      'Nid oes gennych fynediad at yr hyn maen nhw\'n ei wylio.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved => 'Mae\'r gwesteiwr wedi\'ch tynnu o\'r parti.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'Eich parti gwylio';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      'Gludwch hi mewn unrhyw sgwrs. Mae\'n agor tudalen ar y gweinydd hwn gyda botwm Agor yn Moonfin.';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => 'Anfonwch y gwahoddiad';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'Sganiwch gyda\'ch ffôn i gael y ddolen wahoddiad, yna anfonwch hi oddi yno. Neu rhannwch y cod yn unig.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      'Mae Chwarae yn aros am chwaraewr pawb, 10 eiliad ar y mwyaf, yna\'n cyfrif i lawr 3, 2, 1.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => 'Wedi cysoni';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => 'Yn dal i fyny';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'Yn byffro';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => 'Ddim yn gwylio';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => 'Parod';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => 'Yn ymuno';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => 'Gwesteiwr';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return 'Yn aros am chwaraewr $name';
   }
 
   @override
@@ -14556,89 +14768,92 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: 'Aros am $count chwaraewr',
+      many: 'Aros am $count chwaraewr',
+      few: 'Aros am $count chwaraewr',
+      two: 'Aros am $count chwaraewr',
+      one: 'Aros am $count chwaraewr',
+      zero: 'Aros am $count o chwaraewyr',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return 'Yn dechrau beth bynnag ymhen $seconds s';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'Yn dechrau gyda\'n gilydd';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return 'Rhoddodd $name ar saib';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return 'Ailddechreuodd $name';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return 'Neidiodd $name i $time';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return 'Ymunodd $name';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return 'Gadawodd $name';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return 'Newidiodd $name i $title';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'Chi yw\'r gwesteiwr nawr';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return '$name yw\'r gwesteiwr nawr';
   }
 
   @override
-  String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+  String get watchPartyToastEveryoneControls => 'Gall pawb reoli chwarae nawr';
 
   @override
   String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+      'Dim ond y gwesteiwr sy\'n rheoli chwarae nawr';
 
   @override
   String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+      'Dim ond y gwesteiwr all reoli chwarae.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting => 'Yn ailgysylltu â\'r parti…';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'Yn ôl yn y parti';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return 'Daeth $name â\'r parti i ben';
   }
 
   @override
-  String get watchPartyChat => 'Chat';
+  String get watchPartyChat => 'Sgwrs';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'Anfon i\'r parti';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => 'Yn ôl i gau';
 
   @override
   String get watchPartyType => 'Math';
@@ -14647,65 +14862,65 @@ class AppLocalizationsCy extends AppLocalizations {
   String get watchPartyReplyHaha => 'Haha';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'Dim siawns';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => 'Oedwch os gwelwch yn dda';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Yn ôl yn fuan';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Eto!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Caru';
 
   @override
   String get watchPartyReactionHaha => 'Haha';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => 'Waw';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Trist';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Tân';
 
   @override
   String get watchPartyReactionPopcorn => 'Popcorn';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'Gwneud yn westeiwr';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls => 'Gall pawb reoli chwarae';
 
   @override
   String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+      'Gall unrhyw un chwarae, oedi ac hepgor';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'PIN yr Ystafell';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => 'Gofyn am PIN cyn i unrhyw un ymuno';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4 i 8 digid';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => 'Gadael';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return 'Gadael · $name sy\'n cynnal';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return 'Dechreuodd $name barti gwylio';
   }
 
   @override
@@ -14713,18 +14928,23 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count yn y lobi',
+      many: '$title · $count yn y lobi',
+      few: '$title · $count yn y lobi',
+      two: '$title · $count yn y lobi',
+      one: '$title · $count yn y lobi',
+      zero: '$title · $count yn y lobi',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome =>
+      'Mae\'n gyntaf yn Partïon Gwylio ar yr Hafan';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'Mae\'r gwahoddiad hwn ar gyfer gweinydd nad ydych chi wedi\'i ychwanegu eto, $address. Ychwanegwch ef a mewngofnodwch i ymuno.';
   }
 
   @override
@@ -14734,37 +14954,41 @@ class AppLocalizationsCy extends AppLocalizations {
   String get openInBrowser => 'Agor yn Porwr';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => 'Bathodynnau Cyflawniad';
 
   @override
   String get achievementBadgesSubtitle =>
-      'Badges, ranks and quests earned from what you watch';
+      'Bathodynnau, safleoedd a chwestiau a enillir o\'r hyn rydych chi\'n ei wylio';
 
   @override
-  String get achievementsBadges => 'Badges';
+  String get achievementsBadges => 'Bathodynnau';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total badges';
+    return '$unlocked o\'r $total bathodyn';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Unlock Notifications';
+  String get achievementsUnlockToasts => 'Hysbysiadau Datgloi';
 
   @override
   String get achievementsUnlockToastsSubtitle =>
-      'Show a notification when you unlock a badge';
+      'Dangos hysbysiad pan fyddwch yn datgloi bathodyn';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => 'Cyflawniad wedi\'i ddatgloi';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: '$count cyflawniad wedi\'u datgloi',
+      many: '$count chyflawniad wedi\'u datgloi',
+      few: '$count chyflawniad wedi\'u datgloi',
+      two: '$count gyflawniad wedi\'u datgloi',
+      one: '$count cyflawniad wedi\'i ddatgloi',
+      zero: '$count o gyflawniadau wedi\'u datgloi',
     );
     return '$_temp0';
   }
@@ -14775,83 +14999,84 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get achievementsQuests => 'Quests';
+  String get achievementsQuests => 'Cwestiau';
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return '$count wedi\'u cwblhau';
   }
 
   @override
-  String get achievementsLeaderboard => 'Leaderboard';
+  String get achievementsLeaderboard => 'Bwrdd Arweinwyr';
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'Sut rydych chi\'n cymharu â defnyddwyr eraill ar y gweinydd hwn';
 
   @override
-  String get achievementsRecap => 'Recap';
+  String get achievementsRecap => 'Crynodeb';
 
   @override
-  String get achievementsRecapSubtitle => 'What you watched recently';
+  String get achievementsRecapSubtitle =>
+      'Beth rydych wedi\'i wylio yn ddiweddar';
 
   @override
-  String get achievementsLibraryCompletion => 'Library completion';
+  String get achievementsLibraryCompletion => 'Cwblhau\'r llyfrgell';
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return '$count llyfrgell';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score pwynt';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'Sgôr';
 
   @override
-  String get achievementsTopRank => 'Top rank reached';
+  String get achievementsTopRank => 'Wedi cyrraedd y safle uchaf';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return '$points pwynt i gyrraedd $tier';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days day streak';
+    return 'Rhediad $days diwrnod';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return 'Gorau: $days diwrnod';
   }
 
   @override
-  String get achievementsShowcase => 'Showcase';
+  String get achievementsShowcase => 'Arddangosfa';
 
   @override
-  String get achievementsUnlocked => 'Unlocked';
+  String get achievementsUnlocked => 'Wedi datgloi';
 
   @override
-  String get achievementsLocked => 'Locked';
+  String get achievementsLocked => 'Ar glo';
 
   @override
-  String get achievementsNothingHere => 'Nothing here yet.';
+  String get achievementsNothingHere => 'Dim byd yma eto.';
 
   @override
-  String get achievementsHiddenBadge => 'Hidden achievement';
+  String get achievementsHiddenBadge => 'Cyflawniad cudd';
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return 'Datglowyd $date';
   }
 
   @override
   String achievementsPoints(int points) {
-    return '$points pts';
+    return '$points pwynt';
   }
 
   @override
@@ -14866,200 +15091,203 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Reroll daily quests';
+  String get achievementsRerollDaily => 'Cyfnewid cwestiau dyddiol';
 
   @override
-  String get achievementsRerollWeekly => 'Reroll weekly quests';
+  String get achievementsRerollWeekly => 'Cyfnewid cwestiau wythnosol';
 
   @override
-  String get achievementsRerollOffer => 'Swap this set for a different one';
+  String get achievementsRerollOffer => 'Cyfnewid y set hon am un wahanol';
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Used today, comes back at midnight UTC';
+      'Defnyddiwyd heddiw, bydd yn ôl am hanner nos UTC';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Used this week, comes back Monday UTC';
+      'Defnyddiwyd yr wythnos hon, bydd yn ôl ddydd Llun UTC';
 
   @override
-  String get achievementsRerollConfirm => 'Reroll these quests?';
+  String get achievementsRerollConfirm => 'Cyfnewid y cwestiau hyn?';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'You get one daily and one weekly reroll, and this spends it.';
+      'Cewch un ail-ddewis dyddiol ac un wythnosol, ac mae hyn yn ei ddefnyddio.';
 
   @override
-  String get achievementsRerollFailed => 'Could not reroll those quests.';
+  String get achievementsRerollFailed =>
+      'Ni ellid ail-rolio\'r cwestiau hynny.';
 
   @override
-  String get achievementsSuggested => 'Suggested items to watch';
+  String get achievementsSuggested => 'Eitemau a awgrymir i\'w gwylio';
 
   @override
-  String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
+  String get achievementsNoSuggestions =>
+      'Dim byd i\'w awgrymu ar gyfer y bathodyn hwn.';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => 'Cynnydd';
 
   @override
-  String get achievementsLoadout => 'Loadout';
+  String get achievementsLoadout => 'Cyfarpar';
 
   @override
   String get achievementsLoadoutSubtitle =>
-      'Score to spend and the boosts you hold';
+      'Sgôr i\'w wario a\'r hwbiau sydd gennych';
 
   @override
   String get achievementsAppearance => 'Gwedd';
 
   @override
   String get achievementsAppearanceSubtitle =>
-      'The avatar and title on your profile';
+      'Yr afatar a\'r teitl ar eich proffil';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'Afatarau';
 
   @override
   String get achievementsTitles => 'Teitlau';
 
   @override
-  String get achievementsEquipped => 'Equipped';
+  String get achievementsEquipped => 'Wedi\'i Wisgo';
 
   @override
-  String get achievementsOwned => 'Owned';
+  String get achievementsOwned => 'Yn eich meddiant';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Earned at $score lifetime score';
+    return 'Enillir ar sgôr oes o $score';
   }
 
   @override
   String get achievementsAppearanceEmpty =>
-      'This server has no avatars or titles to wear.';
+      'Nid oes gan y gweinydd hwn unrhyw afatarau na theitlau i\'w gwisgo.';
 
   @override
-  String get achievementsAppearanceFailed =>
-      'Could not change how the profile looks.';
+  String get achievementsAppearanceFailed => 'Ni ellid newid golwg y proffil.';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'Eitemau Hwb';
 
   @override
-  String get achievementsStats => 'Stats';
+  String get achievementsStats => 'Ystadegau';
 
   @override
   String get achievementsStatsSubtitle =>
-      'Your records and how the server is doing';
+      'Eich recordiau a sut mae\'r gweinydd yn dod ymlaen';
 
   @override
   String get achievementsStatsWatched => 'Gwyliwyd';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => 'Y gorau';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => 'Arferion';
 
   @override
-  String get achievementsStatsVariety => 'Variety';
+  String get achievementsStatsVariety => 'Amrywiaeth';
 
   @override
-  String get achievementsStatsServer => 'This server';
+  String get achievementsStatsServer => 'Y gweinydd hwn';
 
   @override
-  String get achievementsStatsClock => 'When you watch';
+  String get achievementsStatsClock => 'Pryd rydych yn gwylio';
 
   @override
-  String get achievementsStatItems => 'Items watched';
+  String get achievementsStatItems => 'Eitemau wedi\'u gwylio';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => 'Ffilmiau a wyliwyd';
 
   @override
-  String get achievementsStatSeries => 'Series finished';
+  String get achievementsStatSeries => 'Cyfresi wedi\'u gorffen';
 
   @override
-  String get achievementsStatHours => 'Hours watched';
+  String get achievementsStatHours => 'Oriau o wylio';
 
   @override
-  String get achievementsStatDays => 'Days watched';
+  String get achievementsStatDays => 'Diwrnodau o wylio';
 
   @override
-  String get achievementsStatRewatches => 'Rewatches';
+  String get achievementsStatRewatches => 'Ail-wyliadau';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak => 'Rhediad gwylio gorau';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak => 'Rhediad mewngofnodi gorau';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes =>
+      'Nifer mwyaf o benodau mewn diwrnod';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies =>
+      'Nifer mwyaf o ffilmiau mewn diwrnod';
 
   @override
-  String get achievementsStatLongestItem => 'Longest single item';
+  String get achievementsStatLongestItem => 'Eitem unigol hiraf';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => 'Cyfuniad gorau';
 
   @override
-  String get achievementsStatLateNight => 'Late night sessions';
+  String get achievementsStatLateNight => 'Sesiynau hwyr y nos';
 
   @override
-  String get achievementsStatEarlyMorning => 'Early morning sessions';
+  String get achievementsStatEarlyMorning => 'Sesiynau bore cynnar';
 
   @override
-  String get achievementsStatWeekend => 'Weekend sessions';
+  String get achievementsStatWeekend => 'Sesiynau penwythnos';
 
   @override
-  String get achievementsStatDaysSignedIn => 'Days signed in';
+  String get achievementsStatDaysSignedIn => 'Diwrnodau wedi mewngofnodi';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => 'Llyfrgelloedd yr ymwelwyd â nhw';
 
   @override
-  String get achievementsStatGenres => 'Genres watched';
+  String get achievementsStatGenres => 'Genres wedi\'u gwylio';
 
   @override
-  String get achievementsStatDecades => 'Decades watched';
+  String get achievementsStatDecades => 'Degawdau a wyliwyd';
 
   @override
-  String get achievementsStatCountries => 'Countries watched';
+  String get achievementsStatCountries => 'Gwledydd a wyliwyd';
 
   @override
-  String get achievementsStatLanguages => 'Languages watched';
+  String get achievementsStatLanguages => 'Ieithoedd wedi\'u gwylio';
 
   @override
   String get achievementsStatUsers => 'Defnyddwyr';
 
   @override
-  String get achievementsStatBadgesUnlocked => 'Badges unlocked';
+  String get achievementsStatBadgesUnlocked => 'Bathodynnau wedi\'u datgloi';
 
   @override
-  String get achievementsStatScoreEarned => 'Score earned';
+  String get achievementsStatScoreEarned => 'Sgôr a enillwyd';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => 'Bathodyn mwyaf cyffredin';
 
   @override
   String get achievementsActivity => 'Gweithgaredd';
 
   @override
   String get achievementsActivitySubtitle =>
-      'What the server has unlocked lately';
+      'Beth mae\'r gweinydd wedi\'i ddatgloi yn ddiweddar';
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return '$user wedi datgloi $badge';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'Siop';
 
   @override
-  String get achievementsShopSubtitle => 'Spend score on more boosts';
+  String get achievementsShopSubtitle => 'Gwario sgôr ar ragor o hybiau';
 
   @override
   String achievementsShopPack(String name, int count) {
@@ -15067,380 +15295,389 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get achievementsShopEmpty => 'Nothing for sale right now.';
+  String get achievementsShopEmpty => 'Dim byd ar werth ar hyn o bryd.';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => 'Prynu hwn?';
 
   @override
-  String get achievementsBuyConfirmBody =>
-      'It comes straight out of your score bank.';
+  String get achievementsBuyConfirmBody => 'Daw hyn yn syth o\'ch banc sgôr.';
 
   @override
-  String get achievementsBuyFailed => 'Could not buy that.';
+  String get achievementsBuyFailed => 'Ni ellid prynu hynny.';
 
   @override
-  String get achievementsScoreBank => 'Score bank';
+  String get achievementsScoreBank => 'Cronfa sgôr';
 
   @override
-  String get achievementsBoost => 'XP Boost';
+  String get achievementsBoost => 'Hwb XP';
 
   @override
   String get achievementsBoostBody =>
-      'Doubles score for an hour. Using it again restarts the hour.';
+      'Yn dyblu\'r sgôr am awr. Mae ei ddefnyddio eto yn ailddechrau\'r awr.';
 
   @override
-  String get achievementsDoubleCredit => 'Double Credit';
+  String get achievementsDoubleCredit => 'Credyd Dwbl';
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'Mae\'r peth nesaf y byddwch yn ei orffen yn cyfrif ddwywaith tuag at fathodynnau.';
 
   @override
-  String get achievementsStreakFreeze => 'Streak Freeze';
+  String get achievementsStreakFreeze => 'Rhewi Rhediad';
 
   @override
   String get achievementsStreakFreezeBody =>
-      'Covers one missed day. Only one can be banked.';
+      'Yn cwmpasu un diwrnod a gollwyd. Dim ond un y gellir ei gadw.';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: '$count gennych',
+      many: '$count gennych',
+      few: '$count gennych',
+      two: '$count gennych',
+      one: '$count gennych',
+      zero: 'Dim un gennych',
     );
     return '$_temp0';
   }
 
   @override
-  String get achievementsPowerUpActive => 'Running now';
+  String get achievementsPowerUpActive => 'Ar waith nawr';
 
   @override
-  String get achievementsUsePowerUp => 'Use this power-up?';
+  String get achievementsUsePowerUp => 'Defnyddio\'r hwb hwn?';
 
   @override
   String get achievementsUsePowerUpBody =>
-      'It\'s spent as soon as you confirm.';
+      'Bydd yn cael ei wario cyn gynted ag y byddwch chi\'n cadarnhau.';
 
   @override
-  String get achievementsPowerUpFailed => 'Could not use that power-up.';
+  String get achievementsPowerUpFailed => 'Ni ellid defnyddio\'r hwb hwnnw.';
 
   @override
-  String get achievementsHours => 'Hours';
+  String get achievementsHours => 'Oriau';
 
   @override
-  String get achievementsStreak => 'Streak';
+  String get achievementsStreak => 'Rhediad';
 
   @override
-  String get achievementsPeriodWeek => 'Week';
+  String get achievementsPeriodWeek => 'Wythnos';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => 'Mis';
 
   @override
-  String get achievementsPeriodYear => 'Year';
+  String get achievementsPeriodYear => 'Blwyddyn';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return '$count diwrnod o wylio';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return '$count bathodyn a enillwyd';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'Prif gyfarwyddwyr';
 
   @override
-  String get achievementsTopActors => 'Top actors';
+  String get achievementsTopActors => 'Prif actorion';
 
   @override
-  String get achievementsLoadFailed => 'Could not load your achievements.';
+  String get achievementsLoadFailed => 'Ni ellid llwytho eich cyflawniadau.';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'Ffrindiau';
 
   @override
   String get friendsSubtitle =>
-      'See who\'s online and chat with people on this server';
+      'Gweld pwy sydd ar-lein a sgwrsio gyda phobl ar y gweinydd hwn';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'Dangos Botwm Ffrindiau';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Ffrindiau a sgwrs o ategyn Achievement Badges';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Negeseuon';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count neges heb eu darllen',
+      many: '$count neges heb eu darllen',
+      few: '$count neges heb eu darllen',
+      two: '$count neges heb eu darllen',
+      one: '$count neges heb ei darllen',
+      zero: 'Dim negeseuon heb eu darllen',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsRequests => 'Friend requests';
+  String get friendsRequests => 'Ceisiadau cyfeillgarwch';
 
   @override
   String friendsRequestCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count yn aros amdanoch',
+      many: '$count yn aros amdanoch',
+      few: '$count yn aros amdanoch',
+      two: '$count yn aros amdanoch',
+      one: '$count yn aros amdanoch',
+      zero: 'Dim byd yn aros',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'Ychwanegu ffrindiau';
 
   @override
-  String get friendsAddSubtitle => 'Find people on this server';
+  String get friendsAddSubtitle => 'Dod o hyd i bobl ar y gweinydd hwn';
 
   @override
-  String get friendsPrivacy => 'Privacy';
+  String get friendsPrivacy => 'Preifatrwydd';
 
   @override
-  String get friendsPrivacySubtitle => 'What your friends can see';
+  String get friendsPrivacySubtitle => 'Beth gall eich ffrindiau ei weld';
 
   @override
-  String get friendsOnline => 'Online';
+  String get friendsOnline => 'Ar-lein';
 
   @override
-  String get friendsOffline => 'Offline';
+  String get friendsOffline => 'All-lein';
 
   @override
   String get friendsNone =>
-      'No friends yet. Add people from this server to see them here.';
+      'Dim ffrindiau eto. Ychwanegwch bobl o\'r gweinydd hwn i\'w gweld yma.';
 
   @override
   String friendsWatching(String title) {
-    return 'Watching $title';
+    return 'Yn gwylio $title';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Last watched $title';
+    return 'Gwyliwyd $title ddiwethaf';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Last seen $time';
+    return 'Gwelwyd ddiwethaf $time';
   }
 
   @override
   String get friendsLoadFailed =>
-      'Could not load this. Check your connection and try again.';
+      'Ni ellid llwytho hwn. Gwiriwch eich cysylltiad a cheisiwch eto.';
 
   @override
-  String get friendsActionFailed => 'That didn\'t work. Try again in a moment.';
+  String get friendsActionFailed =>
+      'Ni weithiodd hynny. Ceisiwch eto ymhen ychydig.';
 
   @override
-  String get friendsIncoming => 'Waiting for you';
+  String get friendsIncoming => 'Yn aros amdanoch';
 
   @override
-  String get friendsOutgoing => 'Sent by you';
+  String get friendsOutgoing => 'Anfonwyd gennych chi';
 
   @override
-  String get friendsNoRequests => 'No friend requests.';
+  String get friendsNoRequests => 'Dim ceisiadau ffrind.';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => 'Derbyn';
 
   @override
   String get friendsDecline => 'Dirywiad';
 
   @override
-  String get friendsCancelRequest => 'Cancel request';
+  String get friendsCancelRequest => 'Canslo cais';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return 'Mae $name eisiau bod yn ffrindiau';
   }
 
   @override
   String friendsCancelRequestBody(String name) {
-    return 'Take back the request you sent to $name?';
+    return 'Tynnu\'r cais rydych wedi\'i anfon at $name yn ôl?';
   }
 
   @override
-  String get friendsSearchHint => 'Search people';
+  String get friendsSearchHint => 'Chwilio pobl';
 
   @override
-  String get friendsNoMatches => 'No one matches that name.';
+  String get friendsNoMatches => 'Does neb yn cyfateb i\'r enw hwnnw.';
 
   @override
   String friendsRequestSent(String name) {
-    return 'Request sent to $name';
+    return 'Anfonwyd cais at $name';
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'Ychwanegu fel ffrind';
 
   @override
-  String get friendsSendMessage => 'Send message';
+  String get friendsSendMessage => 'Anfon neges';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return 'Agor $title';
   }
 
   @override
-  String get friendsRemove => 'Remove friend';
+  String get friendsRemove => 'Tynnu ffrind';
 
   @override
   String friendsRemoveBody(String name) {
-    return 'Remove $name from your friends? You can add them again later.';
+    return 'Tynnu $name o\'ch ffrindiau? Gallwch eu hychwanegu eto yn ddiweddarach.';
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'Blocio';
 
   @override
-  String get friendsUnblock => 'Unblock';
+  String get friendsUnblock => 'Datflocio';
 
   @override
   String friendsBlockBody(String name) {
-    return 'Block $name? Neither of you will be able to message the other directly. Group chats you share stay open.';
+    return 'Blocio $name? Ni fydd yr un ohonoch yn gallu anfon neges uniongyrchol at eich gilydd. Bydd sgyrsiau grŵp rydych chi\'n eu rhannu yn parhau ar agor.';
   }
 
   @override
   String friendsUnblockBody(String name) {
-    return 'Unblock $name?';
+    return 'Datflocio $name?';
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'Defnyddwyr wedi\'u blocio';
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return 'Mae proffil $name yn breifat.';
   }
 
   @override
-  String get friendsAppearOffline => 'Appear Offline';
+  String get friendsAppearOffline => 'Ymddangos yn All-lein';
 
   @override
   String get friendsAppearOfflineSubtitle =>
-      'Friends always see you as offline';
+      'Mae ffrindiau bob amser yn eich gweld all-lein';
 
   @override
-  String get friendsHideNowPlaying => 'Hide What I\'m Watching';
+  String get friendsHideNowPlaying => 'Cuddio\'r Hyn Rwy\'n ei Wylio';
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Friends still see you online, but not what\'s playing';
+      'Mae ffrindiau\'n dal i\'ch gweld ar-lein, ond nid beth sy\'n chwarae';
 
   @override
-  String get friendsHideLastWatched => 'Hide My Last Watched';
+  String get friendsHideLastWatched => 'Cuddio\'r Hyn a Wyliais yn Ddiwethaf';
 
   @override
   String get friendsHideLastWatchedSubtitle =>
-      'Friends won\'t see what you watched last while you\'re offline';
+      'Ni fydd ffrindiau\'n gweld beth a wylioch ddiwethaf tra byddwch all-lein';
 
   @override
-  String get friendsMessageNotifications => 'Message Notifications';
+  String get friendsMessageNotifications => 'Hysbysiadau Negeseuon';
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'Dangos baner pan fydd ffrind yn anfon neges atoch chi';
 
   @override
-  String get friendsMuteDuringPlayback => 'Mute During Playback';
+  String get friendsMuteDuringPlayback => 'Distewi wrth Chwarae';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+      'Dim baneri negeseuon tra bod fideo neu gêm yn chwarae';
 
   @override
-  String get friendsSaveFailed => 'Could not save your settings.';
+  String get friendsSaveFailed => 'Ni ellid cadw eich gosodiadau.';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => 'Neges newydd';
 
   @override
-  String get chatNewSubtitle => 'Start a chat with a friend';
+  String get chatNewSubtitle => 'Dechrau sgwrs gyda ffrind';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => 'Grŵp newydd';
 
   @override
-  String get chatNewGroupSubtitle => 'Chat with several friends at once';
+  String get chatNewGroupSubtitle => 'Sgwrsio â sawl ffrind ar unwaith';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'Dim negeseuon eto.';
 
   @override
-  String get chatYou => 'You';
+  String get chatYou => 'Chi';
 
   @override
   String chatYouSaid(String text) {
-    return 'You: $text';
+    return 'Chi: $text';
   }
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => 'Llun';
 
   @override
   String get chatEmoji => 'Emoji';
 
   @override
-  String get chatEmojiSearch => 'Search emoji';
+  String get chatEmojiSearch => 'Chwilio emoji';
 
   @override
-  String get chatNoRecentEmoji => 'No recent emoji';
+  String get chatNoRecentEmoji => 'Dim emoji diweddar';
 
   @override
-  String get chatViewPhoto => 'View photo';
+  String get chatViewPhoto => 'Gweld llun';
 
   @override
-  String get chatHint => 'Write a message';
+  String get chatHint => 'Ysgrifennwch neges';
 
   @override
-  String get chatAttach => 'Send a photo';
+  String get chatAttach => 'Anfon llun';
 
   @override
-  String get chatEdited => 'edited';
+  String get chatEdited => 'golygwyd';
 
   @override
-  String get chatSeen => 'Seen';
+  String get chatSeen => 'Gwelwyd';
 
   @override
-  String get chatSent => 'Sent';
+  String get chatSent => 'Anfonwyd';
 
   @override
-  String get chatEditing => 'Editing message';
+  String get chatEditing => 'Yn golygu neges';
 
   @override
-  String get chatMessageOptions => 'Message options';
+  String get chatMessageOptions => 'Opsiynau neges';
 
   @override
-  String get chatDeleteBody => 'Delete this message for everyone?';
+  String get chatDeleteBody => 'Dileu\'r neges hon i bawb?';
 
   @override
-  String get chatClear => 'Clear conversation';
+  String get chatClear => 'Clirio\'r sgwrs';
 
   @override
   String get chatClearBody =>
-      'Delete every message in this chat for everyone in it?';
+      'Dileu pob neges yn y sgwrs hon i bawb sydd ynddi?';
 
   @override
-  String get chatGroupInfo => 'Group info';
+  String get chatGroupInfo => 'Gwybodaeth am y grŵp';
 
   @override
   String get chatGroupName => 'Enw grŵp';
@@ -15450,57 +15687,61 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count aelod',
+      many: '$count aelod',
+      few: '$count aelod',
+      two: '$count aelod',
+      one: '$count aelod',
+      zero: '$count o aelodau',
     );
     return '$_temp0';
   }
 
   @override
-  String get chatOwner => 'Owner';
+  String get chatOwner => 'Perchennog';
 
   @override
   String get chatAdmin => 'Gweinyddol';
 
   @override
-  String get chatMakeAdmin => 'Make admin';
+  String get chatMakeAdmin => 'Gwneud yn weinyddwr';
 
   @override
-  String get chatRemoveAdmin => 'Remove admin';
+  String get chatRemoveAdmin => 'Tynnu statws gweinyddwr';
 
   @override
-  String get chatRemoveMember => 'Remove from group';
+  String get chatRemoveMember => 'Tynnu o\'r grŵp';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'Ychwanegu pobl';
 
   @override
-  String get chatNobodyToAdd => 'No one left to add.';
+  String get chatNobodyToAdd => 'Does neb ar ôl i\'w ychwanegu.';
 
   @override
   String get chatLeave => 'Gadael y grŵp';
 
   @override
   String get chatLeaveBody =>
-      'Leave this group? Someone will have to add you back to rejoin.';
+      'Gadael y grŵp hwn? Bydd angen i rywun eich ychwanegu\'n ôl er mwyn ailymuno.';
 
   @override
   String get chatCreate => 'Creu grŵp';
 
   @override
-  String get chatPickMembers => 'Pick at least two friends';
+  String get chatPickMembers => 'Dewiswch ddau ffrind o leiaf';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return 'Neges newydd gan $name';
   }
 
   @override
-  String get chatImageTooLarge => 'That image is over 8 MB.';
+  String get chatImageTooLarge => 'Mae\'r ddelwedd honno dros 8 MB.';
 
   @override
   String get chatImageUnsupported =>
-      'Only PNG, JPEG, GIF and WebP images can be sent.';
+      'Dim ond delweddau PNG, JPEG, GIF a WebP y gellir eu hanfon.';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -15588,17 +15829,17 @@ class AppLocalizationsCy extends AppLocalizations {
       'Nid oes unrhyw lyfrgelloedd ar gael.';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'Cyfran yr eitemau yn ôl llyfrgell';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => 'Graddfa fwyaf cyffredin';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => 'Amser rhedeg arferol';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return '$percent% o eitemau';
   }
 
   @override
@@ -15883,7 +16124,7 @@ class AppLocalizationsCy extends AppLocalizations {
   String get audiobookFocusedTimeline => 'Llinell Amser â Ffocws';
 
   @override
-  String get audiobookFullTimeline => 'Full Timeline';
+  String get audiobookFullTimeline => 'Llinell Amser Lawn';
 
   @override
   String get audiobookExportBookmarks => 'Allforio\'r Nodau Tudalen';
@@ -16069,7 +16310,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return 'Dyddiad Ychwanegu: $date';
   }
 
   @override
@@ -16146,42 +16387,42 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return 'Nid yw\'r codec sain ($codec) yn cael ei gefnogi\'n uniongyrchol.';
   }
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tip: If your audio receiver or soundbar supports $codec, enable Audio Passthrough in Audio settings.';
+    return 'Awgrym: Os yw eich derbynnydd sain neu far sain yn cefnogi $codec, galluogwch Trosglwyddo Sain yn Uniongyrchol yn y gosodiadau Sain.';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return 'Mae nifer y sianeli sain ($channels sianel) yn fwy na therfyn y chwaraewr.';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tip: Adjust \'Max Audio Channels\' or multichannel downmixing in Audio settings.';
+      'Awgrym: Addaswch \'Uchafswm Sianeli Sain\' neu gymysgu amlsianel i lawr yn y gosodiadau Sain.';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'Mae angen trawsgodio isdeitlau ASS/SSA gan fod chwarae uniongyrchol wedi\'i ddiffodd.';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tip: Enable \'ASS/SSA Direct Play\' in Playback settings to play directly without transcoding.';
+      'Awgrym: Galluogwch \'Chwarae Uniongyrchol ASS/SSA\' yn y gosodiadau Chwarae i chwarae\'n uniongyrchol heb drawsgodio.';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
-      'PGS subtitles require transcoding because direct play is turned off.';
+      'Mae isdeitlau PGS yn gofyn am drawsgodio oherwydd bod chwarae uniongyrchol wedi\'i ddiffodd.';
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tip: Enable \'PGS Direct Play\' in Playback settings to play directly without transcoding.';
+      'Awgrym: Galluogwch \'Chwarae Uniongyrchol PGS\' yn y gosodiadau Chwarae i chwarae\'n uniongyrchol heb drawsgodio.';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
-    return 'Subtitle format ($codec) is not supported directly and must be burned in.';
+    return 'Nid yw fformat isdeitlau ($codec) yn cael ei gefnogi\'n uniongyrchol a rhaid ei losgi i mewn.';
   }
 
   @override
@@ -16189,7 +16430,7 @@ class AppLocalizationsCy extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the configured streaming limit ($maxBitrate).';
+    return 'Mae cyfradd ddidau\'r ffeil ($fileBitrate) yn fwy na\'r terfyn ffrydio sydd wedi\'i ffurfweddu ($maxBitrate).';
   }
 
   @override
@@ -16197,75 +16438,75 @@ class AppLocalizationsCy extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Mae cyfradd ddidau\'r ffeil ($fileBitrate) yn uwch na\'r terfyn ffrydio a osodwyd ar y gweinydd ($maxBitrate).';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
+      'Awgrym: Cynyddwch \'Uchafswm Cyfradd Ddidau Ffrydio\' yn y gosodiadau Chwarae i ganiatáu ffrydio uniongyrchol.';
 
   @override
   String get transcodeResolutionHint =>
-      'Tip: Increase \'Maximum Resolution\' in Playback settings to allow direct streaming.';
+      'Awgrym: Cynyddwch \'Uchafswm Cydraniad\' yn y gosodiadau Chwarae i ganiatáu ffrydio uniongyrchol.';
 
   @override
   String get transcodeVideoRangeNotSupported =>
-      'Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.';
+      'Nid yw\'r sgrin hon yn cefnogi ystod ddeinamig y fideo (e.e. Dolby Vision / HDR).';
 
   @override
   String get transcodeDolbyVisionProfile7ElDisabled =>
-      'Dolby Vision Profile 7 enhancement layer direct play is disabled.';
+      'Mae chwarae uniongyrchol haen wella Proffil 7 Dolby Vision wedi\'i anablu.';
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tip: Enable \'Dolby Vision Profile 7 Direct Play\' in Playback settings if your display supports it.';
+      'Awgrym: Galluogwch \'Chwarae Uniongyrchol Proffil 7 Dolby Vision\' yn y gosodiadau Chwarae os yw eich sgrin yn ei gefnogi.';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'Mae trawsgodio yn cael ei ffafrio ar gyfer modd wrth gefn Dolby Vision yn ôl gosodiadau\'r defnyddiwr.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tip: Set \'Dolby Vision Fallback\' to \'Play as HDR10\' in Playback settings to avoid transcoding.';
+      'Awgrym: Gosodwch \'Modd wrth Gefn Dolby Vision\' i \'Chwarae fel HDR10\' yn y gosodiadau Chwarae i osgoi trawsgodio.';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
-      'Connected display does not report support for HDR or Dolby Vision.';
+      'Nid yw\'r sgrin gysylltiedig yn nodi cefnogaeth ar gyfer HDR na Dolby Vision.';
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Connected display lacks HDR10 support needed for Dolby Vision fallback.';
+      'Nid oes gan y sgrin gysylltiedig y gefnogaeth HDR10 sydd ei hangen ar gyfer modd wrth gefn Dolby Vision.';
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+      'Nid yw cyfradd samplu\'r sain yn cael ei chefnogi.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+      'Nid yw dyfnder didau\'r sain yn cael ei gefnogi.';
 
   @override
   String get transcodeRefFramesNotSupported =>
-      'Video reference frames exceed player limits.';
+      'Mae fframiau cyfeirio\'r fideo yn fwy na therfynau\'r chwaraewr.';
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+      'Nid yw fideo anamorffig yn cael ei gefnogi.';
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced video is not supported.';
+      'Ni chefnogir fideo wedi\'i ryngblethu.';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
-      'Secondary audio stream requires transcoding.';
+      'Mae angen trawsgodio ar y ffrwd sain eilaidd.';
 
   @override
   String get transcodeDirectPlayError =>
-      'Direct play is not supported for this media format.';
+      'Ni chefnogir chwarae uniongyrchol ar gyfer y fformat cyfryngau hwn.';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'Trefn y Gweinydd';
 
   @override
   String get sortAlphabetical => 'Yn nhrefn yr wyddor';
@@ -16281,7 +16522,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return 'Trefnu: $option';
   }
 
   @override
@@ -16289,12 +16530,12 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Trefnu: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'Hidlo: $filter';
   }
 
   @override
@@ -16387,46 +16628,46 @@ class AppLocalizationsCy extends AppLocalizations {
   String get imdbTopEnglishMovies => 'Ffilmiau Saesneg â\'r Sgôr Uchaf ar IMDb';
 
   @override
-  String get addToWatchlist => 'Add to Watchlist';
+  String get addToWatchlist => 'Ychwanegu at y Rhestr Wylio';
 
   @override
-  String get removeFromWatchlist => 'Remove from Watchlist';
+  String get removeFromWatchlist => 'Tynnu o\'r Rhestr Wylio';
 
   @override
-  String get watchlistUpdateFailed => 'Couldn\'t update watchlist';
+  String get watchlistUpdateFailed => 'Methu â diweddaru\'r rhestr wylio';
 
   @override
-  String get adminSearchParameters => 'Search Parameters';
+  String get adminSearchParameters => 'Paramedrau Chwilio';
 
   @override
-  String get adminCurrentMetadata => 'Current Metadata';
+  String get adminCurrentMetadata => 'Metadata Cyfredol';
 
   @override
-  String get adminLabelYear => 'Year';
+  String get adminLabelYear => 'Blwyddyn';
 
   @override
-  String get adminReplaceImages => 'Replace existing images';
+  String get adminReplaceImages => 'Disodli delweddau presennol';
 
   @override
-  String get adminBackToSearch => 'Back to Search Criteria';
+  String get adminBackToSearch => 'Yn ôl at y Meini Prawf Chwilio';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'Grwpio';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => 'Grwpio yn ôl Math';
 
   @override
-  String get playlistTypes => 'Playlist Types';
+  String get playlistTypes => 'Mathau o Restrau Chwarae';
 
   @override
   String get playlistTypeVideo => 'Fideo';
 
   @override
-  String get playlistTypeMusicVideo => 'Music Video';
+  String get playlistTypeMusicVideo => 'Fideo Cerddoriaeth';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => 'Sain (Cerddoriaeth)';
 
   @override
   String get playlistTypeAudiobook => 'Llyfr sain';
@@ -16435,154 +16676,155 @@ class AppLocalizationsCy extends AppLocalizations {
   String get playlistTypeBook => 'Llyfr';
 
   @override
-  String get playlistTypePhoto => 'Photo';
+  String get playlistTypePhoto => 'Llun';
 
   @override
-  String get playlistTypeMixed => 'Mixed';
+  String get playlistTypeMixed => 'Cymysg';
 
   @override
-  String get videoPlaylistsSection => 'Video Playlists';
+  String get videoPlaylistsSection => 'Rhestrau Chwarae Fideo';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection =>
+      'Rhestrau Chwarae Fideos Cerddoriaeth';
 
   @override
   String get audioPlaylistsSection => 'Rhestrau Chwarae Sain';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection => 'Rhestrau Chwarae Llyfrau Sain';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'Rhestrau Chwarae Llyfrau';
 
   @override
-  String get photoPlaylistsSection => 'Photo Playlists';
+  String get photoPlaylistsSection => 'Rhestrau Chwarae Lluniau';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Rhestrau Chwarae Cymysg';
 
   @override
-  String get currentTime => 'Current Time';
+  String get currentTime => 'Amser Cyfredol';
 
   @override
-  String get playbackTimeDisplay => 'Progress Bar Time';
+  String get playbackTimeDisplay => 'Amser y Bar Cynnydd';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
-      'Choose which time labels appear around the playback progress bar.';
+      'Dewiswch pa labeli amser sy\'n ymddangos o amgylch y bar cynnydd chwarae.';
 
   @override
-  String get playbackTimeTotal => 'Total duration';
+  String get playbackTimeTotal => 'Cyfanswm hyd';
 
   @override
-  String get playbackTimeRemaining => 'Time remaining';
+  String get playbackTimeRemaining => 'Amser ar ôl';
 
   @override
-  String get playbackTimeEndsAt => 'Ends at';
+  String get playbackTimeEndsAt => 'Yn gorffen am';
 
   @override
-  String get playbackTimeElapsed => 'Time elapsed';
+  String get playbackTimeElapsed => 'Amser a aeth heibio';
 
   @override
-  String get playbackTimeVideoSection => 'Video Player';
+  String get playbackTimeVideoSection => 'Chwaraewr Fideo';
 
   @override
-  String get playbackTimeMusicSection => 'Music Player';
+  String get playbackTimeMusicSection => 'Chwaraewr Cerddoriaeth';
 
   @override
   String get playbackTimeSlotDescription =>
-      'Choose what is shown here, or hide it.';
+      'Dewiswch beth sy\'n cael ei ddangos yma, neu ei guddio.';
 
   @override
-  String get playbackTimeAboveBarLeft => 'Above bar, left';
+  String get playbackTimeAboveBarLeft => 'Uwchben y bar, ar y chwith';
 
   @override
-  String get playbackTimeAboveBarCenter => 'Above bar, center';
+  String get playbackTimeAboveBarCenter => 'Uwchben y bar, yn y canol';
 
   @override
-  String get playbackTimeAboveBarRight => 'Above bar, right';
+  String get playbackTimeAboveBarRight => 'Uwchben y bar, ar y dde';
 
   @override
-  String get playbackTimeBelowBarLeft => 'Below bar, left';
+  String get playbackTimeBelowBarLeft => 'O dan y bar, ar y chwith';
 
   @override
-  String get playbackTimeBelowBarCenter => 'Below bar, center';
+  String get playbackTimeBelowBarCenter => 'O dan y bar, yn y canol';
 
   @override
-  String get playbackTimeBelowBarRight => 'Below bar, right';
+  String get playbackTimeBelowBarRight => 'O dan y bar, ar y dde';
 
   @override
   String get settingsMusicPlaybackTimeDescription =>
-      'Choose what is shown on the right side of the music progress bar.';
+      'Dewiswch beth sy\'n cael ei ddangos ar ochr dde\'r bar cynnydd cerddoriaeth.';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'Grwpio yn ôl';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => 'Degawd (Blwyddyn)';
 
   @override
-  String get groupByParentalRating => 'Parental Rating';
+  String get groupByParentalRating => 'Graddfa Oedran';
 
   @override
-  String get groupByStudio => 'Studio';
+  String get groupByStudio => 'Stiwdio';
 
   @override
-  String get showAlphabeticalFilters => 'Show Alphabet';
+  String get showAlphabeticalFilters => 'Dangos yr Wyddor';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'Golwg Ffolderi';
 
   @override
-  String get personalRatingStyle => 'Personal Rating Style';
+  String get personalRatingStyle => 'Arddull Graddfa Bersonol';
 
   @override
-  String get personalRatingThumbs => 'Like / dislike';
+  String get personalRatingThumbs => 'Hoffi / anhoffi';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5 seren';
 
   @override
-  String get personalRatingNumeric => 'Numeric score out of 10';
+  String get personalRatingNumeric => 'Sgôr rhifol allan o 10';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Camau Graddfa';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Cyfan (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Hanner (0.5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Chwarter (0.25)';
 
   @override
-  String get rate => 'Rate';
+  String get rate => 'Graddio';
 
   @override
-  String get like => 'Like';
+  String get like => 'Hoffi';
 
   @override
-  String get dislike => 'Dislike';
+  String get dislike => 'Amhoffi';
 
   @override
-  String get personalRatingClear => 'Clear rating';
+  String get personalRatingClear => 'Clirio\'r raddfa';
 
   @override
-  String get personalRatingRated => 'Rated';
+  String get personalRatingRated => 'Wedi graddio';
 
   @override
-  String get personalRatingMine => 'My Rating';
+  String get personalRatingMine => 'Fy Ngraddfa';
 
   @override
-  String get personalRatingSaveFailed => 'Could not save rating';
+  String get personalRatingSaveFailed => 'Ni ellid cadw\'r raddfa';
 
   @override
-  String get increase => 'Increase';
+  String get increase => 'Cynyddu';
 
   @override
-  String get decrease => 'Decrease';
+  String get decrease => 'Lleihau';
 
   @override
   String personalRatingOutOfTen(String rating) {
@@ -16595,10 +16837,10 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'Ar y Gweill';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => 'Heb ei rhyddhau';
 
   @override
   String get filterTrailers => 'Rhaghysbysebion';
@@ -16607,37 +16849,37 @@ class AppLocalizationsCy extends AppLocalizations {
   String get filterExtras => 'Ychwanegion';
 
   @override
-  String get filterThemeSongs => 'Theme Songs';
+  String get filterThemeSongs => 'Caneuon Thema';
 
   @override
-  String get filterThemeVideos => 'Theme Videos';
+  String get filterThemeVideos => 'Fideos Thema';
 
   @override
-  String get source => 'Source';
+  String get source => 'Ffynhonnell';
 
   @override
-  String get years => 'Years';
+  String get years => 'Blynyddoedd';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => 'Iaith y Sain';
 
   @override
-  String get subtitleLanguage => 'Subtitle Language';
+  String get subtitleLanguage => 'Iaith Isdeitlau';
 
   @override
-  String get clearFilters => 'Clear Filters';
+  String get clearFilters => 'Clirio Hidlau';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Browse';
+  String get seerrShortcutsRow => 'Pori Seerr';
 
   @override
-  String get seerrReleased => 'Released';
+  String get seerrReleased => 'Rhyddhawyd';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => 'Isafswm Sgôr';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => 'Isafswm Pleidleisiau';
 
   @override
   String get seerrOriginalLanguage => 'Iaith Wreiddiol';
@@ -16646,175 +16888,220 @@ class AppLocalizationsCy extends AppLocalizations {
   String get seerrRuntime => 'Amser rhedeg';
 
   @override
-  String get subtitleHdrSeparate => 'Separate HDR Style';
+  String get seerrStatusReturning => 'Yn dychwelyd';
 
   @override
-  String get subtitleHdrSeparateSubtitle =>
-      'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+  String get seerrStatusPlanned => 'Cynlluniedig';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get seerrStatusInProduction => 'Mewn Cynhyrchiad';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get seerrStatusCanceled => 'Canslwyd';
 
   @override
-  String get subtitleFont => 'Font';
+  String get seerrStatusPilot => 'Peilot';
 
   @override
-  String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
-
-  @override
-  String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
 
   @override
-  String get scrollSensitivity => 'Scroll Sensitivity';
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
+  String get subtitleHdrSeparate => 'Arddull HDR ar Wahân';
+
+  @override
+  String get subtitleHdrSeparateSubtitle =>
+      'Mae gwyn yn llawer mwy disglair yn HDR nag yn SDR, felly mae arddull lai llachar yma yn osgoi\'r llacharedd';
+
+  @override
+  String get subtitleBold => 'Testun Trwm';
+
+  @override
+  String get subtitleStrokeWidth => 'Lled Amlinell Testun';
+
+  @override
+  String get subtitleFont => 'Ffont';
+
+  @override
+  String get subtitleFontDescription =>
+      'Caiff ffontiau eu lawrlwytho o Google Fonts y tro cyntaf i chi eu dewis';
+
+  @override
+  String subtitleFontDownloadFailed(String font) {
+    return 'Methwyd â lawrlwytho $font';
+  }
+
+  @override
+  String get subtitleShadow => 'Cysgod Testun';
+
+  @override
+  String get subtitleShadowIntensity => 'Dwyster y Cysgod';
+
+  @override
+  String get subtitleShadowOffset => 'Pellter y Cysgod';
+
+  @override
+  String get subtitleShadowBlur => 'Pyliad y Cysgod';
+
+  @override
+  String get scrollSensitivity => 'Sensitifrwydd Sgrolio';
 
   @override
   String get scrollSensitivitySubtitle =>
-      'How far one mouse wheel notch scrolls';
+      'Pa mor bell mae un rhicyn ar olwyn y llygoden yn sgrolio';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get mediaDetailsAndSpoilers => 'Manylion Cyfryngau a Sbwylers';
 
   @override
-  String get openTrailersExternally => 'Open Trailers in External App';
+  String get openTrailersExternally => 'Agor Trelars mewn Ap Allanol';
 
   @override
   String get openTrailersExternallySubtitle =>
-      'Trailers open in the YouTube app or browser instead of the built-in player';
+      'Mae trelars yn agor yn ap YouTube neu yn y porwr yn lle\'r chwaraewr mewnol';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => 'Cuddio Disgrifiad Cyfryngau';
 
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Cuddio testun disgrifiadol y ffilm neu\'r bennod.';
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Newid Gwelededd Disgrifiadau Cyfryngau';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Cuddio disgrifiadau cyfryngau o dudalennau manylion amrywiol.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle =>
+      'Gwelededd Disgrifiadau Cyfryngau';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Tudalennau Ffilmiau';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Cuddio disgrifiadau ar dudalennau manylion ffilmiau';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Tudalennau Cyfresi';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Cuddio disgrifiadau ar dudalennau manylion cyfresi teledu';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Tudalennau Tymhorau';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Cuddio disgrifiadau ar dudalennau manylion tymhorau';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Tudalennau Penodau';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Cuddio disgrifiadau ar dudalennau manylion penodau, rhestri penodau tymor, a drôr y chwaraewr';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Tudalennau Casgliadau';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Cuddio disgrifiadau ar dudalennau casgliadau a setiau bocs';
 
   @override
-  String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
+  String get detailUseSeriesThumbnails => 'Defnyddio Mân-luniau Cyfres';
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Replace all thumbnails on Classic details page with series thumbnail';
+      'Disodli pob mân-lun ar y dudalen fanylion Clasurol â mân-lun y gyfres';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'Manylion Penodau Minimalaidd';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Dangos disgrifiad, hyd a chynnydd pob pennod ar gardiau penodau\'r arddull Minimalaidd.';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get hideHomeMediaDescription => 'Cuddio Disgrifiad Cyfryngau';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Cuddio testun disgrifiadol y ffilm neu\'r bennod.';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => 'Cuddio Cynnydd Gwylio';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      'Cuddio\'r bar cynnydd ar bosterau rydych wedi dechrau eu gwylio.';
 
   @override
-  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+  String get hideHomeUnwatchedCount => 'Cuddio\'r Nifer heb Wylio';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+      'Cuddio\'r bathodyn sy\'n dangos sawl pennod sydd ar ôl i\'w gwylio.';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get continueWatchingAndNextUpHeader => 'Parhau i Wylio a Nesaf';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get setupSkip => 'Hepgor y gosod';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get setupNavbarQuestion => 'Ble ddylai\'r llywio fynd?';
 
   @override
-  String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+  String get setupMediaBarQuestion => 'Sut dylai rhan uchaf eich Hafan edrych?';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion => 'Sut dylai eich rhesi edrych?';
 
   @override
   String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+      'Sut dylai ffilm neu gyfres edrych pan fyddwch chi\'n ei hagor?';
 
   @override
-  String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
+  String get setupTourQuestion => 'Rydych yn barod. Dyma beth arall sydd yma.';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => 'Ieithoedd chwarae';
 
   @override
-  String get setupOptional => 'Optional';
+  String get setupOptional => 'Dewisol';
 
   @override
   String get setupStyleClassic => 'Clasurol';
@@ -16823,117 +17110,117 @@ class AppLocalizationsCy extends AppLocalizations {
   String get setupStyleModern => 'Modern';
 
   @override
-  String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
+  String get setupRowsClassicHint => 'Cryno. Mwy o resi ar y sgrin ar unwaith.';
 
   @override
-  String get setupRowsModernHint => 'Larger cards with titles underneath.';
+  String get setupRowsModernHint => 'Cardiau mwy gyda theitlau oddi tanynt.';
 
   @override
   String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+      'Posterau gyda phanel manylion mawr oddi tanynt.';
 
   @override
-  String get setupDetailClassicHint => 'Everything centred in one stack.';
+  String get setupDetailClassicHint => 'Popeth wedi\'i ganoli mewn un pentwr.';
 
   @override
   String get setupDetailModernHint =>
-      'Cinematic, with tabs for cast and extras.';
+      'Sinematig, gyda thabiau ar gyfer cast ac ychwanegion.';
 
   @override
-  String get setupStyleSpotlight => 'Spotlight';
+  String get setupStyleSpotlight => 'Sbotolau';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hero-first, with pop-up cards for cast and extras.';
+      'Prif ddelwedd yn gyntaf, gyda chardiau naid ar gyfer y cast a deunydd ychwanegol.';
 
   @override
   String get setupStyleNouveau => 'Nouveau';
 
   @override
   String get setupDetailNouveauHint =>
-      'Full-screen, with sections stacked instead of tabs.';
+      'Sgrin lawn, gydag adrannau wedi\'u pentyrru yn lle tabiau.';
 
   @override
-  String get setupStyleMinimalist => 'Minimalist';
+  String get setupStyleMinimalist => 'Minimalaidd';
 
   @override
   String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+      'Gwaith celf, un botwm chwarae a\'r penodau.';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'Llwyfan';
 
   @override
   String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+      'Y poster ar y blaen, gyda\'r botwm chwarae oddi tano a\'r manylion wrth ei ochr.';
 
   @override
   String get setupStylePremiere => 'Première';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      'Y teitl wedi\'i ganoli dros gefndir sgrin lawn, a phopeth arall i lawr y dudalen.';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'Cipolwg Cyflym';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      'Drôr dros y sgrin yr oeddech arni, gyda\'r botwm chwarae a\'r hanfodion, a\'r dudalen lawn un gwasgiad i ffwrdd.';
 
   @override
-  String get setupStyleFrost => 'Frost';
+  String get setupStyleFrost => 'Barug';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'Y teitl mewn ffenestr wydr dros ei waith celf niwlog, gyda thabiau o dan y botymau.';
 
   @override
   String get setupStyleMarquee => 'Marquee';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Tabiau wedi\'u goleuo uwchben y teitl, tocyn i chwarae, a phob rhan o\'r dudalen y tu ôl i\'w thab ei hun.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Yn dangos nawr';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Cyfarwyddwyr ac ysgrifenwyr';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Rhan o';
 
   @override
   String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+    return 'P$episode';
   }
 
   @override
   String marqueeEpisodeRange(int first, int last) {
-    return 'E$first-$last';
+    return 'P$first-$last';
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Chwarae Uniongyrchol ar y ddyfais hon';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Manylion y bennod';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Agor y tymor';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Yn darllen nawr';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, llyfr $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Pennod $number o $count';
   }
 
   @override
@@ -16944,21 +17231,25 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: 'Mewn $count teitl',
+      many: 'Mewn $count theitl',
+      few: 'Mewn $count theitl',
+      two: 'Mewn $count deitl',
+      one: 'Mewn $count teitl',
+      zero: 'Mewn $count o deitlau',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Yn dod yn fuan';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Ddim yn eich llyfrgell';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Cais ar $date';
   }
 
   @override
@@ -16969,8 +17260,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count eitem',
+      many: '$count eitem',
+      few: '$count eitem',
+      two: '$count eitem',
+      one: '$count eitem',
+      zero: '$count o eitemau',
     );
     return '$_temp0';
   }
@@ -16980,404 +17275,430 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '$count ffilm',
+      many: '$count ffilm',
+      few: '$count ffilm',
+      two: '$count ffilm',
+      one: '$count ffilm',
+      zero: '$count o ffilmiau',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position o $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count yn eich llyfrgell';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Yn trawsgodio ar y ddyfais hon';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupNavbarStyleQuestion => 'Sut ddylai\'r bar gwaelod edrych?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion => 'Sut dylai\'r bar uchaf edrych?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion => 'Sut dylai\'r bar ochr edrych?';
 
   @override
   String get setupNavbarStyleDockHint =>
-      'A floating pill with labels under every tab.';
+      'Capsiwl arnofiol gyda labeli o dan bob tab.';
 
   @override
   String get setupNavbarStyleSplitHint =>
-      'Search gets its own button, and the bar shrinks while you scroll.';
+      'Mae gan Chwilio ei fotwm ei hun, ac mae\'r bar yn lleihau wrth i chi sgrolio.';
 
   @override
   String get setupNavbarStyleStripHint =>
-      'A full-width bar along the bottom edge.';
+      'Bar lled llawn ar hyd yr ymyl gwaelod.';
 
   @override
-  String get setupPickALook => 'Pick a look';
+  String get setupPickALook => 'Dewiswch Olwg';
 
   @override
-  String get setupTourMoreHeader => 'There is more waiting in Settings';
+  String get setupTourMoreHeader => 'Mae mwy yn aros yn y Gosodiadau';
 
   @override
-  String get setupTourBulletRequests => 'Seerr requests';
+  String get setupTourBulletRequests => 'Ceisiadau Seerr';
 
   @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'Themâu cyfaddas';
 
   @override
-  String get setupTourBulletDownloads => 'Offline downloads';
+  String get setupTourBulletDownloads => 'Llawrlwythiadau all-lein';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'A llawer iawn mwy';
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return 'Cam $current o $total';
   }
 
   @override
-  String get setupCurrent => 'Current';
+  String get setupCurrent => 'Cyfredol';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'Ychwanegu Moonbase at eich gweinydd';
 
   @override
   String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+      'Ategyn gweinydd am ddim sy\'n datgloi rhagor o Moonfin';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Mae Moonbase yn rhad ac am ddim ac yn rhedeg ar eich gweinydd. Gydag ef, mae Moonfin yn cael:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'Dim ond gweinyddwr y gweinydd all ei osod. Anfonwch y ddolen hon atynt.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'Mae\'n cymryd ychydig o gamau ar eich gweinydd i\'w osod. Maen nhw i gyd wrth y ddolen hon.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Yn gosod Moonbase…';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Mae Moonbase wedi\'i osod. Bydd yn troi ymlaen pan fydd y gweinydd yn ailgychwyn, a bydd hynny\'n atal unrhyw beth sy\'n chwarae ar hyn o bryd.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'Mae\'r gweinydd yn ailgychwyn. Bydd Moonbase yn troi ymlaen unwaith y bydd yn ôl.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync =>
+      'Gosodiadau wedi\'u cysoni ar draws eich dyfeisiau';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings =>
+      'Graddfeydd ychwanegol ac adolygiadau TMDB';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows => 'Rhesi personol o\'ch hoff restrau';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames =>
+      'Gemau retro gyda ffeiliau cadw wedi\'u cysoni';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'Calendr o\'r hyn sydd ar ddod';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections =>
+      'Eich trefn eich hun ar gyfer pob casgliad';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages => 'Negeseuon gan weinyddwr eich gweinydd';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Ni allwyd gosod Moonbase. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'I fyny ac i lawr i weld rhagolwg · OK i ddewis · Yn ôl ddwywaith i hepgor';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Tabiau ar draws brig y sgrin.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint =>
+      'Colofn fain o eiconau i lawr yr ochr chwith.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Tabiau ar hyd yr ymyl gwaelod, yn hawdd eu cyrraedd â\'ch bawd.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Gwaith celf mawr gyda\'r teitl, manylion a throsolwg wedi\'u gosod drosto.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint =>
+      'Gwaith celf mawr gyda logo teitl amlwg yn ganolbwynt.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'Teitlau ar silff fel cefnau llyfrau, a\'r un dan sylw yn wynebu ymlaen.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Y teitl dan sylw yn agored, a\'r rhai nesaf mewn rhes wrth ei ochr.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'Baner fyrrach uwchben eich rhesi, fel bod mwy ohonynt yn ffitio ar y sgrin.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Gwaith celf yn gyntaf mewn panel â ffrâm, a\'ch rhesi\'n syth oddi tano.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Dim ardal dan sylw. Mae\'r Hafan yn agor yn syth ar eich rhesi.';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'Rhedeg y broses osod eto';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Negeseuon';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Dim negeseuon o\'ch gweinydd eto';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Marcio pob un fel wedi\'i ddarllen';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Dangos Botwm Negeseuon';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Yn ychwanegu botwm at y ddewislen ar gyfer negeseuon a anfonwyd gan weinyddwr eich gweinydd';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab => 'Dangos Darganfod y Llyfrgell Lyfrau';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'Porwch deitlau o Open Library a LibriVox yn eich llyfrgelloedd llyfrau a llyfrau sain';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'Trin ffolderi llyfrau fel gyfresi';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'Trin ffolderi sy\'n cynnwys llyfrau fel gyfresi yn lle dibynnu ar fetadata\'r llyfrau unigol';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes =>
+      'Llawrlwytho penodau newydd yn awtomatig';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => 'Stopio llawrlwytho awtomatig';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other:
+          'Yn llawrlwytho penodau newydd, hyd at $count heb eu gwylio ar y tro',
+      many:
+          'Yn llawrlwytho penodau newydd, hyd at $count heb eu gwylio ar y tro',
+      few:
+          'Yn llawrlwytho penodau newydd, hyd at $count heb eu gwylio ar y tro',
+      two:
+          'Yn llawrlwytho penodau newydd, hyd at $count heb eu gwylio ar y tro',
+      one:
+          'Yn llawrlwytho penodau newydd, hyd at $count heb ei gwylio ar y tro',
+      zero: 'Yn llawrlwytho pob pennod newydd',
     );
     return '$_temp0';
   }
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'Ymlaen • $quality';
   }
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'Dim ond tra bo Moonfin ar agor mae opsiynau ansawdd wedi\'u trawsgodio yn llawrlwytho. Mae\'r ansawdd gwreiddiol yn llawrlwytho yn y cefndir hefyd.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'Ni all llawrlwythiadau wedi\'u trawsgodio ailddechrau ar ôl ymyrraeth ac maent yn ailgychwyn o\'r dechrau. Gall yr ansawdd gwreiddiol ailddechrau.';
 
   @override
   String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+      'Yn llawrlwytho dim ond tra bo Moonfin ar agor';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => 'Ansawdd Llawrlwytho Awtomatig';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return 'Llawrlwytho awtomatig wedi\'i alluogi ar gyfer $title';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return 'Llawrlwytho awtomatig wedi\'i stopio ar gyfer $title';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Llawrlwythiadau Clyfar';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Llawrlwytho\'r Penodau Nesaf';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Pan fyddwch yn gorffen pennod ar unrhyw ddyfais, mae Moonfin yn llawrlwytho\'r rhai nesaf. Caiff penodau y mae\'n eu llawrlwytho eu dileu unwaith y byddwch wedi\'u gwylio.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'Penodau i\'w Cadw wedi\'u Llawrlwytho';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Yn cadw\'r $count pennod nesaf wedi\'u llawrlwytho',
+      many: 'Yn cadw\'r $count phennod nesaf wedi\'u llawrlwytho',
+      few: 'Yn cadw\'r $count pennod nesaf wedi\'u llawrlwytho',
+      two: 'Yn cadw\'r $count bennod nesaf wedi\'u llawrlwytho',
+      one: 'Yn cadw\'r $count bennod nesaf wedi\'i llawrlwytho',
+      zero: 'Yn cadw\'r $count o benodau nesaf wedi\'u llawrlwytho',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Mae penodau sydd eisoes wedi\'u llawrlwytho yn aros ar eich dyfais. Mae\'r nifer newydd yn berthnasol i lawrlwythiadau yn y dyfodol.';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => 'Llawrlwythiadau Awtomatig';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => 'Galluogi Llawrlwythiadau Awtomatig';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Yn llawrlwytho penodau newydd o\'r cyfresi rydych yn eu dilyn. Gellir dal i lawrlwytho penodau presennol â llaw.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched => 'Cadw Penodau Heb Wylio';
 
   @override
   String get autoDownloadKeepAll => 'Pawb';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Dileu Penodau wedi\'u Llawrlwytho';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Pryd i dynnu penodau a lawrlwythwyd ar gyfer cyfresi rydych yn eu dilyn, ar ôl eu gwylio';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => 'Tynnu Llawrlwythiadau wedi\'u Gwylio';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Pryd i dynnu penodau a ffilmiau rydych wedi\'u llawrlwytho eich hun. Dim ond y rhai rydych yn eu gwylio ar ôl troi hyn ymlaen sy\'n cael eu tynnu';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Gofyn i mi';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'Dileu\'r llawrlwythiad hwn?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return 'Rydych wedi gorffen $title. Dilewch y llawrlwythiad i ryddhau gofod, neu gadwch ef a stopiwch ofyn.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Nid Nawr';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Cadw wedi\'i Lawrlwytho';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Peidio byth â thynnu hwn yn awtomatig ar ôl gwylio';
 
   @override
   String get autoDownloadDeleteNever => 'Byth';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => 'Yn syth ar ôl gwylio';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => '1 diwrnod ar ôl gwylio';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => '1 wythnos ar ôl gwylio';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'Gwirio yn y Cefndir';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Caniatáu i\'r system wirio am benodau newydd o bryd i\'w gilydd tra bo Moonfin ar gau';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Mae Adnewyddu Apiau yn y Cefndir wedi\'i analluogi ar gyfer Moonfin. Galluogwch ef yng Ngosodiadau iOS.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'Mae defnydd yn y cefndir wedi\'i gyfyngu ar gyfer Moonfin yng Ngosodiadau Android.';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => 'Gwirio Nawr';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Yn gwirio…';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'Heb wirio eto';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: '$queued pennod yn y ciw',
+      many: '$queued phennod yn y ciw',
+      few: '$queued pennod yn y ciw',
+      two: '$queued bennod yn y ciw',
+      one: '$queued bennod yn y ciw',
+      zero: 'dim byd newydd',
     );
-    return 'Last check $when: $_temp0';
+    return 'Gwiriad diwethaf $when: $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return 'Methodd y gwiriad diwethaf $when: $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'Cyfresi a Ddilynir';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Agorwch gyfres a dewiswch \"Llawrlwytho penodau newydd yn awtomatig\" o\'i dewislen llawrlwytho';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'Stopio dilyn';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'Dim digon o le storio';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'Aros am Wi-Fi';
 
   @override
   String get downloadNotificationRunning => 'Wrthi\'n llwytho i lawr';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'Yn llawrlwytho ($done/$total)';
   }
 
   @override
@@ -17396,7 +17717,7 @@ class AppLocalizationsCy extends AppLocalizations {
 
   @override
   String downloadNotificationStarting(String name) {
-    return '$name...';
+    return '$name…';
   }
 
   @override
@@ -17404,15 +17725,19 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'Llawrlwythiadau wedi\'u cwblhau',
+      many: 'Llawrlwythiadau wedi\'u cwblhau',
+      few: 'Llawrlwythiadau wedi\'u cwblhau',
+      two: 'Llawrlwythiadau wedi\'u cwblhau',
+      one: 'Llawrlwythiad wedi\'i gwblhau',
+      zero: 'Llawrlwythiadau wedi\'u cwblhau',
     );
     return '$_temp0';
   }
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return '$name wedi\'i gadw all-lein';
   }
 
   @override
@@ -17420,8 +17745,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: '$count eitem wedi\'u cadw i\'w defnyddio all-lein',
+      many: '$count eitem wedi\'u cadw i\'w defnyddio all-lein',
+      few: '$count eitem wedi\'u cadw i\'w defnyddio all-lein',
+      two: '$count eitem wedi\'u cadw i\'w defnyddio all-lein',
+      one: '$count eitem wedi\'i chadw i\'w defnyddio all-lein',
+      zero: '$count o eitemau wedi\'u cadw i\'w defnyddio all-lein',
     );
     return '$_temp0';
   }
@@ -17431,14 +17760,18 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count pennod',
+      many: '$count phennod',
+      few: '$count pennod',
+      two: '$count bennod',
+      one: '$count bennod',
+      zero: '$count o benodau',
     );
     return '$series: $_temp0';
   }
 
   @override
-  String get downloadNotificationFailedTitle => 'Download failed';
+  String get downloadNotificationFailedTitle => 'Methodd y llawrlwythiad';
 
   @override
   String downloadNotificationFailedBody(String name, String error) {
@@ -17446,402 +17779,414 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Neges o bell';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'Derbyniwyd neges';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Wedi cyrraedd y terfyn storio. Rhyddhewch ofod neu gynyddwch y terfyn.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'Dim digon o le storio: mae angen $needed, $free ar gael';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+      'Dim digon o le storio ar gyfer penodau newydd';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: 'Mae $count pennod yn aros am le.',
+      many: 'Mae $count phennod yn aros am le.',
+      few: 'Mae $count pennod yn aros am le.',
+      two: 'Mae $count bennod yn aros am le.',
+      one: 'Mae angen $size ar $name.',
+      zero: 'Mae $count o benodau yn aros am le.',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Rhyddhewch le neu godwch y terfyn llawrlwytho.';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'Trawsnewidiadau Tudalen';
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Yn addasu\'r amser pylu wrth lywio rhwng tudalennau';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'Cyflymder Llywio';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Yn addasu pa mor gyflym mae\'r dangosydd ffocws yn symud rhwng eitemau a rhesi';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed => 'Cyflymder Pontio Cardiau Modern';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'Yn addasu cyflymder yr animeiddio wrth ehangu cardiau modern sydd â ffocws';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => 'Araf Iawn';
 
   @override
-  String get animationSpeedSlow => 'Slow';
+  String get animationSpeedSlow => 'Araf';
 
   @override
   String get animationSpeedMedium => 'Canolig';
 
   @override
-  String get animationSpeedFast => 'Fast';
+  String get animationSpeedFast => 'Cyflym';
 
   @override
   String get animationSpeedOff => 'I ffwrdd';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'Dim Pylu';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => 'Pylu Byr';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => 'Pylu Canolig';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => 'Pylu Hir';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity =>
+      'Sensitifrwydd Llithro\'r Pad Cyffwrdd';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Pa mor bell mae\'r ffocws yn symud ar gyfer pob llithriad ar bad cyffwrdd y Siri Remote';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Sgrin hafan Apple TV';
 
   @override
   String get topShelf => 'Top Shelf';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Yr hyn mae sgrin hafan Apple TV yn ei ddangos uwchben eicon Moonfin pan fydd wedi\'i ddewis. Mae\'r gosodiad hwn yn aros ar y ddyfais hon.';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => 'Cyfryngau diweddaraf';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Baner Moonfin';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+      'Cadw Fideo yn Glir o\'r Dynamic Island';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      'Yn y modd tirlun, mae adran y camera yn gorchuddio un ymyl o\'r sgrin. Mae hyn yn cadw\'r llun yn glir ohoni, sy\'n gwneud gwahaniaeth dim ond ar gyfer fideo sy\'n ddigon llydan i gyrraedd cyn belled â hynny.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Arddull y Bar Gwaelod';
 
   @override
-  String get bottomNavbarStyleDock => 'Dock';
+  String get bottomNavbarStyleDock => 'Doc';
 
   @override
-  String get bottomNavbarStyleSplit => 'Split';
+  String get bottomNavbarStyleSplit => 'Hollt';
 
   @override
-  String get bottomNavbarStyleStrip => 'Strip';
+  String get bottomNavbarStyleStrip => 'Llain';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Tabiau\'r Bar Gwaelod';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'Piniwch hyd at 3 thab rhwng Hafan a Chi. Mae popeth arall yng nghanolfan y bar llywio gwaelod.';
 
   @override
   String get bottomNavbarTabsAutomatic => 'Awtomatig';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Wedi\'u Pinio';
 
   @override
   String get bottomNavbarTabsAvailable => 'Ar gael';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Ailosod i Awtomatig';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'Gallwch binio hyd at 3 thab. Tynnwch un i binio un arall.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Wedi\'i ddiffodd o dan Fotymau';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'Yn yr arddull Hollt, mae gan Chwilio ei fotwm ei hun bob amser.';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Mae\'r rhain yn penderfynu beth sy\'n ymddangos yng nghanolfan y bar llywio gwaelod a pha dabiau y gallwch eu pinio i\'r bar gwaelod. Nid yw tabiau sydd eisoes ar y bar wedi\'u rhestru yma.';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'Chi';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'Botwm Hepgor Modd Sinema';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Dangos botwm Hepgor yn ystod trelars Modd Sinema, hysbysebion a rhag-gynnwys arall.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Tudalen y Manylion';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Storfa a Llawrlwythiadau';
 
   @override
   String get integrations => 'Integreiddiadau';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => 'Cysoni Gosodiadau';
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Cysoni ategyn Moonbase a phroffiliau addasu';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Bar Llywio';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Rhesi';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Trefnu Rhesi';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Troi rhesi ymlaen ac i ffwrdd a\'u symud â Chwith a De';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'Troi rhesi ymlaen neu i ffwrdd a newid eu trefn';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Opsiynau Rhesi';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Trefn a chynnwys ar gyfer pob rhes';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Math o Ddelwedd fesul Rhes';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Ffynonellau Allanol';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Ansawdd a Datgodio';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Cyfradd ddidau, cydraniad, datgodio, HDR a Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Hepgor a Chwarae Awtomatig';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Chwarae Uwch';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Cyfeirio chwaraewr, chwaraewyr allanol ac mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer =>
+      'Agor mewn Chwaraewr Allanol';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Trawsgodio Ffrwd: Ansawdd Uchel (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Trawsgodio Ffrwd: Ansawdd Canolig (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Trawsgodio Ffrwd: Ansawdd Isel (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Mewngofnodi, cod PIN, Modd Plant, rheolaethau rhieni, a chysoni gosodiadau';
 
   @override
-  String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+  String get settingsGeneralSubtitle => 'Iaith, cloc, mewnbwn a pherfformiad';
 
   @override
   String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+      'Llywio, sgrin hafan, llyfrgelloedd, tudalen manylion a themâu';
 
   @override
   String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+      'Rhesi, bar cyfryngau, gwedd a ffynonellau allanol';
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+      'Gwelededd llyfrgelloedd, trefn a thudalennau llyfrgell';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+      'Cynllun, botymau, adrannau, graddfeydd a cherddoriaeth thema';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+      'Chwaraewr, ansawdd, sain, isdeitlau, hepgor a phartïon gwylio';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Llawrlwythiadau, lleoliad storio a storfa dros dro\'r delweddau';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr a Bathodynnau Cyflawniad';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Mewngofnodi';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Teulu';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Gweinyddion';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Iaith';
 
   @override
-  String get settingsInputSection => 'Input';
+  String get settingsInputSection => 'Mewnbwn';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'Symudiad';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Cynnwys';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'Golwg';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Sain ac Isdeitlau';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection => 'Hepgor a Chiw';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'Wedi galluogi SyncPlay';
 
   @override
   String get settingsAdvancedSection => 'Uwch';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => 'Dadgodio a Rendro';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => 'Ffrwd Sain';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => 'Allbwn Sain';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection =>
+      'Gosodiadau Trosglwyddo Uniongyrchol';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection => 'Rhesi Tudalen Hafan Seerr';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection =>
+      'Rhesi Hafan Cyfaddas wedi\'u Cadw';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'Ail-wylio';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => 'Newid Golwg';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Rheolyddion, neidio, botymau\'r chwaraewr a rhagolwg llinell amser';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => 'Dewiswch gyfrinair newydd';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'Mae gan y cyfrif hwn gyfrinair dros dro. Dewiswch un newydd i orffen mewngofnodi.';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => 'Cyfrinair newydd';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => 'Cadarnhau cyfrinair newydd';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'Newid cyfrinair';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Defnyddiwch o leiaf $count nod',
+      many: 'Defnyddiwch o leiaf $count nod',
+      few: 'Defnyddiwch o leiaf $count nod',
+      two: 'Defnyddiwch o leiaf $count nod',
+      one: 'Defnyddiwch o leiaf $count nod',
+      zero: 'Defnyddiwch o leiaf $count o nodau',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong => 'Mae\'r cyfrinair hwnnw\'n rhy hir';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch => 'Nid yw\'r cyfrineiriau\'n cyd-fynd';
 
   @override
   String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+      'Dewiswch gyfrinair sy\'n wahanol i\'r un dros dro';
 
   @override
   String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+      'Ni fu modd newid y cyfrinair. Ceisiwch eto.';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'Mae gan y cyfrif hwn gyfrinair dros dro, ac nid yw\'r gweinydd hwn yn caniatáu ei newid yma. Newidiwch ef yn ap gwe Silo, ac yna mewngofnodwch eto.';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'Newidiwyd eich cyfrinair. Mewngofnodwch gyda\'r cyfrinair newydd.';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'O\'ch gweinydd';
 
   @override
   String get playlistSortReleaseDate => 'Dyddiad Rhyddhau';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => 'Graddfa\'r Beirniaid';
 
   @override
   String get playlistSortRuntime => 'Amser rhedeg';
@@ -17850,42 +18195,47 @@ class AppLocalizationsCy extends AppLocalizations {
   String get playlistSortLastPlayed => 'Chwaraewyd ddiwethaf';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => 'Nifer y Troeon Chwarae';
 
   @override
-  String get playlistSortRandom => 'Random';
+  String get playlistSortRandom => 'Ar Hap';
 
   @override
   String playlistFilterActiveCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count actif',
+      many: '$count actif',
+      few: '$count actif',
+      two: '$count actif',
+      one: '$count actif',
+      zero: '$count actif',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks =>
+      'Nid oes unrhyw draciau\'n cyd-fynd â\'r hidlau actif';
 
   @override
-  String get librarySortPlaylistOrder => 'Playlist Order';
+  String get librarySortPlaylistOrder => 'Trefn y Rhestr Chwarae';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => 'Dyddiad Ychwanegu';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Dyddiad Ychwanegu Pennod';
 
   @override
-  String get librarySortParentalRating => 'Parental Rating';
+  String get librarySortParentalRating => 'Graddfa Oedran';
 
   @override
-  String get librarySortMyRating => 'My Rating';
+  String get librarySortMyRating => 'Fy Ngraddfa';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Artist yr Albwm';
 
   @override
   String get librarySortAlbum => 'Albwm';
@@ -17894,113 +18244,113 @@ class AppLocalizationsCy extends AppLocalizations {
   String get librarySortArtist => 'Artist';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'Rhif Trac';
 
   @override
   String get librarySortGenre => 'Genre';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'Ffolderi yn Gyntaf';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Hyd';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Cefndir Sgrin yr Hafan';
 
   @override
-  String get homeScreenBackdropFullScreen => 'Full Screen';
+  String get homeScreenBackdropFullScreen => 'Sgrin Lawn';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => 'Cornel';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => 'Brig';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => 'Cefndir y Sgrin Manylion';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Cymysgu Cefndiroedd';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Dangos cefndiroedd yn nhrefn y gweinydd neu ar hap';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Hyd y Cefndir';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => 'Maint y Cefndir';
 
   @override
-  String get detailsBackdropFullScreen => 'Full Screen';
+  String get detailsBackdropFullScreen => 'Sgrin Lawn';
 
   @override
   String get detailsBackdropFit => 'Ffit';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'Cefndiroedd Llyfrgell';
 
   @override
-  String get playbackInfoChannel => 'Channel';
+  String get playbackInfoChannel => 'Sianel';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => 'Rhaglen';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => 'Pam';
 
   @override
   String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+      'Gwiriad cydnawsedd y gweinydd';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'Cyfradd ddidau ddim ar gael';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => 'Cyfyngiad Ansawdd';
 
   @override
-  String get playbackInfoFrameRate => 'Frame Rate';
+  String get playbackInfoFrameRate => 'Cyfradd Fframiau';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => 'Cyflwyno';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'Ffeil';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => 'Technegol';
 
   @override
-  String get playbackInfoDevice => 'Device';
+  String get playbackInfoDevice => 'Dyfais';
 
   @override
-  String get playbackInfoAudioRoute => 'Audio Route';
+  String get playbackInfoAudioRoute => 'Llwybr Sain';
 
   @override
-  String get playbackInfoSurround51 => '5.1 surround';
+  String get playbackInfoSurround51 => '5.1 amgylchynol';
 
   @override
-  String get playbackInfoSurround71 => '7.1 surround';
+  String get playbackInfoSurround71 => '7.1 amgylchynol';
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$count sianel';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn => 'Wedi\'u llosgi i mewn gan y gweinydd';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (gwreiddiol $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value (wedi\'i drosi o $source)';
   }
 
   @override
@@ -18009,19 +18359,20 @@ class AppLocalizationsCy extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size, wedi\'i drosi o $source)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay =>
+      'Yn chwarae\'r ffeil wreiddiol fel y mae.';
 
   @override
   String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+      'Mae\'r gweinydd yn ailbecynnu\'r ffeil heb ei throsi.';
 
   @override
   String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+      'Mae\'r gweinydd yn trosglwyddo\'r sianel heb ei throsi.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -18029,31 +18380,32 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'pennawd y ffrwd';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => 'mesuredig';
 
   @override
-  String get playbackInfoRateSourceServer => 'server';
+  String get playbackInfoRateSourceServer => 'gweinydd';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'Cyfradd Fframiau\'r Gweinydd';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => 'Sgan';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => 'Blaengar';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'Cydblethedig';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields =>
+      'Telecine (meysydd wedi\'u hailadrodd)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'Allbwn HDMI';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -18061,242 +18413,245 @@ class AppLocalizationsCy extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'Cywiriadau Cyfradd';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => 'Allbwn';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Passthrough ($codec)';
+    return 'Trosglwyddo Uniongyrchol ($codec)';
   }
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'Wedi datgodio ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'Mae\'r gweinydd yn trosi\'r fideo fel y gall y ddyfais hon ei chwarae.';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'Mae\'r gweinydd yn trosi\'r sain fel y gall y ddyfais hon ei chwarae.';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'Mae\'r gweinydd yn trosi\'r fideo a\'r sain fel y gall y ddyfais hon eu chwarae.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'Mae\'r gweinydd yn trosi\'r ffeil hon fel y gall y ddyfais hon ei chwarae.';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Mae\'r gweinydd yn trosi\'r fideo er mwyn aros o dan y terfyn ffrydio.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Mae\'r gweinydd yn trosi\'r sain er mwyn aros o dan y terfyn ffrydio.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Mae\'r gweinydd yn trosi\'r fideo a\'r sain er mwyn aros o dan y terfyn ffrydio.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Mae\'r gweinydd yn trosi\'r ffeil hon er mwyn aros o dan y terfyn ffrydio.';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'Yn chwarae copi wedi\'i lawrlwytho.';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced =>
+      'Mae trawsgodio wedi\'i orfodi yn y gosodiadau';
 
   @override
   String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+      'Mae\'r gyfradd ddidau yn uwch na\'r cyfyngiad ffrydio';
 
   @override
   String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+      'Ni all y ddyfais hon chwarae\'r math hwn o ffeil';
 
   @override
   String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+      'Ni all y ddyfais hon chwarae\'r fformat fideo hwn';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr =>
+      'Ni all y ddyfais hon ddangos y fformat HDR hwn';
 
   @override
   String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+      'Ni all y ddyfais hon chwarae\'r fformat sain hwn';
 
   @override
   String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+      'Mae\'r isdeitlau\'n cael eu llosgi i mewn i\'r fideo';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther =>
+      'Ni ellid chwarae\'r ffeil yn uniongyrchol';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return 'Mae $bitrate uwchlaw\'r terfyn ffrydio o $limit';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'Ni all y ddyfais hon agor ffeiliau $container';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'Ni all y ddyfais hon chwarae fideo $codec';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'Ni allodd y gweinydd wirio proffil $codec y ffrwd hon.';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'Ni all y ddyfais hon chwarae fideo $codec $profile';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'Ni all y ddyfais hon chwarae fideo $codec lefel $level';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'Ni all y ddyfais hon chwarae fideo $bits-did';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'Ni all y ddyfais hon chwarae fideo $resolution';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'Ni all y ddyfais hon chwarae fideo $fps fps';
   }
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+      'Ni all y ddyfais hon chwarae fideo cydbleth';
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'Ni all y ddyfais hon chwarae fideo anamorffig';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'Ni all y ddyfais hon ddangos $range';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'Ni all y ddyfais hon chwarae sain $format';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'Ni all y ddyfais hon chwarae $fullFormat';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'Ni all y ddyfais hon chwarae sain $channels';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'Ni all y ddyfais hon chwarae sain $rate kHz';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'Ni all y ddyfais hon chwarae sain $bits-did';
   }
 
   @override
   String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+      'Mae\'r trac sain mewn ffeil ar wahân';
 
   @override
   String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+      'Gall y ddyfais hon chwarae\'r trac sain cyntaf yn unig';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return 'Mae isdeitlau $format yn cael eu llosgi i\'r fideo';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'Fframiau a Gollwyd';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'Chwarae o\'r Gweinydd';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
+  String get settingsApplePlayerUi => 'Chwaraewr fideo';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => 'Safonol';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Arddull frodorol Apple';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Botymau chwarae';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'Dangos y botymau chwarae, hepgor a symud yng nghanol y fideo neu wedi\'u docio yn y bar gwaelod';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => 'Ar y sgrin';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => 'Wedi\'i ddocio';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => 'Anorffenedig';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded o\'r $expected mun';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return 'Dangosiad cyflawn wedi\'i amserlennu $dateTime';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return 'Copi cyflawn wedi\'i recordio $dateTime';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => 'Heb ganfod darllediad cyflawn';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => 'Cadw fel Cyflawn';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => 'Wedi marcio fel cyflawn';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete => 'Methu â marcio fel cyflawn';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return 'Recordio $name';
   }
 
   @override
@@ -18305,175 +18660,189 @@ class AppLocalizationsCy extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+          'Dechreuodd y darllediad hwn $minutes munud yn ôl, felly bydd y recordiad yn colli\'r dechrau.',
+      many:
+          'Dechreuodd y darllediad hwn $minutes munud yn ôl, felly bydd y recordiad yn colli\'r dechrau.',
+      few:
+          'Dechreuodd y darllediad hwn $minutes munud yn ôl, felly bydd y recordiad yn colli\'r dechrau.',
+      two:
+          'Dechreuodd y darllediad hwn $minutes funud yn ôl, felly bydd y recordiad yn colli\'r dechrau.',
+      one:
+          'Dechreuodd y darllediad hwn $minutes munud yn ôl, felly bydd y recordiad yn colli\'r dechrau.',
+      zero:
+          'Dechreuodd y darllediad hwn $minutes o funudau yn ôl, felly bydd y recordiad yn colli\'r dechrau.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+      'Recordio\'r dangosiad i ddod hefyd i gael recordiad llawn?';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      'Hefyd, recordio darllediad yn y dyfodol yn awtomatig unwaith y caiff un ei ganfod, er mwyn cael recordiad cyflawn?';
 
   @override
   String get recordPromptNow => 'Yn awr';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => 'Darllediad yn y dyfodol';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: 'Wedi darlledu $minutes mun eisoes',
+      many: 'Wedi darlledu $minutes mun eisoes',
+      few: 'Wedi darlledu $minutes mun eisoes',
+      two: 'Wedi darlledu $minutes mun eisoes',
+      one: 'Wedi darlledu $minutes mun eisoes',
+      zero: 'Wedi darlledu $minutes mun eisoes',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+      'Wedi\'i baru yn ôl teitl a disgrifiad yn unig. Gwiriwch mai\'r un rhaglen yw hi.';
 
   @override
   String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+      'Mae\'r disgrifiadau\'n wahanol, felly gall hon fod yn rhaglen wahanol.';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return 'Yr un bennod (S$season:E$episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => 'Recordiad eisoes wedi\'i drefnu';
 
   @override
-  String get recordPromptTomorrow => 'Tomorrow';
+  String get recordPromptTomorrow => 'Yfory';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => 'Recordio Nawr yn Unig';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return 'Recordio Nawr a $when';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => 'Recordio Nawr a Darllediad i Ddod';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return 'Recordio $when yn Unig';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => 'Recordio Darllediad i Ddod yn Unig';
 
   @override
   String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+      'Bydd y darllediad yn y dyfodol yn cael ei recordio.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+      'Ni ellid gwneud cais am y darllediad yn y dyfodol, felly ni fydd dim yn cael ei recordio.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+      'Dechreuodd y recordiad. Bydd darllediad i ddod yn cael ei recordio hefyd.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+      'Dechreuodd y recordiad, ond nid oedd modd gwneud cais am ddarllediad i ddod.';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'Mewngofnodi â chod';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'Sganiwch y cod QR gyda\'ch ffôn, neu ewch i $address ar unrhyw ddyfais sydd wedi mewngofnodi a rhowch y cod hwn:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'Rhowch y cod hwn yn Silo ar ddyfais lle rydych chi wedi mewngofnodi:';
 
   @override
   String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+      'Daethpwyd o hyd i\'r cod. Cymeradwywch y mewngofnodiad ar eich dyfais arall.';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'Gwrthodwyd y mewngofnodiad hwn.';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => 'Cael cod newydd';
 
   @override
   String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+      'Mae mewngofnodi â chod wedi\'i ddiffodd ar y gweinydd hwn.';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'Mae gan y cyfrif hwn gyfrinair dros dro. Mewngofnodwch gyda\'r cyfrinair unwaith i\'w ddisodli.';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'Cymeradwyo mewngofnodiad';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint => 'Y cod a ddangosir ar y ddyfais arall';
 
   @override
   String get siloApproveSignInApprove => 'Cymeradwyo';
 
   @override
   String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+      'Cymeradwywyd. Mae\'r ddyfais arall yn mewngofnodi.';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'Nid oes mewngofnodiad yn aros gyda\'r cod hwnnw. Gwiriwch ef, neu ewch i gael cod newydd ar y ddyfais arall.';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Cysylltu â Silo yn uniongyrchol?';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'Y cyfeiriad hwn yw gwasanaeth $serverName sy\'n gydnaws â Jellyfin. Gall Moonfin gysylltu â Silo yn uniongyrchol yn $address, gyda nodweddion Silo ei hun.';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Defnyddio Silo';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Cadw Jellyfin';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'Mae angen fersiwn diweddarach o Moonfin ar y gweinydd Silo hwn. Diweddarwch Moonfin i\'w ddefnyddio.';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'Mae\'r gweinydd Silo hwn yn rhy hen ar gyfer y fersiwn hwn o Moonfin. Diweddarwch Silo i\'w ddefnyddio.';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts =>
+      'Gormod o geisiadau. Ceisiwch eto yn nes ymlaen.';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Gormod o ymgeisiau. Rhowch gynnig arall arni ymhen $wait.';
   }
 
   @override
   String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+      'Mae\'r gweinydd yn brysur neu\'n dal i ddechrau. Rhowch gynnig arall arni\'n ddiweddarach.';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'Mae\'r gweinydd yn brysur neu\'n dal i ddechrau. Rhowch gynnig arall arni ymhen $wait.';
   }
 
   @override
@@ -18481,8 +18850,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count eiliad',
+      many: '$count eiliad',
+      few: '$count eiliad',
+      two: '$count eiliad',
+      one: '$count eiliad',
+      zero: '$count o eiliadau',
     );
     return '$_temp0';
   }
@@ -18492,200 +18865,218 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count munud',
+      many: '$count munud',
+      few: '$count munud',
+      two: '$count funud',
+      one: '$count munud',
+      zero: '$count o funudau',
     );
     return '$_temp0';
   }
 
   @override
   String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+      'Nid yw chwarae ar gael ar y gweinydd Silo hwn.';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'Mae angen fersiwn diweddarach o Moonfin ar y gweinydd Silo hwn i chwarae.';
 
   @override
   String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+      'Diweddwyd y chwarae ar y gweinydd Silo.';
 
   @override
   String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+      'Cafodd y chwarae ei atal ar weinydd Silo.';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return 'PIN ar gyfer $name';
   }
 
   @override
   String get siloPinHint => 'PIN';
 
   @override
-  String get siloPinUnlock => 'Unlock';
+  String get siloPinUnlock => 'Datgloi';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'Cofio\'r PIN ar y ddyfais hon';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'Nid yw\'r PIN hwnnw\'n gywir.';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked =>
+      'Gormod o godau PIN anghywir. Ceisiwch eto yn nes ymlaen.';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'Gormod o godau PIN anghywir. Ceisiwch eto ymhen $wait.';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed => 'Ni fu modd gwirio\'r PIN. Ceisiwch eto.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
-      one: '1 trailer',
+      other: '$count trelar',
+      many: '$count threlar',
+      few: '$count threlar',
+      two: '$count drelar',
+      one: '$count trelar',
+      zero: '$count o drelars',
     );
     return '$_temp0';
   }
 
   @override
   String trailerNumber(int number) {
-    return 'Trailer $number';
+    return 'Trelar $number';
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => 'Gydag Isdeitlau';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'Cyfrif RomM';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'Cysylltwch eich cyfrif RomM i chwarae o\'ch llyfrgell RomM eich hun a chadw eich ffeiliau cadw yn RomM.';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'Cysylltu cyfrif RomM';
 
   @override
   String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+      'Mewngofnodwch i RomM a rhowch y cod hwn i gysylltu eich cyfrif.';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'Sganiwch y cod QR gyda\'ch ffôn, neu ewch i $url';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'Agor RomM';
 
   @override
   String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+      'Yn aros i chi gymeradwyo\'r cod yn RomM…';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return 'Wedi cysylltu fel $username';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'Mae eich cyfrif RomM wedi\'i gysylltu.';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      'Mae datgysylltu\'n atal Moonfin rhag defnyddio eich allwedd RomM. Mae\'r allwedd yn aros yn RomM nes i chi ei thynnu o\'ch tocynnau API yno.';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => 'Datgysylltu';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      'Daeth y cod i ben cyn iddo gael ei gymeradwyo. Cysylltwch eto i gael un newydd.';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied => 'Cafodd y cyswllt ei wrthod yn RomM.';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'Ni allodd Moonfin gysylltu â RomM. Ceisiwch eto ymhen ychydig.';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable => 'Nid oes gan y gweinydd hwn lyfrgell RomM.';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed => 'Ni fu modd llwytho eich cyfrif RomM.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Adolygiadau';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Adolygiadau';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count adolygiad',
+      many: '$count adolygiad',
+      few: '$count adolygiad',
+      two: '$count adolygiad',
+      one: '$count adolygiad',
+      zero: '$count o adolygiadau',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'Darllen ar TMDB';
 
   @override
   String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+      'Drwy gyfeiriad, neu gyda chyfrif Plex neu Emby Connect';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => 'Dewiswch sut hoffech chi gysylltu.';
 
   @override
   String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+      'Jellyfin, Emby neu Silo ar eich rhwydwaith neu ar-lein';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice =>
+      'Defnyddio eich cyfrif Plex i ddod o hyd i\'w weinyddion';
 
   @override
   String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+      'Yr un cyfeiriad y byddech yn ei agor mewn porwr, gan gynnwys y porth.';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Yn gweithio gyda Jellyfin, Emby a Silo. Mae cyfeiriad Plex yn agor tudalen mewngofnodi Plex.';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return 'Yn gwirio $address';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'Gwiriwch y cyfeiriad a\'r porth, a bod y gweinydd yn rhedeg.';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'Daethpwyd o hyd i weinydd';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote => 'Parhewch i ddewis pwy sy\'n mewngofnodi.';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => 'Defnyddio cyfeiriad gwahanol';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count artist',
+      many: '$count artist',
+      few: '$count artist',
+      two: '$count artist',
+      one: '$count artist',
+      zero: '$count o artistiaid',
     );
     return '$_temp0';
   }
@@ -18695,8 +19086,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count cân',
+      many: '$count chân',
+      few: '$count cân',
+      two: '$count gân',
+      one: '$count gân',
+      zero: '$count o ganeuon',
     );
     return '$_temp0';
   }
@@ -18706,8 +19101,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count rhestr chwarae',
+      many: '$count rhestr chwarae',
+      few: '$count rhestr chwarae',
+      two: '$count restr chwarae',
+      one: '$count rhestr chwarae',
+      zero: '$count o restrau chwarae',
     );
     return '$_temp0';
   }
@@ -18717,70 +19116,74 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: 'Chwaraewyd $count gwaith',
+      many: 'Chwaraewyd $count gwaith',
+      few: 'Chwaraewyd $count gwaith',
+      two: 'Chwaraewyd $count waith',
+      one: 'Chwaraewyd $count waith',
+      zero: 'Chwaraewyd $count o weithiau',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'Pob Artist';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Z i A';
 
   @override
-  String get musicSortYear => 'Year';
+  String get musicSortYear => 'Blwyddyn';
 
   @override
-  String get musicFilter => 'Filter';
+  String get musicFilter => 'Hidlo';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'Hidlo yn ôl Genre';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'Agor Albwm';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'Agor Rhestr Chwarae';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'Pob Cân A i Z';
 
   @override
-  String get musicMix => 'Mix';
+  String get musicMix => 'Cymysgedd';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'Popeth';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => '300 cân ar hap';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => 'A Chwaraewyd Fwyaf';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'Eich 100 uchaf';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => 'Caneuon Ffres';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => 'Y 100 cân ddiweddaraf';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => 'Ailddarganfod';
 
   @override
   String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+      'Ffefrynnau nad ydych wedi\'u chwarae\'n ddiweddar';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'Mwyaf o Albymau';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return 'Llyfr $index o $total';
   }
 
   @override
@@ -18788,59 +19191,69 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count ffefryn',
+      many: '$count ffefryn',
+      few: '$count ffefryn',
+      two: '$count ffefryn',
+      one: '$count ffefryn',
+      zero: '$count o ffefrynnau',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Z i A';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'Mwyaf o Deitlau';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'Synnwch Fi';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'Cymysgu Llyfrau Sain';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => 'Dechrau Darllen';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'Llyfrau Eraill';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Chwilio yn Open Library';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'Chwilio yn LibriVox';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => 'Dan Sylw';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide => 'Rheolyddion yn cuddio\'n awtomatig';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible => 'Rheolyddion yn aros yn weladwy';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'Rhagolwg byw';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return 'Yn ymddangos ar ragolwg $screen';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'Ddim yn ymddangos yn y rhagolwg';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Mae Albymau, Artistiaid a Rhestri Chwarae Sain i gyd wedi\'u diffodd. I ddangos un, ewch i Rhesi, agorwch $group o dan $disabled i\'w droi ymlaen.';
   }
 
   @override
@@ -18849,7 +19262,7 @@ class AppLocalizationsCy extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'I weld Albymau, Artistiaid neu Rhestri Chwarae Sain ar Hafan, trowch $setting ymlaen yn gyntaf. Yna ewch i Rhesi, agorwch $group o dan $disabled i droi un ymlaen.';
   }
 
   @override
@@ -18857,7 +19270,7 @@ class AppLocalizationsCy extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Mae\'r rhes Casgliadau wedi\'i diffodd. I\'w dangos, ewch i Rhesi, agorwch $group o dan $disabled, a throwch hi ymlaen.';
   }
 
   @override
@@ -18866,300 +19279,304 @@ class AppLocalizationsCy extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'I weld y rhes Casgliadau ar yr Hafan, trowch $setting ymlaen yn gyntaf. Yna ewch i Rhesi, agorwch $group o dan $disabled, a throwch hi ymlaen.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'Mae Modd Plant yn cadw\'r rhesi hyn oddi ar yr Hafan, felly nid yw\'r gosodiadau hyn yn ei newid.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return 'Trowch res ymlaen yn Rhesi, o dan $disabled';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return 'Trowch $setting ymlaen, yna trowch res ymlaen yn Rhesi';
   }
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+      'Mae Modd Plant yn cadw hyn oddi ar yr Hafan';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+      'Nid oes cerddoriaeth i\'w dangos, felly mae\'r Hafan yn gadael y rhesi hyn allan.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+      'Nid oes dim i\'w ddangos yn y rhesi hyn, felly mae Hafan yn eu hepgor.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      'Nid oes casgliadau i\'w dangos, felly mae\'r Hafan yn gadael y rhes hon allan.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      'Dim ond rhesi ar gyfer casgliad unigol a ychwanegwyd yn Rhesi mae hyn yn eu newid. Mae\'r rhes Casgliadau yn edrych yr un peth.';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => 'Wedi\'i arbed';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'Chwilio Clyfar';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return 'Chwilio Clyfar ar $seerr';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Calendr';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'Dangos Botwm y Calendr';
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+      'Dangos calendr y penodau a\'r ffilmiau sydd ar ddod yn y bar llywio';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => 'Calendr llawn';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => 'Ar Ddod';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => 'Darlledwyd yn ddiweddar';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'Atgoffwch fi';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'Nodyn atgoffa wedi\'i osod';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => 'Ni fu modd cadw\'r nodyn atgoffa';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => 'Parod i wylio';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => 'Ar ddod yr wythnos hon';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => 'Dim byd ar ddod';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => 'Dim byd wedi\'i ddarlledu\'n ddiweddar';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'Dim byd ar y diwrnod hwn';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => 'Yn dechrau ymhen';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => 'diwrnod';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'awr';
 
   @override
-  String get calendarUnitMinutes => 'min';
+  String get calendarUnitMinutes => 'mun';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day am $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => 'Drwy\'r dydd';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'Pennod gyntaf y gyfres';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => 'Tymor newydd';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => 'Diweddglo';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => 'Diweddglo canol tymor';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'Diweddglo\'r gyfres';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => 'NEWYDD';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'Yn y llyfrgell';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => 'Heb fonitro';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => 'Manylion y ffilm';
 
   @override
   String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+      'Mae\'r calendr wedi\'i gyfyngu i weinyddwyr ar y gweinydd hwn.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'Mae angen i weinyddwr fewngofnodi i Seerr yn Moonfin cyn y gall y calendr lwytho.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Does dim gweinydd Sonarr na Radarr wedi\'i gysylltu eto.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => 'Ni ellid llwytho\'r calendr.';
 
   @override
   String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+      'Arddull, hidlau a gweithredoedd ar gyfer y calendr';
 
   @override
   String get calendarSettingsView => 'Golwg';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'Arddull y calendr';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'Beth mae\'r botwm Calendr yn ei agor. Mae\'r mis llawn un botwm i ffwrdd yn y ddau.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => 'Amserlen';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => 'Cyfrif i Lawr';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => 'Mae\'r wythnos yn dechrau ar';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => 'Beth sy\'n ymddangos';
 
   @override
-  String get calendarSettingsScope => 'Show';
+  String get calendarSettingsScope => 'Dangos';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      'Mae Fy nghyfresi yn cadw\'r cyfresi rydych wedi\'u rhoi yn eich ffefrynnau neu wedi dechrau eu gwylio';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'Popeth';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'Fy nghyfresi';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => 'Cynnwys rhai heb eu monitro';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Hefyd, rhestru penodau a ffilmiau nad yw Sonarr a Radarr wedi\'u gosod i\'w lawrlwytho';
 
   @override
   String get calendarSettingsSpecials => 'Cwnstabliaid arbennig';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      'Penodau Tymor 0, fel cynnwys ychwanegol a rhaglenni arbennig gwyliau';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => 'Tagiau dangosiad cyntaf a diweddglo';
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+      'Marcio penodau cyntaf, penodau olaf a thymhorau newydd';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => 'Lliwio yn ôl';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      'Mae Math yn gwahaniaethu rhwng penodau a ffilmiau. Mae Statws yn dangos beth sydd yn eich llyfrgell, ar ddod neu ar goll.';
 
   @override
   String get calendarSettingsColorByType => 'Math';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'Delwedd gerdyn';
 
   @override
   String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+      'Y gwaith celf ar y rhesi Cyfri i Lawr';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'Diogel rhag datgeliadau';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      'Cuddio teitlau a lluniau penodau ar gyfer cyfresi nad ydych wedi dal i fyny â nhw';
 
   @override
   String get calendarSettingsActions => 'Gweithredoedd';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => 'Dewis eitem';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'Beth mae OK neu dap yn ei wneud ar rywbeth sydd eisoes yn eich llyfrgell';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => 'Agor manylion';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => 'Chwarae os yw yn y llyfrgell';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'Botwm gwneud cais';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      'Dangos y botwm cais Seerr ar ffilmiau a thymhorau ar goll';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'Nodiadau atgoffa';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      'Dangos Atgoffwch fi, sy\'n anfon hysbysiad pan fydd teitl yn cyrraedd eich llyfrgell';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => 'Cerdyn Gweld y Cyfan';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      'Gorffen y rhesi sydd ar ddod gyda cherdyn sy\'n agor y calendr';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Dyddiad darlledu nesaf ar y diwedd';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      'Pan nad yw\'r bennod nesaf yn eich llyfrgell eto, mae\'r cerdyn diwedd pennod yn dweud pryd mae\'n cael ei darlledu';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'Datglowyd After Hours';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: '$count gwasgiad arall',
+      many: '$count gwasgiad arall',
+      few: '$count gwasgiad arall',
+      two: '$count wasgiad arall',
+      one: '$count gwasgiad arall',
+      zero: '$count o wasgiadau eraill',
     );
     return '$_temp0';
   }
@@ -19169,8 +19586,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: '$count tap arall',
+      many: '$count thap arall',
+      few: '$count thap arall',
+      two: '$count dap arall',
+      one: '$count tap arall',
+      zero: '$count o dapiau eraill',
     );
     return '$_temp0';
   }
@@ -19179,681 +19600,704 @@ class AppLocalizationsCy extends AppLocalizations {
   String get afterHoursPlay => 'Chwarae';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'Byrddau Arweinwyr';
 
   @override
-  String get afterHoursTop3 => 'Top 3';
+  String get afterHoursTop3 => '3 Uchaf';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return 'Sgorau o $server';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'Sgorau ar y ddyfais hon';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Diwedd y gêm';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return 'Safle #$rank newydd ar y bwrdd';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Chwarae eto';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'Yn ôl i\'r arcêd';
 
   @override
-  String get afterHoursArcade => 'Arcade';
+  String get afterHoursArcade => 'Arcêd';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote =>
+      'Yn troi i\'r modd tirlun tra byddwch chi\'n chwarae';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'Cyffwrdd';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => 'NEWYDD';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'Dim sgorau eto';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'PERFFAITH';
 
   @override
-  String get afterHoursBoxSet => 'BOX SET';
+  String get afterHoursBoxSet => 'SET BLWCH';
 
   @override
-  String get afterHoursBufferRun => 'Buffer Run';
+  String get afterHoursBufferRun => 'Rhediad Byffro';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre =>
+      'Gêm redeg ddiddiwedd lle mae disgyrchiant yn troi';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      'Mae\'r rhedwr o\'r sgrin lwytho o\'r diwedd yn cael rhywle i fynd. Neidiwch ddwywaith ac mae disgyrchiant yn ei droi i\'r nenfwd.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'OK: neidio, eto yn yr awyr i droi. I lawr: llithro. Ar y nenfwd: cyfnewid I fyny/I lawr.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'Tapiwch i neidio, ac eto yn yr awyr i droi. Llithrwch tua\'r ochr rydych arni i sleidio.';
 
   @override
-  String get afterHoursFastForward => 'Fast Forward';
+  String get afterHoursFastForward => 'Ymlaen yn Gyflym';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => 'Gêm redeg â thair lôn';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      'Sbrint i lawr tair lôn yn y cyntedd. Neidiwch dros y pethau isel, a chofiwch nad yw\'r trolïau popcorn yn symud i neb.';
 
   @override
   String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+      'I fyny ac i lawr i newid lôn. OK i neidio.';
 
   @override
   String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+      'Llithrwch i fyny neu i lawr i newid lôn. Tapiwch i neidio.';
 
   @override
-  String get afterHoursCableCrawl => 'Cable Crawl';
+  String get afterHoursCableCrawl => 'Cropian Cebl';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'Cropiwr grid';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'Llywiwch gebl HDMI o amgylch cefn y cabinet teledu a\'i blygio i\'r signal. Mae pob bar yn ei wneud yn hirach.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+      'Saethau i droi. Nid yw\'r cebl byth yn stopio.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'Llithrwch i droi.';
 
   @override
-  String get afterHoursCaseStack => 'Case Stack';
+  String get afterHoursCaseStack => 'Pentwr Casys';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'Gêm bentyrru un botwm';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'Adeiladwch dŵr mor uchel â silff o gasys Blu-ray, pob un yn deitl o\'ch llyfrgell eich hun. Mae beth bynnag sy\'n hongian dros yr ymyl yn cael ei docio, felly glaniwch nhw yn union yn eu lle.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'Mae OK yn gollwng y cas.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => 'Tapiwch unrhyw le i ollwng.';
 
   @override
-  String get afterHoursPixelPurge => 'Pixel Purge';
+  String get afterHoursPixelPurge => 'Carthu Picseli';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'Gêm dorri blociau â phadl';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'Mae amgodio gwael wedi gadael y llun yn llawn arteffactau bloc, ac maen nhw\'n llusgo i lawr ychydig bob eiliad. Adlamwch y botwm chwarae oddi ar y bar symud i\'w clirio cyn iddyn nhw ei gyrraedd.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+      'Chwith a De sy\'n llithro\'r bar symud. Mae\'r bêl yn lansio ar ei phen ei hun.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch => 'Llusgwch i lithro\'r bar symud.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Sut i chwarae';
 
   @override
   String get afterHoursStart => 'Dechrau';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Yn ôl i\'r gêm';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => 'Gelynion';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => 'Rhwystrau';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Hybiau Pŵer';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => 'Tarian sy\'n derbyn un ergyd.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '25 pwynt yr un.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'Ystlum Oedi';
 
   @override
   String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+      'Yn plymio at daldra pen. Llithrwch oddi tano.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'Gremlin Statig';
 
   @override
   String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+      'Yn sboncio atoch ar y llawr neu\'r nenfwd. Neidiwch drosto.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Cebl Torchog';
 
   @override
   String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+      'Yn isel ar y llawr neu\'r nenfwd. Neidiwch drosto.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => 'Baner Fyffro';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+      'Llithrwch o dan yr arwydd. Mae ei bolyn yn wal ochr draw.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'Hepgor Rhagarweiniad';
 
   @override
   String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+      'Tair eiliad o wib sy\'n chwalu popeth.';
 
   @override
   String get afterHoursCastPopcorn => 'Popcorn';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Rîl ar Grwydr';
 
   @override
   String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+      'Yn rholio i lawr eich lôn yn gyflymach na chi. Neidiwch.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => 'Tywysydd';
 
   @override
   String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+      'Yn cerdded tuag atoch ac yn newid lôn unwaith.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'Rhaff Felfed';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine =>
+      'Isel. Neidiwch drosti neu newidiwch lôn.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'Cart Popcorn';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine =>
+      'Rhy dal i neidio drosto. Newidiwch lôn.';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => 'Pas Rhes Flaen';
 
   @override
-  String get afterHoursCastMagnet => 'Magnet';
+  String get afterHoursCastMagnet => 'Magned';
 
   @override
   String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+      'Yn tynnu tocynnau o bob lôn am wyth eiliad.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'Tocyn';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => 'Chwilen Ymyrraeth';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'Yn crwydro ar hap.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Cwlwm';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'Yn erlid eich plwg yn araf.';
 
   @override
   String get afterHoursCastStatic => 'Statig';
 
   @override
   String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+      'Cell farw. Mae un yn ymddangos bob trydydd signal.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => 'Bric Pŵer';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine => 'Bloc 2 wrth 2 bob pumed signal.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'Ysbryd';
 
   @override
   String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+      'Pum eiliad o fynd trwy bopeth ond yr ymyl.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Toriad';
 
   @override
   String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+      'Yn torri\'r cebl yn hanner am bwyntiau bonws.';
 
   @override
   String get afterHoursCastSignal => 'Signal';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'Pwyntiau, a dau segment arall.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => 'Cath y Silff';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+      'Yn taro cas sy\'n dod; bydd hwnnw\'n llithro\'n gyflymach.';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => 'Cas Blu-ray';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+      'Teitl o\'ch llyfrgell. Caiff yr ymyl sy\'n hongian ei docio.';
 
   @override
-  String get afterHoursCastSteelbook => 'Steelbook';
+  String get afterHoursCastSteelbook => 'Cas Dur';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+      'Bob degfed cas. Yn llithro\'n llawer cyflymach.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'Glaniad Perffaith';
 
   @override
   String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+      'Glaniwch yn union a bydd y pentwr yn lledu ychydig.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => 'Set mewn Bocs';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+      'Mae tri glaniad perffaith yn olynol yn ei ledu\'n fawr.';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => 'Picsel Marw';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+      'Yn syrthio o flociau. Mae\'i ddal yn crebachu\'r bar chwilio.';
 
   @override
-  String get afterHoursCastMacroblock => 'Macroblock';
+  String get afterHoursCastMacroblock => 'Macrobloc';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => 'Mae un trawiad yn ei glirio.';
 
   @override
-  String get afterHoursCastKeyframe => 'Keyframe';
+  String get afterHoursCastKeyframe => 'Ffrâm Allweddol';
 
   @override
   String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+      'Yn cymryd tri thrawiad ac yn gollwng hwb pŵer.';
 
   @override
   String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+      'Bar chwilio ddwywaith mor llydan am wyth eiliad.';
 
   @override
-  String get afterHoursCastBufferNet => 'Buffer';
+  String get afterHoursCastBufferNet => 'Byffer';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+      'Rhwyd o dan y bar chwilio sy\'n achub un methiant.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'Tapiwch i neidio, eto yn yr awyr i droi. Llithrwch tua\'ch ochr i sleidio.';
 
   @override
   String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+      'Mae Chwith a De yn llithro\'r bar chwilio.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle => 'Hysbysiad chwarae o bell';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'Dangos rheolaethau cyfryngau\'r system wrth wylio ar ddyfais arall';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Yn gwylio ar Moonfin';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Yn gwrando ar Moonfin';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'Caniatáu Symud â\'r Clickpad';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      'Pryd y gall Chwith, De a llithriadau\'r pad cyffwrdd symud drwy\'r fideo. Fel arall, mae\'r cyntaf yn dangos y rheolaethau.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible =>
+      'Pan fydd y rheolaethau i\'w gweld';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => 'Dim ond pan fydd ar saib';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Arddull y Bar Uchaf';
 
   @override
   String get topNavbarStyleClassic => 'Clasurol';
 
   @override
-  String get topNavbarStyleTabline => 'Tabline';
+  String get topNavbarStyleTabline => 'Llinell Dabiau';
 
   @override
   String get topNavbarStyleAtlas => 'Atlas';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'Y bar safonol';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Tabiau testun gyda thanlinell, heb gefndir capsiwl';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'Tabiau\'n agor panel gyda llwybrau byr a gwaith celf';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Arddull y Bar Ochr';
 
   @override
   String get sidebarStyleClassic => 'Clasurol';
 
   @override
-  String get sidebarStyleReel => 'Reel';
+  String get sidebarStyleReel => 'Rîl';
 
   @override
-  String get sidebarStyleMosaic => 'Mosaic';
+  String get sidebarStyleMosaic => 'Mosaig';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'Y bar ochr safonol';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => 'Olwyn sy\'n troi drwy\'r cyrchfannau';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint =>
+      'Panel o deils gyda gwaith celf llyfrgelloedd';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return 'Parhau yn $section';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Dan sylw: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Agor y ddewislen';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint => 'Llithrwch i\'w droi, tapiwch y canol i fynd';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return 'Oherwydd eich bod yn mwynhau $genres';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => 'Oherwydd eich bod wedi Gwylio';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return 'Oherwydd eich bod wedi Gwylio $title';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'I Chi';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Trysorau Cudd';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary =>
+      'Uchel eu Graddfa yn Eich Llyfrgell';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Nesaf yn Eich Cyfresi';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => 'Wedi\'i ddewis o\'ch hanes';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Poblogaidd ar y Gweinydd Hwn';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed =>
+      'Mwynhawyd gan Broffiliau Tebyg i Chi';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Dewisiadau ar Hap';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks =>
+      'Llyfrau Sain a Ychwanegwyd yn Ddiweddar';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks =>
+      'E-lyfrau a Ychwanegwyd yn Ddiweddar';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return 'Ychwanegwyd yn Ddiweddar yn $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga =>
+      'Manga a Ychwanegwyd yn Ddiweddar';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies =>
+      'Ffilmiau a Ychwanegwyd yn Ddiweddar';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv =>
+      'Rhaglenni Teledu a Ychwanegwyd yn Ddiweddar';
 
   @override
   String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+      'Llyfrau Sain a Ryddhawyd yn Ddiweddar';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks =>
+      'E-lyfrau a Ryddhawyd yn Ddiweddar';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return 'Penodau a Ryddhawyd yn Ddiweddar yn $library';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return 'Rhyddhawyd yn Ddiweddar yn $library';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga =>
+      'Manga a Ryddhawyd yn Ddiweddar';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies =>
+      'Ffilmiau a Ryddhawyd yn Ddiweddar';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'Argymhellir i Chi';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => 'Cyfresi sy\'n Dychwelyd';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics => 'Clasuron y Nadolig';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies => 'Comedïau\'r Nadolig';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => 'Nadolig i\'r Teulu';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites => 'Ffefrynnau\'r Nadolig';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => 'Nadolig Hallmark';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Comedïau Rhamantus y Nadolig';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => 'Straeon Pasg';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily => 'Ffilmiau Pasg';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites =>
+      'Ffefrynnau\'r Teulu';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight => 'Noson Ffilm i\'r Teulu';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated =>
+      'Calan Gaeaf Animeiddiedig';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => 'Calan Gaeaf i\'r Teulu';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites => 'Ffefrynnau Calan Gaeaf';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'Arswyd Calan Gaeaf';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'Teledu Calan Gaeaf';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => 'Ffilmiau Blwyddyn Newydd';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+      'Cartwnau Bore Sadwrn';
 
   @override
   String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+      'Ffefrynnau Bore Sadwrn';
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+      'Boreau Sadwrn y 90au';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Ffilmiau Gwyddelig';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'Teledu Gwyddelig';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters => 'Ffilmiau Mawr yr Haf';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer => 'Ffilmiau Haf Clasurol';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => 'Nostalgia\'r Haf';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites =>
+      'Ffilmiau Gŵyl Ddiolchgarwch';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood =>
+      'Ffefrynnau sy\'n Codi\'r Galon';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites => 'Ffefrynnau San Ffolant';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Straeon Serch Clasurol';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas => 'Dramâu Rhamantus';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Comedïau Rhamantus San Ffolant';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Dewisiadau Tymhorol';
 
   @override
   String siloSectionTopGenre(String genre) {
-    return 'Top $genre';
+    return 'Goreuon $genre';
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => 'Dewisiadau Gorau Heddiw';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => 'Graddfa Uchaf';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => 'Ffilmiau â\'r Sgôr Uchaf';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => 'Teledu â\'r Sgôr Uchaf';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'Yn Trendio ar y Gweinydd';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => 'Yn Trendio yr Wythnos Hon';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Fy rhai i';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Pawb';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Fy Recordiadau';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty =>
+      'Bydd recordiadau rydych yn eu trefnu yn ymddangos yma.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Ychwanegu at Fy Recordiadau';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Ychwanegwyd at Fy Recordiadau';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings => 'Ychwanegu\'r Gyfres at Fy Recordiadau';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return 'Mae $name yn recordio hyn';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return 'Mae $first a $second yn recordio hyn';
   }
 
   @override
@@ -19861,19 +20305,24 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: 'Mae $count defnyddiwr arall yn recordio hwn',
+      many: 'Mae $count defnyddiwr arall yn recordio hwn',
+      few: 'Mae $count defnyddiwr arall yn recordio hwn',
+      two: 'Mae $count ddefnyddiwr arall yn recordio hwn',
+      one: 'Mae $count defnyddiwr arall yn recordio hwn',
+      zero: 'Mae $count o ddefnyddwyr eraill yn recordio hwn',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return 'Mae $name hefyd yn aros am hyn';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return 'Mae $first a $second hefyd yn aros am hyn';
   }
 
   @override
@@ -19881,19 +20330,24 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: 'Mae $count defnyddiwr arall hefyd yn aros am hwn',
+      many: 'Mae $count defnyddiwr arall hefyd yn aros am hwn',
+      few: 'Mae $count defnyddiwr arall hefyd yn aros am hwn',
+      two: 'Mae $count ddefnyddiwr arall hefyd yn aros am hwn',
+      one: 'Mae $count defnyddiwr arall hefyd yn aros am hwn',
+      zero: 'Mae $count o ddefnyddwyr eraill hefyd yn aros am hwn',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return 'Mae gan $name hyn yn Fy Recordiadau hefyd. Bydd canslo yn ei atal i bawb.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return 'Mae gan $first a $second hyn yn Fy Recordiadau hefyd. Bydd canslo yn ei atal i bawb.';
   }
 
   @override
@@ -19902,19 +20356,29 @@ class AppLocalizationsCy extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          'Mae gan $count defnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd canslo\'n ei atal i bawb.',
+      many:
+          'Mae gan $count defnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd canslo\'n ei atal i bawb.',
+      few:
+          'Mae gan $count defnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd canslo\'n ei atal i bawb.',
+      two:
+          'Mae gan $count ddefnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd canslo\'n ei atal i bawb.',
+      one:
+          'Mae gan $count defnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd canslo\'n ei atal i bawb.',
+      zero:
+          'Mae gan $count o ddefnyddwyr eraill hwn hefyd yn Fy Recordiadau. Bydd canslo\'n ei atal i bawb.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return 'Mae gan $name hyn yn Fy Recordiadau hefyd. Bydd dileu yn cael gwared ar hyn i bawb.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return 'Mae gan $first a $second hyn yn Fy Recordiadau hefyd. Bydd dileu yn cael gwared ar hyn i bawb.';
   }
 
   @override
@@ -19923,7 +20387,17 @@ class AppLocalizationsCy extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          'Mae gan $count defnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd dileu\'n ei dynnu i bawb.',
+      many:
+          'Mae gan $count defnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd dileu\'n ei dynnu i bawb.',
+      few:
+          'Mae gan $count defnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd dileu\'n ei dynnu i bawb.',
+      two:
+          'Mae gan $count ddefnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd dileu\'n ei dynnu i bawb.',
+      one:
+          'Mae gan $count defnyddiwr arall hwn hefyd yn Fy Recordiadau. Bydd dileu\'n ei dynnu i bawb.',
+      zero:
+          'Mae gan $count o ddefnyddwyr eraill hwn hefyd yn Fy Recordiadau. Bydd dileu\'n ei dynnu i bawb.',
     );
     return '$_temp0';
   }
@@ -19932,100 +20406,100 @@ class AppLocalizationsCy extends AppLocalizations {
   String get sharedKeep => 'Cadw';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Canslo i Bawb';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Dileu i Bawb';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Mae defnyddwyr eraill hefyd yn recordio\'r gyfres hon. Mae newidiadau\'n berthnasol i bawb.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Cadw fel y Mae';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Newid i Bawb';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Dangos y Teitl Gwreiddiol';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Dangos y teitl gwreiddiol ar dudalennau manylion pan fydd yn wahanol i\'r teitl lleoledig';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Dangos y teitl gwreiddiol ar eitemau llyfrgell pan fydd yn wahanol i\'r teitl lleoledig';
 
   @override
   String get originalTitleModeOff => 'I ffwrdd';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Dangos y Teitl Gwreiddiol';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Dangos fel Is-deitl';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Dangos mewn Cromfachau';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Un dudalen';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Dwy dudalen';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'Fertigol';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'O\'r dde i\'r chwith (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Chwith i\'r dde';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Mân-luniau';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Amlygu';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Amlygiad wedi\'i gadw';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Testun wedi\'i ddewis';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Chwilio yn y ddogfen';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Cynnwys';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Amlygiadau';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Dim amlygiadau eto';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Gosodiadau darllen';
 
   @override
   String get readerThemeOriginal => 'Gwreiddiol';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Papur';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Tawel';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Tawel';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Nos';
 
   @override
   String get readerFontSystem => 'System';
@@ -20040,91 +20514,92 @@ class AppLocalizationsCy extends AppLocalizations {
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Unioni';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Trwm';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Sgrolio';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Gwrthdroi lliwiau';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Marcio fel wedi darllen';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Ail-lwytho';
 
   @override
   String get readerFontBook => 'Llyfr';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Nid oedd modd agor y ddolen hon';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Ffitio tudalen';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Ffitio lled';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Ffitio uchder';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'Chwyddo';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Darllen y rhifyn nesaf';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword =>
+      'Nid yw\'r cyfrinair hwnnw\'n agor y PDF hwn';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'HELPWCH FI I DDEWIS';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Cwestiwn $current o $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current o $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'EICH ATEBION';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Newid';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'CWESTIWN $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Ffilm neu gyfres?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => 'Dewiswch un, neu dim ots pa un.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Ffilm';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Cyfres';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Y naill neu\'r llall';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Unrhyw beth yn iawn';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Ffilm neu gyfres';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20135,8 +20610,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString ffilm',
+      many: '$countString ffilm',
+      few: '$countString ffilm',
+      two: '$countString ffilm',
+      one: '$countString ffilm',
+      zero: '$countString o ffilmiau',
     );
     return '$_temp0';
   }
@@ -20150,8 +20629,12 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString cyfres',
+      many: '$countString chyfres',
+      few: '$countString cyfres',
+      two: '$countString gyfres',
+      one: '$countString gyfres',
+      zero: '$countString o gyfresi',
     );
     return '$_temp0';
   }
@@ -20165,120 +20648,128 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString teitl',
+      many: '$countString theitl',
+      few: '$countString theitl',
+      two: '$countString deitl',
+      one: '$countString teitl',
+      zero: '$countString o deitlau',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Pa lyfrgell?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Dim ond llyfrgelloedd sydd â ffilmiau sy\'n cael eu rhestru.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Dim ond llyfrgelloedd sydd â chyfresi sy\'n cael eu rhestru.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Dim ond llyfrgelloedd sydd â ffilmiau neu gyfresi sy\'n cael eu rhestru.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Pob llyfrgell';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Unrhyw genre mewn golwg?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub =>
+      'Dewiswch un, neu gadewch y dewis yn agored.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Unrhyw genre';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Faint o amser sydd gennych chi?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub =>
+      'Byddwn ni dim ond yn dewis ffilmiau sy\'n cyd-fynd.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'O dan 90 munud';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Rhywbeth sydyn';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Tua 2 awr';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Noson ffilm arferol';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Epig';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Croeso i rai hir';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Dim ots';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Unrhyw hyd';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Wedi\'i gwylio o\'r blaen?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Cadwch at rai newydd, neu ewch yn ôl at hen ffefryn.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Rhywbeth newydd';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Heb ei gwylio';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Ail-wylio';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Hen ffefryn';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Wedi gwylio ai peidio';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Rhywbeth newydd neu barhau i wylio?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Dechreuwch gyfres newydd neu ailddechreuwch un.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Dechrau rhywbeth newydd';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Cyfresi nad ydych chi wedi\'u dechrau';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Parhau i wylio';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint =>
+      'Parhau o\'r fan y gwnaethoch chi stopio';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Newydd neu wedi dechrau';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Synnwch fi';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'WEDI\'I DDEWIS I CHI';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'Y DEWIS AGOSAF';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20286,44 +20777,52 @@ class AppLocalizationsCy extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Nid oedd dim byd yn cyfateb i bob ateb, felly mae\'r dewis hwn yn anwybyddu eich atebion $answers.',
+      many:
+          'Nid oedd dim byd yn cyfateb i bob ateb, felly mae\'r dewis hwn yn anwybyddu eich atebion $answers.',
+      few:
+          'Nid oedd dim byd yn cyfateb i bob ateb, felly mae\'r dewis hwn yn anwybyddu eich atebion $answers.',
+      two:
+          'Nid oedd dim byd yn cyfateb i bob ateb, felly mae\'r dewis hwn yn anwybyddu eich atebion $answers.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Nid oedd dim byd yn cyfateb i bob ateb, felly mae\'r dewis hwn yn anwybyddu eich ateb $answers.',
+      zero:
+          'Nid oedd dim byd yn cyfateb i bob ateb, felly mae\'r dewis hwn yn anwybyddu eich atebion $answers.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'wedi gwylio';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'newydd neu wedi dechrau';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'amser';
 
   @override
   String get shufflePickRelaxGenre => 'genre';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'llyfrgell';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first a $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Mwy o wybodaeth';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Nid yr un yma';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Cymysgu eto';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Dechrau o\'r newydd';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20334,238 +20833,243 @@ class AppLocalizationsCy extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Dewis $current o $totalString cydweddiad',
+      many: 'Dewis $current o $totalString chydweddiad',
+      few: 'Dewis $current o $totalString chydweddiad',
+      two: 'Dewis $current o $totalString gydweddiad',
+      one: 'Dewis $current o $totalString cydweddiad',
+      zero: 'Dewis $current o $totalString o gydweddiadau',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'HEFYD YN CYD-FYND';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Wedi Dechrau';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Dim byd i ddewis ohono';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Nid oedd modd llwytho o\'r gweinydd.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Cysoni â\'r sain';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Cysoni';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Ailosod amseriad';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Amseriad gwreiddiol';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Mae\'r gweinydd yn gwrando ar y sain ac yn symud yr isdeitlau i gyd-fynd. Ar fideo hir gall hyn gymryd ychydig funudau.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Yn aros am y gweinydd';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Yn gwrando ar y sain';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Yn paru\'r isdeitlau';
 
   @override
   String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+      'Mae\'r isdeitlau eisoes yn cyd-fynd â\'r sain.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Nid yw\'r isdeitlau hyn yn cyd-fynd â\'r sain. Mae\'n debyg eu bod ar gyfer rhyddhad arall.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'Ni all y gweinydd ddarllen sain y fideo hwn.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Ni all y gweinydd gysoni isdeitlau ar hyn o bryd. Ceisiwch eto yn nes ymlaen.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Newidiodd yr isdeitlau tra roeddent yn cael eu cysoni. Ceisiwch eto.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => 'Nid oedd modd cysoni\'r isdeitlau.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Adferwyd yr amseriad gwreiddiol.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Methwyd â chyrraedd cysoniad isdeitlau\'r gweinydd.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden => 'Ni all y cyfrif hwn gysoni isdeitlau.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Wedi cysoni ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Mae\'r gweinydd yn dal i gysoni. Bydd yr amseriad newydd yn ymddangos y tro nesaf y bydd yr isdeitlau\'n llwytho.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Hoff Ffilmiau';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Hoff Gyfresi';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Hoff Benodau';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Hoff Bobl';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Hoff Artistiaid';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Hoff Fideos Cerddoriaeth';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Hoff Albymau';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Hoff Ganeuon';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'Rhestrau IMDb';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Trefnu rhesi siartiau IMDb.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'Rhestri TMDB';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Trefnu rhesi siartiau TMDB.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Rhaid ffurfweddu allwedd API TMDB yng ngosodiadau Moonbase i ddefnyddio\'r nodwedd hon.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Rhesi Seerr';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Ffurfweddu Rhesi Darganfod Seerr.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Rhesi Personol';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'UWCH: Ffurfweddu rhesi hafan wedi\'u haddasu o amrywiaeth o ffynonellau.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Bathodynnau math o gyfrwng';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Dangos labeli FFILM / CYFRES ar gardiau rhesi allanol yr hafan';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Adnewyddu Rhesi Cyfaddas';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Gorfodi diweddariad llawn o storfeydd dros dro\'r rhesi cyfaddas.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle => 'Yn Adnewyddu Rhesi Cyfaddas';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Yn adnewyddu eich rhesi cyfaddas ac yn diweddaru eu storfeydd dros dro…';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Adnewyddwyd eich rhesi cyfaddas.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Methwyd ag adnewyddu\'r rhesi cyfaddas: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Ail-wylio';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Dangos Rhes Ailwylio';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Dangos y rhes Ailwylio yn Adrannau\'r Hafan.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Dewiswch ddull trefnu ar gyfer eitemau wedi\'u cwblhau';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Gwyliwyd yn Ddiweddar';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Ar Hap';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Cynnwys Ffilmiau';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Dangos ffilmiau wedi\'u gwylio yn y rhes ailwylio';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Cynnwys Cyfresi';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Dangos cyfresi teledu wedi\'u gwylio yn y rhes ailwylio';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Cynnwys Casgliadau';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Dangos casgliadau wedi\'u gwylio yn y rhes ailwylio';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Rhes gasgliadau';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Rhes gasgliadau o $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Rhes genres';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Rhes o restrau chwarae';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Rhes sain';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Gofyn a ydych am barhau i wylio ar ôl X pennod yn olynol.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Ailganfod a chymhwyso\'r argymhellion';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Canfod sain eto ac ailosod i\'r gosodiadau a argymhellir.';
 }
