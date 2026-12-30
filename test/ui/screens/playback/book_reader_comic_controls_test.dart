@@ -209,6 +209,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
   }
 
+  testWidgets('the bars stay up for a screen reader', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await openComic(tester);
+    await waitForHide(tester);
+    expect(barsOpacity(tester), 1);
+  });
+
   group('mouse', () {
     setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop));
 

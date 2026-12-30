@@ -300,33 +300,68 @@ void main() {
     }, variant: _webViewPlatforms);
   }
 
-  testWidgets('on TV the remote keeps the bars up, and gets the page back once '
-      'they hide', (tester) async {
-    PlatformDetection.setTvMode(true);
-    addTearDown(() => PlatformDetection.setTvMode(false));
-    bool remoteIsOnBars() =>
+  testWidgets('the bars stay up for a screen reader', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await openBook(tester);
+    await waitForHide(tester);
+    expectBars(tester, shown: true);
+    await close(tester);
+  }, variant: _webViewPlatforms);
+
+  testWidgets('hidden bars give the keyboard back to the page', (tester) async {
+    bool keyboardIsOnSlider() =>
         FocusManager.instance.primaryFocus?.context
-            ?.findAncestorWidgetOfExactType<ReaderTopBar>() !=
+            ?.findAncestorWidgetOfExactType<ReaderBottomBar>() !=
         null;
 
     await openBook(tester);
-    for (var i = 0; i < 3; i++) {
-      await tester.pump(const Duration(seconds: 3));
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pump();
-    }
-    expectBars(tester, shown: true);
-    expect(remoteIsOnBars(), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(keyboardIsOnSlider(), isTrue);
 
     await waitForHide(tester);
     expectBars(tester, shown: false);
-    expect(remoteIsOnBars(), isFalse);
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    expect(keyboardIsOnSlider(), isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
-    expectBars(tester, shown: true);
+    expect(keyboardIsOnSlider(), isFalse);
     await close(tester);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  group('on TV', () {
+    setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.tv));
+    tearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+
+    testWidgets('the remote keeps the bars up, and gets the page back once '
+        'they hide', (tester) async {
+      bool remoteIsOnBars() =>
+          FocusManager.instance.primaryFocus?.context
+              ?.findAncestorWidgetOfExactType<ReaderTopBar>() !=
+          null;
+
+      await openBook(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 3));
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+      }
+      expectBars(tester, shown: true);
+      expect(remoteIsOnBars(), isTrue);
+
+      await waitForHide(tester);
+      expectBars(tester, shown: false);
+      expect(remoteIsOnBars(), isFalse);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pump();
+      expectBars(tester, shown: true);
+      await close(tester);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  });
 
   testWidgets('keeping the comic bars up leaves books alone', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
