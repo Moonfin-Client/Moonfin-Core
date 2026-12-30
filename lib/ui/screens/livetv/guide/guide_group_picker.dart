@@ -157,18 +157,20 @@ class _GuideGroupPickerPanelState extends State<_GuideGroupPickerPanel> {
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
                   child: Row(
                     children: [
-                      _SourceChip(
-                        label: '${l10n.guideAllSources} (${vm.totalChannelCount})',
+                      ChoiceChip(
+                        label: Text('${l10n.guideAllSources} (${vm.totalChannelCount})'),
                         selected: vm.selectedSourceId == null,
-                        onTap: () => vm.setSelectedSource(null),
+                        onSelected: (_) => vm.setSelectedSource(null),
+                        visualDensity: VisualDensity.compact,
                       ),
                       for (final src in sources)
                         Padding(
                           padding: const EdgeInsets.only(left: 6),
-                          child: _SourceChip(
-                            label: '${src.name} (${src.count})',
+                          child: ChoiceChip(
+                            label: Text('${src.name} (${src.count})'),
                             selected: vm.selectedSourceId == src.id,
-                            onTap: () => vm.setSelectedSource(src.id),
+                            onSelected: (_) => vm.setSelectedSource(src.id),
+                            visualDensity: VisualDensity.compact,
                           ),
                         ),
                     ],
@@ -183,7 +185,7 @@ class _GuideGroupPickerPanelState extends State<_GuideGroupPickerPanel> {
                     _GroupRow(
                       icon: Icons.tv,
                       label: l10n.guideAllChannels,
-                      count: vm.totalChannelCount,
+                      count: vm.scopedChannelCount,
                       selected: isAllSelected,
                       autofocus: !PlatformDetection.isTV,
                       onTap: () {
@@ -195,7 +197,7 @@ class _GuideGroupPickerPanelState extends State<_GuideGroupPickerPanel> {
                     _GroupRow(
                       icon: Icons.favorite,
                       label: l10n.favorites,
-                      count: vm.favoriteChannelCount,
+                      count: vm.scopedFavoriteChannelCount,
                       selected: isFavSelected,
                       onTap: () {
                         vm.setSelectedGroup(null);
@@ -250,28 +252,6 @@ class _GuideGroupPickerPanelState extends State<_GuideGroupPickerPanel> {
           ),
         );
       },
-    );
-  }
-}
-
-class _SourceChip extends StatelessWidget {
-  const _SourceChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      visualDensity: VisualDensity.compact,
     );
   }
 }

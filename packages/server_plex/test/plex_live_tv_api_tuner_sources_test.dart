@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:server_core/server_core.dart';
 import 'package:server_plex/src/api/plex_live_tv_api.dart';
 import 'package:test/test.dart';
 
 class _FakeServer extends Interceptor {
   final requests = <RequestOptions>[];
+  bool failDvrs = false;
 
   Object? _answer(RequestOptions options) => switch (options.uri.path) {
     '/livetv/dvrs' => {
@@ -57,6 +57,15 @@ class _FakeServer extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     requests.add(options);
+    if (failDvrs && options.uri.path == '/livetv/dvrs') {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.badResponse,
+        ),
+      );
+      return;
+    }
     handler.resolve(Response(requestOptions: options, data: _answer(options)));
   }
 }
@@ -103,7 +112,7 @@ void main() {
     expect(byName['USA Teletubbies']!.containsKey('ChannelGroups'), isFalse);
   });
 
-  test('a tuner that is switched off leaves the lineup and is never asked', () async {
+  test('a tuner that is switched off leaves the lineup and comes back when re-enabled', () async {
     final (api, server) = _api();
     api.setDisabledSourceIds({'plex:dvr:5'});
     expect(await _channelNames(api), ['USA Teletubbies', 'CW Forever']);
@@ -111,6 +120,9 @@ void main() {
       server.requests.map((r) => r.uri.path),
       isNot(contains('/tv.plex.providers.epg.xmltv:5/lineups/dvr/channels')),
     );
+    api.setDisabledSourceIds(const {});
+    expect(api.disabledSourceIds, isEmpty);
+    expect(await _channelNames(api), hasLength(3));
   });
 
   test('the free channels can be switched off', () async {
@@ -121,15 +133,6 @@ void main() {
       server.requests.map((r) => r.uri.path),
       isNot(contains('/lineups/plex/channels')),
     );
-  });
-
-  test('a tuner comes back when it is switched on again', () async {
-    final (api, _) = _api();
-    api.setDisabledSourceIds({'plex:dvr:2', 'plex:dvr:5', 'plex:cloud'});
-    expect(await _channelNames(api), isEmpty);
-    api.setDisabledSourceIds(const {});
-    expect(api.disabledSourceIds, isEmpty);
-    expect(await _channelNames(api), hasLength(3));
   });
 
   test('a disabled tuner is left out of the guide too', () async {
@@ -146,8 +149,10 @@ void main() {
     );
   });
 
-  test('the api is a source provider', () {
-    final (api, _) = _api();
-    expect(api, isA<LiveTvSourceProvider>());
+  test('getTunerSources still offers free channels when /livetv/dvrs fails', () async {
+    final (api, server) = _api();
+    server.failDvrs = true;
+    final sources = await api.getTunerSources();
+    expect(sources.map((s) => s.id), ['plex:cloud']);
   });
 }

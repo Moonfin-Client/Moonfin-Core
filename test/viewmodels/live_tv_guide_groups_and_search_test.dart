@@ -340,4 +340,87 @@ void main() {
     ]);
     expect(vm.programsForChannel('iptv:p1:2'), isEmpty);
   });
+
+  test('scoped counts and category walk respect active source and group filters', () async {
+    final vm = LiveTvGuideViewModel(client, now: () => clock);
+    await vm.load(windowStart: clock);
+
+    expect(vm.scopedChannelCount, 3);
+    expect(vm.scopedFavoriteChannelCount, 1);
+
+    vm.setSelectedSource('iptv:p1');
+    expect(vm.scopedChannelCount, 2);
+    expect(vm.scopedFavoriteChannelCount, 1);
+
+    vm.setSelectedSource('plex:dvr:2');
+    expect(vm.scopedChannelCount, 1);
+    expect(vm.scopedFavoriteChannelCount, 0);
+
+    // Combine group narrowing with category filter when matching channel sits past the first batch.
+    final manyChannels = [
+      for (var i = 0; i < 210; i++)
+        {
+          'Id': 'ch$i',
+          'Name': 'Channel $i',
+          'ChannelNumber': '${i + 1}',
+          'ChannelGroups': i == 205 ? ['VIP Sports'] : ['General'],
+          'SourceId': 'iptv:p1',
+          'SourceName': 'Dispatcharr',
+        },
+    ];
+    when(
+      () => liveTv.getChannels(
+        sortBy: any(named: 'sortBy'),
+        sortOrder: any(named: 'sortOrder'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        userId: any(named: 'userId'),
+        addCurrentProgram: any(named: 'addCurrentProgram'),
+      ),
+    ).thenAnswer((_) async => {'Items': manyChannels});
+    when(
+      () => liveTv.getGuide(
+        startDate: any(named: 'startDate'),
+        endDate: any(named: 'endDate'),
+        channelIds: any(named: 'channelIds'),
+        isMovie: any(named: 'isMovie'),
+        isSeries: any(named: 'isSeries'),
+        isSports: any(named: 'isSports'),
+        isNews: any(named: 'isNews'),
+        isKids: any(named: 'isKids'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        enableImages: any(named: 'enableImages'),
+        enableUserData: any(named: 'enableUserData'),
+        userId: any(named: 'userId'),
+      ),
+    ).thenAnswer(
+      (inv) async {
+        final ids = inv.namedArguments[#channelIds] as List<String>;
+        return {
+          'Items': [
+            for (final id in ids)
+              if (id == 'ch0' || id == 'ch205')
+                {
+                  'Id': 'p-$id',
+                  'ChannelId': id,
+                  'Name': 'Live Match',
+                  'StartDate': clock.toIso8601String(),
+                  'EndDate': clock.add(const Duration(hours: 2)).toIso8601String(),
+                  'IsSports': true,
+                },
+          ],
+        };
+      },
+    );
+
+    final bigVm = LiveTvGuideViewModel(client, now: () => clock);
+    await bigVm.load(windowStart: clock);
+    bigVm.setSelectedGroup('VIP Sports');
+    bigVm.setFilter(GuideFilter.sports);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(bigVm.state, GuideState.ready);
+    expect(bigVm.filteredChannels.map((c) => c.id), ['ch205']);
+  });
 }

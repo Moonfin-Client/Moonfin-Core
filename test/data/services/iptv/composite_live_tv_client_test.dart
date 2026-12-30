@@ -60,7 +60,7 @@ Future<IptvSourceService> _iptvService() async {
       id: 'pl1',
       name: 'Dispatcharr',
       type: IptvPlaylistType.xtreamCodes,
-      serverUrl: 'https://panel.example:47443',
+      serverUrl: 'https://panel.example:8080',
       username: 'u',
       password: 'p',
     ),
@@ -173,7 +173,7 @@ void main() {
       rawData: const {'Id': 'iptv:pl1:99'},
     );
     final res = await resolver.resolve(iptvItem);
-    expect(res.streamUrl, 'https://panel.example:47443/live/u/p/99.ts');
+    expect(res.streamUrl, 'https://panel.example:8080/live/u/p/99.ts');
     expect(res.playMethod, StreamPlayMethod.directPlay);
     expect(res.container, 'ts');
     expect(resolver.canReplan(res), isFalse);

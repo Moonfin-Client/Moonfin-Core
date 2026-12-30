@@ -83,19 +83,22 @@ class PlexLiveTvApi implements LiveTvApi, LiveTvSourceProvider {
   ];
 
   @override
-  Future<List<LiveTvTunerSource>> getTunerSources() async => [
-    for (final dvr in await _dvrList())
-      LiveTvTunerSource(
-        id: _dvrSourceId(dvr.key),
-        name: dvr.name,
-        kind: 'dvr',
+  Future<List<LiveTvTunerSource>> getTunerSources() async {
+    final dvrs = await _dvrList().catchError((_) => <_Dvr>[]);
+    return [
+      for (final dvr in dvrs)
+        LiveTvTunerSource(
+          id: _dvrSourceId(dvr.key),
+          name: dvr.name,
+          kind: 'dvr',
+        ),
+      const LiveTvTunerSource(
+        id: _cloudSourceId,
+        name: 'Plex Live TV (Free)',
+        kind: 'cloud',
       ),
-    const LiveTvTunerSource(
-      id: _cloudSourceId,
-      name: 'Plex Live TV (Free)',
-      kind: 'cloud',
-    ),
-  ];
+    ];
+  }
 
   static final _cloudOptions = Options(
     headers: {'X-Plex-Provider-Version': '7.2'},

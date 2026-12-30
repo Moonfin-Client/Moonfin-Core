@@ -592,6 +592,18 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   int get totalChannelCount => _channels.length;
   int get favoriteChannelCount => _channels.where((c) => c.isFavorite).length;
 
+  int get scopedChannelCount => _selectedSourceId == null
+      ? _channels.length
+      : _channels.where((c) => c.sourceId == _selectedSourceId).length;
+
+  int get scopedFavoriteChannelCount => _channels
+      .where(
+        (c) =>
+            c.isFavorite &&
+            (_selectedSourceId == null || c.sourceId == _selectedSourceId),
+      )
+      .length;
+
   void setSelectedGroup(String? group) {
     final normalized = (group == null || group.trim().isEmpty)
         ? null
@@ -727,7 +739,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     if ((ch.number ?? '').toLowerCase().contains(needle)) return true;
     if (ch.groups.any((g) => g.toLowerCase().contains(needle))) return true;
     if ((ch.sourceName ?? '').toLowerCase().contains(needle)) return true;
-    final programs = _programsByChannel[ch.id];
+    final programs = _isCategory(_filter)
+        ? _categoryPrograms[ch.id]
+        : _programsByChannel[ch.id];
     if (programs != null) {
       for (final p in programs) {
         if (p.name.toLowerCase().contains(needle) ||
@@ -1217,9 +1231,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     final request = _categoryRequest;
     final filter = _filter;
     _categoryLoadedFor = filter;
-    final startRows = _categoryPrograms.length;
+    final startRows = filteredChannels.length;
     while (_categoryHighWater < _channels.length &&
-        (_categoryPrograms.length - startRows < _categoryMinRowsPerPage ||
+        (filteredChannels.length - startRows < _categoryMinRowsPerPage ||
             _categoryHighWater < minHighWater)) {
       final size = _serverFilteredCategories.contains(filter)
           ? _categoryBatchSize

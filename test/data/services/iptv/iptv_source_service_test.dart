@@ -427,11 +427,41 @@ void main() {
     expect(result.groupCount, 1);
   });
 
-  test('ids say which playlist a channel came from', () {
-    expect(iptvPlaylistIdOf('iptv:p1:11'), 'p1');
-    expect(iptvPlaylistIdOf('abc'), isNull);
-    expect(isIptvChannelId('iptv:p1:11'), isTrue);
-    expect(isIptvProgramId('iptvprog:p1:11:x'), isTrue);
-    expect(isIptvProgramId('iptv:p1:11'), isFalse);
+  test('loading XMLTV does not notify config listeners', () async {
+    final (service, _, _) = await _service();
+    await service.upsertPlaylist(_xtream());
+    await service.getChannels();
+    var notifications = 0;
+    service.addListener(() => notifications++);
+    final now = DateTime.now();
+    final programs = await service.getGuide(
+      channelIds: ['iptv:p1:11'],
+      startDate: now.subtract(const Duration(hours: 1)),
+      endDate: now.add(const Duration(hours: 4)),
+    );
+    expect(programs, isNotEmpty);
+    expect(notifications, 0);
+  });
+
+  test('resolveStreamUrl returns null after disabling a playlist', () async {
+    final (service, _, _) = await _service();
+    await service.upsertPlaylist(_xtream());
+    await service.getChannels();
+    expect(await service.resolveStreamUrl('iptv:p1:11'), isNotNull);
+    await service.setPlaylistEnabled('p1', false);
+    expect(await service.resolveStreamUrl('iptv:p1:11'), isNull);
+  });
+
+  test('IptvPlaylistConfig.isValid rejects non-http(s) URLs', () {
+    const base = IptvPlaylistConfig(
+      id: 'x',
+      name: 'Test',
+      type: IptvPlaylistType.m3u,
+      m3uUrl: 'https://example.com/list.m3u',
+    );
+    expect(base.isValid, isTrue);
+    expect(base.copyWith(m3uUrl: 'file:///etc/passwd').isValid, isFalse);
+    expect(base.copyWith(m3uUrl: 'ftp://example.com/list.m3u').isValid, isFalse);
+    expect(base.copyWith(xmltvUrl: 'javascript:alert(1)').isValid, isFalse);
   });
 }

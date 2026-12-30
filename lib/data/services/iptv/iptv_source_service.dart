@@ -51,6 +51,23 @@ class IptvSourceService extends ChangeNotifier {
   List<IptvPlaylistConfig> _playlists = const [];
   Set<String> _disabledSources = const {};
   Set<String> _favorites = const {};
+  int _configRevision = 0;
+
+  /// Increments only when playlists or server tuner toggles change, or when
+  /// the user explicitly asks to refresh a playlist (never on background EPG
+  /// cache fills).
+  int get configRevision => _configRevision;
+
+  void _notifyConfigChanged() {
+    _configRevision++;
+    notifyListeners();
+  }
+
+  /// Drops cached data for [id] and signals listeners to reload the guide.
+  void refreshPlaylist(String id) {
+    invalidateCache(id);
+    _notifyConfigChanged();
+  }
 
   final Map<String, _ChannelEntry> _channelCache = {};
   final Map<String, Future<_ChannelEntry>> _channelLoads = {};
@@ -120,7 +137,7 @@ class IptvSourceService extends ChangeNotifier {
     await _credentials?.saveToken('$_secretPrefix${config.id}', config.password);
     await _savePlaylists(next);
     invalidateCache(config.id);
-    notifyListeners();
+    _notifyConfigChanged();
   }
 
   Future<void> removePlaylist(String id) async {
@@ -135,7 +152,7 @@ class IptvSourceService extends ChangeNotifier {
     });
     await _store.setStringList(favoritesKey, _favorites.toList());
     invalidateCache(id);
-    notifyListeners();
+    _notifyConfigChanged();
   }
 
   Future<void> setPlaylistEnabled(String id, bool enabled) async {
@@ -145,7 +162,7 @@ class IptvSourceService extends ChangeNotifier {
       for (final p in _playlists)
         if (p.id == id) p.copyWith(enabled: enabled) else p,
     ]);
-    notifyListeners();
+    _notifyConfigChanged();
   }
 
   Future<void> _savePlaylists(List<IptvPlaylistConfig> next) async {
@@ -170,7 +187,7 @@ class IptvSourceService extends ChangeNotifier {
     enabled ? next.remove(id) : next.add(id);
     _disabledSources = Set.unmodifiable(next);
     await _store.setStringList(disabledSourcesKey, next.toList()..sort());
-    notifyListeners();
+    _notifyConfigChanged();
   }
 
   // --- Favorites -----------------------------------------------------------
@@ -359,6 +376,7 @@ class IptvSourceService extends ChangeNotifier {
     }
     final entry = _ChannelEntry(DateTime.now(), channels, guideUrl);
     _channelCache[playlist.id] = entry;
+    _index.removeWhere((_, v) => v.playlistId == playlist.id);
     for (final channel in channels) {
       _index['iptv:${playlist.id}:${channel.streamId}'] = (
         playlistId: playlist.id,
@@ -412,11 +430,11 @@ class IptvSourceService extends ChangeNotifier {
   /// The address a channel plays from, loading its playlist first if needed.
   /// Kept out of the channel's data so a password never travels with it.
   Future<String?> resolveStreamUrl(String channelId) async {
+    final playlistId = iptvPlaylistIdOf(channelId);
+    final playlist = playlistId == null ? null : playlistById(playlistId);
+    if (playlist == null || !playlist.enabled) return null;
     var known = _index[channelId];
     if (known == null) {
-      final playlistId = iptvPlaylistIdOf(channelId);
-      final playlist = playlistId == null ? null : playlistById(playlistId);
-      if (playlist == null) return null;
       try {
         await _channelsFor(playlist);
       } catch (_) {
@@ -631,8 +649,8 @@ class IptvSourceService extends ChangeNotifier {
         Uint8List.fromList(data),
       );
       final entry = _GuideEntry(DateTime.now(), catalog);
+      _programIndex.removeWhere((id, _) => id.startsWith('iptvprog:${playlist.id}:'));
       _guideCache[playlist.id] = entry;
-      notifyListeners();
       return entry;
     } catch (_) {
       return null;

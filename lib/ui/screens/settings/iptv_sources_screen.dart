@@ -226,7 +226,7 @@ class _IptvSourcesScreenState extends State<IptvSourcesScreen> {
                               onPressed: iptv == null
                                   ? null
                                   : () {
-                                      iptv.invalidateCache(playlist.id);
+                                      iptv.refreshPlaylist(playlist.id);
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
@@ -427,7 +427,7 @@ class _PlaylistEditorDialogState extends State<_PlaylistEditorDialog> {
                   keyboardType: TextInputType.url,
                   decoration: InputDecoration(
                     labelText: l10n.iptvServerUrl,
-                    hintText: 'https://example.com:47443',
+                    hintText: 'https://example.com:8080',
                   ),
                 ),
                 const SizedBox(height: 12),

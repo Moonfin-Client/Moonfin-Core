@@ -61,12 +61,15 @@ http://host/live/3.ts
     expect(ids, hasLength(2));
   });
 
-  test('a stream line with no EXTINF before it is skipped', () {
-    final result = parseM3uPlaylist('#EXTM3U\nhttp://h/orphan\n');
-    expect(result.channels, isEmpty);
+  test('empty playlists and orphan stream lines yield no channels', () {
+    expect(parseM3uPlaylist('').channels, isEmpty);
+    expect(parseM3uPlaylist('#EXTM3U\nhttp://h/orphan\n').channels, isEmpty);
   });
 
-  test('an empty playlist is empty', () {
-    expect(parseM3uPlaylist('').channels, isEmpty);
+  test('comma-separated url-tvg picks the first http(s) guide URL', () {
+    final result = parseM3uPlaylist(
+      '#EXTM3U url-tvg="ftp://bad.example/a.xml, https://good.example/epg.xml.gz , https://other.example/b.xml"\n',
+    );
+    expect(result.guideUrl, 'https://good.example/epg.xml.gz');
   });
 }

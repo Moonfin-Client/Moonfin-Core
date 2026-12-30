@@ -46,12 +46,21 @@ class IptvPlaylistConfig {
   /// Whether enough is filled in to try the playlist.
   bool get isValid {
     if (name.trim().isEmpty) return false;
+    final xmltv = xmltvUrl.trim();
+    if (xmltv.isNotEmpty && !_isHttpUrl(xmltv)) return false;
     if (isXtream) {
-      return Uri.tryParse(serverUrl.trim())?.hasAuthority == true &&
+      return _isHttpUrl(serverUrl) &&
           username.trim().isNotEmpty &&
           password.isNotEmpty;
     }
-    return Uri.tryParse(m3uUrl.trim())?.hasAuthority == true;
+    return _isHttpUrl(m3uUrl);
+  }
+
+  static bool _isHttpUrl(String raw) {
+    final uri = Uri.tryParse(raw.trim());
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
   }
 
   IptvPlaylistConfig copyWith({
@@ -263,23 +272,18 @@ String normalizeIptvName(String name) => name
     .replaceAll(RegExp(r'\b(hd|fhd|uhd|sd|4k|hevc|h265)\b'), ' ')
     .replaceAll(RegExp(r'[^a-z0-9]+'), '');
 
-final _sportsCategoryPattern = RegExp(
-  r'sport|\b(football|soccer|basketball|baseball|hockey|golf|tennis|boxing|wrestling|mma|ufc|martial\s+arts|racing|nascar|formula\s*1|f1|rugby|cricket|volleyball|cycling|athletics|olympics|lacrosse|softball|gymnastics|skiing|snowboarding|skating|surfing|snooker|darts|bowling|rodeo|equestrian|nfl|nba|mlb|nhl|mls|ncaa|pga|wwe|aew|epl|uefa|fifa)\b',
+final _sportsKeywordsPattern = RegExp(
+  r'sport|\b(football|soccer|basketball|baseball|hockey|golf|tennis|boxing|wrestling|mma|ufc|martial\s+arts|racing|motorsport|nascar|formula\s*1|f1|rugby|cricket|volleyball|cycling|athletics|olympics|lacrosse|softball|gymnastics|skiing|snowboarding|skating|surfing|snooker|darts|bowling|rodeo|equestrian|nfl|nba|mlb|nhl|mls|ncaa|pga|wwe|aew|epl|uefa|fifa)\b',
   caseSensitive: false,
 );
 
-final _sportsGroupPattern = RegExp(
-  r'sport|\b(nfl|nba|mlb|nhl|mls|ncaa|ufc|mma|ppv|wwe|aew|pga|f1|formula\s*1|nascar|espn|bein|dazn|tsn|football|soccer|basketball|baseball|hockey|golf|tennis|boxing|wrestling|racing|motorsport|rugby|cricket|olympics|live\s*events?)\b',
-  caseSensitive: false,
-);
-
-final _sportsChannelNamePattern = RegExp(
-  r'sport|\b(espn\w*|fs1|fs2|nfl|nba|mlb|nhl|mls|ufc|mma|wwe|pga|nascar|dazn|tsn|bein|golf\s+channel|tennis\s+channel|sec\s+network|acc\s+network|big\s+ten|redzone|ppv|eurosport|stadium)\b',
+final _sportsChannelExtraPattern = RegExp(
+  r'\b(espn\w*|fs1|fs2|dazn|tsn|bein|ppv|redzone|eurosport|stadium|golf\s+channel|tennis\s+channel|sec\s+network|acc\s+network|big\s+ten|live\s*events?)\b',
   caseSensitive: false,
 );
 
 /// True when an XMLTV `<category>` label describes sports programming.
-bool isSportsCategoryText(String text) => _sportsCategoryPattern.hasMatch(text);
+bool isSportsCategoryText(String text) => _sportsKeywordsPattern.hasMatch(text);
 
 /// True when a channel's group labels or display name identify it as a sports
 /// channel (even when its EPG omits sports category tags or is missing).
@@ -287,5 +291,10 @@ bool isSportsChannelMetadata({
   required String name,
   Iterable<String> groups = const [],
 }) =>
-    groups.any(_sportsGroupPattern.hasMatch) ||
-    _sportsChannelNamePattern.hasMatch(name);
+    _sportsKeywordsPattern.hasMatch(name) ||
+    _sportsChannelExtraPattern.hasMatch(name) ||
+    groups.any(
+      (g) =>
+          _sportsKeywordsPattern.hasMatch(g) ||
+          _sportsChannelExtraPattern.hasMatch(g),
+    );

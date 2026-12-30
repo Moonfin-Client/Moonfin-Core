@@ -44,11 +44,13 @@ M3uParseResult parseM3uPlaylist(String content) {
 
     if (line.startsWith('#EXTM3U')) {
       final attributes = _attributes(line);
-      guideUrl = _firstNonEmpty([
-        attributes['url-tvg'],
-        attributes['x-tvg-url'],
-        attributes['tvg-url'],
-      ]);
+      guideUrl = _firstGuideUrl(
+        _firstNonEmpty([
+          attributes['url-tvg'],
+          attributes['x-tvg-url'],
+          attributes['tvg-url'],
+        ]),
+      );
       continue;
     }
 
@@ -142,6 +144,19 @@ String? _firstNonEmpty(List<String?> values) {
     if (value != null && value.trim().isNotEmpty) return value.trim();
   }
   return null;
+}
+
+String? _firstGuideUrl(String? raw) {
+  if (raw == null) return null;
+  final parts = [
+    for (final part in raw.split(','))
+      if (part.trim().isNotEmpty) part.trim(),
+  ];
+  if (parts.isEmpty) return null;
+  return parts.firstWhere(
+    (p) => p.startsWith('http://') || p.startsWith('https://'),
+    orElse: () => parts.first,
+  );
 }
 
 String _hash(String value) =>

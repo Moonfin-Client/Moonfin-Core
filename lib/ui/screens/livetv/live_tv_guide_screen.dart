@@ -187,6 +187,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// Where the controls row was left, so returning to it from either
   /// direction lands where the user last was.
   int _lastWindowBarIndex = _kWindowBarPrevious;
+  int _lastIptvRevision = 0;
 
   bool _syncingScroll = false;
   bool _syncingHorizontalScroll = false;
@@ -265,7 +266,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     _vm.addListener(_onChanged);
     userDataSync.addListener(_vm.syncChannelUserData);
     if (GetIt.instance.isRegistered<IptvSourceService>()) {
-      GetIt.instance<IptvSourceService>().addListener(_onIptvSourcesChanged);
+      final iptv = GetIt.instance<IptvSourceService>();
+      _lastIptvRevision = iptv.configRevision;
+      iptv.addListener(_onIptvSourcesChanged);
     }
     widget.backController?._onBackPressed = _consumeBackIfExploring;
     WidgetsBinding.instance.addObserver(this);
@@ -1104,6 +1107,8 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         // left region is only channel-column wide and 22-24 px tall, so it
         // can't hold the chevrons and the range text at the narrowest size.
         if (!widget.miniPlayerMode) _buildGuideWindowBar(),
+        if (!widget.miniPlayerMode && _vm.hasActiveNarrowing)
+          _buildActiveFilterChips(),
         Expanded(child: _buildBody()),
       ],
     );
@@ -2465,6 +2470,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// the target is row 0 as long as the lineup is non-empty.
   void _onIptvSourcesChanged() {
     if (!mounted) return;
+    if (GetIt.instance.isRegistered<IptvSourceService>()) {
+      final rev = GetIt.instance<IptvSourceService>().configRevision;
+      if (rev == _lastIptvRevision) return;
+      _lastIptvRevision = rev;
+    }
     unawaited(
       _vm.load(
         window: _layoutProfile.guideWindow,
@@ -2546,6 +2556,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
 
   Future<void> _openGroupPicker() async {
     _cancelPendingVerticalMove();
+    final prevGroup = _vm.selectedGroup;
+    final prevSource = _vm.selectedSourceId;
+    final prevFilter = _vm.filter;
     await showGuideGroupPicker(
       context: context,
       viewModel: _vm,
@@ -2557,10 +2570,13 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
                   builder: (_) => const IptvSourcesScreen(),
                 ),
               );
-              if (mounted) _onIptvSourcesChanged();
             },
     );
-    if (mounted && _vm.filteredChannels.isNotEmpty) {
+    final changed =
+        prevGroup != _vm.selectedGroup ||
+        prevSource != _vm.selectedSourceId ||
+        prevFilter != _vm.filter;
+    if (mounted && changed && _vm.filteredChannels.isNotEmpty) {
       _lastFocusedRowIndex = 0;
       _focusChannelRow(0, animate: false);
     }
