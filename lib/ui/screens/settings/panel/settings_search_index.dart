@@ -830,8 +830,8 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     ),
     details.leaf(
       'pref_detail_use_series_thumbnails',
-      l10n.detailUseSeriesThumbnails,
-      subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
+      _seriesThumbnailTitle(l10n, detailStyle),
+      subtitle: _seriesThumbnailSubtitle(l10n, detailStyle),
       keywords: [
         'spoiler',
         'thumbnails',

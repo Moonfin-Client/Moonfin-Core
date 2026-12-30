@@ -1,5 +1,19 @@
 part of '../settings_side_panel.dart';
 
+// Spotlight only uses this setting in the player. Keep the switch and
+// its search result in sync when the details style changes.
+String _seriesThumbnailTitle(AppLocalizations l10n, DetailScreenStyle style) =>
+    style == DetailScreenStyle.spotlight
+    ? '${l10n.player} · ${l10n.seriesThumbnails}'
+    : l10n.detailUseSeriesThumbnails;
+
+String _seriesThumbnailSubtitle(
+  AppLocalizations l10n,
+  DetailScreenStyle style,
+) => style == DetailScreenStyle.spotlight
+    ? l10n.seriesThumbnailsDescription
+    : l10n.detailUseSeriesThumbnailsSubtitle;
+
 class _DetailsScreenSettingsScreen extends StatefulWidget {
   const _DetailsScreenSettingsScreen();
 
@@ -310,8 +324,8 @@ class _DetailsScreenSettingsScreenState
                   ),
                   SwitchPreferenceTile(
                     preference: UserPreferences.detailUseSeriesThumbnails,
-                    title: l10n.detailUseSeriesThumbnails,
-                    subtitle: l10n.detailUseSeriesThumbnailsSubtitle,
+                    title: _seriesThumbnailTitle(l10n, style()),
+                    subtitle: _seriesThumbnailSubtitle(l10n, style()),
                     icon: Icons.image_outlined,
                     onChanged: _pushPersonalizationSync,
                   ),

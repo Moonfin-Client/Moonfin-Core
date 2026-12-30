@@ -47,17 +47,18 @@ void main() {
       tester.view.physicalSize = const Size(1000, 6000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      const locale = Locale('en', 'GB');
+      final l10n = lookupAppLocalizations(locale);
       await tester.pumpWidget(
         MaterialApp(
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: detailsScreenSettingsScreenForTesting(),
         ),
       );
       await tester.pumpAndSettle();
-      final expandedTabs = find.text(
-        lookupAppLocalizations(const Locale('en')).expandedTabs,
-      );
+      final expandedTabs = find.text(l10n.expandedTabs);
       expect(expandedTabs, findsOneWidget);
 
       await prefs.set(
@@ -72,8 +73,21 @@ void main() {
         DetailScreenStyle.spotlight,
       );
       await tester.pumpAndSettle();
-      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(find.text(l10n.detailUseSeriesThumbnails), findsNothing);
+      expect(find.text(l10n.detailUseSeriesThumbnailsSubtitle), findsNothing);
+      expect(
+        find.text('${l10n.player} · ${l10n.seriesThumbnails}'),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.seriesThumbnailsDescription), findsOneWidget);
+
+      await prefs.set(
+        UserPreferences.detailScreenStyle,
+        DetailScreenStyle.classic,
+      );
+      await tester.pumpAndSettle();
       expect(find.text(l10n.detailUseSeriesThumbnails), findsOneWidget);
+      expect(find.text(l10n.detailUseSeriesThumbnailsSubtitle), findsOneWidget);
     },
   );
 }
