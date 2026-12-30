@@ -3,7 +3,7 @@
 // after changing a file there.
 import 'dart:io';
 
-const builtInThemeOrder = ['moonfin', 'neon_pulse', 'glass', '8bit_hero'];
+const builtInThemeOrder = ['moonfin', 'neon_pulse', 'glass', '8bit_hero', 'cinema'];
 const generatedPath = 'lib/src/theme/themes/builtin_themes.g.dart';
 
 String renderBuiltInThemes(Directory source) {

@@ -6,6 +6,7 @@ class FullscreenBackdropSwitcher extends StatefulWidget {
   final Duration duration;
   final Alignment alignment;
   final Duration fadeInDuration;
+  final bool discardClearedImage;
   final Widget Function(String imageUrl)? imageBuilder;
 
   /// A full-screen backdrop is the one image the screen is about, so its
@@ -20,6 +21,7 @@ class FullscreenBackdropSwitcher extends StatefulWidget {
     this.alignment = Alignment.topCenter,
     // The load fade. The crossfade between two backdrops is [duration].
     this.fadeInDuration = Duration.zero,
+    this.discardClearedImage = false,
     this.imageBuilder,
     this.priority = ImageFetchPriority.high,
   });
@@ -82,6 +84,15 @@ class _FullscreenBackdropSwitcherState extends State<FullscreenBackdropSwitcher>
     }
 
     final next = widget.imageUrl;
+    if (widget.discardClearedImage &&
+        (widget.duration == Duration.zero || next == null)) {
+      _controller.stop();
+      if (_currentUrl != next) _currentKey = GlobalKey();
+      _currentUrl = next;
+      _incomingUrl = null;
+      _pendingUrl = null;
+      return;
+    }
     final shown = _incomingUrl ?? _currentUrl;
 
     if (next == shown) {

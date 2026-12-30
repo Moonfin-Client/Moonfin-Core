@@ -215,6 +215,7 @@ class _HomeShellState extends State<_HomeShell>
   late final _selection = HomeRowSelection(
     isOnTop: () => _contentRowsKey.currentState?.isOnTop ?? true,
     onSelected: _onSelectionSettled,
+    useCinemaTiming: () => ThemeRegistry.cinemaPresentation,
   );
   final GlobalKey<HomeRowListState> _contentRowsKey =
       GlobalKey<HomeRowListState>();
@@ -653,6 +654,9 @@ class _HomeShellState extends State<_HomeShell>
                         return HomeBackdrop(
                           url: url,
                           blurAmount: blurAmount,
+                          cinema: ThemeRegistry.cinemaPresentation,
+                          reduced: _userPrefs.resolveDevicePerformanceTier() ==
+                              DevicePerformanceTier.reduced,
                           style: PlatformDetection.useMobileUi
                               ? UserPreferences.homeBackdropFullScreen
                               : backdropStyle,

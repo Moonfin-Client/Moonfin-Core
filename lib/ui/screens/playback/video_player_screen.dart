@@ -5523,6 +5523,16 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     return _leftToRight(_buildStandardBottomOverlay(context));
   }
 
+  BoxDecoration get _bottomControlsDecoration => BoxDecoration(
+    gradient: LinearGradient(
+      begin: Alignment.bottomCenter,
+      end: Alignment.topCenter,
+      colors: ThemeRegistry.cinemaPresentation
+          ? const [Color(0xFF101116), Color(0xDC101116), Color(0x00101116)]
+          : const [Colors.black87, Colors.transparent],
+    ),
+  );
+
   Widget _buildStandardBottomOverlay(BuildContext context) {
     final padding = MediaQuery.of(context).padding;
     final sidePadding = EdgeInsets.only(
@@ -5543,13 +5553,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             padding: sidePadding.copyWith(
               bottom: padding.bottom + AppSpacing.spaceSm,
             ),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [Colors.black87, Colors.transparent],
-              ),
-            ),
+            decoration: _bottomControlsDecoration,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -5591,13 +5595,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               left: AppSpacing.spaceLg,
               right: AppSpacing.spaceLg,
             ),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [Colors.black87, Colors.transparent],
-              ),
-            ),
+            decoration: _bottomControlsDecoration,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -5830,7 +5828,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     required double bufferMs,
   }) {
     return SliderTheme(
-      data: osdSeekBarTheme(thumbFocused: _seekbarFocused),
+      data: ThemeRegistry.cinemaPresentation && (_isSeeking || _seekbarFocused)
+          ? osdSeekBarTheme(thumbFocused: true).copyWith(
+              trackHeight: 6,
+              thumbColor: Colors.white,
+            )
+          : osdSeekBarTheme(thumbFocused: _seekbarFocused),
       child: Slider(
         value: positionMs.clamp(0.0, durationMs),
         secondaryTrackValue: bufferMs.clamp(

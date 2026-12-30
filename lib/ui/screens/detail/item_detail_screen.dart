@@ -651,7 +651,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
     style: _prefs.get(UserPreferences.detailScreenStyle),
     kidsMode: _prefs.get(UserPreferences.kidsModeEnabled),
     quickLook: widget.quickLook,
-    detailsTree: activeDetailsLayout(_prefs) != null,
+    detailsTree: activeDetailsLayout(_prefs) != null &&
+        (!ThemeRegistry.cinemaPresentation ||
+            _knownType == null ||
+            _knownType == 'Movie' ||
+            _knownType == 'Series'),
     personTree: activePersonLayout(_prefs) != null,
   );
 

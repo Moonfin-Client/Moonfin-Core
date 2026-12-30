@@ -36,6 +36,8 @@ class HomeGradientScrim extends StatelessWidget {
 class HomeBackdrop extends StatelessWidget {
   final String? url;
   final double blurAmount;
+  final bool cinema;
+  final bool reduced;
 
   /// Where it goes: behind the whole screen, in the top right corner fading
   /// into the background toward the left and the bottom, or only its top half
@@ -46,6 +48,8 @@ class HomeBackdrop extends StatelessWidget {
     super.key,
     this.url,
     required this.blurAmount,
+    this.cinema = false,
+    this.reduced = false,
     this.style = UserPreferences.homeBackdropFullScreen,
   });
 
@@ -57,8 +61,12 @@ class HomeBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final switcher = FullscreenBackdropSwitcher(
       imageUrl: url,
-      duration: BackgroundService.transitionDuration,
-      imageBuilder: (imageUrl) => _blurredImage(context, imageUrl, blurAmount),
+      duration: cinema && (reduced || MediaQuery.disableAnimationsOf(context))
+          ? Duration.zero
+          : BackgroundService.transitionDuration,
+      discardClearedImage: cinema,
+      imageBuilder: (imageUrl) =>
+          _blurredImage(context, imageUrl, cinema && reduced ? 0 : blurAmount),
     );
     return RepaintBoundary(
       child: switch (style) {
@@ -142,9 +150,7 @@ class HomeBackdrop extends StatelessWidget {
                 ? viewportWidth * pixelRatio * 0.6
                 : viewportWidth * pixelRatio)
             .round();
-    final maxWidth = targetPxWidth < 480
-        ? 480
-        : (targetPxWidth > 1280 ? 1280 : targetPxWidth);
+    final maxWidth = targetPxWidth.clamp(480, cinema && reduced ? 960 : 1280);
     return BoundedNetworkImage(
       imageUrl: imageUrl,
       scale: blur > 0 ? 0.3 : 1.0,

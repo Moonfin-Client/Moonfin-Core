@@ -103,10 +103,12 @@ class MediaBarTreeButtons extends StatelessWidget {
     required this.isFavorite,
     required this.focused,
     required this.onPressed,
+    this.kinds,
   });
 
   final MediaBarSlideItem item;
   final bool isFavorite;
+  final List<MakdButton>? kinds;
   final MakdButton? focused;
   final ValueChanged<MakdButton> onPressed;
 
@@ -117,7 +119,7 @@ class MediaBarTreeButtons extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 12,
       children: [
-        for (final kind in makdButtonsFor(item))
+        for (final kind in kinds ?? makdButtonsFor(item))
           _TreeButton(
             focused: focused == kind,
             onTap: () => onPressed(kind),
@@ -127,7 +129,12 @@ class MediaBarTreeButtons extends StatelessWidget {
               MakdButton.favorite =>
                 isFavorite ? Icons.favorite : Icons.favorite_border,
             },
-            label: kind == MakdButton.play ? l10n.play : null,
+            cinema: kinds != null,
+            label: switch (kind) {
+              MakdButton.play => l10n.play,
+              MakdButton.info when kinds != null => l10n.details,
+              _ => null,
+            },
           ),
       ],
     );
@@ -140,12 +147,14 @@ class _TreeButton extends StatefulWidget {
     required this.onTap,
     required this.icon,
     this.label,
+    required this.cinema,
   });
 
   final bool focused;
   final VoidCallback onTap;
   final IconData icon;
   final String? label;
+  final bool cinema;
 
   @override
   State<_TreeButton> createState() => _TreeButtonState();
@@ -173,7 +182,10 @@ class _TreeButtonState extends State<_TreeButton> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: widget.cinema && MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
+          curve: widget.cinema ? Curves.easeOut : Curves.linear,
           height: 48,
           width: label == null ? 48 : null,
           padding: label == null

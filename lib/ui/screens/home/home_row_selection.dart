@@ -10,7 +10,11 @@ import '../../../data/services/background_service.dart';
 /// behind its rows. The short waits keep a held D-pad from loading every card
 /// it passes.
 class HomeRowSelection {
-  HomeRowSelection({required this.isOnTop, this.onSelected}) {
+  HomeRowSelection({
+    required this.isOnTop,
+    this.onSelected,
+    this.useCinemaTiming,
+  }) {
     backdropUrl.value = _backgrounds.currentUrl;
     _backdropSub = _backgrounds.backgroundStream.listen(
       (url) => backdropUrl.value = url,
@@ -26,6 +30,7 @@ class HomeRowSelection {
 
   /// Runs with each card once it settles, before its backdrop loads.
   final ValueChanged<AggregatedItem?>? onSelected;
+  final bool Function()? useCinemaTiming;
 
   final item = ValueNotifier<AggregatedItem?>(null);
 
@@ -41,6 +46,17 @@ class HomeRowSelection {
   /// owns it, as the Aya media bar does.
   void select(AggregatedItem? card, {bool preserveBackground = false}) {
     _selectionTimer?.cancel();
+    if (useCinemaTiming?.call() ?? false) {
+      _backdropTimer?.cancel();
+      _selectionTimer = Timer(const Duration(milliseconds: 180), () {
+        item.value = card;
+        onSelected?.call(card);
+        if (!preserveBackground && isOnTop()) {
+          _backgrounds.setBackground(card, context: BlurContext.browsing);
+        }
+      });
+      return;
+    }
     _selectionTimer = Timer(_selectionDelay, () {
       item.value = card;
       onSelected?.call(card);

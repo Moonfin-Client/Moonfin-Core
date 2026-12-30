@@ -46,6 +46,7 @@ import '../../widgets/staggered_build.dart';
 import '../detail/item_detail_screen.dart';
 import '../detail/playlist_sort_filter_bar.dart';
 import 'browse_backdrop.dart';
+import 'library_focus_anchor.dart';
 import 'library_header_styles.dart';
 import '../../widgets/local_search_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
@@ -258,9 +259,66 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     return true;
   }
 
+  bool get _cinema => ThemeRegistry.cinemaPresentation;
+
+  // Sectioned layouts use several independent slivers or horizontal rows.
+  // The uniform-grid geometry can only reveal an index in the scroll it owns.
+  bool get _cinemaUniformGrid => _cinema && !_isSongsBrowse &&
+      !_vm.isGrouping && !(_vm.isPlaylistBrowse && _vm.groupByType);
+
+  LibraryFocusAnchor? _cinemaAnchor;
+  bool _cinemaReturningFromItem = false;
+  bool _cinemaFilterOpen = false;
+  int _cinemaRestoreGeneration = 0;
+
+  void _rememberCinemaCard(AggregatedItem item, int position) {
+    if (_cinemaUniformGrid) {
+      _cinemaAnchor = LibraryFocusAnchor(item, position);
+      _cinemaRestoreGeneration++;
+    }
+  }
+
+  Future<void> _restoreCinemaGrid() async {
+    final generation = ++_cinemaRestoreGeneration;
+    bool canRestore() => mounted && generation == _cinemaRestoreGeneration &&
+        _cinemaUniformGrid && !_cinemaFilterOpen &&
+        ModalRoute.of(context)?.isCurrent == true;
+    if (_cinemaAnchor == null || !canRestore()) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!canRestore()) return;
+    final horizontal = _vm.scrollDirection == LibraryScrollDirection.horizontal;
+    final items = horizontal ? _vm.items : _vm.visiblePlaylists;
+    final position = _cinemaAnchor?.resolve(items);
+    if (position == null) return;
+    final item = items[position];
+    final nodeIndex = !horizontal && _vm.isPlaylistBrowse
+        ? _vm.items.indexOf(item)
+        : position;
+    if (nodeIndex < 0) return;
+    var target = gridItemFocusNodes[nodeIndex];
+    final geometry = _gridGeometry;
+    if (!_isShown(target) && geometry != null && _scrollController.hasClients) {
+      final scroll = _scrollController.position;
+      _scrollController.jumpTo(gridLineStart(geometry, position).clamp(
+        scroll.minScrollExtent, scroll.maxScrollExtent,
+      ));
+      await WidgetsBinding.instance.endOfFrame;
+      if (!canRestore()) return;
+      target = gridItemFocusNodes[nodeIndex];
+    }
+    if (_isShown(target)) {
+      target!.requestFocus();
+      _scrollToGridRow(position);
+    }
+  }
+
   @override
   void didPopNext() {
     super.didPopNext();
+    if (_cinemaReturningFromItem) {
+      _cinemaReturningFromItem = false;
+      unawaited(_restoreCinemaGrid());
+    }
     unawaited(_vm.syncUserDataIfStale());
   }
 
@@ -301,7 +359,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       gridContentVersion++;
       cleanupGridFocusNodes(length);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) restoreGridFocusIfNeeded();
+        if (mounted && !_cinemaUniformGrid) restoreGridFocusIfNeeded();
       });
     }
   }
@@ -313,8 +371,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     // the reload, so its scroll and remembered card belong to the old list.
     if (_lastState == LibraryBrowseState.loading &&
         _vm.state == LibraryBrowseState.ready) {
-      if (_scrollController.hasClients) _scrollController.jumpTo(0);
-      if (lastFocusedGridIndex != null) lastFocusedGridIndex = 0;
+      if (_cinemaUniformGrid && _cinemaAnchor != null) {
+        if (_gridAreaFocusNode.hasFocus) unawaited(_restoreCinemaGrid());
+      } else {
+        if (_scrollController.hasClients) _scrollController.jumpTo(0);
+        if (lastFocusedGridIndex != null) lastFocusedGridIndex = 0;
+      }
       // A new list that starts like the old one still needs the grid's focus
       // nodes and fill count reset.
       _lastGridItemsLength = -1;
@@ -363,7 +425,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     );
   }
 
-  bool get _showCardTitles => _prefs.get(UserPreferences.libraryCardTitles);
+  bool get _showCardTitles => _cinema || _prefs.get(UserPreferences.libraryCardTitles);
   bool get _hideWatchProgress =>
       _prefs.get(UserPreferences.hideLibraryWatchProgress);
   bool get _hideUnwatchedCount =>
@@ -601,13 +663,22 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     _backdrop.show(item);
   }
 
-  void _onItemTap(AggregatedItem item) {
+  void _onItemTap(AggregatedItem item, {int? cinemaPosition}) {
+    void rememberReturn() {
+      if (cinemaPosition != null && _cinemaUniformGrid) {
+        _rememberCinemaCard(item, cinemaPosition);
+        _cinemaReturningFromItem = true;
+      }
+    }
+
     if (_vm.isNavigableFolder(item)) {
+      rememberReturn();
       context.push(Destinations.folder(item.id, serverId: item.serverId));
       return;
     }
 
     openPickedCopy(context, item, (copy) {
+      rememberReturn();
       context
           .push(
             Destinations.itemOrPhoto(
@@ -1158,6 +1229,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// Right out of the panel and Down from a group chip go back to the card
   /// focused last, or the first.
   void _focusGrid() {
+    if (_cinemaUniformGrid && _cinemaAnchor != null) {
+      unawaited(_restoreCinemaGrid());
+      return;
+    }
     final last = lastFocusedGridIndex;
     final remembered = last == null ? null : gridItemFocusNodes[last];
     final target = _isShown(remembered)
@@ -1609,7 +1684,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           context,
           EdgeInsets.symmetric(horizontal: gridPadding),
         );
-        final spacing = cardFocusExpansion && !isMobile
+        final spacing = !_cinema && cardFocusExpansion && !isMobile
             ? MediaCard.focusGap(cardWidth)
             : 12.0;
         final minClamp = _vm.imageType == ImageType.banner
@@ -1637,7 +1712,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         // Artwork scales upward from the bottomCenter anchor, so reserve the full
         // upward growth in top padding and row spacing so focused cards clear
         // the filter header and previous row metadata lines.
-        final upwardGrowth = cardFocusExpansion && !isMobile
+        final upwardGrowth = !_cinema && cardFocusExpansion && !isMobile
             ? (imageHeight * (MediaCard.focusScale - 1))
             : 0.0;
         final baseRowSpacing = 16.0;
@@ -1937,6 +2012,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         title: _title(item),
         subtitle: _cardSubtitle(item),
         showLabel: _showCardTitles,
+        cinemaLibrary: _cinema,
         imageUrl: _imageUrl(item, cellWidth: cellWidth),
         width: double.infinity,
         aspectRatio: itemAspectRatio,
@@ -1952,9 +2028,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             _hideWatchProgress ? null : _displayPlayedPercentage(item),
         watchedBehavior: watchedBehavior,
         itemType: item.type,
-        onFocus: isMobile
+        onFocus: isMobile && !_cinema
             ? null
             : () {
+                _rememberCinemaCard(item, positionInSection);
+                if (isMobile) return;
                 _onItemFocused(item);
                 if (onCardFocused != null) {
                   onCardFocused();
@@ -2029,7 +2107,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         },
         onLongPress: () =>
             showContextMenu(context, item, onChanged: () => setState(() {})),
-        onTap: () => _onItemTap(item),
+        onTap: () => _onItemTap(item, cinemaPosition: positionInSection),
       );
     }
 
@@ -2132,7 +2210,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             : 0.0;
 
         final cellWidth = _cardWidth();
-        final spacing = cardFocusExpansion && !isMobile
+        final spacing = !_cinema && cardFocusExpansion && !isMobile
             ? MediaCard.focusGap(cellWidth)
             : 12.0;
         final targetImageHeight = cellWidth / ar;
@@ -2213,6 +2291,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                         title: _title(item),
                         subtitle: _cardSubtitle(item),
                         showLabel: _showCardTitles,
+                        cinemaLibrary: _cinema,
                         imageUrl: _imageUrl(item, cellWidth: actualCellWidth),
                         width: double.infinity,
                         aspectRatio: _itemAspectRatio(item),
@@ -2228,7 +2307,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                             : _displayPlayedPercentage(item),
                         watchedBehavior: watchedBehavior,
                         itemType: item.type,
-                        onFocus: () => _onItemFocused(item),
+                        onFocus: () {
+                          _rememberCinemaCard(item, index);
+                          _onItemFocused(item);
+                        },
                         onHoverStart: () => _onItemFocused(item),
                         onHoverEnd: () => _vm.focused.show(null),
                         onKeyEvent: (_, event) {
@@ -2258,7 +2340,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                           item,
                           onChanged: () => setState(() {}),
                         ),
-                        onTap: () => _onItemTap(item),
+                        onTap: () => _onItemTap(item, cinemaPosition: index),
                       );
                     },
                     childCount: items.length,
@@ -2353,12 +2435,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   }
 
   void _showFilterSortDialog(BuildContext context, {String? initialSection}) {
+    _cinemaFilterOpen = _cinemaUniformGrid;
     showFocusRestoringDialog(
       context: context,
       useRootNavigator: false,
       builder: (_) =>
           _FilterSortDialog(vm: _vm, initialSection: initialSection),
-    ).whenComplete(_restoreGridFocusAfterDialog);
+    ).whenComplete(() {
+      _cinemaFilterOpen = false;
+      _restoreGridFocusAfterDialog();
+    });
   }
 
   void _showSettingsDialog(BuildContext context) {
@@ -2373,6 +2459,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   // disposes the row the dialog restores focus to. Once the dialog is gone,
   // point focus back at a valid grid row.
   void _restoreGridFocusAfterDialog() {
+    if (_cinemaUniformGrid && _cinemaAnchor != null) {
+      unawaited(_restoreCinemaGrid());
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) restoreGridFocusIfNeeded();
     });

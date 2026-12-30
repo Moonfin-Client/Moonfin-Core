@@ -1000,6 +1000,14 @@
     "@themeGlassSubtitle": {
         "description": "Preview description for the Glass theme"
     },
+    "themeCinema": "Cinema",
+    "@themeCinema": {
+        "description": "Name of the Cinema appearance theme"
+    },
+    "themeCinemaSubtitle": "Warm highlights, clear focus rings, and optional layouts for featured titles and details",
+    "@themeCinemaSubtitle": {
+        "description": "Description of the Cinema theme in the appearance picker"
+    },
     "theme8BitHero": "8-bit Hero",
     "@theme8BitHero": {
         "description": "Display name for the 8-bit Hero theme"

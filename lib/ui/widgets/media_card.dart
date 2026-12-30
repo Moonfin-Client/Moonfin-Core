@@ -8,6 +8,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import 'seerr/seerr_media_type_badge.dart';
 import '../../data/models/aggregated_item.dart';
+import '../../l10n/app_localizations.dart';
 import '../../preference/preference_constants.dart';
 import '../../util/artwork_request_size.dart';
 import '../../util/platform_detection.dart';
@@ -135,6 +136,7 @@ class MediaCard extends StatefulWidget {
   final VoidCallback? onHoverStart;
   final VoidCallback? onHoverEnd;
   final VoidCallback? onLongPress;
+  final bool cinemaLibrary;
   final bool isFavorite;
   final bool isPlayed;
   final int? unplayedCount;
@@ -230,6 +232,7 @@ class MediaCard extends StatefulWidget {
     this.onHoverStart,
     this.onHoverEnd,
     this.onLongPress,
+    this.cinemaLibrary = false,
     this.isFavorite = false,
     this.isPlayed = false,
     this.unplayedCount,
@@ -475,11 +478,13 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
     final effectiveFocused = externallyDriven
         ? (widget.externalIsFocused! || hovered)
         : (focused || hasNodeFocus);
-    final showMarquee = hovered || effectiveFocused;
+    final cinema = widget.cinemaLibrary;
+    final reducedMotion = cinema && MediaQuery.disableAnimationsOf(context);
+    final showMarquee = !reducedMotion && (hovered || effectiveFocused);
     final cardActive =
         widget.cardFocusExpansion &&
         (externallyDriven ? effectiveFocused : showFocusBorder);
-    final focusCurve = PlatformDetection.isAppleTV
+    final focusCurve = cinema || PlatformDetection.isAppleTV
         ? Curves.easeOutCubic
         : Curves.linear;
     final inner = GestureDetector(
@@ -509,14 +514,20 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                 _withTvParallax(
                   active: cardActive,
                   child: AnimatedScale(
-                    scale: cardActive ? MediaCard.focusScale : 1.0,
-                    duration: navigationAnimationDuration,
+                    scale: cinema
+                        ? (cardActive && !reducedMotion ? 1.04 : 1.0)
+                        : (cardActive ? MediaCard.focusScale : 1.0),
+                    duration: cinema
+                        ? (reducedMotion ? Duration.zero : const Duration(milliseconds: 140))
+                        : navigationAnimationDuration,
                     curve: focusCurve,
                     alignment: (widget.showLabel && widget.title != null) ||
                             widget.cardFocusExpansion
                         ? Alignment.bottomCenter
                         : Alignment.center,
-                    child: _CardImage(
+                    child: _withCinemaClearance(_CardImage(
+                      cinemaLibrary: cinema,
+                      cinemaOverflow: cinema ? widget.onLongPress : null,
                       imageUrl: widget.imageUrl,
                       art: widget.art,
                       errorArt: widget.errorArt,
@@ -546,7 +557,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                       recordingItemId: widget.recordingItemId,
                       isGenreFallback: widget.isGenreFallback,
                       fitImage: widget.fitImage,
-                    ),
+                    )),
                   ),
                 ),
                 if (widget.showLabel && widget.isBanner) ...[
@@ -688,8 +699,13 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
     return SizedBox(width: widget.width, child: mouseRegion);
   }
 
+  Widget _withCinemaClearance(Widget child) =>
+      widget.cinemaLibrary && widget.cardFocusExpansion
+          ? FractionallySizedBox(widthFactor: 0.96, child: child)
+          : child;
+
   Widget _withTvParallax({required bool active, required Widget child}) {
-    if (!PlatformDetection.isAppleTV) return child;
+    if (widget.cinemaLibrary || !PlatformDetection.isAppleTV) return child;
     return _TvFocusParallax(active: active, child: child);
   }
 }
@@ -821,6 +837,8 @@ class _CardImage extends StatelessWidget {
   final bool hovered;
   final Color? focusColor;
   final bool suppressFocusBorder;
+  final bool cinemaLibrary;
+  final VoidCallback? cinemaOverflow;
   final bool isCircular;
   final String? itemType;
   final String? seerrMediaType;
@@ -852,6 +870,8 @@ class _CardImage extends StatelessWidget {
     this.hovered = false,
     this.focusColor,
     this.suppressFocusBorder = false,
+    this.cinemaLibrary = false,
+    this.cinemaOverflow,
     this.isCircular = false,
     this.itemType,
     this.seerrMediaType,
@@ -878,14 +898,14 @@ class _CardImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = isCircular ? 999.0 : 8.0;
     final showBorder = !suppressFocusBorder && (focused || hovered);
-    final borderColor =
+    final borderColor = cinemaLibrary ? ThemeRegistry.active.borders.focusBorder.color :
         focusColor ??
         (GlassFocusHalo.appleStyleActive
             ? Colors.white
             : Theme.of(context).colorScheme.primary);
     final borders = ThemeRegistry.active.borders;
     final showGlow =
-        showBorder &&
+        showBorder && !cinemaLibrary &&
         borders.focusGlow.isNotEmpty &&
         AppColorScheme.cardFocusGlow;
     final seerrStyle = SeerrMediaStatus.hasDot(seerrStatus)
@@ -1124,20 +1144,36 @@ class _CardImage extends StatelessWidget {
                       child: bottomBadge,
                     ),
                   ),
+                if (cinemaOverflow != null)
+                  PositionedDirectional(
+                    end: 4,
+                    bottom: 16,
+                    child: IconButton(
+                      tooltip: AppLocalizations.of(context).spotlightMoreActions,
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size.square(48),
+                        tapTargetSize: MaterialTapTargetSize.padded,
+                        backgroundColor: const Color(0xe61b1b20),
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: cinemaOverflow,
+                      icon: const Icon(Icons.more_horiz),
+                    ),
+                  ),
                 ...imageOverlays,
               ],
             ),
           ),
           if (showBorder)
             Positioned(
-              top: -_focusRingInset,
-              bottom: -_focusRingInset,
-              left: -_focusRingInset,
-              right: -_focusRingInset,
+              top: cinemaLibrary ? 0 : -_focusRingInset,
+              bottom: cinemaLibrary ? 0 : -_focusRingInset,
+              left: cinemaLibrary ? 0 : -_focusRingInset,
+              right: cinemaLibrary ? 0 : -_focusRingInset,
               child: IgnorePointer(
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: isCircular
+                    borderRadius: cinemaLibrary && !isCircular ? borders.cardRadius : isCircular
                         ? AppRadius.circular(radius + _focusRingInset)
                         : borders.cardRadius +
                               AppRadius.circular(_focusRingInset),
@@ -1146,7 +1182,7 @@ class _CardImage extends StatelessWidget {
                         color: borderColor,
                         // Cards never draw thinner than the 3 px ring they
                         // always had.
-                        width: math.max(3.0, borders.focusBorder.width),
+                        width: cinemaLibrary ? 2.5 : math.max(3.0, borders.focusBorder.width),
                       ),
                     ),
                   ),
@@ -1159,7 +1195,7 @@ class _CardImage extends StatelessWidget {
   }
 
   bool get _showWatchedIndicator => showsWatchedIndicator(
-    behavior: watchedBehavior,
+    behavior: cinemaLibrary ? WatchedIndicatorBehavior.always : watchedBehavior,
     isPlayed: isPlayed,
     itemType: itemType,
     unplayedCount: unplayedCount,

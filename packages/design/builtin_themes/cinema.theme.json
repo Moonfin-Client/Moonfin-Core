@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 2,
+  "id": "cinema",
+  "displayName": "Cinema",
+  "colors": {
+    "background": "#FF101116",
+    "onBackground": "#FFFFFFFF",
+    "surface": "#FF191B22",
+    "onSurface": "#FFFFFFFF",
+    "surfaceVariant": "#FF262932",
+    "scrim": "#CC000000",
+    "accent": "#FFECD5AA",
+    "onAccent": "#FF19140D",
+    "buttonNormal": "#FF2A2C35",
+    "buttonFocused": "#FFF9EDDA",
+    "buttonDisabled": "#FF1E1E1E",
+    "buttonActive": "#FFECD5AA",
+    "onButtonNormal": "#FFFFFFFF",
+    "onButtonFocused": "#FF19140D",
+    "onButtonDisabled": "#FF666666",
+    "inputBackground": "#FF2A2A2A",
+    "inputFocused": "#FF2A2A2A",
+    "inputBorder": "#FF404040",
+    "inputBorderFocused": "#FFECD5AA",
+    "rangeTrack": "#FF404040",
+    "rangeProgress": "#FFECD5AA",
+    "rangeThumb": "#FFF9EDDA",
+    "seekbarBuffered": "#CC404040",
+    "badgeBackground": "#FF00A4DC",
+    "onBadge": "#FFFFFFFF",
+    "badgeUnplayed": "#FF00A4DC",
+    "badgeWatched": "#FF4CAF50",
+    "recordingActive": "#FFF44336",
+    "recordingScheduled": "#FFFF9800",
+    "accentSecondary": "#FFF9EDDA"
+  },
+  "borders": {
+    "cardBorder": {
+      "color": "#00000000",
+      "width": 1.0
+    },
+    "chipBorder": {
+      "color": "#557C766C",
+      "width": 1.0
+    },
+    "focusBorder": {
+      "color": "#FFFFE7BC",
+      "width": 2.5
+    },
+    "cardRadius": 10,
+    "chipRadius": 999.0,
+    "chipBackground": "#267C766C",
+    "focusGlow": []
+  },
+  "semantic": {
+    "statusAvailable": "#FF22C55E",
+    "statusRequested": "#FF9333EA",
+    "statusPending": "#FFEAB308",
+    "statusDownloading": "#FF6366F1",
+    "statusError": "#FFEF4444",
+    "mediaTypeBadgeMovie": "#FF3B82F6",
+    "mediaTypeBadgeShow": "#FF8B5CF6"
+  },
+  "book": {
+    "background": "#FF0F182A",
+    "accent": "#FF32B9E8",
+    "mutedText": "#FF9EDBFF",
+    "primaryText": "#FFDCEFFF",
+    "sectionTitle": "#FFFFE6C3",
+    "divider": "#223E5F82",
+    "placeholder": "#FF2C77B7",
+    "shadow": "#24000000",
+    "gradientTop": "#FF18263D",
+    "gradientBottom": "#FF0B1424",
+    "inactiveChip": "#556388A8",
+    "placeholderPalette": [
+      "#FF1A5C9A",
+      "#FF2E7D32",
+      "#FF6A1B9A",
+      "#FF00695C",
+      "#FFC62828",
+      "#FF4527A0",
+      "#FF558B2F",
+      "#FF283593",
+      "#FF4E342E",
+      "#FF00838F"
+    ]
+  },
+  "screens": {
+    "mediaBar": {
+      "global": {
+        "type": "overlay",
+        "height": 0.42,
+        "children": [
+          {
+            "block": "backdrop",
+            "scrim": "start",
+            "position": "center"
+          },
+          {
+            "type": "column",
+            "align": "bottomStart",
+            "gap": "small",
+            "children": [
+              "logo",
+              "info",
+              "buttons"
+            ]
+          },
+          {
+            "block": "dots",
+            "align": "topEnd"
+          }
+        ]
+      },
+      "tv": {
+        "type": "overlay",
+        "height": 0.4,
+        "children": [
+          {
+            "block": "backdrop",
+            "scrim": "start",
+            "position": "center"
+          },
+          {
+            "type": "column",
+            "align": "bottomStart",
+            "gap": "small",
+            "children": [
+              "logo",
+              "info",
+              "buttons"
+            ]
+          },
+          {
+            "block": "dots",
+            "align": "topEnd"
+          }
+        ]
+      },
+      "mobile": {
+        "type": "overlay",
+        "height": 0.39,
+        "children": [
+          {
+            "block": "backdrop",
+            "scrim": "bottom",
+            "position": "center"
+          },
+          {
+            "type": "column",
+            "align": "bottomStart",
+            "gap": "small",
+            "children": [
+              "logo",
+              "info",
+              "buttons"
+            ]
+          },
+          {
+            "block": "dots",
+            "align": "topEnd"
+          }
+        ]
+      }
+    },
+    "details": {
+      "global": {
+        "type": "column",
+        "gap": "large",
+        "children": [
+          {
+            "type": "overlay",
+            "height": 0.48,
+            "children": [
+              {
+                "block": "backdrop",
+                "scrim": "bottom",
+                "position": "top"
+              },
+              {
+                "type": "column",
+                "align": "bottomStart",
+                "gap": "small",
+                "children": [
+                  "title",
+                  "info",
+                  "actions"
+                ]
+              }
+            ]
+          },
+          "episodes",
+          "overview"
+        ]
+      },
+      "mobile": {
+        "type": "column",
+        "gap": "large",
+        "children": [
+          {
+            "type": "overlay",
+            "height": 0.44,
+            "children": [
+              {
+                "block": "backdrop",
+                "scrim": "bottom",
+                "position": "top"
+              },
+              {
+                "type": "column",
+                "align": "bottomStart",
+                "gap": "small",
+                "children": [
+                  "title",
+                  "info",
+                  "actions"
+                ]
+              }
+            ]
+          },
+          "episodes",
+          "overview"
+        ]
+      }
+    }
+  }
+}

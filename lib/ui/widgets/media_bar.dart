@@ -41,6 +41,7 @@ import '../../util/artwork_request_size.dart';
 import '../../util/language_matching.dart';
 import '../../util/overlay_color_palette.dart';
 import '../../util/overview_text.dart';
+import '../../util/device_performance.dart';
 import '../../util/platform_detection.dart';
 import '../../l10n/app_localizations.dart';
 import '../util/error_message.dart';
@@ -85,12 +86,12 @@ class MediaBar extends StatefulWidget {
   /// precache of a neighbouring slide. Built from the screen rather than the
   /// layer's own constraints so a precache issued before the layer exists
   /// still lands on the key the layer will look up.
-  static int backdropDecodeWidth(BuildContext context) =>
+  static int backdropDecodeWidth(BuildContext context, {int? maxWidth}) =>
       ArtworkDecode.widthFor(
         MediaQuery.sizeOf(context).width,
         MediaQuery.devicePixelRatioOf(context),
         minWidth: 640,
-        maxWidth: isBackdropDesktop ? screenBackdropMaxWidth : 1280,
+        maxWidth: maxWidth ?? (isBackdropDesktop ? screenBackdropMaxWidth : 1280),
       );
 
   static const _slidesAhead = 11;
@@ -818,6 +819,7 @@ class _MediaBarState extends State<MediaBar>
     final intervalMs = widget.prefs.get(UserPreferences.mediaBarIntervalMs);
     _autoAdvanceTimer = Timer.periodic(Duration(milliseconds: intervalMs), (_) {
       if (_isPaused ||
+          (_cinemaTree && _makdFocused) ||
           _isTrailerPlaying ||
           !mounted ||
           widget.externallyPaused ||
@@ -964,9 +966,22 @@ class _MediaBarState extends State<MediaBar>
   bool _isGalleryMode() =>
       drawnMediaBarStyle(widget.prefs) == MediaBarStyle.gallery;
 
+  bool get _cinemaTree => ThemeRegistry.cinemaPresentation &&
+      activeMediaBarLayout(widget.prefs) != null;
+
+  bool get _cinemaReduced => _cinemaTree &&
+      widget.prefs.resolveDevicePerformanceTier() == DevicePerformanceTier.reduced;
+
+  List<MakdButton> _treeButtons(MediaBarSlideItem item) => _cinemaTree
+      ? [if (!item.isExternal) MakdButton.play, MakdButton.info]
+      : makdButtonsFor(item);
+
   int _backdropCacheWidth() => _isGalleryMode()
       ? GalleryLayout.kBackdropDecodeWidth
-      : MediaBar.backdropDecodeWidth(context);
+      : MediaBar.backdropDecodeWidth(
+          context,
+          maxWidth: _cinemaTree ? (_cinemaReduced ? 960 : 1280) : null,
+        );
 
   void _scheduleTrailerPreview(MediaBarSlideItem item) {
     if (!mediaBarPlaysTrailers(widget.prefs)) {
@@ -2093,7 +2108,7 @@ class _MediaBarState extends State<MediaBar>
 
     final buttons = item == null || !placed.containsKey('buttons')
         ? const <MakdButton>[]
-        : makdButtonsFor(item);
+        : _treeButtons(item);
     final ring = _makdRing(buttons);
 
     // Arrows a tree leaves out still sit at the edges, since a mouse has no
@@ -2157,7 +2172,7 @@ class _MediaBarState extends State<MediaBar>
     // A block that changes with the slide crossfades to the next one.
     Widget perSlide(String id, Widget child) => stepAside(
       AnimatedSwitcher(
-        duration: Duration(milliseconds: makd == null ? 300 : 500),
+        duration: Duration(milliseconds: _cinemaTree ? 0 : (makd == null ? 300 : 500)),
         layoutBuilder: (current, previous) => Stack(
           alignment: AlignmentDirectional.topStart,
           children: [...previous, ?current],
@@ -2175,6 +2190,13 @@ class _MediaBarState extends State<MediaBar>
         items: items,
         currentIndex: _currentIndex,
         image: placed['backdrop']?.options['image'],
+        cinema: _cinemaTree,
+        decodeWidth: _cinemaTree ? _backdropCacheWidth() : null,
+        crossfade: !_cinemaTree
+            ? const Duration(milliseconds: 600)
+            : _cinemaReduced || MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 150),
         alignment:
             position?.resolve(Directionality.of(context)) ?? Alignment.center,
       );
@@ -2220,7 +2242,7 @@ class _MediaBarState extends State<MediaBar>
           'logo',
           SizedBox(
             width: phone ? 180 : MediaBar.logoBoxWidth,
-            height: phone ? 70 : 120,
+            height: _cinemaTree ? (phone ? 42 : 52) : (phone ? 70 : 120),
             child: _buildLogoWithShadow(
               item.logoUrl,
               item.title,
@@ -2273,6 +2295,7 @@ class _MediaBarState extends State<MediaBar>
               MediaBarTreeButtons(
                 item: item,
                 isFavorite: _isMakdFavorite(item),
+                kinds: _cinemaTree ? buttons : null,
                 focused: ring,
                 onPressed: (button) =>
                     _pressMakdButton(context, items, item, button),
@@ -2328,7 +2351,21 @@ class _MediaBarState extends State<MediaBar>
     final banner = tree.look == 'banner';
     final wholeBackdrop = root.children.contains(placed['backdrop']);
     var lookTop = 0.0;
-    if (tree.look == 'moonfin') {
+    if (_cinemaTree) {
+      blocks.remove('arrows');
+      if (showArrows) {
+        blocks['arrows'] = Padding(
+          padding: EdgeInsets.only(top: topInset, left: _sidebarInset),
+          child: MediaBarTreeArrows(
+            pair: false,
+            onPrevious: _currentIndex > 0
+                ? () => _goToPage(_currentIndex - 1)
+                : null,
+            onNext: () => _goToPage((_currentIndex + 1) % items.length),
+          ),
+        );
+      }
+    } else if (tree.look == 'moonfin') {
       final g = _MoonfinGeometry(
         context,
         widget.prefs,
@@ -2984,7 +3021,7 @@ class _MediaBarState extends State<MediaBar>
   ) {
     final key = event.logicalKey;
     final item = items.elementAtOrNull(_currentIndex);
-    final buttons = item == null ? const <MakdButton>[] : makdButtonsFor(item);
+    final buttons = item == null ? const <MakdButton>[] : _treeButtons(item);
     final index = buttons.isEmpty
         ? 0
         : _makdButton.clamp(0, buttons.length - 1);
@@ -3563,6 +3600,8 @@ class _BackdropLayer extends StatelessWidget {
   final Duration? zoomDuration;
   final Alignment alignment;
   final Duration crossfade;
+  final bool cinema;
+  final int? decodeWidth;
 
   /// Wraps each slide's image, for an entrance of its own.
   final Widget Function(Widget image)? decorate;
@@ -3577,6 +3616,8 @@ class _BackdropLayer extends StatelessWidget {
     this.alignment = Alignment.center,
     this.image,
     this.crossfade = const Duration(milliseconds: 600),
+    this.cinema = false,
+    this.decodeWidth,
     this.decorate,
   });
 
@@ -3589,12 +3630,13 @@ class _BackdropLayer extends StatelessWidget {
       child: FullscreenBackdropSwitcher(
         imageUrl: url,
         duration: crossfade,
+        discardClearedImage: cinema,
         imageBuilder: (imageUrl) {
           Widget art([Animation<double>? zoom]) => OfflineAwareImage(
             imageUrl: imageUrl,
             fit: BoxFit.cover,
             alignment: alignment,
-            memCacheWidth: MediaBar.backdropDecodeWidth(context),
+            memCacheWidth: decodeWidth ?? MediaBar.backdropDecodeWidth(context),
             priority: ImageFetchPriority.high,
             zoom: zoom,
             errorWidget: (_, _, _) =>

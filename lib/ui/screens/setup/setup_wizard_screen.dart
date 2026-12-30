@@ -665,23 +665,26 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     ].join(' · ');
     return [
       for (final theme in VisualThemeId.values)
-        _SetupOption(
-          label: switch (theme) {
-            VisualThemeId.moonfin => l10n.themeMoonfin,
-            VisualThemeId.neonPulse => l10n.themeNeonPulse,
-            VisualThemeId.glass => l10n.themeGlass,
-            VisualThemeId.eightbitHero => l10n.theme8BitHero,
-          },
-          hint: '${l10n.setupTourMoreHeader}: $more',
-          selected: active == theme,
-          preview: () => mediaBarPreview(mediaBar),
-          swatch: ThemeRegistry.resolveById(
-            AppThemeController.builtInThemeIdFor(theme),
+        // Cinema is offered in Appearance, with its separate layout prompt.
+        if (theme != VisualThemeId.cinema)
+          _SetupOption(
+            label: switch (theme) {
+              VisualThemeId.moonfin => l10n.themeMoonfin,
+              VisualThemeId.neonPulse => l10n.themeNeonPulse,
+              VisualThemeId.glass => l10n.themeGlass,
+              VisualThemeId.eightbitHero => l10n.theme8BitHero,
+              VisualThemeId.cinema => l10n.themeCinema,
+            },
+            hint: '${l10n.setupTourMoreHeader}: $more',
+            selected: active == theme,
+            preview: () => mediaBarPreview(mediaBar),
+            swatch: ThemeRegistry.resolveById(
+              AppThemeController.builtInThemeIdFor(theme),
+            ),
+            // Written straight away rather than held back with the rest,
+            // because the point is that the wizard restyles around you.
+            onSelect: () => unawaited(_applyTheme(theme)),
           ),
-          // Written straight away rather than held back with the rest,
-          // because the point is that the wizard restyles around you.
-          onSelect: () => unawaited(_applyTheme(theme)),
-        ),
     ];
   }
 
