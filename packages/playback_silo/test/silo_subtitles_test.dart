@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:playback_core/playback_core.dart';
 import 'package:playback_silo/playback_silo.dart';
-import 'package:server_silo/server_silo.dart' show siloSubtitleSyncKey;
+import 'package:server_silo/server_silo.dart'
+    show SiloTrackKind, siloSubtitleSyncKey;
 import 'package:test/test.dart';
 
 import 'silo_contract.dart';
@@ -133,6 +134,28 @@ void main() {
         3: 5,
       });
     });
+
+    test('a remote pick in Silo\'s numbering finds Moonfin\'s stream', () {
+      final session = SiloPlaybackSession(
+        sessionId: _session,
+        attemptId: 'a',
+        installationId: 'i',
+        itemId: 'x',
+        plan: _plan({'mode': 'off'}),
+        startBody: {},
+        mediaSource: source,
+      );
+      int? find(SiloTrackKind kind, int index) =>
+          siloPlayerStreamIndex(session, kind, index);
+
+      expect(find(SiloTrackKind.subtitle, 0), 4, reason: 'the sidecar');
+      expect(find(SiloTrackKind.subtitle, 1), 2);
+      expect(find(SiloTrackKind.subtitle, 3), 5, reason: 'downloaded');
+      expect(find(SiloTrackKind.subtitle, 4), isNull);
+      expect(find(SiloTrackKind.audio, 0), 1);
+      expect(find(SiloTrackKind.audio, 1), isNull);
+      expect(find(SiloTrackKind.audio, -1), isNull);
+    });
   });
 
   group('the plan', () {
@@ -168,15 +191,13 @@ void main() {
     });
 
     test('a remux hands out only the selected or requested embedded track', () {
-      List<int?> handedOut(
-        Map<String, dynamic> subtitle, {
-        int? requested,
-      }) => siloPlanSubtitles(
-        plan: _plan(subtitle),
-        source: source,
-        baseUrl: _base,
-        requestedStreamIndex: requested,
-      ).externalSubtitles.map((s) => s.streamIndex).toList();
+      List<int?> handedOut(Map<String, dynamic> subtitle, {int? requested}) =>
+          siloPlanSubtitles(
+            plan: _plan(subtitle),
+            source: source,
+            baseUrl: _base,
+            requestedStreamIndex: requested,
+          ).externalSubtitles.map((s) => s.streamIndex).toList();
 
       expect(handedOut({'mode': 'off'}), [4, 5]);
       expect(handedOut({'mode': 'off'}, requested: 2), [4, 2, 5]);

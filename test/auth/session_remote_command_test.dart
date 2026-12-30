@@ -1577,6 +1577,18 @@ void main() {
     expect(notifications.messages, isEmpty);
   });
 
+  test('a seek to the start goes back to the start', () async {
+    await send('Seek', seekTicks: 0);
+
+    expect(manager.seeks, [Duration.zero]);
+  });
+
+  test('a seek with no position is ignored', () async {
+    await send('Seek');
+
+    expect(manager.calls, isEmpty);
+  });
+
   // The control surfaces sent names the receiver had no case for, so every
   // button but Stop did nothing. Every name either surface sends has to reach
   // playback.
