@@ -2573,6 +2573,85 @@ void main() {
     });
   }
 
+  for (final (name, opened) in [('a failed Retry', true), ('a failed opening', false)]) {
+    test('Favorites recovers from $name when the favorites change', () async {
+      _stubChannels(liveTv, _numberedChannels(2, allFavorites: true));
+      var failing = !opened;
+      stubListings((ids, start) {
+        if (failing) throw TimeoutException('listings');
+        return _listings(ids, start: start);
+      });
+      final vm = await loadGuide(filter: favoritesFilter, windowStart: firstWindow);
+      if (opened) {
+        failing = true;
+        await vm.setWindowStart(nextWindow);
+        await vm.retry();
+      }
+      expect(vm.showsError, isTrue);
+
+      failing = false;
+      syncFavorite(vm, 'c0', false);
+      await pumpEventQueue();
+      expectGuide(vm, favoritesFilter, ids: ['c1']);
+      expect(shownStarts(vm), {opened ? nextWindow : firstWindow});
+    });
+
+    for (final inGuide in [false, true]) {
+      test('Favorites is empty after $name when the last favorite is removed (in the guide: $inGuide)', () async {
+        _stubChannels(liveTv, _numberedChannels(1, allFavorites: true));
+        var failing = !opened;
+        stubListings((ids, start) {
+          if (failing) throw TimeoutException('listings');
+          return _listings(ids, start: start);
+        });
+        final vm = await loadGuide(filter: favoritesFilter, windowStart: firstWindow);
+        if (opened) {
+          failing = true;
+          await vm.setWindowStart(nextWindow);
+          await vm.retry();
+        }
+        expect(vm.showsError, isTrue);
+
+        if (inGuide) {
+          stubUnfavorite('c0');
+          await vm.toggleChannelFavorite('c0');
+        } else {
+          syncFavorite(vm, 'c0', false);
+        }
+        await pumpEventQueue();
+        expectGuide(vm, favoritesFilter, ids: []);
+      });
+    }
+  }
+
+  test('leaving Movies while it recovers from a failed update stops its paging', () async {
+    _stubChannels(liveTv, _numberedChannels(400));
+    final ordinary = stubListings((ids, start) => _listings(ids, start: start));
+    var failing = false;
+    final recovery = Completer<void>();
+    stubListings((ids, start) async {
+      if (failing) throw TimeoutException('half hour');
+      if (start == nextWindow) await recovery.future;
+      return _listings(ids.take(24), category: GuideFilter.movies, start: start);
+    }, category: GuideFilter.movies);
+    final vm = await loadGuide(filter: (GuideFilter.movies, null), windowStart: firstWindow);
+    failing = true;
+    await vm
+        .setWindowStart(nextWindow, livePosition: true, keepRowsOnFailure: true)
+        .catchError((_) {});
+
+    failing = false;
+    final paging = vm.loadMorePrograms();
+    await pumpEventQueue();
+    await selectFilter(vm, GuideFilter.all);
+    recovery.complete();
+    await paging;
+    await pumpEventQueue();
+    expectGuide(vm, all);
+    expect(ordinary, [[for (var i = 0; i < 50; i++) 'c$i']]);
+    expect(shownStarts(vm), {nextWindow});
+  });
+
   // Each category with how many channels it asks for at a time.
   for (final (category, page) in [(GuideFilter.movies, 200), (GuideFilter.premiere, 50)]) {
     final choice = (category, null);
@@ -2661,6 +2740,59 @@ void main() {
       await vm.retry();
       await pumpEventQueue();
       expectGuide(vm, choice, ids: ['c$page']);
+      expect(shownStarts(vm), {nextWindow});
+    });
+
+    test('${category.name} loads later channels again after a failed half-hour update', () async {
+      _stubChannels(liveTv, _numberedChannels(page * 2));
+      var failing = false;
+      stubListings((ids, start) {
+        if (failing) throw TimeoutException('half hour');
+        return _listings(ids.take(24), category: category, start: start);
+      }, category: category);
+      final vm = await loadGuide(filter: choice, windowStart: firstWindow);
+      final firstRows = [for (var i = 0; i < 24; i++) 'c$i'];
+
+      failing = true;
+      await expectLater(
+        vm.setWindowStart(nextWindow, livePosition: true, keepRowsOnFailure: true),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(vm.hasMorePrograms, isTrue);
+      final states = <GuideState>{};
+      vm.addListener(() => states.add(vm.state));
+
+      await vm.loadMorePrograms();
+      expect(vm.showsError, isFalse);
+      expect(vm.hasFailedPage, isTrue);
+      expect(vm.filteredChannels.map((c) => c.id), firstRows);
+      expect(shownStarts(vm), {firstWindow});
+
+      failing = false;
+      await vm.retry();
+      expectGuide(vm, choice, ids: [...firstRows, for (var i = 0; i < 24; i++) 'c${page + i}']);
+      expect(shownStarts(vm), {nextWindow});
+      expect(states, isNot(contains(GuideState.loading)));
+    });
+
+    test('scrolling ${category.name} during a half-hour update does not ask twice', () async {
+      _stubChannels(liveTv, _numberedChannels(page * 2));
+      final update = Completer<void>();
+      final requests = stubListings((ids, start) async {
+        if (start == nextWindow) await update.future;
+        return _listings(ids.take(24), category: category, start: start);
+      }, category: category);
+      final vm = await loadGuide(filter: choice, windowStart: firstWindow);
+
+      final moving = vm.setWindowStart(nextWindow, livePosition: true, keepRowsOnFailure: true);
+      await pumpEventQueue();
+      final pending = requests.length;
+      final paging = vm.loadMorePrograms();
+      await pumpEventQueue();
+      expect(requests, hasLength(pending));
+
+      update.complete();
+      await Future.wait([moving, paging]);
       expect(shownStarts(vm), {nextWindow});
     });
 

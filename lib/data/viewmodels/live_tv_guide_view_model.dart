@@ -340,7 +340,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
 
   /// True while more channels remain to lazily load in scroll order.
   bool get hasMorePrograms => _filter.isProgrammeCategory
-      ? !_categoryStale && _categoryHighWater < _channels.length
+      ? _categoryWindowRefresh == null && _categoryHighWater < _channels.length
       : _programsHighWater < _listingChannels.length;
 
   /// How many channels (in list order) have been requested so far.
@@ -865,7 +865,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }
 
   bool _recoverFailedFavoritesWindow() {
-    if (_filter != GuideFilter.favorites || !_windowFailed) return false;
+    if (_filter != GuideFilter.favorites || _listingLoadError == null) return false;
     _clearSelectionError();
     return true;
   }
@@ -1126,7 +1126,8 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   }
 
   void _setGuideLoadError(Object error) {
-    if (_lineupSession == userDataSync.session && _hasListingFilter) {
+    if (_lineupSession == userDataSync.session &&
+        (_hasListingFilter || _filter == GuideFilter.favorites)) {
       if (_searchingFavorites) {
         // Favorites can load several pages outside the paging loop before one fails.
         _programsHighWater = _listingChannels
@@ -1746,7 +1747,9 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     _loadingMore = true;
     try {
       if (_filter.isProgrammeCategory) {
-        await _walkCategory();
+        // A failed half-hour update leaves the old rows on screen.
+        if (_categoryStale) await _refreshCategoryRows();
+        if (categoryRequest == _categoryRequest) await _walkCategory();
         if (categoryRequest == _categoryRequest && revision == _listingScope) {
           _listingLoadError = null;
         }
