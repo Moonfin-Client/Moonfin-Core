@@ -463,9 +463,11 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         }
       }
 
-      final activeConfigs = _prefs.activeHomeSectionConfigs;
+      final activeConfigs = _withoutLeavingSoonWhenOff(
+        _prefs.activeHomeSectionConfigs,
+      );
       final fallbackUsed = activeConfigs.isEmpty;
-      final baseConfigs = fallbackUsed
+      final configs = fallbackUsed
           ? const [
               HomeSectionConfig(
                 type: HomeSectionType.resume,
@@ -484,7 +486,6 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
               ),
             ]
           : activeConfigs;
-      final configs = _withoutLeavingSoonWhenOff(baseConfigs);
       _otherServerRows = await _findOtherServerRows(configs);
       _otherSavedServers = otherSavedServerAddresses(_serverId);
       final showFavoritesRows = _prefs.get(
