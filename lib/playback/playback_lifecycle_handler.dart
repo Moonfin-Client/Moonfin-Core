@@ -126,11 +126,13 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     }
   }
 
+  bool get _isAndroidTv =>
+      PlatformDetection.isAndroid && PlatformDetection.isTV;
+
   void _scheduleVideoStop(dynamic currentItem) {
-    final isAndroidTv = PlatformDetection.isAndroid && PlatformDetection.isTV;
     // An external player in front is what took Moonfin away, and stopping
     // here would close a live channel it is still playing.
-    if (!(isAndroidTv || isAppleTv) ||
+    if (!(_isAndroidTv || isAppleTv) ||
         currentItem is! AggregatedItem ||
         _manager.playbackDeferredToExternalPlayer) {
       return;
@@ -162,7 +164,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
         wasPlaying: _wasPlaying ?? false,
         stoppedAt: clock.now(),
       );
-      if (isAppleTv) _correctForStart(claim);
+      _correctForStart(claim);
       claim.cleanup = _cleanupVideoSession(claim);
       _staleVideoClaim = claim;
       // Nothing is left to seek back.
@@ -229,11 +231,11 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     _videoStopItem = null;
   }
 
-  /// Apple's player doesn't report playing while it starts or buffers.
+  /// A TV's player doesn't report playing while it starts or buffers.
   bool get _isPlayingOrAboutTo {
     final state = _manager.state;
     if (state.isPlaying) return true;
-    if (!isAppleTv || _manager.viewerPaused) return false;
+    if (!(_isAndroidTv || isAppleTv) || _manager.viewerPaused) return false;
     return _manager.isStarting ? _manager.lastStartAutoPlay : state.isBuffering;
   }
 
@@ -253,7 +255,8 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
     _savedPosition = newPos;
     _wasPlaying = _isPlayingOrAboutTo || (_wasPlaying == true);
 
-    if (_wasPlaying != true) {
+    // A seek can't correct a player that hasn't opened its video yet.
+    if (_wasPlaying != true || (_isAndroidTv && _manager.isStarting)) {
       _bgCorrectionTimer?.cancel();
       _bgCorrectionTimer = null;
       return;
@@ -352,7 +355,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
         await _manager.startQueuedPlayback(
           startPosition: staleClaim.position,
           freshResolution: true,
-          // A player can report playing too late for the pause below.
+          // The player can report playing too late for the pause below.
           autoPlay: staleClaim.wasPlaying,
         );
         // Next Up can have moved on while this one was reopening.
