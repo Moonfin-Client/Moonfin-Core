@@ -163,8 +163,12 @@ class _FakeGamesApi extends GamesApi {
   final Map<String, List<int>> saves = <String, List<int>>{};
 
   @override
-  Future<List<int>?> getSave(String gameId, {String kind = 'state'}) async =>
-      saves[gameId];
+  Future<List<int>?> getSave(String gameId, {String kind = 'state'}) async {
+    if (kind == 'state') stateReads++;
+    return saves[gameId];
+  }
+
+  int stateReads = 0;
 
   @override
   Future<void> putSave(
@@ -962,18 +966,19 @@ void main() {
       WidgetTester tester,
       Map<String, List<int>> files, {
       bool startFresh = true,
+      String fileName = 'Crash Bandicoot (USA).zip',
     }) async {
       final zip = Archive();
       files.forEach((name, bytes) => zip.add(ArchiveFile.bytes(name, bytes)));
       gamesApi.romBytes = ZipEncoder().encodeBytes(zip);
-      gamesApi.detail = const GameDetail(
+      gamesApi.detail = GameDetail(
         id: 'game1',
         title: 'Crash Bandicoot (USA)',
         system: 'PlayStation',
         core: 'psx',
-        fileName: 'Crash Bandicoot (USA).zip',
+        fileName: fileName,
         sizeBytes: 0,
-        bios: [],
+        bios: const [],
       );
       await tester.pumpWidget(
         MaterialApp(
@@ -1067,101 +1072,163 @@ void main() {
       }
     });
 
-    testWidgets('a game cached when the largest disc was booted switches to '
-        'its playlist', (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      try {
-        final files = {
-          'Game (Disc 1).chd': List<int>.filled(1024, 1),
-          'Game (Disc 2).chd': List<int>.filled(4096, 2),
-          'Game.m3u': utf8.encode('Game (Disc 1).chd\nGame (Disc 2).chd\n'),
-        };
-        await openZippedDisc(tester, files);
-        final folder = File(player.romPath!).parent.path;
-        // What the old rule cached: the largest disc.
-        await tester.runAsync(
-          () => File(
-            '$folder/.extracted',
-          ).writeAsString('$folder/Game (Disc 2).chd'),
-        );
+    group('whose largest disc booted before playlists were read', () {
+      final files = {
+        'Game (Disc 1).chd': List<int>.filled(1024, 1),
+        'Game (Disc 2).chd': List<int>.filled(4096, 2),
+        'Game.m3u': utf8.encode('Game (Disc 1).chd\nGame (Disc 2).chd\n'),
+      };
+      // Read inside a test, since the key depends on the platform.
+      String stateKey() => gameStateKey('game1', 'psx');
+
+      Future<void> launch(WidgetTester tester, {bool startFresh = false}) async {
         await tester.pumpWidget(const SizedBox.shrink());
         player.romPath = null;
+        player.loadedStates.clear();
+        await openZippedDisc(tester, files, startFresh: startFresh);
+      }
 
-        await openZippedDisc(tester, files);
+      Future<void> tapInMenu(WidgetTester tester, String action) async {
+        player.emitMenuPressed();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+      }
+
+      void onMac(String description, WidgetTesterCallback body) =>
+          testWidgets(description, (tester) async {
+            debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+            try {
+              await body(tester);
+            } finally {
+              debugDefaultTargetPlatformOverride = null;
+            }
+          });
+
+      onMac('a game already downloaded then boots its playlist', (
+        tester,
+      ) async {
+        await launch(tester);
+        // The one disc is still what the download is filed under, as it was
+        // before, so the choice is made again on every start.
+        final marker = File('${File(player.romPath!).parent.path}/.extracted');
+        expect(marker.readAsStringSync(), endsWith('Game (Disc 2).chd'));
+
+        await launch(tester);
 
         expect(player.romPath, endsWith('Game.m3u'));
+      });
+
+      onMac('a state from back then boots that disc, on a new download too', (
+        tester,
+      ) async {
+        gamesApi.saves[stateKey()] = [1, 2, 3];
+        for (final _ in ['new download', 'already downloaded']) {
+          await launch(tester);
+
+          expect(player.romPath, endsWith('Game (Disc 2).chd'));
+          expect(player.loadedStates, [
+            [1, 2, 3],
+          ]);
+        }
+
+        // Still that one disc, so its next state is no different.
+        player.pendingSaveState = Completer()
+          ..complete(Uint8List.fromList([7, 8]));
+        await tapInMenu(tester, 'Save state');
+        expect(gamesApi.saves[stateKey()], [7, 8]);
+      });
+
+      onMac('a fresh start boots the playlist and leaves that state alone', (
+        tester,
+      ) async {
+        gamesApi.saves[stateKey()] = [1, 2, 3];
+        await launch(tester, startFresh: true);
+
+        expect(player.romPath, endsWith('Game.m3u'));
+        await tapInMenu(tester, 'Load state');
+        expect(player.loadedStates, isEmpty);
+        expect(find.text('Could not load state.'), findsOneWidget);
+
+        await launch(tester);
+        expect(player.romPath, endsWith('Game (Disc 2).chd'));
+      });
+
+      onMac('a state saved from the playlist boots it again, tag removed', (
+        tester,
+      ) async {
+        gamesApi.saves[stateKey()] = [1, 2, 3];
+        await launch(tester, startFresh: true);
+        player.pendingSaveState = Completer()
+          ..complete(Uint8List.fromList([4, 5, 6]));
+        await tapInMenu(tester, 'Save state');
+        expect(gamesApi.saves[stateKey()], withDiscSetTag([4, 5, 6]));
+
+        gamesApi.stateReads = 0;
+        await launch(tester);
+
+        expect(player.romPath, endsWith('Game.m3u'));
+        expect(player.loadedStates, [
+          [4, 5, 6],
+        ]);
+        // The state that chose the disc is the one that is loaded.
+        expect(gamesApi.stateReads, 1);
+      });
+
+      onMac('a playlist state from another device is not loaded into the one '
+          'disc', (tester) async {
+        gamesApi.saves[stateKey()] = [1, 2, 3];
+        await launch(tester);
+        expect(player.romPath, endsWith('Game (Disc 2).chd'));
+        player.loadedStates.clear();
+        gamesApi.saves[stateKey()] = withDiscSetTag([4, 5, 6]);
+
+        await tapInMenu(tester, 'Load state');
+        expect(player.loadedStates, isEmpty);
+
+        await launch(tester);
+        expect(player.romPath, endsWith('Game.m3u'));
+        expect(player.loadedStates, [
+          [4, 5, 6],
+        ]);
+      });
+    });
+
+    testWidgets('an older state still loads when Disc 1 booted all along', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        gamesApi.saves[gameStateKey('game1', 'psx')] = [1, 2, 3];
+        await openZippedDisc(tester, {
+          'Game (Disc 1).chd': List<int>.filled(4096, 1),
+          'Game (Disc 2).chd': List<int>.filled(1024, 2),
+          'Game.m3u': utf8.encode('Game (Disc 1).chd\nGame (Disc 2).chd\n'),
+        }, startFresh: false);
+
+        expect(player.romPath, endsWith('Game.m3u'));
+        expect(player.loadedStates, [
+          [1, 2, 3],
+        ]);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
     });
 
-    testWidgets('a game with a state from its old disc keeps that disc until a '
-        'fresh start is saved', (tester) async {
+    testWidgets('a playlist of .cd1 and .cd2 cue sheets is used', (
+      tester,
+    ) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       try {
-        final files = {
-          'Game (Disc 1).chd': List<int>.filled(1024, 1),
-          'Game (Disc 2).chd': List<int>.filled(4096, 2),
-          'Game.m3u': utf8.encode('Game (Disc 1).chd\nGame (Disc 2).chd\n'),
-        };
-        final stateKey = gameStateKey('game1', 'psx');
-        await openZippedDisc(tester, files);
-        final folder = File(player.romPath!).parent.path;
-        final marker = File('$folder/.extracted');
-        await tester.runAsync(
-          () => marker.writeAsString('$folder/Game (Disc 2).chd'),
-        );
-        gamesApi.saves[stateKey] = [1, 2, 3];
-        Future<void> launch({required bool startFresh}) async {
-          await tester.pumpWidget(const SizedBox.shrink());
-          player.romPath = null;
-          player.loadedStates.clear();
-          await openZippedDisc(tester, files, startFresh: startFresh);
-        }
+        await openZippedDisc(tester, {
+          'Game (Disc 1).cd1': utf8.encode('FILE "Game (Disc 1).bin" BINARY\n'),
+          'Game (Disc 1).bin': List<int>.filled(1024, 1),
+          'Game (Disc 2).cd2': utf8.encode('FILE "Game (Disc 2).bin" BINARY\n'),
+          'Game (Disc 2).bin': List<int>.filled(4096, 2),
+          'Game.m3u': utf8.encode('Game (Disc 1).cd1\nGame (Disc 2).cd2\n'),
+        });
 
-        await launch(startFresh: false);
-        expect(player.romPath, endsWith('Game (Disc 2).chd'));
-        expect(player.loadedStates, [
-          [1, 2, 3],
-        ]);
-
-        // The playlist runs, but the old state doesn't fit it.
-        await launch(startFresh: true);
         expect(player.romPath, endsWith('Game.m3u'));
-        player.emitMenuPressed();
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Load state'));
-        await tester.pumpAndSettle();
-        expect(player.loadedStates, isEmpty);
-        expect(find.text('Could not load state.'), findsOneWidget);
-
-        // Nothing was saved, so the old state still gets its disc.
-        await launch(startFresh: false);
-        expect(player.romPath, endsWith('Game (Disc 2).chd'));
-
-        await launch(startFresh: true);
-        player.pendingSaveState = Completer()
-          ..complete(Uint8List.fromList([4, 5, 6]));
-        player.emitMenuPressed();
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Save state'));
-        for (
-          var i = 0;
-          i < 60 && !marker.readAsStringSync().endsWith('.m3u');
-          i++
-        ) {
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)),
-          );
-          await tester.pump(const Duration(milliseconds: 20));
-        }
-        expect(gamesApi.saves[stateKey], [4, 5, 6]);
-
-        await launch(startFresh: false);
-        expect(player.romPath, endsWith('Game.m3u'));
-        expect(player.loadedStates, [
-          [4, 5, 6],
-        ]);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
@@ -1209,9 +1276,14 @@ void main() {
       });
     }
 
-    for (final (what, playlist) in [
-      ("isn't UTF-8", [0x50, 0x6F, 0x6B, 0xE9, 0x2E, 0x63, 0x68, 0x64, 0x0A]),
-      ('names the archive', utf8.encode('Crash Bandicoot (USA).zip\n')),
+    for (final (what, playlist, fileName) in [
+      (
+        "isn't UTF-8",
+        [0x50, 0x6F, 0x6B, 0xE9, 0x2E, 0x63, 0x68, 0x64, 0x0A],
+        'Game.zip',
+      ),
+      ('names the archive', utf8.encode('Game.zip\n'), 'Game.zip'),
+      ('names an archive called .chd', utf8.encode('Game.chd\n'), 'Game.chd'),
     ]) {
       testWidgets('a cached game whose playlist $what still starts', (
         tester,
@@ -1223,12 +1295,12 @@ void main() {
             'Game (Disc 2).chd': List<int>.filled(4096, 2),
             'Game.m3u': playlist,
           };
-          await openZippedDisc(tester, files);
+          await openZippedDisc(tester, files, fileName: fileName);
           expect(player.romPath, endsWith('Game (Disc 2).chd'));
           await tester.pumpWidget(const SizedBox.shrink());
           player.romPath = null;
 
-          await openZippedDisc(tester, files);
+          await openZippedDisc(tester, files, fileName: fileName);
 
           expect(find.byType(Texture), findsOneWidget);
           expect(player.romPath, endsWith('Game (Disc 2).chd'));

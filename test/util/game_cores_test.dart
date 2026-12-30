@@ -591,4 +591,19 @@ void _coreOptionDefaultsTests() {
       expect(optionsToSave(options.entries, const {}), options);
     });
   });
+
+  test('the disc set tag comes off as it went on', () {
+    final tagged = withDiscSetTag([1, 2, 3]);
+
+    expect(isDiscSetState(tagged), isTrue);
+    expect(withoutDiscSetTag(tagged), [1, 2, 3]);
+    for (final untagged in [
+      <int>[],
+      [1, 2, 3],
+      tagged.sublist(0, tagged.length - 1),
+    ]) {
+      expect(isDiscSetState(untagged), isFalse);
+      expect(withoutDiscSetTag(untagged), untagged);
+    }
+  });
 }

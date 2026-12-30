@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gamepads/gamepads.dart';
@@ -237,11 +236,15 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
   // goes back to the first. The disc list replaces the pause menu while open.
   DiscInfo _discs = DiscInfo.none;
 
-  /// Set while a game that used to boot another disc than the first runs from
-  /// its playlist for the first time. A save state from before only works with
-  /// that disc in from the start, so the switch is only kept once a new state
-  /// replaces it.
-  ({File marker, String playlist})? _playlistSwitch;
+  /// Whether the game runs from a disc set's playlist. Its states get a tag.
+  bool _fromDiscSet = false;
+
+  /// Whether a state without the tag can be loaded. It was made on the one disc
+  /// that used to boot, so not when the playlist starts with another.
+  bool _untaggedStatesFit = true;
+
+  /// The state read while choosing the disc, kept for the load that follows.
+  ({List<int>? bytes})? _fetchedState;
   bool _discPickerOpen = false;
   int _discPickerSelected = 0;
 
@@ -1232,14 +1235,10 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
 
       await _player.start();
       if (!widget.startFresh) {
-        final save = await loadGameStateWithMigration(
-          games,
-          widget.gameId,
-          widget.core,
-        );
-        if (save != null && save.isNotEmpty) {
-          await _player.loadState(Uint8List.fromList(save));
-        }
+        final fetched = _fetchedState;
+        _fetchedState = null;
+        final save = fetched == null ? await _fetchState() : fetched.bytes;
+        if (save != null && save.isNotEmpty) await _loadStoredState(save);
       }
       // After the state, which puts back the disc it was saved on.
       _discs = await _player.diskInfo();
@@ -1393,22 +1392,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     if (await marker.exists()) {
       final existing = await marker.readAsString();
       if (existing.isNotEmpty && await File(existing).exists()) {
-        // A multi-disc game cached before playlists were preferred booted
-        // one disc; its playlist was extracted next to it, so switch over
-        // without downloading again.
-        if (discSet && !_isPlaylist(existing)) {
-          final playlist = await _extractedPlaylist(cacheDir);
-          if (playlist != null) {
-            if (playlist.discs.first != _baseName(existing)) {
-              if (!widget.startFresh && await _hasSavedState()) return existing;
-              _playlistSwitch = (marker: marker, playlist: playlist.path);
-              return playlist.path;
-            }
-            await marker.writeAsString(playlist.path);
-            return playlist.path;
-          }
-        }
-        return existing;
+        return discSet ? _discSetContent(existing, file) : existing;
       }
     }
 
@@ -1432,20 +1416,7 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
           );
           return null;
         }
-        // A multi-disc game's .m3u lists its discs in order, so the core
-        // boots Disc 1 and can tell which disc a save state was made on.
-        // Without one, a .cue, then the largest disc, as before.
         content =
-            discs
-                .where(
-                  (entry) =>
-                      _isPlaylist(entry.name) &&
-                      entry.size <= _maxPlaylistBytes &&
-                      _playlistDiscs(entry.content, {
-                        for (final file in files) _baseName(file.name),
-                      }).isNotEmpty,
-                )
-                .firstOrNull ??
             discs
                 .where((entry) => entry.name.toLowerCase().endsWith('.cue'))
                 .firstOrNull ??
@@ -1477,10 +1448,49 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
         if (identical(entry, content)) contentPath = outPath;
       }
       await marker.writeAsString(contentPath!);
-      return contentPath;
+      return discSet ? await _discSetContent(contentPath, file) : contentPath;
     } finally {
       await input.close();
     }
+  }
+
+  /// What to boot of a disc set unpacked from [archive]. Its .m3u lists the
+  /// discs in order, so the core boots Disc 1 and can change discs. Without a
+  /// usable one it is [single], the one disc that booted before playlists were
+  /// read. A save state from back then only works with that disc, so it keeps
+  /// booting until a fresh start replaces the state.
+  Future<String> _discSetContent(String single, File archive) async {
+    _fromDiscSet = false;
+    _untaggedStatesFit = true;
+    final playlist = await _extractedPlaylist(archive);
+    if (playlist == null) return single;
+    final firstBootedBefore = playlist.discs.first == _baseName(single);
+    if (!firstBootedBefore && !widget.startFresh) {
+      final state = await _fetchState();
+      _fetchedState = (bytes: state);
+      if (state != null && state.isNotEmpty && !isDiscSetState(state)) {
+        return single;
+      }
+    }
+    _fromDiscSet = true;
+    _untaggedStatesFit = firstBootedBefore;
+    return playlist.path;
+  }
+
+  Future<List<int>?> _fetchState() async {
+    final games = _client.gamesApi;
+    if (games == null) return null;
+    return loadGameStateWithMigration(games, widget.gameId, widget.core);
+  }
+
+  /// Hands a stored state to the core, unless it was made with other discs
+  /// loaded: the core takes such a state and the game crashes later.
+  Future<void> _loadStoredState(List<int> state) async {
+    final fits = isDiscSetState(state) ? _fromDiscSet : _untaggedStatesFit;
+    if (!fits) {
+      throw StateError('This save state was made with other discs loaded.');
+    }
+    await _player.loadState(withoutDiscSetTag(state));
   }
 
   static bool _isPlaylist(String path) => path.toLowerCase().endsWith('.m3u');
@@ -1508,20 +1518,30 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     final usable = lines.every(
       (line) =>
           names.contains(line) &&
-          isPlayStationDiscFile(line) &&
+          (isPlayStationDiscFile(line) || _isHiddenCueSheet(line)) &&
           !_isPlaylist(line),
     );
     return usable ? lines : const [];
   }
 
+  /// A .cue renamed to .cd1, .cd2 and so on, to keep the discs of a playlist
+  /// out of a game list. pcsx_rearmed opens it from a playlist but doesn't list
+  /// the extension.
+  static bool _isHiddenCueSheet(String name) =>
+      RegExp(r'\.cd[0-9]$', caseSensitive: false).hasMatch(name);
+
   static String _baseName(String path) =>
       path.split(RegExp(r'[/\\]')).last.trim();
 
-  /// The usable playlist already extracted into [cacheDir], if any.
+  /// The usable playlist unpacked next to [archive], if any. The archive itself
+  /// is no disc, whatever it is called.
   static Future<({String path, List<String> discs})?> _extractedPlaylist(
-    Directory cacheDir,
+    File archive,
   ) async {
-    final files = await cacheDir.list().where((e) => e is File).toList();
+    final files = await archive.parent
+        .list()
+        .where((e) => e is File && !p.equals(e.path, archive.path))
+        .toList();
     final names = {for (final file in files) _baseName(file.path)};
     for (final file in files) {
       if (!_isPlaylist(file.path)) continue;
@@ -2027,26 +2047,11 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
     final games = _client.gamesApi;
     final bytes = await _player.saveState();
     if (bytes == null || bytes.isEmpty || games == null) return false;
-    await games.putSave(_stateKey, bytes);
-    final switched = _playlistSwitch;
-    _playlistSwitch = null;
-    try {
-      await switched?.marker.writeAsString(switched.playlist);
-    } on FileSystemException {
-      // The state is saved, which is what the caller asks about.
-    }
-    return true;
-  }
-
-  Future<bool> _hasSavedState() async {
-    final games = _client.gamesApi;
-    if (games == null) return false;
-    final state = await loadGameStateWithMigration(
-      games,
-      widget.gameId,
-      widget.core,
+    await games.putSave(
+      _stateKey,
+      _fromDiscSet ? withDiscSetTag(bytes) : bytes,
     );
-    return state != null && state.isNotEmpty;
+    return true;
   }
 
   Future<void> _saveState() async {
@@ -2084,15 +2089,9 @@ class _NativeGamePlayerScreenState extends State<NativeGamePlayerScreen>
 
   Future<void> _loadState() async {
     try {
-      final games = _client.gamesApi;
-      final save = games == null
-          ? null
-          : await loadGameStateWithMigration(games, widget.gameId, widget.core);
+      final save = await _fetchState();
       if (save != null && save.isNotEmpty) {
-        if (_playlistSwitch != null) {
-          throw StateError('This state was made on a disc booted on its own.');
-        }
-        await _player.loadState(Uint8List.fromList(save));
+        await _loadStoredState(save);
         await _refreshDiscs();
       }
     } catch (_) {
