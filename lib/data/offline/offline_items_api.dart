@@ -17,14 +17,11 @@ import 'offline_views.dart';
 /// Serves the standard Jellyfin items envelopes from the local downloads
 /// catalog so the regular UI (home rows, search, libraries, details) renders
 /// offline with only downloaded content.
-class OfflineItemsApi implements ItemsApi, MissingItemsApi {
+class OfflineItemsApi implements ItemsApi {
   final OfflineCatalog _catalog;
   final StoragePathService _storagePath;
 
   OfflineItemsApi(this._catalog, this._storagePath);
-
-  @override
-  Future<Set<String>> missingItems(List<String> ids) async => const {};
 
   bool get _hideWatchedInRecentRows =>
       GetIt.instance.isRegistered<UserPreferences>() &&

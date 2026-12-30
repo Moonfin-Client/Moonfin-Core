@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
@@ -33,14 +34,6 @@ class MediaBarViewModel extends ChangeNotifier {
   final _ratingsInFlight = <String>{};
   bool _isLoading = false;
   bool _reloadAfterLoad = false;
-  bool _checkingMissing = false;
-  bool _checkMissingAgain = false;
-  bool _checkAfterLoad = false;
-  bool _noneLeft = false;
-  bool _refill = false;
-  String? _shownKey;
-  List<MediaBarSlideItem>? _labeling;
-  final _dropped = <String>[];
   int _loadGeneration = 0;
 
   String get baseUrl => _client.baseUrl;
@@ -197,10 +190,7 @@ class MediaBarViewModel extends ChangeNotifier {
     bool preserveCurrent = true,
     bool force = false,
   }) async {
-    if (_state is! MediaBarLoading && !force && !_refill) {
-      unawaited(_dropMissing());
-      return;
-    }
+    if (_state is! MediaBarLoading && !force) return;
     if (_isLoading) {
       // A forced load asks for different titles than the one running, so it
       // runs once that one is done rather than being dropped.
@@ -209,7 +199,6 @@ class MediaBarViewModel extends ChangeNotifier {
     }
     _isLoading = true;
     final loadGeneration = ++_loadGeneration;
-    final droppedBefore = _dropped.length;
     var previousReady = _state is MediaBarReady
         ? _state as MediaBarReady
         : null;
@@ -232,43 +221,33 @@ class MediaBarViewModel extends ChangeNotifier {
             _state is MediaBarLoading) {
           previousReady = MediaBarReady(cached);
           _state = previousReady;
-          _shownKey = cacheKey;
-          _refill = false;
           fromCache = true;
           notifyListeners();
           _keepLookupsFor(cached);
           _loadRatings(cached);
-          if (_isRandomSource) unawaited(_dropMissing());
         }
       }
 
-      var nextState = await fresh;
+      final nextState = await fresh;
       if (loadGeneration != _loadGeneration || _reloadAfterLoad) return;
-      if (nextState is MediaBarReady) {
-        final left = _withoutDropped(nextState.items, droppedBefore);
-        if (left.isEmpty && nextState.items.isNotEmpty) return;
-        if (left.length != nextState.items.length) {
-          nextState = MediaBarReady(left);
-        }
-      }
 
       // A new random draw would swap the slide out from under the viewer, so
       // it waits on disk for the next start instead.
       if (fromCache && nextState is MediaBarReady && _isRandomSource) {
-        unawaited(_saveForNextStart(cacheKey, nextState.items));
-        return;
+        final removed = await _hasRemovedTitle(previousReady!.items);
+        if (loadGeneration != _loadGeneration || _reloadAfterLoad) return;
+        if (!removed) {
+          unawaited(_saveForNextStart(cacheKey, nextState.items));
+          return;
+        }
       }
 
-      if (nextState is! MediaBarError ||
-          previousReady == null ||
-          !preserveCurrent ||
-          _noneLeft) {
+      if (nextState is MediaBarError &&
+          previousReady != null &&
+          preserveCurrent) {
+        _state = previousReady;
+      } else {
         _state = nextState;
-        _shownKey = cacheKey;
-        _refill = nextState is MediaBarError && (_noneLeft || _refill);
-        _noneLeft = false;
-      } else if (fromCache) {
-        unawaited(_dropMissing());
       }
 
       notifyListeners();
@@ -276,106 +255,39 @@ class MediaBarViewModel extends ChangeNotifier {
       if (_state is MediaBarReady) {
         _keepLookupsFor((_state as MediaBarReady).items);
         _loadRatings((_state as MediaBarReady).items);
-        _loadNewReleases(
-          (_state as MediaBarReady).items,
-          _shownKey ?? cacheKey,
-        );
+        _loadNewReleases((_state as MediaBarReady).items, cacheKey);
       }
     } finally {
       _isLoading = false;
       if (_reloadAfterLoad) {
         _reloadAfterLoad = false;
         load(force: true);
-      } else if (_checkAfterLoad) {
-        _checkAfterLoad = false;
-        unawaited(_dropMissing());
       }
     }
   }
 
-  Future<void> dropMissing() {
-    _checkAfterLoad = _checkAfterLoad || _isLoading;
-    return _dropMissing();
-  }
-
-  Future<void> _dropMissing() async {
-    if (_checkingMissing) {
-      _checkMissingAgain = true;
-      return;
-    }
+  Future<bool> _hasRemovedTitle(List<MediaBarSlideItem> items) async {
     final ids = [
       for (final item in items)
-        if (!item.isExternal && item.itemId.isNotEmpty) item.itemId,
+        if (!item.isExternal) item.itemId,
     ];
-    if (ids.isEmpty) return;
-    _checkingMissing = true;
-    final checkedKey = _shownKey ?? _cacheKey();
+    if (ids.isEmpty) return false;
     try {
-      final missing = await _missingFrom(
-        ids,
-      ).timeout(const Duration(minutes: 1));
-      if (missing.isEmpty) return;
-      _dropped.addAll(missing);
-      final cacheKey = _shownKey ?? _cacheKey();
-      for (final key in {checkedKey, cacheKey}) {
-        unawaited(_cache.drop(key, missing));
-      }
-      final current = items;
-      final kept = [
-        for (final item in current)
-          if (item.isExternal || !missing.contains(item.itemId)) item,
-      ];
-      if (kept.length == current.length) return;
-      if (kept.isEmpty) {
-        _noneLeft = true;
-        unawaited(load(force: true));
-        return;
-      }
-      final labelAgain = identical(_labeling, current);
-      _state = MediaBarReady(kept);
-      notifyListeners();
-      _keepLookupsFor(kept);
-      if (labelAgain) unawaited(_loadNewReleases(kept, cacheKey));
+      final response = await _client.itemsApi.getItems(
+        ids: ids,
+        recursive: true,
+        limit: ids.length,
+        enableTotalRecordCount: false,
+      );
+      final held = {
+        for (final raw in response['Items'] as List) _bareId('${raw['Id']}'),
+      };
+      return !ids.every((id) => held.contains(_bareId(id)));
+    } on DioException catch (e) {
+      return e.response?.statusCode == 404;
     } catch (_) {
-    } finally {
-      _checkingMissing = false;
-      if (_checkMissingAgain) {
-        _checkMissingAgain = false;
-        unawaited(_dropMissing());
-      }
+      return false;
     }
-  }
-
-  Future<Set<String>> _missingFrom(List<String> ids) async {
-    final api = _client.itemsApi;
-    if (api case final MissingItemsApi api) return api.missingItems(ids);
-    final response = await api.getItems(
-      ids: ids,
-      recursive: true,
-      limit: ids.length,
-      enableTotalRecordCount: false,
-    );
-    final found = response['Items'];
-    if (found is! List) return const {};
-    final held = {
-      for (final raw in found)
-        if (raw is Map) _bareId(raw['Id']?.toString() ?? ''),
-    };
-    return {
-      for (final id in ids)
-        if (!held.contains(_bareId(id))) id,
-    };
-  }
-
-  List<MediaBarSlideItem> _withoutDropped(
-    List<MediaBarSlideItem> items,
-    int since,
-  ) {
-    final gone = _dropped.skip(since).toSet();
-    return [
-      for (final item in items)
-        if (item.isExternal || !gone.contains(item.itemId)) item,
-    ];
   }
 
   static String _bareId(String id) => id.replaceAll('-', '').toLowerCase();
@@ -412,15 +324,9 @@ class MediaBarViewModel extends ChangeNotifier {
     List<MediaBarSlideItem> items,
     String cacheKey,
   ) async {
-    _labeling = items;
     final labeled = await _withNewReleases(items);
-    if (identical(_labeling, items)) _labeling = null;
     final state = _state;
-    if (state is! MediaBarReady ||
-        !identical(state.items, items) ||
-        _noneLeft) {
-      return;
-    }
+    if (state is! MediaBarReady || !identical(state.items, items)) return;
     unawaited(_cache.write(cacheKey, labeled, _client.accessToken));
     if (identical(labeled, items)) return;
     _state = MediaBarReady(labeled, labelsOnly: true);
@@ -431,12 +337,8 @@ class MediaBarViewModel extends ChangeNotifier {
     String cacheKey,
     List<MediaBarSlideItem> items,
   ) async {
-    final droppedBefore = _dropped.length;
     try {
-      final labeled = _withoutDropped(
-        await _withNewReleases(items),
-        droppedBefore,
-      );
+      final labeled = await _withNewReleases(items);
       await _cache.write(cacheKey, labeled, _client.accessToken);
       final first = labeled.first;
       // The next start opens on this slide, so its art is fetched to disk now

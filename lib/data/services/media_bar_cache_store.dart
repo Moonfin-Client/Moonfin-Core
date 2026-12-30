@@ -49,31 +49,7 @@ class MediaBarCacheStore {
     }
   }
 
-  Future<void> drop(String cacheKey, Set<String> itemIds) {
-    return _lastWrite = _lastWrite.then((_) async {
-      try {
-        final file = await _file();
-        if (!file.existsSync()) return;
-        final decoded = jsonDecode(await file.readAsString());
-        if (decoded is! Map || decoded['key'] != cacheKey) return;
-        final slides = decoded['slides'] as List;
-        final kept = [
-          for (final slide in slides)
-            if (slide is! Map ||
-                slide['serverId'] == MediaBarSlideItem.externalServerId ||
-                !itemIds.contains(slide['itemId']))
-              slide,
-        ];
-        if (kept.length == slides.length) return;
-        await file.writeAsString(
-          jsonEncode({...decoded, 'slides': kept}),
-          flush: true,
-        );
-      } catch (_) {}
-    });
-  }
-
-  static Future<void> _lastWrite = Future.value();
+  Future<void> _lastWrite = Future.value();
 
   /// Writes land in the order they were asked for, so a slower older write
   /// never lands on top of a newer one.

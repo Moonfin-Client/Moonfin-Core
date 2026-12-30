@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:server_core/server_core.dart' show MissingItemsApi;
 import 'package:test/test.dart';
 
 import 'fixture_server.dart';
@@ -15,31 +14,6 @@ List<RequestOptions> _catalogReads(FixtureServer server) => [
 ];
 
 void main() {
-  test('only a title Silo answers 404 for is missing', () async {
-    final server = FixtureServer({
-      '/api/v2/catalog/items/$_xxx': FixtureServer.file(
-        'silo/catalog_item_movie.json',
-      ),
-      '/api/v2/catalog/items/movie-imdb-tt2': (_) =>
-          FixtureServer.problem(503, 'unavailable', 'Try again'),
-      '/api/v2/catalog/items/movie-imdb-tt3': siloJson(
-        siloFixture('catalog_item_movie.json')..remove('versions'),
-      ),
-    });
-
-    final api = siloTestClient(server).itemsApi as MissingItemsApi;
-
-    expect(
-      await api.missingItems([
-        _xxx,
-        'movie-imdb-tt1',
-        'movie-imdb-tt2',
-        'movie-imdb-tt3',
-      ]),
-      {'movie-imdb-tt1'},
-    );
-  });
-
   group('getItem', () {
     test('a movie: detail, versions, large artwork', () async {
       final server = FixtureServer({

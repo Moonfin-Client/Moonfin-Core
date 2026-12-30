@@ -27,7 +27,6 @@ export 'src/api/items_api.dart';
 export 'src/api/letter_position_api.dart';
 export 'src/api/editable_collections_api.dart';
 export 'src/api/item_collections_api.dart';
-export 'src/api/missing_items_api.dart';
 export 'src/api/home_dismissals_api.dart';
 export 'src/api/server_home_sections_api.dart';
 export 'src/api/user_data_refresh_scope.dart';
