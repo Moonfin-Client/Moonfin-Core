@@ -25,6 +25,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/screens/detail/layout/layout_detail_content.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
@@ -267,8 +268,13 @@ void main() {
     ThemeSpec? spec,
     NavbarPosition navbar = NavbarPosition.top,
     Locale? locale,
+    bool desktop = false,
   }) async {
     useTvView(tester);
+    if (desktop) {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+      tester.view.physicalSize = const Size(1600, 900);
+    }
     if (spec != null) {
       ThemeRegistry.setActiveSpec(spec);
       addTearDown(() => ThemeRegistry.setActiveById(ThemeRegistry.moonfinId));
@@ -313,7 +319,7 @@ void main() {
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        builder: tvAppBuilder,
+        builder: desktop ? null : tvAppBuilder,
         routerConfig: router,
       ),
     );
@@ -366,6 +372,40 @@ void main() {
         );
       });
     }
+  }
+
+  // The arrow keys skip the ratings, so Tab is the only way to their links.
+  for (final style in DetailScreenStyle.values) {
+    testWidgets('Shift+Tab goes from Play to the ratings of ${style.name} '
+        'details on a desktop', (tester) async {
+      await pumpDetails(
+        tester,
+        ThemeRegistry.moonfinId,
+        style,
+        item: {
+          ..._fullMovie,
+          'ProviderIds': {'Imdb': 'tt0073195'},
+        },
+        desktop: true,
+      );
+      bool onRating() {
+        var found = false;
+        FocusManager.instance.primaryFocus?.context?.visitAncestorElements((e) {
+          final widget = e.widget;
+          found = widget is Tooltip && widget.message == 'imdb.com';
+          return !found;
+        });
+        return found;
+      }
+
+      for (var i = 0; i < 30 && !onRating(); i++) {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await settleFocus(tester);
+      }
+      expect(onRating(), isTrue);
+    });
   }
 
   for (final navbar in NavbarPosition.values) {

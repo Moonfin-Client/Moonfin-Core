@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -73,9 +74,11 @@ void main() {
     bool labelsUnderCircles, {
     bool fullWidthPrimary = false,
     int? maxVisible,
+    String? label,
+    Locale locale = const Locale('en'),
   }) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: const [Locale('en')],
+    supportedLocales: [locale],
     home: Scaffold(
       body: SingleChildScrollView(
         child: DetailActionButtons(
@@ -86,6 +89,8 @@ void main() {
           labelsUnderCircles: labelsUnderCircles,
           fullWidthPrimary: fullWidthPrimary,
           maxVisibleButtonsOverride: maxVisible,
+          collectionsLabel: label,
+          onCollectionsPressed: label == null ? null : () {},
         ),
       ),
     ),
@@ -97,16 +102,21 @@ void main() {
     bool fullWidthPrimary = false,
     bool actionsSettled = true,
     int? maxVisible,
+    String? label,
+    Locale locale = const Locale('en'),
+    String type = 'Movie',
   }) async {
     final vm = _ViewModel();
     when(() => vm.item).thenReturn(
       AggregatedItem(
         id: 'movie-1',
         serverId: 'server-1',
-        rawData: const {'Id': 'movie-1', 'Type': 'Movie'},
+        rawData: {'Id': 'movie-1', 'Type': type},
       ),
     );
     when(() => vm.isSeerrOnly).thenReturn(false);
+    when(() => vm.supportsPersonFavorites).thenReturn(true);
+    when(() => vm.canOpenSeerrPersonPage).thenReturn(false);
     when(() => vm.supportsPersonalRating).thenReturn(false);
     when(() => vm.actionsSettled).thenReturn(actionsSettled);
     when(() => vm.searchesYouTubeForTrailer).thenReturn(false);
@@ -118,6 +128,8 @@ void main() {
         labelsUnderCircles,
         fullWidthPrimary: fullWidthPrimary,
         maxVisible: maxVisible,
+        label: label,
+        locale: locale,
       ),
     );
     return vm;
@@ -187,6 +199,12 @@ void main() {
     expect(play.color, AppColorScheme.accent);
   });
 
+  Rect playPill(WidgetTester tester) => tester.getRect(
+    find
+        .ancestor(of: find.text('Play'), matching: find.byType(Container))
+        .first,
+  );
+
   testWidgets('a long Play label stays inside the full-width pill', (
     tester,
   ) async {
@@ -196,10 +214,8 @@ void main() {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
     await pumpButtons(tester, fullWidthPrimary: true);
 
-    final label = find.text('Play');
-    final pill = find.ancestor(of: label, matching: find.byType(Container));
     expect(
-      tester.getRect(pill.first).right - tester.getRect(label).right,
+      playPill(tester).right - tester.getRect(find.text('Play')).right,
       greaterThanOrEqualTo(16),
     );
   });
@@ -225,6 +241,16 @@ void main() {
     expect(find.byIcon(Icons.play_arrow), findsOneWidget);
   });
 
+  // Tiles are the 66-wide boxes with content. The padding ones are empty.
+  List<Rect> tileRects(WidgetTester tester) => tester
+      .widgetList<SizedBox>(
+        find.byWidgetPredicate(
+          (w) => w is SizedBox && w.width == 66 && w.child != null,
+        ),
+      )
+      .map((w) => tester.getRect(find.byWidget(w)))
+      .toList();
+
   // The revealed tiles share the collapsed row's columns, so a short last line
   // lines up under them instead of spreading its few tiles to both edges.
   Future<void> expectRevealedColumns(
@@ -239,19 +265,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.expand_more));
     await tester.pumpAndSettle();
 
-    // Tiles are the 66-wide boxes with content; the padding ones are empty.
-    final tiles = tester
-        .widgetList<SizedBox>(
-          find.byWidgetPredicate(
-            (w) => w is SizedBox && w.width == 66 && w.child != null,
-          ),
-        )
-        .map((w) => tester.getRect(find.byWidget(w)))
-        .toList();
     final rows = <double, List<double>>{};
-    for (final r in tiles) {
-      // Tiles on one line share a centre; shorter ones start lower.
-      rows.putIfAbsent(r.center.dy.roundToDouble(), () => []).add(r.center.dx);
+    for (final r in tileRects(tester)) {
+      // Tiles on one line share a top, and one with a longer label ends lower.
+      rows.putIfAbsent(r.top.roundToDouble(), () => []).add(r.center.dx);
     }
     final lines = (rows.keys.toList()..sort()).map((k) => rows[k]!).toList();
     final columns = lines.first..sort();
@@ -281,6 +298,115 @@ void main() {
   ) async {
     await expectRevealedColumns(tester, 2);
   });
+
+  testWidgets('with every button on screen, Play sits above the row that '
+      'scrolls', (tester) async {
+    const width = 240.0;
+    tester.view.physicalSize = const Size(width, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.detailButtonsMaxVisible,
+      -1,
+    );
+    await pumpButtons(tester, fullWidthPrimary: true);
+    await tester.pump();
+
+    final play = playPill(tester);
+    expect(play.width, width);
+    final tiles = tileRects(tester);
+    expect(tiles.map((r) => r.top).toSet().length, 1);
+    expect(tiles.first.top, greaterThan(play.bottom));
+    expect(tiles.last.right, greaterThan(width));
+
+    await tester.drag(find.byIcon(Icons.cast), const Offset(-1000, 0));
+    await tester.pumpAndSettle();
+    expect(tileRects(tester).last.right, lessThan(width));
+  });
+
+  // The label and how it was laid out, before any shrinking.
+  (RenderParagraph, {int lines, double oneLine}) laidOut(
+    WidgetTester tester,
+    String label,
+  ) {
+    final text = tester.renderObject<RenderParagraph>(
+      find.text(label, findRichText: true),
+    );
+    final lineHeight = text.getMaxIntrinsicHeight(double.infinity);
+    return (
+      text,
+      lines: (text.size.height / lineHeight).round(),
+      oneLine: text.getMaxIntrinsicWidth(double.infinity),
+    );
+  }
+
+  // The tile with [label] is the taller one, so centered it would sit higher
+  // than the tiles on its line.
+  void expectLevel(WidgetTester tester, String label) {
+    final tiles = tileRects(tester);
+    final center = tester.getCenter(find.text(label));
+    final tile = tiles.singleWhere((r) => r.contains(center));
+    final line = tiles.where(
+      (r) => r.top < tile.bottom && r.bottom > tile.top,
+    );
+    expect(line.map((r) => r.height).toSet().length, greaterThan(1));
+    expect(line.map((r) => r.top).toSet(), {tile.top});
+  }
+
+  // Portrait puts the tiles under Play. Sideways they share its line.
+  for (final landscape in [false, true]) {
+    testWidgets('a long label takes a second line and the circles stay level '
+        '(${landscape ? 'landscape' : 'portrait'})', (tester) async {
+      // "Add to Playlist" in Catalan.
+      const label = 'Afegeix a la llista de reproducció';
+      tester.view.physicalSize = landscape
+          ? const Size(852, 393)
+          : const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+      await pumpButtons(
+        tester,
+        fullWidthPrimary: !landscape,
+        maxVisible: landscape ? 20 : 3,
+        label: label,
+      );
+      if (landscape) {
+        expect(
+          tester.getCenter(find.byIcon(Icons.play_arrow)).dy,
+          tester.getCenter(find.byIcon(Icons.cast)).dy,
+        );
+      }
+
+      final (text, :lines, :oneLine) = laidOut(tester, label);
+      expect(lines, 2);
+      // About half as wide, so it's painted about twice as big.
+      expect(text.size.width, lessThan(oneLine * 0.65));
+      expectLevel(tester, label);
+    });
+  }
+
+  testWidgets("a person's circles stay level", (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    const german = Locale('de');
+    await pumpButtons(tester, locale: german, type: 'Person');
+    expectLevel(tester, lookupAppLocalizations(german).favorite);
+  });
+
+  for (final (label, expected, why) in [
+    ('プレイリストに追加', 2, 'breaks without spaces'),
+    ('A to Z.', 1, 'fits one line with a little shrinking'),
+    ('Unwatchedness', 1, 'is one word'),
+  ]) {
+    testWidgets('a label that $why takes $expected', (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+      await pumpButtons(tester, maxVisible: 20, label: label);
+      final (_, :lines, :oneLine) = laidOut(tester, label);
+      expect(oneLine, greaterThan(66));
+      expect(lines, expected);
+    });
+  }
 
   // OK on a remote mustn't press an invisible Play, and Play still gets the
   // initial focus once the row shows.

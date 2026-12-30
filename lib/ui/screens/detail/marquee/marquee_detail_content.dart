@@ -812,7 +812,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
         ? marqueeSeasonTabs(_vm.seasons)
         : const <AggregatedItem>[];
     final season = seasons.where((s) => s.id == _seasonId).firstOrNull;
-    if (isSeries) _vm.pickSeason(season?.indexNumber);
+    if (isSeries) _vm.pickSeason(_vm.seasonNumbers[season?.id]);
     // Opened for a season (an episode from Continue Watching): the skeleton
     // stays until the seasons are in, rather than the Series tab showing
     // first. A season that isn't among them falls back to the Series tab.
@@ -2175,6 +2175,7 @@ class _MarqueeDetailContentState extends State<MarqueeDetailContent>
       imageUrl: _episodeImage(episode, m),
       aspectRatio: 16 / 9,
       onTap: () => _onEpisode(episode, index, m),
+      playItem: episode,
       onHover: m.isPhone ? null : () => _itemModels.of(episode),
       selected: selected,
       // The mouse plays an episode straight away.

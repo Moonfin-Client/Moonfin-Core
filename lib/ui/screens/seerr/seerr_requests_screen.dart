@@ -41,10 +41,6 @@ import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/offline_aware_image.dart';
 
-// w342, like the other Seerr screens. w200 is too soft once the grid
-// enlarges it.
-const _tmdbPosterBase = 'https://image.tmdb.org/t/p/w342';
-
 /// Row height for the request card, the issue card and the skeleton. Shared
 /// so a card does not jump when it loads. Fits the worst case: title, status
 /// or progress bar, requester, date and actions.
@@ -1725,7 +1721,7 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
               children: [
                 if (posterPath != null)
                   OfflineAwareImage(
-                    imageUrl: '$_tmdbPosterBase$posterPath',
+                    imageUrl: seerrImageUrl(seerrPosterBase, posterPath),
                     fit: BoxFit.cover,
                     placeholder: (_, _) =>
                         ColoredBox(color: AppColorScheme.surfaceVariant),
@@ -1826,7 +1822,7 @@ class _RequestCardState extends State<_RequestCard> with FocusStateMixin {
               children: [
                 if (posterPath != null)
                   OfflineAwareImage(
-                    imageUrl: '$_tmdbPosterBase$posterPath',
+                    imageUrl: seerrImageUrl(seerrPosterBase, posterPath),
                     fit: BoxFit.cover,
                     height: double.infinity,
                     placeholder: (_, _) =>
@@ -2289,8 +2285,7 @@ class _IssueCardState extends State<_IssueCard> with FocusStateMixin {
               width: _cardPosterWidth * scale,
               child: posterPath != null
                   ? OfflineAwareImage(
-                      // Silo's posters come as whole URLs.
-                      imageUrl: seerrImageUrl(_tmdbPosterBase, posterPath),
+                      imageUrl: seerrImageUrl(seerrPosterBase, posterPath),
                       fit: BoxFit.cover,
                       height: double.infinity,
                       placeholder: (_, _) =>

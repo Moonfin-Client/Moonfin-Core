@@ -8,6 +8,7 @@ import '../../auth/repositories/server_repository.dart';
 import '../../auth/repositories/server_user_repository.dart';
 import '../../auth/repositories/session_repository.dart';
 import '../../auth/repositories/user_repository.dart';
+import '../../auth/services/jellyfin_web_login.dart';
 import '../../auth/store/authentication_preferences.dart';
 import '../../auth/store/authentication_store.dart';
 import '../../data/services/emby_connect_service.dart';
@@ -16,6 +17,7 @@ import '../../auth/store/credential_store.dart';
 import '../../auth/store/client_certificate_store.dart';
 import '../../data/services/plugin_sync_service.dart';
 import '../../data/services/socket_handler.dart';
+import '../../platform/web_runtime_config.dart';
 
 final _getIt = GetIt.instance;
 
@@ -40,6 +42,7 @@ void registerAuthModule() {
   // everything it takes is registered here.
   _getIt.registerLazySingleton(() => SocketHandler());
   _getIt.registerLazySingleton(() => PluginSyncService(_getIt(), _getIt()));
+  _getIt.registerLazySingleton(() => JellyfinWebLogin(_getIt(), _getIt()));
   _getIt.registerLazySingleton(
     () => SessionRepository(
       _getIt(),
@@ -50,6 +53,7 @@ void registerAuthModule() {
       _getIt(),
       _getIt(),
       _getIt<PluginSyncService>(),
+      jellyfinWebLogin: webRuntimeConfig.pluginMode ? _getIt() : null,
     ),
   );
   _getIt.registerLazySingleton(

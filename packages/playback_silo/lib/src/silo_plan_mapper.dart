@@ -1,4 +1,5 @@
 import 'package:playback_core/playback_core.dart';
+import 'package:server_core/server_core.dart';
 import 'package:server_silo/server_silo.dart';
 
 import 'silo_subtitles.dart';
@@ -289,6 +290,7 @@ StreamResolutionResult siloPlanToResolution({
     mediaSourceId: '${plan['effective_media_file_id'] ?? mediaSource?['Id']}',
     playSessionId: sessionId,
     requestHeaders: {
+      if (onServer) ...serverStreamHeaders,
       if (auth != null && onServer) ...auth.headers,
       for (final e in ((stream['headers'] as Map?) ?? const {}).entries)
         '${e.key}': '${e.value}',

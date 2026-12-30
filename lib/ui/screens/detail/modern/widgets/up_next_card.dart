@@ -2,6 +2,7 @@ import '../../../../widgets/offline_aware_image.dart';
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../../../../data/models/aggregated_item.dart';
 import '../../../../widgets/adaptive/adaptive_glass.dart';
 import '../../../../widgets/focus/focusable_wrapper.dart';
 
@@ -19,6 +20,7 @@ class UpNextCard extends StatefulWidget {
   final String? remainingLabel;
   final VoidCallback onTap;
   final FocusNode? focusNode;
+  final AggregatedItem? playItem;
   final VoidCallback? onNavigateLeft;
   final VoidCallback? onNavigateDown;
   final double width;
@@ -35,6 +37,7 @@ class UpNextCard extends StatefulWidget {
     required this.remainingLabel,
     required this.onTap,
     this.focusNode,
+    this.playItem,
     this.onNavigateLeft,
     this.onNavigateDown,
     this.width = double.infinity,
@@ -85,6 +88,7 @@ class _UpNextCardState extends State<UpNextCard> {
     if (widget.minimal) {
       return FocusableWrapper(
         focusNode: _effectiveNode,
+        playItem: widget.playItem,
         onSelect: widget.onTap,
         onNavigateLeft: widget.onNavigateLeft,
         onNavigateDown: widget.onNavigateDown,
@@ -160,6 +164,7 @@ class _UpNextCardState extends State<UpNextCard> {
 
     return FocusableWrapper(
       focusNode: _effectiveNode,
+      playItem: widget.playItem,
       onSelect: widget.onTap,
       onNavigateLeft: widget.onNavigateLeft,
       onNavigateDown: widget.onNavigateDown,

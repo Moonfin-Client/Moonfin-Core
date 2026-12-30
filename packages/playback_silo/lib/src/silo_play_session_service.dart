@@ -165,7 +165,7 @@ class SiloPlaySessionService implements PlayerService {
     }
     final api = _api;
     if (api == null) return Future.value();
-    final stop = _stop(api, session, position);
+    final stop = _stop(api, session, mediaItem, position);
     session.stopping = stop;
     return stop;
   }
@@ -173,12 +173,16 @@ class SiloPlaySessionService implements PlayerService {
   Future<void> _stop(
     SiloPlaybackApi api,
     SiloPlaybackSession session,
+    dynamic mediaItem,
     Duration position,
   ) async {
-    // A session that never reported (one dropped before it played, which
-    // the manager stops at zero) sends no final sample: a zero would
-    // overwrite the item's resume point.
-    final sample = position > Duration.zero || session.lastSequence > 0;
+    // A session that never reported (one dropped before it played, which the
+    // manager stops at zero or at the item's resume point) sends no final
+    // sample: it could overwrite a newer resume point.
+    final sample =
+        session.lastSequence > 0 ||
+        (position > Duration.zero &&
+            position != MediaStreamResolver.savedResumePosition(mediaItem));
     final body = {
       'installation_id': session.installationId,
       'stop_id': session.stopId,

@@ -5,3 +5,9 @@ Future<JellyfinBootstrapCredentials?> loadJellyfinBootstrapCredentials({
 }) async {
   return null;
 }
+
+List<JellyfinBootstrapCredentials> readJellyfinWebLogins() => const [];
+
+void rememberMoonfinSignOut() {}
+
+Future<T> runInOneTab<T>(Future<T> Function() action) => action();

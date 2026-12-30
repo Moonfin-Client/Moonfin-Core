@@ -200,6 +200,7 @@ class DetailSeasonsRow extends StatelessWidget {
             watchedBehavior: watchedBehavior,
             itemType: season.type,
             focusNode: index == 0 ? firstItemFocusNode : null,
+            playItem: season,
             onKeyEvent: onItemKeyEvent == null
                 ? null
                 : (_, event) => onItemKeyEvent!(index, event),
@@ -221,7 +222,9 @@ class DetailSeasonsRow extends StatelessWidget {
     // A season only Seerr knows of has no server artwork, just its TMDB poster.
     if (season.serverId == 'seerr') {
       final path = season.rawData['PosterPath'] as String?;
-      return path == null || path.isEmpty ? null : '$seerrPosterBase$path';
+      return path == null || path.isEmpty
+          ? null
+          : seerrImageUrl(seerrPosterBase, path);
     }
     final desktopScale = _desktopUiScale(prefs: prefs);
     final primaryHeight = isMobile ? 300 : (400 * desktopScale).round();
@@ -469,6 +472,9 @@ class _EpisodeListCardState extends State<_EpisodeListCard>
         focusNode: widget.focusNode,
         onFocusChange: (focused) => setFocused(focused),
         onKeyEvent: (_, event) {
+          if (handlePlayKey(context, widget.episode, event)) {
+            return KeyEventResult.handled;
+          }
           final customResult = widget.onKeyEvent?.call(event);
           if (customResult != null && customResult != KeyEventResult.ignored) {
             return customResult;
@@ -761,6 +767,9 @@ class DetailNextUpCardState extends State<DetailNextUpCard>
         focusNode: widget.focusNode,
         onFocusChange: (focused) => setFocused(focused),
         onKeyEvent: (_, event) {
+          if (handlePlayKey(context, widget.episode, event)) {
+            return KeyEventResult.handled;
+          }
           final customResult = widget.onKeyEvent?.call(event);
           if (customResult != null && customResult != KeyEventResult.ignored) {
             return customResult;
@@ -1026,6 +1035,9 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
         focusNode: widget.focusNode,
         onFocusChange: (focused) => setFocused(focused),
         onKeyEvent: (node, event) {
+          if (handlePlayKey(context, widget.episode, event)) {
+            return KeyEventResult.handled;
+          }
           if (widget.onKeyEvent != null) {
             final res = widget.onKeyEvent!(node, event);
             if (res != KeyEventResult.ignored) return res;

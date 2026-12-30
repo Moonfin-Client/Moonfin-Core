@@ -15,6 +15,7 @@ import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/playback_time_label.dart';
 import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/media_card.dart';
@@ -23,13 +24,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/quick_return_wrapper.dart';
+import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/seerr/seerr_status_dot.dart';
 import '../../widgets/seerr/seerr_status_pill.dart';
 import '../../widgets/status_pill.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../../../preference/seerr_preferences.dart';
 
-const _tmdbPosterBase = 'https://image.tmdb.org/t/p/w342';
 Color get _navyBackground => AppColorScheme.background;
 Color get _seerrAccent => AppColorScheme.statusDownloading;
 const _horizontalPadding = 60.0;
@@ -298,7 +299,7 @@ class _SeerrBrowseScreenState extends State<SeerrBrowseScreen> {
                     subtitle: _cardSubtitle(item, l10n),
                     imageUrl:
                         item.posterPath != null
-                            ? '$_tmdbPosterBase${item.posterPath}'
+                            ? seerrImageUrl(seerrPosterBase, item.posterPath!)
                             : null,
                     width: double.infinity,
                     aspectRatio: 2 / 3,
@@ -1041,7 +1042,7 @@ class _SeerrSortDialogState extends State<_SeerrSortDialog> {
               final isSelected = s.sortBy.value.split('.').first == base;
               final isAsc = s.sortBy.value.endsWith('.asc');
               return _radioTile(
-                label: option.label,
+                label: _sortLabel(option.field, l10n),
                 selected: isSelected,
                 trailing: isSelected
                     ? Icon(
@@ -1058,7 +1059,7 @@ class _SeerrSortDialogState extends State<_SeerrSortDialog> {
                   if (isSelected) {
                     final newDir = isAsc ? 'desc' : 'asc';
                     vm.setSortBy(
-                      SeerrSortOption(option.label, '$base.$newDir'),
+                      SeerrSortOption(option.field, '$base.$newDir'),
                     );
                   } else {
                     vm.setSortBy(option);
@@ -1120,7 +1121,7 @@ class _SeerrSortDialogState extends State<_SeerrSortDialog> {
         _sectionHeader(l10n.seriesStatus),
         for (final status in SeerrTvStatus.values)
           _checkTile(
-            label: status.displayName,
+            label: _tvStatusLabel(status, l10n),
             checked: s.tvStatuses.contains(status),
             onTap: () => vm.toggleTvStatus(status),
           ),
@@ -1129,7 +1130,7 @@ class _SeerrSortDialogState extends State<_SeerrSortDialog> {
       _sectionHeader(l10n.seerrReleased),
       for (final window in SeerrReleaseWindow.values)
         _radioTile(
-          label: window.displayName,
+          label: _releasedLabel(window, l10n),
           selected: s.released == window,
           onTap: () => vm.setReleased(window),
         ),
@@ -1137,7 +1138,7 @@ class _SeerrSortDialogState extends State<_SeerrSortDialog> {
       _sectionHeader(l10n.seerrMinRating),
       for (final rating in SeerrMinRating.values)
         _radioTile(
-          label: rating.displayName,
+          label: _minimumLabel(rating.value, l10n),
           selected: s.minRating == rating,
           onTap: () => vm.setMinRating(rating),
         ),
@@ -1145,7 +1146,7 @@ class _SeerrSortDialogState extends State<_SeerrSortDialog> {
       _sectionHeader(l10n.seerrMinVotes),
       for (final votes in SeerrMinVotes.values)
         _radioTile(
-          label: votes.displayName,
+          label: _minimumLabel(votes.value, l10n),
           selected: s.minVotes == votes,
           onTap: () => vm.setMinVotes(votes),
         ),
@@ -1153,7 +1154,7 @@ class _SeerrSortDialogState extends State<_SeerrSortDialog> {
       _sectionHeader(l10n.seerrRuntime),
       for (final runtime in SeerrRuntimeFilter.values)
         _radioTile(
-          label: runtime.displayName,
+          label: _runtimeLabel(runtime, l10n),
           selected: s.runtime == runtime,
           onTap: () => vm.setRuntime(runtime),
         ),
@@ -1204,6 +1205,54 @@ class _SeerrSortDialogState extends State<_SeerrSortDialog> {
         ),
       ],
     ];
+  }
+
+  static String _sortLabel(SeerrSortField field, AppLocalizations l10n) =>
+      switch (field) {
+        SeerrSortField.popularity => l10n.externalRowSortPopularity,
+        SeerrSortField.rating => l10n.externalRowSortRating,
+        SeerrSortField.releaseDate => l10n.releaseDateLabel,
+        SeerrSortField.title => l10n.adminMetadataFieldTitle,
+        SeerrSortField.revenue => l10n.revenueLabel,
+      };
+
+  static String _tvStatusLabel(SeerrTvStatus status, AppLocalizations l10n) =>
+      switch (status) {
+        SeerrTvStatus.returningSeries => l10n.seerrStatusReturning,
+        SeerrTvStatus.planned => l10n.seerrStatusPlanned,
+        SeerrTvStatus.inProduction => l10n.seerrStatusInProduction,
+        SeerrTvStatus.ended => l10n.ended,
+        SeerrTvStatus.canceled => l10n.seerrStatusCanceled,
+        SeerrTvStatus.pilot => l10n.seerrStatusPilot,
+      };
+
+  static String _minimumLabel(int? value, AppLocalizations l10n) =>
+      value == null ? l10n.any : l10n.seerrMinimumValue(value);
+
+  static String _releasedLabel(
+    SeerrReleaseWindow window,
+    AppLocalizations l10n,
+  ) => switch ((window.fromYear, window.toYear)) {
+    (null, null) => l10n.any,
+    (null, final to?) => l10n.seerrReleasedBefore(to + 1),
+    (final from?, _) => l10n.seerrReleasedDecade(from),
+  };
+
+  static String _runtimeLabel(
+    SeerrRuntimeFilter runtime,
+    AppLocalizations l10n,
+  ) {
+    String duration(int minutes) =>
+        formatRuntimeShort(Duration(minutes: minutes));
+    return switch ((runtime.gte, runtime.lte)) {
+      (null, null) => l10n.any,
+      (null, final to?) => l10n.seerrRuntimeUnder(duration(to)),
+      (final from?, null) => l10n.seerrRuntimeOver(duration(from)),
+      (final from?, final to?) => l10n.seerrRuntimeBetween(
+        duration(from),
+        duration(to),
+      ),
+    };
   }
 
   Widget _sectionHeader(String title) => Padding(

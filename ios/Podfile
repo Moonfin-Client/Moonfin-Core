@@ -1,6 +1,6 @@
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
-platform :ios, '18.0'
+platform :ios, '17.4'
 
 source 'https://cdn.cocoapods.org/'
 
