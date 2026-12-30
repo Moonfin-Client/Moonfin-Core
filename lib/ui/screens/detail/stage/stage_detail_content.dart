@@ -219,6 +219,7 @@ abstract class StagePageState<T extends StageDetailContent> extends State<T>
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: vm.ratings,
+      ratingPages: vm.ratingPages,
       prefs: widget.prefs,
     );
     final tagline = detailTagline(item, sections);
