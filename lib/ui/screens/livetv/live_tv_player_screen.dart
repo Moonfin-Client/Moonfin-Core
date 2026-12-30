@@ -27,6 +27,7 @@ import '../../../data/viewmodels/live_tv_guide_view_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/html_video_backend.dart';
 import '../../../playback/media_kit_player_backend.dart';
+import '../../../playback/multiview/multiview_controller.dart';
 import '../../../playback/playback_info_sections.dart';
 import '../../../platform/pip_service.dart';
 import '../../../playback/media3_player_backend.dart';
@@ -53,6 +54,7 @@ import '../../widgets/live_tv/live_tv_recording_dialog.dart';
 import '../../widgets/live_tv/live_tv_recording_icon.dart';
 import 'channel_tune_observer.dart';
 import 'live_tv_guide_screen.dart';
+import 'live_tv_multiview_screen.dart';
 import '../../screensaver/screensaver_controller.dart';
 
 const _kGuideResizeDuration = Duration(milliseconds: 250);
@@ -61,10 +63,15 @@ class LiveTvPlayerScreen extends StatefulWidget {
   final List<GuideChannel> channels;
   final int startIndex;
 
+  /// Stands in for multiview's own controller in tests.
+  @visibleForTesting
+  final LiveTvMultiviewController Function()? createMultiview;
+
   const LiveTvPlayerScreen({
     super.key,
     required this.channels,
     required this.startIndex,
+    this.createMultiview,
   });
 
   @override
@@ -106,6 +113,12 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   bool _infoVisible = true;
   Timer? _hideTimer;
   bool _isStopping = false;
+
+  /// Stop was pressed while the channel was being handed to multiview.
+  bool _exitAsked = false;
+
+  /// Completes when a route may have opened or closed above this one.
+  var _routeChanged = Completer<void>();
   bool _isSwitching = false;
   bool _isGuidePickerOpen = false;
   final _guideBackController = LiveTvGuideBackController();
@@ -213,6 +226,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   final _tvBitrateFocus = FocusNode(debugLabel: 'LiveTvBitrate');
   final _tvFavoriteFocus = FocusNode(debugLabel: 'LiveTvFavorite');
   final _tvPlaybackInfoFocus = FocusNode(debugLabel: 'LiveTvPlaybackInfo');
+  final _tvMultiviewFocus = FocusNode(debugLabel: 'LiveTvMultiview');
   final _tvSkipBackFocus = FocusNode(debugLabel: 'LiveTvSkipBack');
   final _tvSkipForwardFocus = FocusNode(debugLabel: 'LiveTvSkipForward');
   final _tvJumpToLiveFocus = FocusNode(debugLabel: 'LiveTvJumpToLive');
@@ -294,6 +308,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _tvBitrateFocus.addListener(_onControlFocusChanged);
     _tvFavoriteFocus.addListener(_onControlFocusChanged);
     _tvPlaybackInfoFocus.addListener(_onControlFocusChanged);
+    _tvMultiviewFocus.addListener(_onControlFocusChanged);
     _tvSkipBackFocus.addListener(_onControlFocusChanged);
     _tvSkipForwardFocus.addListener(_onControlFocusChanged);
     _tvJumpToLiveFocus.addListener(_onControlFocusChanged);
@@ -325,7 +340,15 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routeChanged.complete();
+    _routeChanged = Completer<void>();
+  }
+
+  @override
   void dispose() {
+    _routeChanged.complete();
     userDataSync.removeListener(_onChannelUserDataChanged);
     _screensaverPlayingSub?.cancel();
     _screensaverController.setPlaybackActive(false);
@@ -382,6 +405,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _tvBitrateFocus.removeListener(_onControlFocusChanged);
     _tvFavoriteFocus.removeListener(_onControlFocusChanged);
     _tvPlaybackInfoFocus.removeListener(_onControlFocusChanged);
+    _tvMultiviewFocus.removeListener(_onControlFocusChanged);
     _tvSkipBackFocus.removeListener(_onControlFocusChanged);
     _tvSkipForwardFocus.removeListener(_onControlFocusChanged);
     _tvJumpToLiveFocus.removeListener(_onControlFocusChanged);
@@ -395,6 +419,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _tvBitrateFocus.dispose();
     _tvFavoriteFocus.dispose();
     _tvPlaybackInfoFocus.dispose();
+    _tvMultiviewFocus.dispose();
     _tvSkipBackFocus.dispose();
     _tvSkipForwardFocus.dispose();
     _tvJumpToLiveFocus.dispose();
@@ -1042,7 +1067,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   Future<void> _switchChannel(int newIndex) async {
-    if (_isSwitching) return;
+    if (_isSwitching || _isStopping) return;
     _isSwitching = true;
     try {
       setState(() {
@@ -1283,6 +1308,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     if (_canRewind) ...[_tvSkipForwardFocus, _tvJumpToLiveFocus],
     _tvChannelsFocus,
     _tvGuideFocus,
+    if (_canMultiview) _tvMultiviewFocus,
     if (_streamsOfType('Audio').length > 1) _tvAudioFocus,
     if (_hasSubtitleChoices) _tvSubtitleFocus,
     _tvBitrateFocus,
@@ -1370,7 +1396,10 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   void _showChannelCarousel() {
-    if (_isCarouselOpen || _isGuidePickerOpen || !PlatformDetection.isTV) {
+    if (_isStopping ||
+        _isCarouselOpen ||
+        _isGuidePickerOpen ||
+        !PlatformDetection.isTV) {
       return;
     }
     _hideTimer?.cancel();
@@ -1428,7 +1457,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       (channel) => channel.id == channelId,
     );
     if (selectedIndex < 0 || !_isCarouselOpen) return;
-    if (_isSwitching) return;
+    if (_isSwitching || _isStopping) return;
     if (selectedIndex == _currentIndex) {
       _dismissChannelCarousel();
       return;
@@ -1865,7 +1894,10 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   }
 
   Future<void> _exitPlayback() async {
-    if (_isStopping) return;
+    if (_isStopping) {
+      _exitAsked = true;
+      return;
+    }
     _isStopping = true;
     await _manager.stop(userInitiated: false);
     await _releasePlayerDisplayMode();
@@ -1906,6 +1938,90 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
         resolution: _manager.currentResolution,
         subtitleStreamIndex: _manager.subtitleStreamIndex,
       );
+
+  bool get _canMultiview => supportsLiveTvMultiview(_client.serverType);
+
+  /// A dialog, or the player a watch party opens, can cover this screen at any
+  /// moment. What pushes or pops a page has to wait until it is gone.
+  Future<void> _untilOnTop() async {
+    while (mounted && ModalRoute.of(context)?.isCurrent != true) {
+      await _routeChanged.future;
+    }
+  }
+
+  /// Hands the channel to multiview, which opens on top of this screen, and
+  /// takes back the one the viewer picks there. Leaving multiview leaves Live
+  /// TV too.
+  Future<void> _openMultiview() async {
+    if (_isStopping || _isSwitching) return;
+    _isStopping = true;
+    _exitAsked = false;
+    _hideTimer?.cancel();
+    _channelIsUp = false;
+    _clearChannelFailedCard();
+    final androidPip = PlatformDetection.isAndroid && !PlatformDetection.isTV;
+    if (androidPip) _pipService.enableAutoPiP(false, owner: this);
+    await _manager.stop(userInitiated: false);
+    // Multiview needs the tuner this channel had, or was about to get.
+    final released = _manager.streamReleases;
+    try {
+      await released.timeout(const Duration(seconds: 5));
+    } catch (_) {
+      unawaited(MultiviewTuners.shared.waitFor(released));
+    }
+    if (!mounted) return;
+    await _untilOnTop();
+    if (!mounted) return;
+    if (_exitAsked) {
+      await _releasePlayerDisplayMode();
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+    // Multiview has a layout for portrait too.
+    if (PlatformDetection.isMobile) {
+      unawaited(SystemChrome.setPreferredOrientations([]));
+    }
+    // A player that covered this screen may have been for another server.
+    await _manager.configureResolverForItem(
+      AggregatedItem(
+        id: _currentChannel.id,
+        serverId: _client.baseUrl,
+        rawData: _currentChannel.rawData,
+      ),
+    );
+    if (!mounted) return;
+    final multiview = widget.createMultiview?.call();
+    final chosen = await Navigator.of(context).push<GuideChannel>(
+      PageRouteBuilder(
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (_, _, _) => LiveTvMultiviewScreen(
+          client: _client,
+          channels: _syncedChannels,
+          initialChannel: _currentChannel,
+          controller: multiview,
+        ),
+      ),
+    );
+    // A remote command can close both screens at once.
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    // A video that was started while multiview closed goes on in the mini
+    // player. This screen's own playback was stopped before multiview opened.
+    final othersPlay = _manager.queueService.currentItem != null;
+    final index = chosen == null || othersPlay
+        ? -1
+        : _syncedChannels.indexWhere((channel) => channel.id == chosen.id);
+    if (index < 0) {
+      await _releasePlayerDisplayMode();
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+    _isStopping = false;
+    _applyPlayerDisplayMode();
+    _screensaverController.setPlaybackActive(true);
+    if (androidPip) _pipService.enableAutoPiP(true, owner: this);
+    await _switchChannel(index);
+  }
 
   Future<void> _openRecordings() =>
       _leavePlayerFor(Destinations.liveTvRecordings);
@@ -2605,9 +2721,14 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     final l10n = AppLocalizations.of(context);
     final hasAudioChoices = _streamsOfType('Audio').length > 1;
     final hasSubtitles = _hasSubtitleChoices;
+    // A phone held upright has no room for every button.
+    final scrolls = PlatformDetection.isMobile && !PlatformDetection.useDesktopUi;
+    Widget fit(Widget row) => scrolls
+        ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: row)
+        : row;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.spaceSm),
-      child: Row(
+      child: fit(Row(
         children: [
           if (_canRewind) ...[
             _buildOverlayControlButton(
@@ -2691,6 +2812,15 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
             tooltip: l10n.guide,
             onPressed: () => unawaited(_showChannelPicker()),
           ),
+          if (_canMultiview) ...[
+            const SizedBox(width: AppSpacing.spaceSm),
+            _buildOverlayControlButton(
+              focusNode: PlatformDetection.isTV ? _tvMultiviewFocus : null,
+              icon: Icons.splitscreen_rounded,
+              tooltip: l10n.multiview,
+              onPressed: () => unawaited(_openMultiview()),
+            ),
+          ],
           if (PlatformDetection.isMobile) ...[
             const SizedBox(width: AppSpacing.spaceSm),
             _buildOverlayControlButton(
@@ -2807,7 +2937,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                 ],
               ),
             )
-          else
+          else if (!scrolls)
             const Spacer(),
           if (PlatformDetection.useDesktopUi) ...[
             const SizedBox(width: AppSpacing.spaceSm),
@@ -2822,7 +2952,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 

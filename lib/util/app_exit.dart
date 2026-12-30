@@ -6,6 +6,7 @@ import 'package:window_manager/window_manager.dart';
 import '../data/database/offline_database.dart';
 import '../data/services/background_download_coordinator.dart';
 import '../playback/mpv_player_registry.dart';
+import '../playback/multiview/multiview_controller.dart';
 import 'platform_detection.dart';
 
 class AppExit {
@@ -27,6 +28,14 @@ class AppExit {
   static Future<void> prepareForExit() => _teardown ??= _tearDown();
 
   static Future<void> _tearDown() async {
+    // Ahead of the players, so the server gets each tile's tuner back. A
+    // desktop window waits five seconds for all of this, of which the players
+    // can take two, and the database has to be closed in the rest.
+    try {
+      await LiveTvMultiviewController.active?.closeAll().timeout(
+        const Duration(seconds: 2),
+      );
+    } catch (_) {}
     await Future.wait([
       MpvPlayerRegistry.instance.disposeAll(),
       if (GetIt.instance.isRegistered<BackgroundDownloadCoordinator>())

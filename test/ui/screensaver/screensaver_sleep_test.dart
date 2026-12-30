@@ -103,6 +103,68 @@ void main() {
     });
   });
 
+  test('never closes while multiview is up, and counts again after it', () {
+    idle((async, controller) {
+      controller.setMultiviewActive(true);
+      async.elapse(const Duration(hours: 3));
+      expect(controller.visible.value, isFalse);
+      expect(manager.events, isEmpty);
+
+      controller.setMultiviewActive(false);
+      async.elapse(const Duration(minutes: 29));
+      expect(manager.events, isEmpty);
+      async.elapse(const Duration(minutes: 1));
+      expect(manager.events, ['exit']);
+    });
+  });
+
+  test('the player under multiview and multiview itself each keep the screen '
+      'on', () async {
+    await prefs.set(UserPreferences.sleepAfterIdle, 0);
+    // An enabled screensaver would hold the screen on by itself.
+    await prefs.set(UserPreferences.screensaverEnabled, false);
+    idle((async, controller) {
+      expect(controller.holdsScreenOn, isFalse);
+      controller
+        ..setPlaybackActive(true)
+        ..setMultiviewActive(true)
+        ..setPlaybackActive(false);
+      expect(controller.holdsScreenOn, isTrue);
+      controller
+        ..setPlaybackActive(true)
+        ..setMultiviewActive(false);
+      expect(controller.holdsScreenOn, isTrue);
+      controller.setPlaybackActive(false);
+      expect(controller.holdsScreenOn, isFalse);
+    });
+  });
+
+  test('the player under multiview and multiview itself each hold off the '
+      'screensaver', () async {
+    await prefs.set(UserPreferences.sleepAfterIdle, 0);
+    await prefs.set(UserPreferences.screensaverEnabled, true);
+    idle((async, controller) {
+      void expectNoScreensaver() {
+        async.elapse(const Duration(hours: 1));
+        expect(controller.visible.value, isFalse);
+      }
+
+      controller
+        ..setPlaybackActive(true)
+        ..setMultiviewActive(true)
+        ..setPlaybackActive(false);
+      expectNoScreensaver();
+      // The player tunes again before multiview's screen is gone.
+      controller
+        ..setPlaybackActive(true)
+        ..setMultiviewActive(false);
+      expectNoScreensaver();
+      controller.setPlaybackActive(false);
+      async.elapse(const Duration(hours: 1));
+      expect(controller.visible.value, isTrue);
+    });
+  });
+
   test('never closes while a game runs', () {
     idle((async, controller) {
       controller.setGameActive(true);

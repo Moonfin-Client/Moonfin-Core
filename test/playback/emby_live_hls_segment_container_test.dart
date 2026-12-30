@@ -58,6 +58,15 @@ class _FakePlaybackApi extends Fake implements PlaybackApi {
   Map<String, dynamic>? lastBody;
 
   @override
+  String getStreamUrl(
+    String itemId, {
+    String? mediaSourceId,
+    String? audioStreamIndex,
+    String? subtitleStreamIndex,
+    String? liveStreamId,
+  }) => 'https://server/videos/$itemId/stream';
+
+  @override
   Future<Map<String, dynamic>> getPlaybackInfo(
     String itemId, {
     Map<String, dynamic>? requestBody,
@@ -109,6 +118,40 @@ class _FakeClient extends Fake implements MediaServerClient {
 }
 
 void main() {
+  group('Emby still offering direct play', () {
+    Future<StreamPlayMethod> route({required bool direct}) async {
+      final result = await EmbyMediaStreamResolver(
+        _FakeClient(
+          _FakePlaybackApi(
+            source: <String, dynamic>{
+              'Id': 'ms1',
+              'Container': 'mpegts',
+              'LiveStreamId': 'ls1',
+              'SupportsDirectPlay': true,
+              'SupportsDirectStream': true,
+              'DirectStreamUrl': '/videos/c1/stream.ts',
+              'SupportsTranscoding': true,
+              'TranscodingUrl': '/videos/c1/master.m3u8?DeviceId=d',
+            },
+          ),
+        ),
+      ).resolve(
+        <String, dynamic>{'Id': 'c1', 'Type': 'TvChannel'},
+        enableDirectPlay: direct,
+        enableDirectStream: direct,
+      );
+      return result.playMethod;
+    }
+
+    test('transcodes when neither direct route is allowed', () async {
+      expect(await route(direct: false), StreamPlayMethod.transcode);
+    });
+
+    test('plays directly otherwise', () async {
+      expect(await route(direct: true), isNot(StreamPlayMethod.transcode));
+    });
+  });
+
   group('MediaStreamResolver.preferMpegTsHlsForLive', () {
     test('moves the MPEG-TS HLS entry ahead of fMP4 for a channel and '
         'leaves the caller\'s profile in its own order', () {
