@@ -320,15 +320,14 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
   @override
   Map<String, String> get serverNames => _serverNames;
 
-  int _serverNamesLoad = 0;
-
   /// Runs beside the rows' own loading, so they never wait for it.
   Future<void> _loadServerNames() async {
-    final load = ++_serverNamesLoad;
     var names = const <String, String>{};
     if (_multiServerEnabled) {
       try {
         final sessions = await _multiServerRepo.getLoggedInServers();
+        // The setting can go off while the lookup runs.
+        if (_disposed || !_multiServerEnabled) return;
         names = serverNamesOf(sessions);
         if (names.isNotEmpty) {
           // Rows only this server loads carry its address as their server id.
@@ -342,8 +341,6 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
         return;
       }
     }
-    // A later load may have finished first, with the setting off by then.
-    if (_disposed || load != _serverNamesLoad) return;
     if (mapEquals(names, _serverNames)) return;
     _serverNames = names;
     notifyListeners();
@@ -429,8 +426,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     required bool newSectionsOnly,
   }) async {
     _checkAndTriggerDailyExternalRowsRefresh();
-    // Before a load still running holds this one back, so turning the servers
-    // off takes their names away at once.
+    // Ahead of the early return, so names go as soon as the setting is off.
     unawaited(_loadServerNames());
     if (_isLoading) {
       _reloadRequestedWhileLoading = true;

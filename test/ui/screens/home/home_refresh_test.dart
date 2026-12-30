@@ -165,7 +165,7 @@ void main() {
       });
     });
 
-    test('a slow lookup cannot bring names back once turned off', () async {
+    test("a slow lookup can't bring names back once turned off", () async {
       final sessions = [_session('a', 'Attic'), _session('b', 'Basement')];
       final slow = Completer<List<ServerUserSession>>();
       // Only the first lookup, the names' own, is slow.

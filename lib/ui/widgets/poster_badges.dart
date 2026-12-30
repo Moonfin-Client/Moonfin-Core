@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get_it/get_it.dart';
@@ -43,25 +41,19 @@ class PosterBadges extends StatelessWidget {
   );
 }
 
-/// The labels [corner] draws, first one nearest the corner.
-List<PosterBadge> _shownIn(List<PosterBadge> badges, PosterBadgeCorner corner) =>
-    // The admin orders the rules, so the first ones win the corner.
-    badges
-        // A label with no text and an icon this app doesnt know would be an
-        // empty pill, from a server newer than the app.
-        .where(
-          (badge) => badge.corner == corner && PosterBadgePill.canDraw(badge),
-        )
-        .take(GetIt.instance<PosterBadgeRepository>().maxPerCorner)
-        .toList();
-
 /// Null when the corner has nothing to draw.
 Widget? _cornerColumn(
   List<PosterBadge> badges,
   PosterBadgeCorner corner,
   double scale,
 ) {
-  final shown = _shownIn(badges, corner);
+  // The admin orders the rules, so the first ones win the corner.
+  final shown = badges
+      // A label with no text and an icon this app doesnt know would be an
+      // empty pill, from a server newer than the app.
+      .where((badge) => badge.corner == corner && PosterBadgePill.canDraw(badge))
+      .take(GetIt.instance<PosterBadgeRepository>().maxPerCorner)
+      .toList();
   if (shown.isEmpty) return null;
 
   final right =
@@ -183,17 +175,6 @@ class _PosterBadgesLoaderState extends State<_PosterBadgesLoader> {
   }
 }
 
-/// How much of a card's bottom edge a badge of its own takes.
-enum BottomOverlay {
-  none,
-
-  /// A small badge in the left corner.
-  left,
-
-  /// A badge that can reach across to the right corner.
-  full,
-}
-
 /// The other three corners, for a card whose top-left already holds its own column of
 /// badges. Fills the card, so it goes in a [Positioned.fill].
 class PosterBadgeCorners extends StatelessWidget {
@@ -206,35 +187,12 @@ class PosterBadgeCorners extends StatelessWidget {
   /// Where the bottom labels start, above the card's progress bar when it has one.
   final double bottom;
 
-  /// The labels of a corner the card's own badge takes start above it, or on
-  /// a card too short for that, give way.
-  final BottomOverlay bottomOverlay;
-
   const PosterBadgeCorners({
     super.key,
     required this.itemId,
     this.scale = 1.0,
     this.top = 6,
     this.bottom = 6,
-    this.bottomOverlay = BottomOverlay.none,
-  });
-
-  /// The room the favorite heart takes at the top left, under the labels there.
-  static const _heart = 34.0;
-
-  /// The height of the card's own badge with the gap above it. The count badge
-  /// has a fixed height, and the server's name grows with the text size.
-  static double _takenHeight(TextScaler text) =>
-      math.max(26, text.scale(10) * 1.4 + 10);
-
-  /// About how tall the labels in [corner] stack.
-  double _stackHeight(
-    List<PosterBadge> badges,
-    PosterBadgeCorner corner,
-    TextScaler text,
-  ) => _shownIn(badges, corner).fold(0, (height, badge) {
-    final size = scale * (PosterBadgePill._sizes[badge.size] ?? 1.0);
-    return height + text.scale(10 * size) * 1.4 + 4 * size + 4 * scale;
   });
 
   @override
@@ -242,61 +200,26 @@ class PosterBadgeCorners extends StatelessWidget {
     return IgnorePointer(
       child: _PosterBadgesLoader(
         itemId: itemId,
-        builder: (badges) {
-          if (bottomOverlay == BottomOverlay.none) {
-            return _corners(badges, bottomLeft: bottom, bottomRight: bottom);
-          }
-          final text = MediaQuery.textScalerOf(context);
-          final raised = bottom + _takenHeight(text);
-          double stack(PosterBadgeCorner corner) =>
-              _stackHeight(badges, corner, text);
-          final leftNeeds =
-              _heart +
-              stack(PosterBadgeCorner.topLeft) +
-              stack(PosterBadgeCorner.bottomLeft) +
-              raised;
-          final rightNeeds =
-              top +
-              stack(PosterBadgeCorner.topRight) +
-              stack(PosterBadgeCorner.bottomRight) +
-              raised;
-          return LayoutBuilder(
-            builder: (context, constraints) => _corners(
-              badges,
-              bottomLeft: constraints.maxHeight >= leftNeeds ? raised : null,
-              bottomRight: bottomOverlay == BottomOverlay.left
-                  ? bottom
-                  : (constraints.maxHeight >= rightNeeds ? raised : null),
-            ),
-          );
-        },
+        builder: (badges) => Stack(
+          children: [
+            for (final corner in const [
+              PosterBadgeCorner.topRight,
+              PosterBadgeCorner.bottomLeft,
+              PosterBadgeCorner.bottomRight,
+            ])
+              if (_cornerColumn(badges, corner, scale) case final column?)
+                Positioned(
+                  top: corner == PosterBadgeCorner.topRight ? top : null,
+                  bottom: corner == PosterBadgeCorner.topRight ? null : bottom,
+                  left: 6,
+                  right: 6,
+                  child: column,
+                ),
+          ],
+        ),
       ),
     );
   }
-
-  /// Leaves out the labels of a bottom corner whose place is null.
-  Widget _corners(
-    List<PosterBadge> badges, {
-    required double? bottomLeft,
-    required double? bottomRight,
-  }) => Stack(
-    children: [
-      for (final (corner, top, bottom) in [
-        (PosterBadgeCorner.topRight, this.top, null),
-        if (bottomLeft != null) (PosterBadgeCorner.bottomLeft, null, bottomLeft),
-        if (bottomRight != null)
-          (PosterBadgeCorner.bottomRight, null, bottomRight),
-      ])
-        if (_cornerColumn(badges, corner, scale) case final column?)
-          Positioned(
-            top: top,
-            bottom: bottom,
-            left: 6,
-            right: 6,
-            child: column,
-          ),
-    ],
-  );
 }
 
 /// Labels drawn without asking the server, for the settings preview.

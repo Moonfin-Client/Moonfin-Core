@@ -66,7 +66,6 @@ import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/focus/scroll_utils.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/device_performance.dart';
-import '../../../util/item_watch_state.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_url.dart';
 import '../../../util/trace.dart';
@@ -6770,18 +6769,6 @@ class HomeRowListState extends State<HomeRowList>
                   final isSeerrGenreCard =
                       isSeerrFilterRow(row) && item.type == 'Genre';
                   final isWatchingNow = row.id == 'mdblist_watching_now';
-                  final serverBadge = isSeerrGenreCard || isWatchingNow
-                      ? const <Widget>[]
-                      : serverOverlays(
-                          context,
-                          item,
-                          holdsTiles
-                              ? null
-                              : widget.viewModel.serverNames[item.serverId],
-                          hasProgressBar:
-                              !hideWatchProgress &&
-                              showsProgressBar(item.playedPercentage),
-                        );
                   final card = MediaCard(
                     animeMarkerItemId: (isSeerrGenreCard || isWatchingNow) ? null : item.id,
                     posterBadgeItemId:
@@ -6805,8 +6792,16 @@ class HomeRowListState extends State<HomeRowList>
                         ? _buildWatchingNowOverlays(item, l10n)
                         : (isSeerrGenreCard
                             ? [Positioned.fill(child: SeerrGenreLabel(name: item.name))]
-                            : serverBadge),
-                    bottomOverlay: serverOverlayExtent(item, serverBadge),
+                            : const []),
+                    bottomBadge: isWatchingNow
+                        ? null
+                        : serverBadge(
+                            context,
+                            item,
+                            serverName: holdsTiles
+                                ? null
+                                : widget.viewModel.serverNames[item.serverId],
+                          ),
                     imageUnderlays: [
                       if (glide != null &&
                           canUseExpandedV2Card &&

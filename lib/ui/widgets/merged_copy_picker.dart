@@ -11,7 +11,6 @@ import '../../l10n/app_localizations.dart';
 import '../../util/media_source_summary.dart';
 import '../theme/app_theme_controller.dart';
 import 'media_badge.dart';
-import 'poster_badges.dart' show BottomOverlay;
 import 'track_selector_dialog.dart';
 
 const _detailsTimeout = Duration(seconds: 4);
@@ -152,62 +151,24 @@ TrackOption _optionFor(
   );
 }
 
-/// The badge on a card whose title several servers hold, saying how many.
-List<Widget> mergedServerCountOverlays(
+/// What a card says about its server: how many hold its title, or
+/// [serverName] when only one does.
+Widget? serverBadge(
   BuildContext context,
   AggregatedItem item, {
-  required bool hasProgressBar,
+  String? serverName,
 }) {
   final count = serverCountOf(item);
-  if (count < 2) return const [];
-  return [
-    Positioned(
-      left: 6,
-      bottom: hasProgressBar ? 16 : 8,
-      child: Semantics(
-        label: AppLocalizations.of(context).mergedServerCount(count),
-        excludeSemantics: true,
-        child: _ServerCountBadge(count: count),
-      ),
-    ),
-  ];
-}
-
-/// The room [serverOverlays] or [mergedServerCountOverlays] take on a card: a
-/// name can reach across it, a count stays in its corner.
-BottomOverlay serverOverlayExtent(AggregatedItem item, List<Widget> overlays) =>
-    overlays.isEmpty
-    ? BottomOverlay.none
-    : (serverCountOf(item) > 1 ? BottomOverlay.left : BottomOverlay.full);
-
-/// What a card says about its server: how many hold its title, or
-/// [serverName] when only one does. A person's round portrait would clip the
-/// name, so it goes without.
-List<Widget> serverOverlays(
-  BuildContext context,
-  AggregatedItem item,
-  String? serverName, {
-  required bool hasProgressBar,
-}) {
-  final count = mergedServerCountOverlays(
-    context,
-    item,
-    hasProgressBar: hasProgressBar,
-  );
-  if (count.isNotEmpty || serverName == null || item.type == 'Person') {
-    return count;
+  if (count > 1) {
+    return Semantics(
+      label: AppLocalizations.of(context).mergedServerCount(count),
+      excludeSemantics: true,
+      child: _ServerCountBadge(count: count),
+    );
   }
-  return [
-    Positioned(
-      left: 6,
-      right: 6,
-      bottom: hasProgressBar ? 16 : 6,
-      child: Align(
-        alignment: Alignment.bottomLeft,
-        child: _ServerBadge(name: serverName),
-      ),
-    ),
-  ];
+  // A person's round portrait would clip the name.
+  if (serverName == null || item.type == 'Person') return null;
+  return _ServerBadge(name: serverName);
 }
 
 class _ServerBadge extends StatelessWidget {

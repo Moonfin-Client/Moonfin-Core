@@ -30,7 +30,6 @@ import '../../navigation/route_lifecycle_observer.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/game_library.dart';
-import '../../../util/item_watch_state.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
@@ -1671,20 +1670,13 @@ class _SearchScreenState extends State<SearchScreen>
     // A person's round portrait would clip the badge, so their server goes on
     // the line under the name instead.
     final serverOnSubtitle = serverName != null && item.type == 'Person';
-    final serverBadge = serverOverlays(
-      context,
-      item,
-      serverName,
-      hasProgressBar: showsProgressBar(item.playedPercentage),
-    );
     return MediaCard(
       // A person has no file to read labels from.
       posterBadgeItemId: item.type == 'Person' ? null : item.id,
       title: item.name,
       subtitle: serverOnSubtitle ? serverName : _subtitle(item),
       imageUrl: _imageUrl(item, maxWidth: requestWidth),
-      imageOverlays: serverBadge,
-      bottomOverlay: serverOverlayExtent(item, serverBadge),
+      bottomBadge: serverBadge(context, item, serverName: serverName),
       width: width,
       aspectRatio: ar,
       isFavorite: item.isFavorite,
