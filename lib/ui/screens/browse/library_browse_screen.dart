@@ -36,6 +36,7 @@ import '../../navigation/route_lifecycle_observer.dart';
 import '../../widgets/alphabet_scrub_rail.dart';
 import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
+import '../../widgets/focus/can_claim_initial_focus.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/media_card.dart';
@@ -265,7 +266,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   @override
   void didPopNext() {
     super.didPopNext();
-    unawaited(_vm.syncUserDataIfStale());
+    unawaited(_syncOnReturn());
+  }
+
+  /// One after the other, as what the first brings in marks the second stale.
+  Future<void> _syncOnReturn() async {
+    await _vm.syncUserDataIfStale();
+    if (mounted && _showsSuggestions) await _suggestions?.refreshIfStale();
   }
 
   @override
@@ -1012,7 +1019,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           : Axis.vertical,
       // cleanupGridFocusNodes disposes node 0 once the list empties, and
       // the wrapper would keep holding it, so pass nothing instead.
-      topFocusNode: _vm.items.isNotEmpty ? getGridItemFocusNode(0) : null,
+      topFocusNode: _showsSuggestions
+          ? _suggestionsFocusNode
+          : _vm.items.isNotEmpty
+          ? getGridItemFocusNode(0)
+          : null,
       child: _buildContent(context),
     );
     // The wrapper floats its button above whatever this scope says covers
@@ -1130,6 +1141,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       }
       // First, since a filter still on would turn the suggestions off again.
       if (_vm.hasActiveFilters) unawaited(_vm.clearFilters());
+      unawaited(_suggestions?.refreshIfStale());
     }
     unawaited(_prefs.set(_suggestionsPref, show));
   }
@@ -1178,11 +1190,35 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         return _vm.facetValues.genres;
       },
     );
-    model.addListener(() {
-      if (mounted) setState(() {});
-    });
+    model.addListener(_onSuggestionsChanged);
     unawaited(model.load());
     return _suggestions = model;
+  }
+
+  void _onSuggestionsChanged() {
+    if (!mounted) return;
+    bool focused() => _suggestionFocusNodes.values.any((n) => n.hasFocus);
+    final had = focused();
+    setState(() {});
+    if (!had) return;
+    // The card in focus can go with what was just watched.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_showsSuggestions || focused()) return;
+      if (!canClaimInitialFocus(context)) return;
+      final last = (_suggestions?.rows.length ?? 0) - 1;
+      if (!_focusSuggestionRow(math.min(_lastSuggestionRow, last))) {
+        _suggestionsFocusNode.requestFocus();
+      }
+    });
+  }
+
+  /// A tall screen can show every row there is with genres still to come, and
+  /// then nothing scrolls to ask for them.
+  void _fillSuggestions() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_showsSuggestions || !_nearGridEnd) return;
+      unawaited(_suggestions?.loadMore());
+    });
   }
 
   FocusNode _suggestionNode(String row, int index) =>
@@ -1228,12 +1264,19 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   /// Opens the grid on what [row] is a taste of, or null where the grid has
   /// nothing to match it.
   VoidCallback? _seeAllOf(LibrarySuggestionRow row) {
+    Future<void> sorted(LibrarySortBy by) async {
+      await _prefs.set(_suggestionsPref, false);
+      await _vm.setSortBy(by);
+      await _vm.setSortDirection(SortDirection.descending);
+    }
+
     final Future<void> Function()? show = switch (row.kind) {
-      LibrarySuggestionKind.recentlyAdded => () async {
-        await _prefs.set(_suggestionsPref, false);
-        await _vm.setSortBy(LibrarySortBy.dateAdded);
-        await _vm.setSortDirection(SortDirection.descending);
-      },
+      LibrarySuggestionKind.recentlyAdded => () => sorted(
+        LibrarySortBy.dateAdded,
+      ),
+      LibrarySuggestionKind.topRated => () => sorted(
+        LibrarySortBy.communityRating,
+      ),
       LibrarySuggestionKind.unwatched => () => _vm.setPlayedFilter(
         PlayedStatusFilter.unwatched,
       ),
@@ -1263,6 +1306,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             )
           : _buildNothingFound();
     }
+    if (model.hasMore) _fillSuggestions();
     final l10n = AppLocalizations.of(context);
     final isMobile = _isCompact(context);
     final gridPadding = isMobile
@@ -4514,7 +4558,9 @@ class _SuggestionRowState extends State<_SuggestionRow> {
       widget.onUp();
     } else if (key.isDownKey) {
       widget.onDown();
-    } else if (!key.isRightKey) {
+    } else if (Directionality.of(context) == TextDirection.rtl
+        ? !key.isLeftKey
+        : !key.isRightKey) {
       return KeyEventResult.ignored;
     }
     return KeyEventResult.handled;

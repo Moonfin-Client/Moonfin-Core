@@ -5,6 +5,7 @@ import 'package:server_core/server_core.dart';
 
 import '../models/aggregated_item.dart';
 import '../services/row_data_source.dart';
+import '../services/user_data_sync.dart';
 import '../utils/blocked_ratings.dart';
 
 /// What a suggestion row holds, which also picks what its See All opens.
@@ -25,15 +26,30 @@ class LibrarySuggestionRow {
     required this.kind,
     required this.items,
     this.name,
+    this.titleId,
   });
 
   final LibrarySuggestionKind kind;
 
   /// The genre, person or watched title the row is about.
   final String? name;
+
+  /// The watched title's id, since a remake can share its name.
+  final String? titleId;
   final List<AggregatedItem> items;
 
-  String get id => name == null ? kind.name : '${kind.name}:$name';
+  String get id => switch (titleId ?? name) {
+    null => kind.name,
+    final about => '${kind.name}:$about',
+  };
+
+  LibrarySuggestionRow _with(List<AggregatedItem> items) =>
+      LibrarySuggestionRow(
+        kind: kind,
+        items: items,
+        name: name,
+        titleId: titleId,
+      );
 }
 
 /// Rows to find something in one movie or series library: what's new and well
@@ -48,7 +64,9 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
     required this.loadGenres,
     RowDataSource? dataSource,
   }) : _client = client,
-       _rowSource = dataSource ?? RowDataSource(client);
+       _rowSource = dataSource ?? RowDataSource(client) {
+    userDataSync.addListener(_onUserDataChanged);
+  }
 
   final String libraryId;
   final bool isSeries;
@@ -61,12 +79,16 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
   static const _genresPerBatch = 4;
   static const _rowLimit = 20;
 
+  /// Asks for more than a row takes, as blocked titles and those under way are
+  /// only left out afterwards.
+  static const _queryLimit = 60;
+
   /// How often a genre or person comes back in what was watched before it
   /// counts as liked.
   static const _likedFrom = 2;
 
-  /// The rows over the genres, in order. Reasons alternate, so two rows alike
-  /// don't follow each other.
+  /// The rows over the genres, in order. Reasons are spread out, so with every
+  /// row there two alike don't follow each other.
   static const _order = [
     'recentlyAdded',
     'watched0',
@@ -106,6 +128,51 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
     _publish();
   }
 
+  bool _userDataStale = false;
+
+  /// Shows a watched mark right away. The rows keep their titles until
+  /// [refreshIfStale], so none moves under the remote.
+  void _onUserDataChanged() {
+    if (_disposed) return;
+    _userDataStale = true;
+    if (_patchRows((items) => userDataSync.applyAll(items))) _publish();
+  }
+
+  /// Whether [change] gave any row another list.
+  bool _patchRows(
+    List<AggregatedItem> Function(List<AggregatedItem> items) change,
+  ) {
+    var changed = false;
+    LibrarySuggestionRow patch(LibrarySuggestionRow row) {
+      final items = change(row.items);
+      if (identical(items, row.items)) return row;
+      changed = true;
+      return row._with(items);
+    }
+
+    _head.updateAll((_, row) => patch(row));
+    for (final (index, row) in _genreRows.indexed) {
+      _genreRows[index] = patch(row);
+    }
+    return changed;
+  }
+
+  /// Brings the rows up to date with what was watched since they loaded. Does
+  /// nothing without a change, so coming back normally costs no request.
+  Future<void> refreshIfStale() async {
+    if (_disposed || _loading || !_userDataStale) return;
+    _userDataStale = false;
+    // In no order, so reading it again would shuffle it.
+    if (_head['unwatched'] case final row?) {
+      _head['unwatched'] = row._with([
+        for (final item in row.items)
+          if (!item.isPlayed && !isTitleStarted(item)) item,
+      ]);
+    }
+    await Future.wait([_loadTopRated(), _loadPersonal()]);
+    if (!_disposed) _publish();
+  }
+
   Future<void> _loadPersonal() async {
     final List<AggregatedItem> history;
     try {
@@ -129,12 +196,14 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
         ]),
         (genre) => _bestUnwatched(genres: [genre]),
       ),
-      _loadFavorite(
-        'director',
-        LibrarySuggestionKind.becauseYouEnjoyPerson,
-        _favorites([for (final item in history) _peopleOf(item, 'Director')]),
-        (id) => _bestUnwatched(personIds: [id]),
-      ),
+      // Plex only finds the titles someone acts in.
+      if (_client.serverType != ServerType.plex)
+        _loadFavorite(
+          'director',
+          LibrarySuggestionKind.becauseYouEnjoyPerson,
+          _favorites([for (final item in history) _peopleOf(item, 'Director')]),
+          (id) => _bestUnwatched(personIds: [id]),
+        ),
       // Only the leads, since nobody follows the extras.
       _loadFavorite(
         'actor',
@@ -171,9 +240,16 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
       _head['watched$index'] = LibrarySuggestionRow(
         kind: LibrarySuggestionKind.becauseYouWatched,
         name: title.name,
+        titleId: title.id,
         items: [
           for (final item in found[index])
-            if (!_isStarted(item) && seen.add(item.id)) item,
+            // Moonfin's own picks are kept for a while, so one watched since
+            // can still come back as unwatched.
+            if (userDataSync.apply(item) case final current
+                when (item.isPlayed || !current.isPlayed) &&
+                    !isTitleStarted(current) &&
+                    seen.add(item.id))
+              current,
         ],
       );
     }
@@ -229,23 +305,16 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
     return [for (final id in liked.take(3)) MapEntry(id, names[id]!)];
   }
 
-  static bool _isStarted(AggregatedItem item) =>
-      (item.playbackPositionTicks ?? 0) > 0;
-
   Future<void> _loadPicks() => Future.wait([
     _loadHead(
       'recentlyAdded',
       LibrarySuggestionKind.recentlyAdded,
-      () => _query(sortBy: 'DateCreated', sortOrder: 'Descending'),
+      () async => (await _query(
+        sortBy: 'DateCreated',
+        sortOrder: 'Descending',
+      )).take(_rowLimit).toList(),
     ),
-    _loadHead(
-      'topRated',
-      LibrarySuggestionKind.topRated,
-      () async => [
-        for (final item in await _bestUnwatched())
-          if (item.communityRating != null) item,
-      ],
-    ),
+    _loadTopRated(),
     _loadHead(
       'unwatched',
       LibrarySuggestionKind.unwatched,
@@ -259,6 +328,15 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
               .items,
     ),
   ]);
+
+  Future<void> _loadTopRated() => _loadHead(
+    'topRated',
+    LibrarySuggestionKind.topRated,
+    () async => [
+      for (final item in await _bestUnwatched())
+        if (item.communityRating != null) item,
+    ],
+  );
 
   /// A row that fails is left out, and the rest still show.
   Future<void> _loadHead(
@@ -282,11 +360,17 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
     _loadingMore = true;
     try {
       final genres = _genres ??= await loadGenres();
-      final batch = genres.skip(_nextGenre).take(_genresPerBatch).toList();
-      _nextGenre += batch.length;
-      final loaded = await Future.wait(batch.map(_loadGenre));
-      if (_disposed) return;
-      _genreRows.addAll(loaded.nonNulls);
+      // Genres with nothing to show don't end the page, as nothing would ask
+      // for the next ones.
+      var added = false;
+      while (!added && hasMore) {
+        final batch = genres.skip(_nextGenre).take(_genresPerBatch).toList();
+        _nextGenre += batch.length;
+        final loaded = await Future.wait(batch.map(_loadGenre));
+        if (_disposed) return;
+        _genreRows.addAll(loaded.nonNulls);
+        added = loaded.nonNulls.isNotEmpty;
+      }
     } catch (_) {
       _genres ??= const [];
     } finally {
@@ -297,7 +381,10 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
 
   Future<LibrarySuggestionRow?> _loadGenre(String genre) async {
     try {
-      final items = await _query(sortBy: 'Random', genres: [genre]);
+      final items = (await _query(
+        sortBy: 'Random',
+        genres: [genre],
+      )).take(_rowLimit).toList();
       if (items.isEmpty) return null;
       return LibrarySuggestionRow(
         kind: LibrarySuggestionKind.genre,
@@ -344,8 +431,8 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
     );
     return [
       for (final item in items)
-        if (!_isStarted(item)) item,
-    ];
+        if (!isTitleStarted(item)) item,
+    ].take(_rowLimit).toList();
   }
 
   Future<List<AggregatedItem>> _query({
@@ -364,11 +451,12 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
       filters: filters,
       genres: genres,
       personIds: personIds,
-      limit: _rowLimit,
+      limit: _queryLimit,
       enableTotalRecordCount: false,
       fields:
           'Type,UserData,Overview,Genres,CommunityRating,CriticRating,'
-          'OfficialRating,RunTimeTicks,ProductionYear,Status,OriginalTitle',
+          'OfficialRating,RunTimeTicks,ProductionYear,Status,OriginalTitle,'
+          'RecursiveItemCount',
     );
     return withoutBlockedItems([
       for (final raw in (response['Items'] as List? ?? const []))
@@ -384,6 +472,7 @@ class LibrarySuggestionsViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    userDataSync.removeListener(_onUserDataChanged);
     super.dispose();
   }
 }

@@ -16,6 +16,8 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
+import 'package:moonfin/data/services/user_data_sync.dart';
+import 'package:moonfin/data/viewmodels/library_suggestions_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/preference_constants.dart' hide AppTheme;
 import 'package:moonfin/preference/seerr_preferences.dart';
@@ -70,15 +72,23 @@ class _LibraryItemsApi extends Fake implements ItemsApi {
   bool failNewest = false;
   List<Map<String, dynamic>> similar = const [];
   Completer<void>? holdGenres;
+  Object? bypass;
+
+  /// Watched since the test began, on top of what [_movies] says.
+  final watchedNow = <int>{};
 
   /// Gives the two watched films a genre, a director and a lead in common.
   bool sharedTaste = false;
 
   List<Map<String, String>> _people(int index) => [
     if (const [2, 6, 0, 5].contains(index))
-      {'Id': 'p-1', 'Name': 'Ada Director', 'Type': 'Director'},
+      if (sharedTaste)
+        {'Id': 'p-1', 'Name': 'Ada Director', 'Type': 'Director'},
     if (const [2, 6, 3].contains(index))
-      {'Id': 'p-2', 'Name': 'Leo Lead', 'Type': 'Actor'},
+      if (sharedTaste) {'Id': 'p-2', 'Name': 'Leo Lead', 'Type': 'Actor'},
+    // Only one of these was watched, which makes no favourite.
+    if (const [2, 0].contains(index))
+      {'Id': 'p-3', 'Name': 'Una Once', 'Type': 'Director'},
   ];
 
   @override
@@ -104,6 +114,7 @@ class _LibraryItemsApi extends Fake implements ItemsApi {
       });
     }
     if (invocation.memberName == #getSimilarItems) {
+      bypass = invocation.namedArguments[#bypass];
       return Future.value({'Items': similar});
     }
     if (failNewest && invocation.namedArguments[#sortBy] == 'DateCreated') {
@@ -115,15 +126,17 @@ class _LibraryItemsApi extends Fake implements ItemsApi {
     final filters = args[#filters] as List<String>?;
     final ids = args[#ids] as List<String>?;
     final people = args[#personIds] as List<String>?;
-    final found = [
+    final found = <Map<String, dynamic>>[
       for (final (index, (name, year, movieGenres, played)) in _movies.indexed)
         if ((genres == null || movieGenres.any(genres.contains)) &&
             (ids == null || ids.contains('movie-$index')) &&
             (people == null ||
                 _people(index).any((p) => people.contains(p['Id']))) &&
             (years == null || years.contains(year)) &&
-            !(filters?.contains('IsUnplayed') == true && played) &&
-            !(filters?.contains('IsPlayed') == true && !played))
+            !(filters?.contains('IsUnplayed') == true &&
+                (played || watchedNow.contains(index))) &&
+            !(filters?.contains('IsPlayed') == true &&
+                !(played || watchedNow.contains(index))))
           {
             'Id': 'movie-$index',
             'Name': name,
@@ -137,11 +150,11 @@ class _LibraryItemsApi extends Fake implements ItemsApi {
               ...movieGenres,
               if (sharedTaste && index == 2) 'Comedy',
             ],
-            if (sharedTaste) 'People': _people(index),
+            'People': _people(index),
             if (sharedTaste) 'CommunityRating': 5.0 + index,
             'OfficialRating': movieGenres.contains('Horror') ? 'R' : 'G',
             'UserData': {
-              'Played': played,
+              'Played': played || watchedNow.contains(index),
               'IsFavorite': false,
               // Metropolis, Sherlock Jr. and The Lost World are under way.
               'PlaybackPositionTicks': const [1, 4, 7].contains(index)
@@ -150,6 +163,16 @@ class _LibraryItemsApi extends Fake implements ItemsApi {
             },
           },
     ];
+    if (args[#parentId] == null) {
+      found.addAll([
+        for (final title in similar)
+          if (title['Id'] == 'other' && (ids?.contains('other') ?? true)) title,
+      ]);
+    }
+    // The last film watched comes first only for a query that asks for it.
+    if (filters?.contains('IsPlayed') == true && args[#sortBy] != 'DatePlayed') {
+      return Future.value({'Items': found.reversed.toList()});
+    }
     return Future.value({'Items': found, 'TotalRecordCount': found.length});
   }
 }
@@ -194,7 +217,21 @@ void main() {
     }
   });
 
-  tearDown(tearDownBottomNav);
+  tearDown(() async {
+    userDataSync.reset();
+    await tearDownBottomNav();
+  });
+
+  LibrarySuggestionsViewModel model(List<String> genres) {
+    final model = LibrarySuggestionsViewModel(
+      libraryId: 'lib-1',
+      isSeries: false,
+      client: GetIt.instance<MediaServerClient>(),
+      loadGenres: () async => genres,
+    );
+    addTearDown(model.dispose);
+    return model;
+  }
 
   Future<AggregatedItem> lastWatched() async =>
       (await GetIt.instance<RowDataSource>().loadLibraryHistory(
@@ -512,7 +549,7 @@ void main() {
     for (var i = 0; i < 2; i++) {
       await press(tester, LogicalKeyboardKey.arrowDown);
     }
-    expect(focused(), 'library_suggestion:becauseYouWatched:Night of the Living Dead:0');
+    expect(focused(), 'library_suggestion:becauseYouWatched:movie-2:0');
     // The horror film watched last is matched on its genre.
     expect(
       find.text('Because You Watched Night of the Living Dead'),
@@ -535,7 +572,7 @@ void main() {
       rows,
       containsAllInOrder([
         'recentlyAdded:0',
-        'becauseYouWatched:Night of the Living Dead:0',
+        'becauseYouWatched:movie-2:0',
         'topRated:0',
         'becauseYouEnjoyGenre:Comedy:0',
         'becauseYouEnjoyPerson:Ada Director:0',
@@ -582,6 +619,8 @@ void main() {
       base: await lastWatched(),
     );
     expect(found.first.name, 'Charade');
+    // Or the plugin would put its own picks in their place.
+    expect(items.bypass, 'moonfin');
     expect(found.map((item) => item.name), isNot(contains('Elsewhere')));
     expect(
       {for (final item in found) item.id},
@@ -603,8 +642,10 @@ void main() {
       (_) async => const SeerrDiscoverPage(
         results: [
           SeerrDiscoverItem(id: 999, mediaType: 'movie', title: 'Elsewhere'),
+          SeerrDiscoverItem(id: 105, mediaType: 'movie', title: 'General'),
+          // Under way already.
           SeerrDiscoverItem(id: 107, mediaType: 'movie', title: 'Lost World'),
-          SeerrDiscoverItem(id: 101, mediaType: 'movie', title: 'Metropolis'),
+          SeerrDiscoverItem(id: 100, mediaType: 'movie', title: 'Charade'),
         ],
       ),
     );
@@ -630,9 +671,112 @@ void main() {
       ),
     );
     final names = [for (final item in found!) item.name];
-    expect(names.take(2), ['The Lost World', 'Metropolis']);
+    expect(names.take(2), ['The General', 'Charade']);
+    expect(names, isNot(contains('The Lost World')));
     expect(names, isNot(contains('Elsewhere')));
-    expect(found.first.id, 'movie-7');
+    expect(found.first.id, 'movie-5');
+  });
+
+  testWidgets('hybrid puts the server\'s picks before Moonfin\'s', (
+    tester,
+  ) async {
+    await prefs.set(
+      UserPreferences.recommendationSystemSource,
+      RecommendationSystemSource.hybrid,
+    );
+    items.similar = [
+      {'Id': 'movie-5', 'Name': 'The General', 'Type': 'Movie'},
+    ];
+    final found = await GetIt.instance<RowDataSource>()
+        .loadLibraryRecommendations(
+          'lib-1',
+          'http://server',
+          isSeries: false,
+          base: await lastWatched(),
+        );
+    expect(found.first.name, 'The General');
+    expect(found.map((item) => item.name), contains('Nosferatu'));
+  });
+
+  testWidgets('what was watched leaves the rows on the way back', (
+    tester,
+  ) async {
+    final suggestions = model(const []);
+    await suggestions.load();
+    await tester.pump();
+    List<String> namesIn(LibrarySuggestionKind kind) => [
+      for (final row in suggestions.rows)
+        if (row.kind == kind)
+          for (final item in row.items) item.name,
+    ];
+    expect(namesIn(LibrarySuggestionKind.unwatched), contains('Charade'));
+
+    items.watchedNow.add(0);
+    userDataSync.publish('movie-0', {'Played': true});
+    // It gets its mark first, and stays put under the remote.
+    expect(namesIn(LibrarySuggestionKind.unwatched), contains('Charade'));
+
+    await suggestions.refreshIfStale();
+    expect(
+      namesIn(LibrarySuggestionKind.unwatched),
+      allOf(isNotEmpty, isNot(contains('Charade'))),
+    );
+    expect(
+      suggestions.rows
+          .where((row) => row.kind == LibrarySuggestionKind.becauseYouWatched)
+          .first
+          .name,
+      'Charade',
+    );
+  });
+
+  testWidgets('genres with nothing to show don\'t end the page', (
+    tester,
+  ) async {
+    final suggestions = model(['A', 'B', 'C', 'D', 'E', 'Horror']);
+    await suggestions.load();
+    expect(suggestions.rows.last.name, 'Horror');
+    expect(suggestions.hasMore, isFalse);
+  });
+
+  testWidgets('a tall screen gets every genre without scrolling', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    tester.view.physicalSize = const Size(412, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await suggest();
+    await pumpLibrary(tester);
+    await settle(tester);
+    expect(find.text('Science Fiction'), findsOneWidget);
+  });
+
+  test('a series counts as started from its first episode', () {
+    AggregatedItem series(int unplayed) => AggregatedItem(
+      id: 's',
+      serverId: 'server',
+      rawData: {
+        'Type': 'Series',
+        'RecursiveItemCount': 10,
+        'UserData': {'Played': false, 'UnplayedItemCount': unplayed},
+      },
+    );
+    expect(isTitleStarted(series(10)), isFalse);
+    expect(isTitleStarted(series(9)), isTrue);
+  });
+
+  test('two watched titles of one name keep rows of their own', () {
+    LibrarySuggestionRow row(String id) => LibrarySuggestionRow(
+      kind: LibrarySuggestionKind.becauseYouWatched,
+      name: 'Dune',
+      titleId: id,
+      items: const [],
+    );
+    expect(row('1984').id, isNot(row('2021').id));
   });
 
   testWidgets('a row that fails is left out', (tester) async {

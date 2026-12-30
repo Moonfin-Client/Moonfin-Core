@@ -167,11 +167,13 @@ Future<void> _pumpLibrary(
 Future<void> _crawlAndLeave(
   WidgetTester tester,
   String themeId,
-  Widget screen,
-) async {
+  Widget screen, {
+  String? shows,
+}) async {
   Future<void> pump() => _pumpLibrary(tester, themeId, screen);
 
   await pump();
+  if (shows != null) expect(find.text(shows), findsOneWidget);
   final found = find.byWidget(screen);
   final problems = await crawlFocus(
     tester,
@@ -315,6 +317,7 @@ void main() {
           tester,
           ThemeRegistry.builtInIds.first,
           const LibraryBrowseScreen(libraryId: 'lib-1'),
+          shows: 'Recently Added',
         );
       });
     }

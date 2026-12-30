@@ -12,6 +12,7 @@ import '../../preference/preference_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../models/aggregated_item.dart';
+import '../models/calendar_entry.dart';
 import '../models/home_row.dart';
 import '../utils/bounded_concurrency.dart';
 import '../utils/latest_media_row_normalizer.dart';
@@ -61,6 +62,13 @@ typedef _MoreOnServer = ({
   bool serverMayHaveMore,
   bool mayHaveMore,
 });
+
+/// Whether [item] is under way. A series has no position of its own, so any
+/// episode watched counts.
+bool isTitleStarted(AggregatedItem item) =>
+    (item.playbackPositionTicks ?? 0) > 0 ||
+    (item.type == 'Series' &&
+        CalendarSeriesProgress.fromItem(item.rawData).started);
 
 class RowDataSource {
   final MediaServerClient _client;
@@ -3318,13 +3326,19 @@ class RowDataSource {
   }) async {
     final source = GetIt.instance<UserPreferences>()
         .effectiveRecommendationSystemSource;
+    final hybrid = source == RecommendationSystemSource.hybrid;
 
     var items = const <AggregatedItem>[];
     try {
-      if (source == RecommendationSystemSource.server) {
-        final data = await _client.itemsApi.getSimilarItems(base.id, limit: 50);
+      if (hybrid || source == RecommendationSystemSource.server) {
+        // The plugin would answer with Moonfin's own picks otherwise.
+        final data = await _client.itemsApi.getSimilarItems(
+          base.id,
+          limit: 50,
+          bypass: 'moonfin',
+        );
         items = _parseItems(data, serverId);
-      } else if (source != RecommendationSystemSource.local) {
+      } else if (source == RecommendationSystemSource.online) {
         final online = await getRecommendations(
           serverId: serverId,
           baseItem: base,
@@ -3332,7 +3346,7 @@ class RowDataSource {
           limit: 40,
         );
         // These carry a TMDB id as their own, which is what they match on.
-        final matched = await withLibraryCopies(serverId, [
+        items = [
           for (final item in online)
             AggregatedItem(
               id: item.id,
@@ -3342,25 +3356,26 @@ class RowDataSource {
                 'ProviderIds': {'Tmdb': item.id},
               },
             ),
-        ]);
-        items = [
-          for (final item in matched)
-            if (item.serverId == serverId) item,
         ];
       }
       if (items.isNotEmpty) {
-        items = _filterServerRecommendations(
-          await _onlyIn(parentId, items, isSeries: isSeries),
-          base,
-        );
+        items = [
+          for (final item in _filterServerRecommendations(
+            await _heldIn(parentId, serverId, items, isSeries: isSeries),
+            base,
+          ))
+            if (!isTitleStarted(item)) item,
+        ];
       }
     } catch (e) {
       debugPrint('[RowDataSource] Library recommendations failed: $e');
       items = const [];
     }
 
-    // Too few to be worth a row, such as an online source with nothing set up.
-    if (items.length < _minRecommendations) {
+    // Hybrid is the server's picks and then Moonfin's. Any other source falls
+    // back on those when it has too few to be worth a row, such as an online
+    // one with nothing set up.
+    if (hybrid || items.length < _minRecommendations) {
       final local = await getRecommendations(
         serverId: serverId,
         baseItem: base,
@@ -3372,7 +3387,7 @@ class RowDataSource {
       items = [
         ...items,
         for (final item in local)
-          if (!known.contains(item.id)) item,
+          if (!isTitleStarted(item) && !known.contains(item.id)) item,
       ];
     }
     return items.take(20).toList();
@@ -3395,8 +3410,9 @@ class RowDataSource {
       sortBy: 'DatePlayed',
       sortOrder: 'Descending',
       recursive: true,
-      limit: isSeries ? 60 : 20,
-      fields: isSeries ? _fields : fields,
+      // Episodes only name their series, and a long binge is a single one.
+      limit: isSeries ? 200 : 20,
+      fields: isSeries ? '' : fields,
     );
     final watched = _parseItems(response, serverId);
     if (!isSeries) return watched;
@@ -3417,30 +3433,74 @@ class RowDataSource {
     return withoutBlockedItems([...series.nonNulls]);
   }
 
-  /// The [items] this library holds. Jellyfin leaves the library out of a
-  /// lookup by id, so it's asked for what it has from the same years instead.
-  Future<List<AggregatedItem>> _onlyIn(
+  /// The library's own copy of each of [items] it holds, matched by id or by
+  /// provider id. Jellyfin leaves the library out of a lookup by id, and
+  /// another library may hold the same title, so this one is asked for what it
+  /// has from around the same years instead.
+  Future<List<AggregatedItem>> _heldIn(
     String parentId,
+    String serverId,
     List<AggregatedItem> items, {
     required bool isSeries,
   }) async {
-    final response = await _client.itemsApi.getItems(
-      parentId: parentId,
-      includeItemTypes: [isSeries ? 'Series' : 'Movie'],
-      years: {for (final item in items) ?item.productionYear}.toList(),
-      recursive: true,
-      collapseBoxSetItems: false,
-      fields: '',
-      enableUserData: false,
-      enableTotalRecordCount: false,
-    );
-    final held = {
-      for (final raw in _rawItems(response)) raw['Id']?.toString(),
-    };
-    return withoutBlockedItems([
+    final years = {
       for (final item in items)
-        if (held.contains(item.id)) item,
-    ]);
+        if (item.productionYear case final year?)
+          if (item.serverId == serverId)
+            year
+          else
+            // TMDB and the server can date a title a year apart.
+            for (final near in [year - 1, year, year + 1]) near,
+    };
+    final yearless = items.any((item) => item.productionYear == null);
+    final held = <String, String>{};
+    for (var start = 0; ; start += _libraryIndexPage) {
+      final page = _rawItems(
+        await _client.itemsApi.getItems(
+          parentId: parentId,
+          includeItemTypes: [isSeries ? 'Series' : 'Movie'],
+          years: yearless ? null : years.toList(),
+          recursive: true,
+          collapseBoxSetItems: false,
+          fields: 'ProviderIds',
+          enableUserData: false,
+          enableTotalRecordCount: false,
+          startIndex: start,
+          limit: _libraryIndexPage,
+        ),
+      );
+      for (final raw in page) {
+        final id = raw['Id']?.toString();
+        if (id == null) continue;
+        held[id] = id;
+        for (final key in _providerKeys(raw)) {
+          held.putIfAbsent(key, () => id);
+        }
+      }
+      if (page.length < _libraryIndexPage) break;
+    }
+    // Only the server's own picks are matched by id, since a TMDB id could be
+    // the id of something else here.
+    final ids = <String>{
+      for (final item in items)
+        if (item.serverId == serverId)
+          ?held[item.id]
+        else
+          ?_providerKeys(item.rawData).map((key) => held[key]).nonNulls.firstOrNull,
+    };
+    if (ids.isEmpty) return const [];
+    final found = {
+      for (final item in _parseItems(
+        await _client.itemsApi.getItems(
+          ids: ids.toList(),
+          fields: '$_fields,RecursiveItemCount',
+          enableTotalRecordCount: false,
+        ),
+        serverId,
+      ))
+        item.id: item,
+    };
+    return withoutBlockedItems([for (final id in ids) ?found[id]]);
   }
 
   Future<List<AggregatedItem>> getRecommendations({
