@@ -21629,5 +21629,13 @@
                 "type": "String"
             }
         }
+    },
+    "settingsHide": "隱藏設定",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "顯示設定",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }

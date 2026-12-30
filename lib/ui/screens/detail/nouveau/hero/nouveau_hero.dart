@@ -276,6 +276,7 @@ class NouveauHeroState extends State<NouveauHero> {
     final ratingsRow = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: widget.viewModel.ratings,
+      ratingPages: widget.viewModel.ratingPages,
       prefs: widget.prefs,
     );
 

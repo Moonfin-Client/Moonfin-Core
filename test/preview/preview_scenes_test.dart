@@ -40,6 +40,7 @@ import 'package:moonfin/ui/screens/settings/settings_side_panel.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/expandable_icon_button.dart';
 import 'package:moonfin/ui/widgets/settings/settings_preview_scope.dart';
+import 'package:moonfin/ui/widgets/settings/settings_sheet.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
@@ -278,6 +279,62 @@ void main() {
         expect(await pageAfter(LogicalKeyboardKey.arrowRight), 'Playback');
         expect(tester.takeException(), isNull);
 
+        String? focused() => FocusManager.instance.primaryFocus?.debugLabel;
+        Future<String?> press(LogicalKeyboardKey key, [int times = 1]) async {
+          for (var i = 0; i < times; i++) {
+            await tester.sendKeyEvent(key);
+            await settleFocus(tester);
+          }
+          return focused();
+        }
+
+        Future<String?> back() async {
+          await tester.binding.handlePopRoute();
+          await settleFocus(tester);
+          return focused();
+        }
+
+        const right = LogicalKeyboardKey.arrowRight;
+        const left = LogicalKeyboardKey.arrowLeft;
+        const down = LogicalKeyboardKey.arrowDown;
+        const up = LogicalKeyboardKey.arrowUp;
+
+        // The list, the scenes and the button beside them, there and back.
+        await press(down, 2);
+        final tile = FocusManager.instance.primaryFocus;
+        expect(await press(right), 'SettingsPreviewScenes');
+        expect(await press(left), tile?.debugLabel);
+        expect(FocusManager.instance.primaryFocus, tile);
+        expect(await press(right, 8), 'SettingsHideButton');
+
+        // Back shows hidden settings again before it goes anywhere.
+        expect(find.text('Hide settings'), findsOneWidget);
+        await press(LogicalKeyboardKey.enter);
+        expect(find.text('Show settings'), findsOneWidget);
+        expect(await back(), 'SettingsHideButton');
+        expect(find.text('Hide settings'), findsOneWidget);
+        await back();
+        expect(FocusManager.instance.primaryFocus, tile);
+
+        expect(await press(up, 2), 'SettingsCategories');
+        expect(await press(up), 'SettingsSearchField');
+        expect(await press(down), 'SettingsCategories');
+        // Seerr's page has nothing to focus without its plugin, and the keys
+        // still lead out of it.
+        await press(right);
+        await press(down);
+        await press(LogicalKeyboardKey.enter);
+        expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
+        expect(await press(right), 'SettingsPreviewScenes');
+        await back();
+        expect(await press(up), 'SettingsCategories');
+        await back();
+
+        // Past Integrations and About.
+        expect(await press(right, 2), 'SettingsPreviewScenes');
+        expect(await back(), 'SettingsCategories');
+        expect(tester.takeException(), isNull);
+
         // Back leaves the Recently Added rows alone, and the Home button loads
         // them again.
         await open('home');
@@ -307,6 +364,46 @@ void main() {
               .onPressed(),
         );
         expect(reloaded, isNot(same(latest)));
+        expect(tester.takeException(), isNull);
+      } else {
+        await open('settings');
+        final sheet = find.byType(SettingsSheet);
+        final before = tester.getSize(sheet).height;
+        await tester.tap(find.text('Appearance'));
+        await tester.pump();
+        expect(
+          tester
+              .widget<SettingsPreviewPath>(find.byType(SettingsPreviewPath))
+              .path,
+          ['Appearance'],
+        );
+        await tester.timedDragFrom(
+          tester.getTopLeft(sheet) + const Offset(195, 10),
+          const Offset(0, -200),
+          const Duration(seconds: 1),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.getSize(sheet).height, closeTo(before + 200, 30));
+
+        // The list reaches down to the keyboard, and no less.
+        await tester.tap(
+          find.descendant(of: sheet, matching: find.byIcon(Icons.search)),
+        );
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(
+          tester
+              .getRect(
+                find
+                    .descendant(of: sheet, matching: find.byType(ListView))
+                    .first,
+              )
+              .bottom,
+          closeTo(844 - 300, 1),
+        );
+        tester.view.resetViewInsets();
+        await tester.pump();
         expect(tester.takeException(), isNull);
       }
 

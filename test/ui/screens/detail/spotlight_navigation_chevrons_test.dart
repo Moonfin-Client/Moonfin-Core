@@ -196,6 +196,7 @@ void main() {
     when(() => vm.addListener(any())).thenReturn(null);
     when(() => vm.removeListener(any())).thenReturn(null);
     when(() => vm.ratings).thenReturn({});
+    when(() => vm.ratingPages).thenReturn({});
     when(() => vm.supportsNumericUserRatings).thenReturn(false);
     when(() => vm.supportsPersonalRating).thenReturn(true);
     when(() => vm.actionsSettled).thenReturn(true);

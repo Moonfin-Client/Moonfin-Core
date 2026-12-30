@@ -21684,5 +21684,13 @@
     "seerrStatusPilot": "Pilotinis epizodas",
     "@seerrStatusPilot": {
         "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "settingsHide": "Slėpti nustatymus",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Rodyti nustatymus",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }

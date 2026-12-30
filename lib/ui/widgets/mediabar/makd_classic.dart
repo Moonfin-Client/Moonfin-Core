@@ -12,6 +12,7 @@ import '../../../util/platform_detection.dart';
 import '../../../util/playback_time_label.dart';
 import '../offline_aware_image.dart';
 import '../rating_display.dart';
+import '../settings/preview_run_out.dart';
 import 'media_bar_new_release_label.dart';
 
 /// Sizes for the MakD bar, which follows the Classic layout of makd's Jellyfin
@@ -223,6 +224,7 @@ class MakdWash extends StatelessWidget {
     child: LayoutBuilder(
       builder: (context, box) {
         final page = AppColorScheme.background;
+        final screen = PreviewBleed.maybeOf(context)?.screen ?? box.biggest;
         final base = Color.lerp(_charcoal, color, _hueShare)!;
         Color tint(double alpha) =>
             base.withValues(alpha: (opacity * alpha).clamp(0.0, 1.0));
@@ -235,11 +237,14 @@ class MakdWash extends StatelessWidget {
             else
               DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: _cssAngle(
-                    130,
-                    box.biggest,
-                    [tint(1.3), tint(0.7), tint(0)],
-                    const [0.10, 0.30, 1.0],
+                  gradient: PreviewBleed.gradient(
+                    context,
+                    _cssAngle(
+                      130,
+                      screen,
+                      [tint(1.3), tint(0.7), tint(0)],
+                      const [0.10, 0.30, 1.0],
+                    ),
                   ),
                 ),
               ),

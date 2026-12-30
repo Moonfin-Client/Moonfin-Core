@@ -325,6 +325,7 @@ class MarqueeHero extends StatelessWidget {
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: vm.ratings,
+      ratingPages: vm.ratingPages,
       prefs: prefs,
       centered: phone,
     );
