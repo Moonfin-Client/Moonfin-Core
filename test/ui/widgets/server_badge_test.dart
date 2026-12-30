@@ -8,6 +8,7 @@ import 'package:moonfin/data/repositories/poster_badge_repository.dart';
 import 'package:moonfin/data/utils/merged_copies.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/widgets/media_badge.dart';
 import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:moonfin/ui/widgets/merged_copy_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -67,6 +68,8 @@ void main() {
     AggregatedItem item, {
     String? serverName = 'Attic',
     double? played,
+    double width = 120,
+    double aspectRatio = 2 / 3,
   }) => tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -76,8 +79,9 @@ void main() {
         child: Builder(
           builder: (context) => MediaCard(
             showLabel: false,
-            width: 120,
-            aspectRatio: 2 / 3,
+            width: width,
+            aspectRatio: aspectRatio,
+            isFavorite: true,
             posterBadgeItemId: item.id,
             playedPercentage: played,
             bottomBadge: serverBadge(context, item, serverName: serverName),
@@ -145,6 +149,34 @@ void main() {
       }
     });
   }
+
+  testWidgets('a card too short for both drops the bottom labels', (
+    tester,
+  ) async {
+    Future<void> pumpWide(double width, {String? serverName}) => pump(
+      tester,
+      movie,
+      serverName: serverName,
+      played: 40,
+      width: width,
+      aspectRatio: 16 / 9,
+    );
+
+    await pumpWide(125, serverName: 'Attic');
+    expect(find.text('Attic'), findsOneWidget);
+    expect(find.text('VFQ'), findsOneWidget);
+    expect(find.text('4K'), findsNothing);
+    expect(find.text('HDR'), findsNothing);
+
+    await pumpWide(125);
+    expect(find.text('4K'), findsOneWidget);
+
+    await pumpWide(160, serverName: 'Attic');
+    final heart = tester.getRect(find.byType(MediaFavoriteBadge));
+    for (final corner in ['4K', 'HDR']) {
+      expect(label(tester, corner).top, greaterThan(heart.bottom));
+    }
+  });
 
   testWidgets('a long name stays inside the card', (tester) async {
     const long = 'The very long name of the attic server';
