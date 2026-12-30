@@ -310,25 +310,120 @@ void main() {
     await close(tester);
   }, variant: _webViewPlatforms);
 
-  testWidgets('hidden bars give the keyboard back to the page', (tester) async {
-    bool keyboardIsOnSlider() =>
-        FocusManager.instance.primaryFocus?.context
-            ?.findAncestorWidgetOfExactType<ReaderBottomBar>() !=
-        null;
-
+  testWidgets('a screen reader turned on mid-book brings the bars back', (
+    tester,
+  ) async {
+    void screenReader({required bool on}) =>
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(accessibleNavigation: on);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await openBook(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pump();
-    expect(keyboardIsOnSlider(), isTrue);
-
     await waitForHide(tester);
     expectBars(tester, shown: false);
-    expect(keyboardIsOnSlider(), isFalse);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+
+    screenReader(on: true);
     await tester.pump();
-    expect(keyboardIsOnSlider(), isFalse);
+    await tester.pump();
+    expectBars(tester, shown: true);
+    await waitForHide(tester);
+    expectBars(tester, shown: true);
+
+    screenReader(on: false);
+    await tester.pump();
+    await tester.pump();
+    expectBars(tester, shown: true);
+    await waitForHide(tester);
+    expectBars(tester, shown: false);
     await close(tester);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }, variant: _webViewPlatforms);
+
+  group('with a keyboard', () {
+    setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop));
+    tearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    final windows = TargetPlatformVariant.only(TargetPlatform.windows);
+
+    bool keyboardIsOnSlider() =>
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<Slider>() !=
+        null;
+
+    Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+    }
+
+    testWidgets('hidden bars give it back to the page', (tester) async {
+      await openBook(tester);
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(keyboardIsOnSlider(), isTrue);
+
+      await waitForHide(tester);
+      expectBars(tester, shown: false);
+      expect(keyboardIsOnSlider(), isFalse);
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(keyboardIsOnSlider(), isFalse);
+      await close(tester);
+    }, variant: windows);
+
+    testWidgets('Enter on the page shows and hides the bars', (tester) async {
+      await openBook(tester);
+      await waitForHide(tester);
+      expectBars(tester, shown: false);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expectBars(tester, shown: true);
+      await press(tester, LogicalKeyboardKey.enter);
+      expectBars(tester, shown: false);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(keyboardIsOnSlider(), isTrue);
+      await press(tester, LogicalKeyboardKey.enter);
+      expectBars(tester, shown: true);
+      await close(tester);
+    }, variant: windows);
+
+    testWidgets('Enter works after a click on the page', (tester) async {
+      await openBook(tester);
+      // The Windows page view takes the keyboard once it's clicked.
+      final view = tester.element(find.byType(EpubJsView));
+      final viewFocus = FocusNode();
+      addTearDown(viewFocus.dispose);
+      viewFocus.attach(view).reparent(parent: Focus.of(view));
+      viewFocus.requestFocus();
+      await waitForHide(tester);
+      expectBars(tester, shown: false);
+      expect(viewFocus.hasPrimaryFocus, isTrue);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expectBars(tester, shown: true);
+      await close(tester);
+    }, variant: windows);
+
+    testWidgets('the bars stay while it is on them', (tester) async {
+      await openBook(tester);
+      await press(tester, LogicalKeyboardKey.tab);
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 3));
+        await press(tester, LogicalKeyboardKey.arrowRight);
+      }
+      expectBars(tester, shown: true);
+      await waitForHide(tester);
+      expectBars(tester, shown: false);
+      await close(tester);
+    }, variant: windows);
+
+    testWidgets('turning pages does not keep the bars up', (tester) async {
+      await openBook(tester);
+      await tester.pump(const Duration(seconds: 3));
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(seconds: 2));
+      expectBars(tester, shown: false);
+      await close(tester);
+    }, variant: windows);
+  });
 
   group('on TV', () {
     setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.tv));

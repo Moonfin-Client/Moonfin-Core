@@ -123,6 +123,11 @@ class _BookReaderScreenState extends State<BookReaderScreen>
   Uri? _fallbackExternalUri;
   bool _overlayVisible = true;
   bool _overlayAutoHide = true;
+  bool _screenReaderOn = WidgetsBinding
+      .instance
+      .platformDispatcher
+      .accessibilityFeatures
+      .accessibleNavigation;
   Timer? _overlayHideTimer;
   bool _overlayHovered = false;
   final FocusNode _comicFocusNode = FocusNode(debugLabel: 'comic reader');
@@ -493,6 +498,24 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     if (state == AppLifecycleState.resumed && !_loading && !_loadingContent) {
       _refreshItem();
     }
+  }
+
+  /// A screen reader turned on mid-book gets the bars back, and turned off
+  /// lets them hide again.
+  @override
+  void didChangeAccessibilityFeatures() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final reading = MediaQuery.accessibleNavigationOf(context);
+      if (reading == _screenReaderOn) return;
+      _screenReaderOn = reading;
+      if (reading && !_overlayVisible) {
+        _setOverlayVisible(true);
+      } else {
+        _scheduleOverlayHide();
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _onEpubRelocated(EpubJsLocation location) {
@@ -1410,6 +1433,11 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         }
         return KeyEventResult.ignored;
       }
+    } else if (isSelect && _useEpubJs && !_keyboardIsOnBars) {
+      // Enter does the same on a keyboard, except on the bars, where it
+      // presses the button it's on.
+      _toggleOverlay();
+      return KeyEventResult.handled;
     }
 
     if (key == LogicalKeyboardKey.arrowRight) {
@@ -1943,13 +1971,24 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     }
   }
 
-  /// Any press on a TV remote keeps the bars up, wherever focus is in them.
-  /// This runs ahead of the focus tree and never claims the key.
+  /// Any press on a TV remote keeps the bars up, wherever focus is in them. On
+  /// a keyboard only Tab and the keys used on a book's bars do, since the rest
+  /// turn pages. This runs ahead of the focus tree and never claims the key.
   bool _onAnyKey(KeyEvent event) {
-    if (PlatformDetection.isTV && _overlayVisible) {
+    if (_overlayVisible &&
+        (PlatformDetection.isTV ||
+            (_mode == _ReaderMode.epub &&
+                (event.logicalKey == LogicalKeyboardKey.tab ||
+                    _keyboardIsOnBars)))) {
       _scheduleOverlayHide();
     }
     return false;
+  }
+
+  bool get _keyboardIsOnBars {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    return focused?.findAncestorWidgetOfExactType<ReaderTopBar>() != null ||
+        focused?.findAncestorWidgetOfExactType<ReaderBottomBar>() != null;
   }
 
   /// On TV, Back hides the comic reader's bars, whether or not they'd hide by

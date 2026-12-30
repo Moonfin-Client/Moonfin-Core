@@ -198,6 +198,7 @@
     else if (k === 'ArrowLeft' || k === 'Left') turnToward(-1);
     else if (k === 'PageDown' || (k === ' ' && !e.shiftKey)) turn(true);
     else if (k === 'PageUp' || (k === ' ' && e.shiftKey)) turn(false);
+    else if (k === 'Enter' && !(e.target && e.target.closest && e.target.closest('a'))) send({ type: 'toggle' });
     else return;
     e.preventDefault();
   }
