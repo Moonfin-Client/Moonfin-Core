@@ -15,6 +15,8 @@ class HomePreviewAudio {
     }
   }
 
+  void blockAudio() => _unlocked = false;
+
   double level(UserPreferences prefs) =>
       _unlocked && prefs.get(UserPreferences.previewAudioEnabled)
       ? prefs.get(UserPreferences.previewVolume).toDouble()

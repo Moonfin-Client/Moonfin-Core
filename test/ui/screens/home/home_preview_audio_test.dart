@@ -58,6 +58,10 @@ void main() {
       expect(audio.level(prefs), 0);
       await prefs.set(UserPreferences.previewAudioEnabled, true);
       expect(audio.level(prefs), 21);
+      audio.blockAudio();
+      expect(audio.level(prefs), 0);
+      audio.markUserGesture();
+      expect(audio.level(prefs), 21);
       expect(HomePreviewAudio().level(prefs), kIsWeb ? 0 : 21);
     },
   );

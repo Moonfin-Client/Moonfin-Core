@@ -109,6 +109,8 @@ import '../../../util/overview_text.dart';
 import '../../../util/tmdb_thumb.dart';
 import 'home_backdrop.dart';
 import 'home_preview_audio.dart';
+import 'home_preview_open.dart'
+    if (dart.library.js_interop) 'home_preview_open_web.dart';
 import 'home_row_card_image.dart';
 import 'home_row_look.dart';
 import 'home_row_prefetch.dart';
@@ -1099,7 +1101,7 @@ class HomeRowListState extends State<HomeRowList>
     if (!widget.prefs.get(UserPreferences.previewAudioEnabled)) return;
     final player = _previewPlayer;
     if (player == null || _activePreviewKey == null) return;
-    unawaited(player.setVolume(_previewAudioLevel));
+    unawaited(setPreviewVolume(player, _previewAudioLevel));
   }
 
   /// The top safe area, plus the host's top bar.
@@ -1350,7 +1352,7 @@ class HomeRowListState extends State<HomeRowList>
 
     final player = _previewPlayer;
     if (player != null) {
-      unawaited(player.setVolume(previewVolume));
+      unawaited(setPreviewVolume(player, previewVolume));
     }
   }
 
@@ -2120,7 +2122,7 @@ class HomeRowListState extends State<HomeRowList>
       } else {
         _previewUsingMedia3 = false;
         final player = _ensureSharedPreviewPlayer();
-        await player.setVolume(previewVolume);
+        await setPreviewVolume(player, previewVolume);
         if (!_isPreviewRequestActive(requestId, previewKey)) {
           return;
         }
@@ -2138,17 +2140,23 @@ class HomeRowListState extends State<HomeRowList>
           return;
         }
         await applyMpvClientCertificate(player, previewUrl);
-        await player.open(media).timeout(_previewOpenTimeout);
+        await openPreview(
+          player,
+          media,
+          onAudioBlocked: _previewAudio.blockAudio,
+        ).timeout(_previewOpenTimeout);
         if (!_isPreviewRequestActive(requestId, previewKey)) {
           await player.stop();
           return;
         }
 
-        // A gesture or preference change can arrive while the media opens.
-        await player.setVolume(_previewAudioLevel);
-        if (!_isPreviewRequestActive(requestId, previewKey)) {
-          await player.stop();
-          return;
+        // A late volume write would unmute a web preview the browser rejected.
+        if (!kIsWeb) {
+          await player.setVolume(_previewAudioLevel);
+          if (!_isPreviewRequestActive(requestId, previewKey)) {
+            await player.stop();
+            return;
+          }
         }
 
         // A trailer plays once to its end, a clip loops until its time is up.
