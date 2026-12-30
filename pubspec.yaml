@@ -167,6 +167,7 @@ dependencies:
   kindle_unpack:
     path: packages/kindle_unpack
   archive: ^4.2.0
+  xml: ^6.6.1
   rar:
     path: packages/rar_fork
   archive_extract:

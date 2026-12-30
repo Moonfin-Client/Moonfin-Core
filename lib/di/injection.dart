@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:path_provider/path_provider.dart';
@@ -8,6 +9,7 @@ import 'package:uuid/uuid.dart';
 
 import '../auth/store/authentication_store.dart';
 import '../auth/store/client_certificate_store.dart';
+import '../auth/store/credential_store.dart';
 import '../data/database/database_connection.dart';
 import '../data/database/offline_database.dart';
 import '../data/offline/offline_catalog.dart';
@@ -15,6 +17,7 @@ import '../data/repositories/offline_repository.dart';
 import '../data/services/client_certificate_service.dart';
 import '../data/services/connectivity_service.dart';
 import '../data/services/crash_report_service.dart';
+import '../data/services/iptv/iptv_source_service.dart';
 import '../data/services/log_service.dart';
 import '../data/services/media_server_client_factory.dart';
 import '../data/services/recent_searches_store.dart';
@@ -495,6 +498,12 @@ Future<void> configureDependencies() async {
   registerServerModule();
   registerAuthModule();
   await getIt<AuthenticationStore>().init();
+  final iptvService = IptvSourceService(
+    preferenceStore,
+    credentials: kIsWeb ? null : getIt<CredentialStore>(),
+  );
+  await iptvService.init();
+  getIt.registerSingleton<IptvSourceService>(iptvService);
   await _migrateHomeRows();
   registerPlaybackModule();
   registerAppModule();

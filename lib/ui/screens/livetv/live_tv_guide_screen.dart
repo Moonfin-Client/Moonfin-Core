@@ -9,7 +9,10 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/series_recording_episodes.dart';
+import '../../../data/services/iptv/composite_live_tv_client.dart';
+import '../../../data/services/iptv/iptv_source_service.dart';
 import '../../../data/services/recording_owners_service.dart';
+import '../settings/iptv_sources_screen.dart';
 import '../../../data/viewmodels/live_tv_guide_view_model.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../l10n/app_localizations.dart';
@@ -43,7 +46,9 @@ import 'epg/widgets/epg_hero_preview.dart';
 import 'epg/widgets/epg_now_next_card.dart';
 import 'epg/widgets/epg_program_cell.dart';
 import 'guide/guide_cell.dart';
+import 'guide/guide_group_picker.dart';
 import 'guide/guide_layout_profile.dart';
+import 'guide/guide_search_sheet.dart';
 import 'guide/guide_selection.dart';
 import 'guide/guide_window.dart';
 import 'live_tv_channel_player_loader.dart';
@@ -79,9 +84,11 @@ const _kHeldPageEvery = Duration(milliseconds: 350);
 const int _kWindowBarPrevious = 0;
 const int _kWindowBarNow = 1;
 const int _kWindowBarNext = 2;
-const int _kWindowBarSort = 3;
-const int _kWindowBarDate = 4;
-const int _kWindowBarRecordings = 5;
+const int _kWindowBarGroups = 3;
+const int _kWindowBarSearch = 4;
+const int _kWindowBarSort = 5;
+const int _kWindowBarDate = 6;
+const int _kWindowBarRecordings = 7;
 const int _kWindowBarLast = _kWindowBarRecordings;
 
 /// Handed to an embedded [LiveTvGuideScreen] so its host's [PopScope] can
@@ -252,11 +259,14 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   void initState() {
     super.initState();
     _vm = LiveTvGuideViewModel(
-      GetIt.instance<MediaServerClient>(),
+      resolveLiveTvClient(GetIt.instance<MediaServerClient>()),
       initialSortBy: _prefs.get(UserPreferences.liveTvChannelSortBy),
     );
     _vm.addListener(_onChanged);
     userDataSync.addListener(_vm.syncChannelUserData);
+    if (GetIt.instance.isRegistered<IptvSourceService>()) {
+      GetIt.instance<IptvSourceService>().addListener(_onIptvSourcesChanged);
+    }
     widget.backController?._onBackPressed = _consumeBackIfExploring;
     WidgetsBinding.instance.addObserver(this);
     _mobileView = _prefs.get(UserPreferences.epgMobileView);
@@ -862,6 +872,9 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   @override
   void dispose() {
     userDataSync.removeListener(_vm.syncChannelUserData);
+    if (GetIt.instance.isRegistered<IptvSourceService>()) {
+      GetIt.instance<IptvSourceService>().removeListener(_onIptvSourcesChanged);
+    }
     widget.backController?._onBackPressed = null;
     _reanchorTimer?.cancel();
     _displayClockTimer?.cancel();
@@ -957,11 +970,17 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
     final content = Focus(
       canRequestFocus: false,
       onKeyEvent: (_, event) {
-        if (!event.logicalKey.isRecordingsKey) {
-          return KeyEventResult.ignored;
+        if (event is KeyDownEvent) {
+          if (event.logicalKey.isRecordingsKey) {
+            unawaited(_openRecordings());
+            return KeyEventResult.handled;
+          }
+          if (!PlatformDetection.isTV && _isSearchShortcut(event)) {
+            unawaited(_openGuideSearch());
+            return KeyEventResult.handled;
+          }
         }
-        if (event is KeyDownEvent) unawaited(_openRecordings());
-        return KeyEventResult.handled;
+        return KeyEventResult.ignored;
       },
       child: RequestInitialFocus(child: _buildContent(context)),
     );
@@ -1095,6 +1114,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
       children: [
         _buildMobileHeader(),
         _buildFilterRail(),
+        if (_vm.hasActiveNarrowing) _buildActiveFilterChips(),
         const SizedBox(height: 8),
         Expanded(child: _buildMobileBody()),
       ],
@@ -1347,6 +1367,16 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          _GuidePillButton(
+            icon: Icons.folder_outlined,
+            onPressed: _openGroupPicker,
+          ),
+          const SizedBox(width: 6),
+          _GuidePillButton(
+            icon: Icons.search,
+            onPressed: _openGuideSearch,
+          ),
+          const SizedBox(width: 6),
           _GuidePillButton(icon: Icons.sort, onPressed: _openSortDialog),
           const SizedBox(width: 6),
           _GuidePillButton(
@@ -1704,6 +1734,22 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
           ),
           const SizedBox(width: 8),
           _windowBarButton(
+            _kWindowBarGroups,
+            icon: Icons.folder_outlined,
+            label: _groupsButtonLabel(),
+            onPressed: _openGroupPicker,
+          ),
+          const SizedBox(width: 4),
+          _windowBarButton(
+            _kWindowBarSearch,
+            icon: Icons.search,
+            label: _vm.searchQuery.trim().isNotEmpty
+                ? _vm.searchQuery.trim()
+                : AppLocalizations.of(context).guideSearchButton,
+            onPressed: _openGuideSearch,
+          ),
+          const SizedBox(width: 4),
+          _windowBarButton(
             _kWindowBarSort,
             icon: Icons.sort,
             onPressed: _openSortDialog,
@@ -1958,7 +2004,11 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         }
         if (key.isLeftKey) {
           _onNavigationKey();
-          _focusFilterRail();
+          if (_vm.hasGroups || _vm.hasMultipleSources) {
+            unawaited(_openGroupPicker());
+          } else {
+            _focusFilterRail();
+          }
           return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;
@@ -2413,7 +2463,129 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
   /// focus up to the header and the next back leaves. Elsewhere the press
   /// falls through to the normal close/exit path. With no channel ever tuned,
   /// the target is row 0 as long as the lineup is non-empty.
+  void _onIptvSourcesChanged() {
+    if (!mounted) return;
+    unawaited(
+      _vm.load(
+        window: _layoutProfile.guideWindow,
+        windowStart: guideLeftEdge(DateTime.now()),
+        livePosition: true,
+      ),
+    );
+  }
+
+  bool _isSearchShortcut(KeyDownEvent event) {
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.slash) return true;
+    if (key == LogicalKeyboardKey.keyF &&
+        (HardwareKeyboard.instance.isControlPressed ||
+            HardwareKeyboard.instance.isMetaPressed)) {
+      return true;
+    }
+    return false;
+  }
+
+  String _groupsButtonLabel() {
+    if (_vm.selectedGroup case final group?) return group;
+    if (_vm.selectedSourceId case final sid?) {
+      for (final s in _vm.channelSources) {
+        if (s.id == sid) return s.name;
+      }
+    }
+    return AppLocalizations.of(context).guideGroupsButton;
+  }
+
+  Widget _buildActiveFilterChips() {
+    final l10n = AppLocalizations.of(context);
+    final sourceName = _vm.selectedSourceId == null
+        ? null
+        : _vm.channelSources
+              .where((s) => s.id == _vm.selectedSourceId)
+              .firstOrNull
+              ?.name;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      child: Row(
+        children: [
+          if (sourceName != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: InputChip(
+                label: Text(sourceName),
+                onDeleted: () => _vm.setSelectedSource(null),
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          if (_vm.selectedGroup != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: InputChip(
+                label: Text(_vm.selectedGroup!),
+                onDeleted: () => _vm.setSelectedGroup(null),
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          if (_vm.searchQuery.trim().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: InputChip(
+                label: Text('"${_vm.searchQuery.trim()}"'),
+                onDeleted: _vm.clearSearch,
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          TextButton(
+            onPressed: _vm.clearNarrowing,
+            child: Text(l10n.guideClearFilters),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openGroupPicker() async {
+    _cancelPendingVerticalMove();
+    await showGuideGroupPicker(
+      context: context,
+      viewModel: _vm,
+      onManageSources: widget.embedded
+          ? null
+          : () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const IptvSourcesScreen(),
+                ),
+              );
+              if (mounted) _onIptvSourcesChanged();
+            },
+    );
+    if (mounted && _vm.filteredChannels.isNotEmpty) {
+      _lastFocusedRowIndex = 0;
+      _focusChannelRow(0, animate: false);
+    }
+  }
+
+  Future<void> _openGuideSearch() async {
+    _cancelPendingVerticalMove();
+    await showGuideSearchSheet(
+      context: context,
+      viewModel: _vm,
+      use24HourClock: _prefs.get(UserPreferences.use24HourClock),
+      onWatchChannel: (channelId) => unawaited(_watchChannel(channelId)),
+      onSelectProgram: (program) => _showProgramDetails(program),
+    );
+  }
+
   bool _consumeBackIfExploring() {
+    if (_vm.searchQuery.trim().isNotEmpty) {
+      _vm.clearSearch();
+      return true;
+    }
+    if (_vm.selectedGroup != null || _vm.selectedSourceId != null) {
+      _vm.clearNarrowing();
+      return true;
+    }
     // A reset already running owns this press. Consuming it keeps the guide
     // from closing out from under a reset that is about to land.
     if (_resettingToEntryState) return true;
@@ -2688,7 +2860,7 @@ class _LiveTvGuideScreenState extends State<LiveTvGuideScreen>
         (o) => !timerOthers.any((t) => t.userId == o.userId),
       ),
     ];
-    final canManage = canManageLiveTv();
+    final canManage = canManageLiveTv() && !(channel?.isDirectIptv ?? false);
     // A series episode is joined through its series, so only a one-off
     // recording offers Add to My Recordings.
     final joinProgram =

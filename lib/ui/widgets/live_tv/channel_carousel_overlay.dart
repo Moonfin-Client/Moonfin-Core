@@ -7,6 +7,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/live_tv_recording_state.dart';
+import '../../../data/services/iptv/composite_live_tv_client.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/viewmodels/live_tv_guide_view_model.dart';
 import '../../../l10n/app_localizations.dart';
@@ -79,7 +80,8 @@ class ChannelCarouselPrewarm {
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
        viewModel =
-           viewModelFactory?.call(client) ?? LiveTvGuideViewModel(client) {
+           viewModelFactory?.call(resolveLiveTvClient(client)) ??
+           LiveTvGuideViewModel(resolveLiveTvClient(client)) {
     liveTvRecordingRevision.addListener(_onRecordingsChanged);
     userDataSync.addListener(viewModel.syncChannelUserData);
   }
@@ -368,8 +370,8 @@ class _ChannelCarouselOverlayState extends State<ChannelCarouselOverlay>
     _ownsViewModel = warm == null;
     _vm =
         warm?.viewModel ??
-        widget.viewModelFactory?.call(widget.client) ??
-        LiveTvGuideViewModel(widget.client);
+        widget.viewModelFactory?.call(resolveLiveTvClient(widget.client)) ??
+        LiveTvGuideViewModel(resolveLiveTvClient(widget.client));
     _slide = AnimationController(
       vsync: this,
       duration: kCarouselEnterDuration,

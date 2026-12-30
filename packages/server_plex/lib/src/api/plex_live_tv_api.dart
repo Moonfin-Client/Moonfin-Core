@@ -48,17 +48,54 @@ String _iso(int seconds) => DateTime.fromMillisecondsSinceEpoch(
 
 int _seconds(DateTime time) => time.millisecondsSinceEpoch ~/ 1000;
 
-typedef _Dvr = ({String key, String epg});
+typedef _Dvr = ({String key, String epg, String name});
 
 /// A scheduled recording and the showing it records.
 typedef _Grab = ({Map op, Map<String, dynamic> program});
 
 /// Live TV from the server's own DVRs, each a tuner with its guide, and from
 /// Plex's free channels, which plex.tv serves itself.
-class PlexLiveTvApi implements LiveTvApi {
+class PlexLiveTvApi implements LiveTvApi, LiveTvSourceProvider {
   final Dio _dio;
 
   PlexLiveTvApi(this._dio);
+
+  Set<String> _disabledSourceIds = const {};
+
+  @override
+  Set<String> get disabledSourceIds => _disabledSourceIds;
+
+  @override
+  void setDisabledSourceIds(Set<String> ids) {
+    _disabledSourceIds = Set.unmodifiable(ids);
+  }
+
+  static String _dvrSourceId(String key) => 'plex:dvr:$key';
+
+  static const _cloudSourceId = 'plex:cloud';
+
+  bool get _cloudEnabled => !_disabledSourceIds.contains(_cloudSourceId);
+
+  /// The tuners that have not been switched off.
+  Future<List<_Dvr>> _enabledDvrs() async => [
+    for (final dvr in await _dvrList())
+      if (!_disabledSourceIds.contains(_dvrSourceId(dvr.key))) dvr,
+  ];
+
+  @override
+  Future<List<LiveTvTunerSource>> getTunerSources() async => [
+    for (final dvr in await _dvrList())
+      LiveTvTunerSource(
+        id: _dvrSourceId(dvr.key),
+        name: dvr.name,
+        kind: 'dvr',
+      ),
+    const LiveTvTunerSource(
+      id: _cloudSourceId,
+      name: 'Plex Live TV (Free)',
+      kind: 'cloud',
+    ),
+  ];
 
   static final _cloudOptions = Options(
     headers: {'X-Plex-Provider-Version': '7.2'},
@@ -132,13 +169,34 @@ class PlexLiveTvApi implements LiveTvApi {
         return [
           for (final dvr in container['Dvr'] as List? ?? const [])
             if (dvr is Map && dvr['epgIdentifier'] is String)
-              (key: '${dvr['key']}', epg: dvr['epgIdentifier'] as String),
+              (
+                key: '${dvr['key']}',
+                epg: dvr['epgIdentifier'] as String,
+                name: _dvrName(dvr),
+              ),
         ];
       });
 
+  /// What the viewer would call this tuner: its lineup, else its device.
+  static String _dvrName(Map dvr) {
+    String? text(Object? value) {
+      final trimmed = value is String ? value.trim() : '';
+      return trimmed.isEmpty ? null : trimmed;
+    }
+
+    final device = (dvr['Device'] as List?)?.firstOrNull;
+    return text(dvr['lineupTitle']) ??
+        (device is Map
+            ? text(device['name']) ??
+                  text(device['model']) ??
+                  text(device['make'])
+            : null) ??
+        'Plex Tuner ${dvr['key']}';
+  }
+
   Future<List<Map<String, dynamic>>> _dvrChannels() async {
     final channels = <Map<String, dynamic>>[];
-    for (final dvr in await _dvrList()) {
+    for (final dvr in await _enabledDvrs()) {
       final lineup = await plexContainer(
         _dio,
         '/${dvr.epg}/lineups/dvr/channels',
@@ -146,7 +204,13 @@ class PlexLiveTvApi implements LiveTvApi {
       for (final channel in lineup['Channel'] as List? ?? const []) {
         if (channel is Map) {
           channels.add(
-            _channel(dvr.key, channel, number: '${channel['vcn'] ?? ''}'),
+            _channel(
+              dvr.key,
+              channel,
+              number: '${channel['vcn'] ?? ''}',
+              sourceId: _dvrSourceId(dvr.key),
+              sourceName: dvr.name,
+            ),
           );
         }
       }
@@ -166,7 +230,12 @@ class PlexLiveTvApi implements LiveTvApi {
         return [
           for (final channel in container?['Channel'] as List? ?? const [])
             if (channel is Map && channel['drm'] != true)
-              _channel(plexCloudSource, channel),
+              _channel(
+                plexCloudSource,
+                channel,
+                sourceId: _cloudSourceId,
+                sourceName: 'Plex Live TV',
+              ),
         ];
       });
 
@@ -174,7 +243,13 @@ class PlexLiveTvApi implements LiveTvApi {
     String source,
     Map channel, {
     String? number,
+    String? sourceId,
+    String? sourceName,
   }) => {
+    'SourceId': ?sourceId,
+    'SourceName': ?sourceName,
+    if (_channelGroups(channel) case final groups when groups.isNotEmpty)
+      'ChannelGroups': groups,
     'Id': _channelId(source, channel['id']),
     'Name': channel['title'] ?? channel['callSign'],
     'Type': 'TvChannel',
@@ -185,12 +260,24 @@ class PlexLiveTvApi implements LiveTvApi {
     'UserData': {'IsFavorite': false},
   };
 
+  /// The categories Plex files a channel under, when it names any.
+  static List<String> _channelGroups(Map channel) => [
+    for (final value in [
+      channel['category'],
+      ...(channel['genres'] as List? ?? const []),
+    ])
+      if (value is String && value.trim().isNotEmpty) value.trim(),
+  ];
+
   /// One source failing, like plex.tv being unreachable, still leaves the
   /// other's channels.
   Future<List<Map<String, dynamic>>> _allChannels() async {
     final results = await Future.wait([
       _dvrChannels().catchError((_) => <Map<String, dynamic>>[]),
-      _freeChannels().catchError((_) => <Map<String, dynamic>>[]),
+      if (_cloudEnabled)
+        _freeChannels().catchError((_) => <Map<String, dynamic>>[])
+      else
+        Future.value(<Map<String, dynamic>>[]),
     ]);
     return [...results[0], ...results[1]];
   }
@@ -202,7 +289,7 @@ class PlexLiveTvApi implements LiveTvApi {
     DateTime end,
   ) async {
     final showings = <({_Dvr dvr, Map item, Map media})>[];
-    for (final dvr in await _dvrList()) {
+    for (final dvr in await _enabledDvrs()) {
       final grid = await plexContainer(_dio, '/${dvr.epg}/grid', {
         'type': '1,4',
         'beginsAt<': _seconds(end),
@@ -401,7 +488,7 @@ class PlexLiveTvApi implements LiveTvApi {
           end,
           channelIds: channelIds?.toSet(),
         ).catchError((_) => <Map<String, dynamic>>[]),
-      if (free.isNotEmpty) _freeAirings(start, end, free),
+      if (free.isNotEmpty && _cloudEnabled) _freeAirings(start, end, free),
     ]);
     return [for (final programs in results) ...programs]..sort(
       (a, b) => (a['StartDate'] as String).compareTo(b['StartDate'] as String),

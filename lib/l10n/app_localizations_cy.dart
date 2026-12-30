@@ -21072,4 +21072,152 @@ class AppLocalizationsCy extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Canfod sain eto ac ailosod i\'r gosodiadau a argymhellir.';
+
+  @override
+  String get iptvSourcesTitle => 'IPTV & Live TV Sources';
+
+  @override
+  String get iptvSourcesSubtitle =>
+      'Toggle server tuners and add Xtream Codes or M3U playlists';
+
+  @override
+  String get iptvServerTunersSection => 'Server Tuners & Live TV';
+
+  @override
+  String get iptvPlaylistsSection => 'IPTV Playlists';
+
+  @override
+  String get iptvNoServerTuners => 'No Live TV tuners detected on this server.';
+
+  @override
+  String get iptvNoPlaylists => 'No IPTV playlists added yet.';
+
+  @override
+  String get iptvAddXtream => 'Add Xtream Codes';
+
+  @override
+  String get iptvAddM3u => 'Add M3U Playlist';
+
+  @override
+  String get iptvEditPlaylist => 'Edit Playlist';
+
+  @override
+  String get iptvPlaylistName => 'Playlist Name';
+
+  @override
+  String get iptvServerUrl => 'Server URL';
+
+  @override
+  String get iptvUsername => 'Username';
+
+  @override
+  String get iptvPassword => 'Password';
+
+  @override
+  String get iptvM3uUrl => 'M3U Playlist URL';
+
+  @override
+  String get iptvXmltvUrlOptional => 'XMLTV Guide URL (optional)';
+
+  @override
+  String get iptvStreamFormat => 'Stream Format';
+
+  @override
+  String get iptvTestConnection => 'Test Connection';
+
+  @override
+  String get iptvTesting => 'Testing...';
+
+  @override
+  String iptvTestSuccess(int channels, int groups) {
+    return 'Connected: $channels channels in $groups groups';
+  }
+
+  @override
+  String get iptvTestInvalidAddress =>
+      'Please enter a name and valid URL/credentials.';
+
+  @override
+  String get iptvTestAuthFailed =>
+      'Authentication failed. Check username, password, and account status.';
+
+  @override
+  String iptvTestNetworkError(String detail) {
+    return 'Could not reach server ($detail).';
+  }
+
+  @override
+  String get iptvTestBadResponse => 'Server returned an unexpected response.';
+
+  @override
+  String get iptvTestEmpty => 'Connected, but no channels were found.';
+
+  @override
+  String get iptvRefreshPlaylist => 'Refresh';
+
+  @override
+  String get iptvDeletePlaylistTitle => 'Remove playlist?';
+
+  @override
+  String iptvDeletePlaylistBody(String name) {
+    return 'Remove \"$name\" and its saved credentials from this device?';
+  }
+
+  @override
+  String iptvPlaylistRefreshed(String name) {
+    return 'Cache cleared for \"$name\".';
+  }
+
+  @override
+  String get iptvPasswordSavedHint => 'Stored securely on this device';
+
+  @override
+  String get guideGroupsButton => 'Groups';
+
+  @override
+  String get guideSearchButton => 'Search';
+
+  @override
+  String get guideAllChannels => 'All Channels';
+
+  @override
+  String get guideAllSources => 'All Sources';
+
+  @override
+  String get guideSourcesSection => 'Sources & Tuners';
+
+  @override
+  String get guideGroupsSection => 'Channel Groups';
+
+  @override
+  String get guideManageSources => 'Manage Tuners & Playlists...';
+
+  @override
+  String get guideSearchGroupsHint => 'Search groups...';
+
+  @override
+  String get guideSearchHint => 'Search channels or shows...';
+
+  @override
+  String get guideSearchChannelsSection => 'Channels';
+
+  @override
+  String get guideSearchProgramsSection => 'Programs';
+
+  @override
+  String guideApplySearchFilter(String query) {
+    return 'Filter guide by \"$query\"';
+  }
+
+  @override
+  String get guideNoSearchResults => 'No matching channels or programs.';
+
+  @override
+  String get guideNoGroups => 'No channel groups available.';
+
+  @override
+  String get guideClearFilters => 'Clear filters';
+
+  @override
+  String get guideLiveBadge => 'LIVE';
 }

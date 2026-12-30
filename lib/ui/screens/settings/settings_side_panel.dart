@@ -18,6 +18,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/repositories/poster_badge_repository.dart';
 import '../../../data/services/achievements_service.dart';
+import '../../../data/services/iptv/iptv_source_service.dart';
 import '../../../data/services/auto_download_service.dart';
 import '../../../data/services/moonbase_endpoint.dart';
 import '../../../data/services/kids_ask.dart';
@@ -118,6 +119,7 @@ import 'saved_themes_screen.dart';
 import 'theme_store_screen.dart';
 import 'home_sections_screen.dart';
 import 'home_row_toggles_screen.dart';
+import 'iptv_sources_screen.dart';
 import 'emulator_cores_screen.dart';
 import 'achievements_screen.dart';
 import 'downloaded_games_screen.dart';
@@ -201,6 +203,7 @@ bool get _showThemeEditorEntry =>
 /// with the Moonfin plugin could offer, or the calendar, notifications and
 /// achievements, which the active server's plugin answered for.
 bool get _integrationsOffered =>
+    GetIt.instance.isRegistered<IptvSourceService>() ||
     seerrOnAnySignedInServer() ||
     (GetIt.instance.isRegistered<PluginSyncService>() &&
         (GetIt.instance<PluginSyncService>().calendarAvailable ||

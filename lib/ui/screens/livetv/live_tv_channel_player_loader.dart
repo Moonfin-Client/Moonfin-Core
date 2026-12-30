@@ -4,6 +4,7 @@ import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/aggregated_item.dart';
+import '../../../data/services/iptv/composite_live_tv_client.dart';
 import '../../../data/viewmodels/live_tv_guide_view_model.dart';
 import '../../../playback/apple_player_ui.dart';
 import '../../../playback/external_player_policy.dart';
@@ -52,7 +53,7 @@ class _LiveTvChannelPlayerLoaderState extends State<LiveTvChannelPlayerLoader> {
   }
 
   Future<void> _load() async {
-    final client = GetIt.instance<MediaServerClient>();
+    final client = resolveLiveTvClient(GetIt.instance<MediaServerClient>());
 
     var channels = const <GuideChannel>[];
     try {

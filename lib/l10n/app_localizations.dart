@@ -35230,6 +35230,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Re-run audio detection and reset to the recommended settings.'**
   String get audioRedetectSubtitle;
+
+  /// Settings: title for managing Plex/server tuners and IPTV playlists
+  ///
+  /// In en, this message translates to:
+  /// **'IPTV & Live TV Sources'**
+  String get iptvSourcesTitle;
+
+  /// Settings: subtitle for IPTV & Live TV Sources
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle server tuners and add Xtream Codes or M3U playlists'**
+  String get iptvSourcesSubtitle;
+
+  /// IPTV settings: section header for server-provided tuners and Live TV
+  ///
+  /// In en, this message translates to:
+  /// **'Server Tuners & Live TV'**
+  String get iptvServerTunersSection;
+
+  /// IPTV settings: section header for user-added Xtream Codes and M3U playlists
+  ///
+  /// In en, this message translates to:
+  /// **'IPTV Playlists'**
+  String get iptvPlaylistsSection;
+
+  /// IPTV settings: shown when the server reports no tuners
+  ///
+  /// In en, this message translates to:
+  /// **'No Live TV tuners detected on this server.'**
+  String get iptvNoServerTuners;
+
+  /// IPTV settings: empty state for user-added playlists
+  ///
+  /// In en, this message translates to:
+  /// **'No IPTV playlists added yet.'**
+  String get iptvNoPlaylists;
+
+  /// IPTV settings: button to add an Xtream Codes playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Add Xtream Codes'**
+  String get iptvAddXtream;
+
+  /// IPTV settings: button to add an M3U playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Add M3U Playlist'**
+  String get iptvAddM3u;
+
+  /// IPTV settings: dialog title when editing a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Playlist'**
+  String get iptvEditPlaylist;
+
+  /// IPTV settings: form label for playlist display name
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist Name'**
+  String get iptvPlaylistName;
+
+  /// IPTV settings: form label for Xtream Codes server base URL
+  ///
+  /// In en, this message translates to:
+  /// **'Server URL'**
+  String get iptvServerUrl;
+
+  /// IPTV settings: form label for Xtream Codes username
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get iptvUsername;
+
+  /// IPTV settings: form label for Xtream Codes password
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get iptvPassword;
+
+  /// IPTV settings: form label for M3U playlist URL
+  ///
+  /// In en, this message translates to:
+  /// **'M3U Playlist URL'**
+  String get iptvM3uUrl;
+
+  /// IPTV settings: form label for optional custom XMLTV EPG URL
+  ///
+  /// In en, this message translates to:
+  /// **'XMLTV Guide URL (optional)'**
+  String get iptvXmltvUrlOptional;
+
+  /// IPTV settings: form label for Xtream Codes stream container format
+  ///
+  /// In en, this message translates to:
+  /// **'Stream Format'**
+  String get iptvStreamFormat;
+
+  /// IPTV settings: button to test playlist connectivity and auth
+  ///
+  /// In en, this message translates to:
+  /// **'Test Connection'**
+  String get iptvTestConnection;
+
+  /// IPTV settings: status while testing a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Testing...'**
+  String get iptvTesting;
+
+  /// IPTV settings: message after a successful playlist test
+  ///
+  /// In en, this message translates to:
+  /// **'Connected: {channels} channels in {groups} groups'**
+  String iptvTestSuccess(int channels, int groups);
+
+  /// IPTV settings: error when playlist form fields are incomplete or invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name and valid URL/credentials.'**
+  String get iptvTestInvalidAddress;
+
+  /// IPTV settings: error when Xtream Codes auth is rejected
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed. Check username, password, and account status.'**
+  String get iptvTestAuthFailed;
+
+  /// IPTV settings: error when playlist request fails over network
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach server ({detail}).'**
+  String iptvTestNetworkError(String detail);
+
+  /// IPTV settings: error when playlist response cannot be parsed
+  ///
+  /// In en, this message translates to:
+  /// **'Server returned an unexpected response.'**
+  String get iptvTestBadResponse;
+
+  /// IPTV settings: error when a playlist returns zero channels
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, but no channels were found.'**
+  String get iptvTestEmpty;
+
+  /// IPTV settings: action to clear cache and reload a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get iptvRefreshPlaylist;
+
+  /// IPTV settings: confirmation dialog title when removing a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Remove playlist?'**
+  String get iptvDeletePlaylistTitle;
+
+  /// IPTV settings: confirmation dialog body when removing a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{name}\" and its saved credentials from this device?'**
+  String iptvDeletePlaylistBody(String name);
+
+  /// IPTV settings: snackbar after clearing cache for a playlist
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared for \"{name}\".'**
+  String iptvPlaylistRefreshed(String name);
+
+  /// IPTV settings: hint below password field
+  ///
+  /// In en, this message translates to:
+  /// **'Stored securely on this device'**
+  String get iptvPasswordSavedHint;
+
+  /// Live TV guide: label for opening the channel groups picker
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get guideGroupsButton;
+
+  /// Live TV guide: label for opening the guide search sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get guideSearchButton;
+
+  /// Live TV guide picker: option to show all channels
+  ///
+  /// In en, this message translates to:
+  /// **'All Channels'**
+  String get guideAllChannels;
+
+  /// Live TV guide picker: option to show channels from all sources
+  ///
+  /// In en, this message translates to:
+  /// **'All Sources'**
+  String get guideAllSources;
+
+  /// Live TV guide picker: heading for source/tuner filter chips
+  ///
+  /// In en, this message translates to:
+  /// **'Sources & Tuners'**
+  String get guideSourcesSection;
+
+  /// Live TV guide picker: heading for channel group list
+  ///
+  /// In en, this message translates to:
+  /// **'Channel Groups'**
+  String get guideGroupsSection;
+
+  /// Live TV guide picker: button to open IPTV & Live TV Sources settings
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Tuners & Playlists...'**
+  String get guideManageSources;
+
+  /// Live TV guide picker: search input hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search groups...'**
+  String get guideSearchGroupsHint;
+
+  /// Live TV guide search: search input hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search channels or shows...'**
+  String get guideSearchHint;
+
+  /// Live TV guide search: heading for matching channels
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get guideSearchChannelsSection;
+
+  /// Live TV guide search: heading for matching EPG programs
+  ///
+  /// In en, this message translates to:
+  /// **'Programs'**
+  String get guideSearchProgramsSection;
+
+  /// Live TV guide search: button to apply the search query to the guide grid
+  ///
+  /// In en, this message translates to:
+  /// **'Filter guide by \"{query}\"'**
+  String guideApplySearchFilter(String query);
+
+  /// Live TV guide search: empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No matching channels or programs.'**
+  String get guideNoSearchResults;
+
+  /// Live TV guide picker: empty state when no groups match
+  ///
+  /// In en, this message translates to:
+  /// **'No channel groups available.'**
+  String get guideNoGroups;
+
+  /// Live TV guide: action to clear active group/source/search filters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get guideClearFilters;
+
+  /// Live TV guide search: badge for a currently airing program
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get guideLiveBadge;
 }
 
 class _AppLocalizationsDelegate

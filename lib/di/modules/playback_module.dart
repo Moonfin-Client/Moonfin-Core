@@ -23,6 +23,8 @@ import '../../data/services/offline_playback_tracker.dart';
 import '../../data/services/remove_watched_planner.dart';
 import '../../data/services/remove_watched_service.dart';
 import '../../data/services/user_data_sync.dart';
+import '../../data/services/iptv/iptv_source_service.dart';
+import '../../playback/iptv_media_stream_resolver.dart';
 import '../../playback/local_aware_player_service.dart';
 import '../../playback/local_first_media_stream_resolver.dart';
 
@@ -826,7 +828,7 @@ void setActiveStreamResolver(MediaServerClient client) {
   // Local-first: completed downloads play from disk instead of streaming,
   // with progress mirrored to the downloads DB (and to the server when
   // reachable).
-  final resolver = LocalFirstMediaStreamResolver(
+  final baseResolver = LocalFirstMediaStreamResolver(
     inner: serverResolver,
     offline: _getIt<OfflineStreamResolver>(),
     streamFromServer: () => _getIt<PlaybackManager>().streamsFromServer,
@@ -836,7 +838,7 @@ void setActiveStreamResolver(MediaServerClient client) {
       }
     },
   );
-  final service = LocalAwarePlayerService(
+  final baseService = LocalAwarePlayerService(
     serverService,
     _getIt<OfflineRepository>(),
     canReachServer: () =>
@@ -844,6 +846,15 @@ void setActiveStreamResolver(MediaServerClient client) {
         _getIt<ConnectivityService>().canReachServer,
     onStopped: _onItemStopped,
   );
+  final MediaStreamResolver resolver = _getIt.isRegistered<IptvSourceService>()
+      ? IptvMediaStreamResolver(
+          inner: baseResolver,
+          iptv: _getIt<IptvSourceService>(),
+        )
+      : baseResolver;
+  final PlayerService service = _getIt.isRegistered<IptvSourceService>()
+      ? IptvAwarePlayerService(baseService)
+      : baseService;
 
   _getIt.registerSingleton<MediaStreamResolver>(resolver);
   _getIt.registerSingleton<PlayerService>(service);

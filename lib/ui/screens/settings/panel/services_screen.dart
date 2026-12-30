@@ -70,11 +70,20 @@ class _ServicesScreenState extends State<_ServicesScreen> {
       children: [
         adaptiveListSection(
           children: [
+            if (GetIt.instance.isRegistered<IptvSourceService>())
+              _TvSettingsListTile(
+                autofocus: true,
+                leading: const Icon(Icons.live_tv),
+                title: Text(l10n.iptvSourcesTitle),
+                subtitle: Text(l10n.iptvSourcesSubtitle),
+                onTap: () =>
+                    context.pushSettingsScreen(const IptvSourcesScreen()),
+              ),
             // Seerr goes through the Moonfin plugin. Not offered when no
             // signed-in server could have it (all Silo, say).
             if (seerrShown)
               _TvSettingsListTile(
-                autofocus: true,
+                autofocus: !GetIt.instance.isRegistered<IptvSourceService>(),
                 leading: Image.asset(
                   'assets/icons/seerr.png',
                   width: 24,

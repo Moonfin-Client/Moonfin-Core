@@ -12,6 +12,8 @@ import '../../../playback/subtitle_style.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/live_tv_recording_state.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
+import '../../../data/services/iptv/composite_live_tv_client.dart';
+import '../../../data/services/iptv/iptv_source_service.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/viewmodels/live_tv_guide_view_model.dart';
 import '../../../playback/apple_player_ui.dart';
@@ -56,7 +58,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     extends State<AppleTvLiveTvPlayerHostScreen>
     with WidgetsBindingObserver {
   final _manager = GetIt.instance<PlaybackManager>();
-  final _client = GetIt.instance<MediaServerClient>();
+  final _client = resolveLiveTvClient(GetIt.instance<MediaServerClient>());
   final _prefs = GetIt.instance<UserPreferences>();
   String? _deviceLabel;
 
@@ -979,10 +981,30 @@ class _AppleTvLiveTvPlayerHostScreenState
   /// pushes the new heart. A failed request flips it back the same way.
   Future<void> _toggleChannelFavorite() async {
     final channel = _currentChannel;
+    final next = !channel.isFavorite;
+    if (isIptvChannelId(channel.id) &&
+        GetIt.instance.isRegistered<IptvSourceService>()) {
+      try {
+        await GetIt.instance<IptvSourceService>().setFavorite(channel.id, next);
+        userDataSync.requestFavorite(channel.id, next);
+        userDataSync.confirmFavorite(channel.id, next);
+      } catch (_) {
+        final backend = _backend;
+        if (!mounted || backend == null) return;
+        final l10n = AppLocalizations.of(context);
+        unawaited(
+          backend.showMessage(
+            l10n.failedToUpdateFavoriteChannel,
+            closeLabel: l10n.close,
+          ),
+        );
+      }
+      return;
+    }
     try {
       await ItemMutationRepository(
         _client,
-      ).setFavorite(channel.id, isFavorite: !channel.isFavorite);
+      ).setFavorite(channel.id, isFavorite: next);
     } catch (_) {
       final backend = _backend;
       if (!mounted || backend == null) return;

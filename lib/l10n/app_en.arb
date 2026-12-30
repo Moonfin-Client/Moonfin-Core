@@ -21198,5 +21198,213 @@
     "audioRedetectSubtitle": "Re-run audio detection and reset to the recommended settings.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "iptvSourcesTitle": "IPTV & Live TV Sources",
+    "@iptvSourcesTitle": {
+        "description": "Settings: title for managing Plex/server tuners and IPTV playlists"
+    },
+    "iptvSourcesSubtitle": "Toggle server tuners and add Xtream Codes or M3U playlists",
+    "@iptvSourcesSubtitle": {
+        "description": "Settings: subtitle for IPTV & Live TV Sources"
+    },
+    "iptvServerTunersSection": "Server Tuners & Live TV",
+    "@iptvServerTunersSection": {
+        "description": "IPTV settings: section header for server-provided tuners and Live TV"
+    },
+    "iptvPlaylistsSection": "IPTV Playlists",
+    "@iptvPlaylistsSection": {
+        "description": "IPTV settings: section header for user-added Xtream Codes and M3U playlists"
+    },
+    "iptvNoServerTuners": "No Live TV tuners detected on this server.",
+    "@iptvNoServerTuners": {
+        "description": "IPTV settings: shown when the server reports no tuners"
+    },
+    "iptvNoPlaylists": "No IPTV playlists added yet.",
+    "@iptvNoPlaylists": {
+        "description": "IPTV settings: empty state for user-added playlists"
+    },
+    "iptvAddXtream": "Add Xtream Codes",
+    "@iptvAddXtream": {
+        "description": "IPTV settings: button to add an Xtream Codes playlist"
+    },
+    "iptvAddM3u": "Add M3U Playlist",
+    "@iptvAddM3u": {
+        "description": "IPTV settings: button to add an M3U playlist"
+    },
+    "iptvEditPlaylist": "Edit Playlist",
+    "@iptvEditPlaylist": {
+        "description": "IPTV settings: dialog title when editing a playlist"
+    },
+    "iptvPlaylistName": "Playlist Name",
+    "@iptvPlaylistName": {
+        "description": "IPTV settings: form label for playlist display name"
+    },
+    "iptvServerUrl": "Server URL",
+    "@iptvServerUrl": {
+        "description": "IPTV settings: form label for Xtream Codes server base URL"
+    },
+    "iptvUsername": "Username",
+    "@iptvUsername": {
+        "description": "IPTV settings: form label for Xtream Codes username"
+    },
+    "iptvPassword": "Password",
+    "@iptvPassword": {
+        "description": "IPTV settings: form label for Xtream Codes password"
+    },
+    "iptvM3uUrl": "M3U Playlist URL",
+    "@iptvM3uUrl": {
+        "description": "IPTV settings: form label for M3U playlist URL"
+    },
+    "iptvXmltvUrlOptional": "XMLTV Guide URL (optional)",
+    "@iptvXmltvUrlOptional": {
+        "description": "IPTV settings: form label for optional custom XMLTV EPG URL"
+    },
+    "iptvStreamFormat": "Stream Format",
+    "@iptvStreamFormat": {
+        "description": "IPTV settings: form label for Xtream Codes stream container format"
+    },
+    "iptvTestConnection": "Test Connection",
+    "@iptvTestConnection": {
+        "description": "IPTV settings: button to test playlist connectivity and auth"
+    },
+    "iptvTesting": "Testing...",
+    "@iptvTesting": {
+        "description": "IPTV settings: status while testing a playlist"
+    },
+    "iptvTestSuccess": "Connected: {channels} channels in {groups} groups",
+    "@iptvTestSuccess": {
+        "description": "IPTV settings: message after a successful playlist test",
+        "placeholders": {
+            "channels": {
+                "type": "int"
+            },
+            "groups": {
+                "type": "int"
+            }
+        }
+    },
+    "iptvTestInvalidAddress": "Please enter a name and valid URL/credentials.",
+    "@iptvTestInvalidAddress": {
+        "description": "IPTV settings: error when playlist form fields are incomplete or invalid"
+    },
+    "iptvTestAuthFailed": "Authentication failed. Check username, password, and account status.",
+    "@iptvTestAuthFailed": {
+        "description": "IPTV settings: error when Xtream Codes auth is rejected"
+    },
+    "iptvTestNetworkError": "Could not reach server ({detail}).",
+    "@iptvTestNetworkError": {
+        "description": "IPTV settings: error when playlist request fails over network",
+        "placeholders": {
+            "detail": {
+                "type": "String"
+            }
+        }
+    },
+    "iptvTestBadResponse": "Server returned an unexpected response.",
+    "@iptvTestBadResponse": {
+        "description": "IPTV settings: error when playlist response cannot be parsed"
+    },
+    "iptvTestEmpty": "Connected, but no channels were found.",
+    "@iptvTestEmpty": {
+        "description": "IPTV settings: error when a playlist returns zero channels"
+    },
+    "iptvRefreshPlaylist": "Refresh",
+    "@iptvRefreshPlaylist": {
+        "description": "IPTV settings: action to clear cache and reload a playlist"
+    },
+    "iptvDeletePlaylistTitle": "Remove playlist?",
+    "@iptvDeletePlaylistTitle": {
+        "description": "IPTV settings: confirmation dialog title when removing a playlist"
+    },
+    "iptvDeletePlaylistBody": "Remove \"{name}\" and its saved credentials from this device?",
+    "@iptvDeletePlaylistBody": {
+        "description": "IPTV settings: confirmation dialog body when removing a playlist",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "iptvPlaylistRefreshed": "Cache cleared for \"{name}\".",
+    "@iptvPlaylistRefreshed": {
+        "description": "IPTV settings: snackbar after clearing cache for a playlist",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "iptvPasswordSavedHint": "Stored securely on this device",
+    "@iptvPasswordSavedHint": {
+        "description": "IPTV settings: hint below password field"
+    },
+    "guideGroupsButton": "Groups",
+    "@guideGroupsButton": {
+        "description": "Live TV guide: label for opening the channel groups picker"
+    },
+    "guideSearchButton": "Search",
+    "@guideSearchButton": {
+        "description": "Live TV guide: label for opening the guide search sheet"
+    },
+    "guideAllChannels": "All Channels",
+    "@guideAllChannels": {
+        "description": "Live TV guide picker: option to show all channels"
+    },
+    "guideAllSources": "All Sources",
+    "@guideAllSources": {
+        "description": "Live TV guide picker: option to show channels from all sources"
+    },
+    "guideSourcesSection": "Sources & Tuners",
+    "@guideSourcesSection": {
+        "description": "Live TV guide picker: heading for source/tuner filter chips"
+    },
+    "guideGroupsSection": "Channel Groups",
+    "@guideGroupsSection": {
+        "description": "Live TV guide picker: heading for channel group list"
+    },
+    "guideManageSources": "Manage Tuners & Playlists...",
+    "@guideManageSources": {
+        "description": "Live TV guide picker: button to open IPTV & Live TV Sources settings"
+    },
+    "guideSearchGroupsHint": "Search groups...",
+    "@guideSearchGroupsHint": {
+        "description": "Live TV guide picker: search input hint"
+    },
+    "guideSearchHint": "Search channels or shows...",
+    "@guideSearchHint": {
+        "description": "Live TV guide search: search input hint"
+    },
+    "guideSearchChannelsSection": "Channels",
+    "@guideSearchChannelsSection": {
+        "description": "Live TV guide search: heading for matching channels"
+    },
+    "guideSearchProgramsSection": "Programs",
+    "@guideSearchProgramsSection": {
+        "description": "Live TV guide search: heading for matching EPG programs"
+    },
+    "guideApplySearchFilter": "Filter guide by \"{query}\"",
+    "@guideApplySearchFilter": {
+        "description": "Live TV guide search: button to apply the search query to the guide grid",
+        "placeholders": {
+            "query": {
+                "type": "String"
+            }
+        }
+    },
+    "guideNoSearchResults": "No matching channels or programs.",
+    "@guideNoSearchResults": {
+        "description": "Live TV guide search: empty state"
+    },
+    "guideNoGroups": "No channel groups available.",
+    "@guideNoGroups": {
+        "description": "Live TV guide picker: empty state when no groups match"
+    },
+    "guideClearFilters": "Clear filters",
+    "@guideClearFilters": {
+        "description": "Live TV guide: action to clear active group/source/search filters"
+    },
+    "guideLiveBadge": "LIVE",
+    "@guideLiveBadge": {
+        "description": "Live TV guide search: badge for a currently airing program"
     }
 }

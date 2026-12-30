@@ -11,6 +11,7 @@ import '../../../data/models/aggregated_library.dart';
 import '../../../data/repositories/multi_server_repository.dart';
 import '../../../data/repositories/user_views_repository.dart';
 import '../../../data/services/achievements_service.dart';
+import '../../../data/services/iptv/iptv_source_service.dart';
 import '../../../data/services/library_scope_service.dart';
 import '../../../data/services/plugin_sync_service.dart';
 import '../../../data/services/saved_media_presence.dart';
@@ -37,6 +38,7 @@ class BottomNavController extends ChangeNotifier {
     _messages?.addListener(notifyListeners);
     _achievements?.addListener(notifyListeners);
     _savedMedia?.addListener(notifyListeners);
+    _iptv?.addListener(notifyListeners);
     _userSub = _userRepo.currentUserStream.listen((_) {
       _loadUser();
       notifyListeners();
@@ -54,6 +56,7 @@ class BottomNavController extends ChangeNotifier {
   final ServerMessagesService? _messages = _maybe<ServerMessagesService>();
   final AchievementsService? _achievements = _maybe<AchievementsService>();
   final SavedMediaPresence? _savedMedia = _maybe<SavedMediaPresence>();
+  final IptvSourceService? _iptv = _maybe<IptvSourceService>();
 
   static T? _maybe<T extends Object>() =>
       GetIt.instance.isRegistered<T>() ? GetIt.instance<T>() : null;
@@ -113,7 +116,10 @@ class BottomNavController extends ChangeNotifier {
         calendarAvailable: _pluginSync?.calendarAvailable ?? false,
       );
 
-  bool get _hasLiveTvLibrary => _libraries.any(isLiveTvLibrary);
+  bool get _hasEnabledIptv => _iptv?.hasEnabledPlaylists ?? false;
+
+  bool get _hasLiveTvLibrary =>
+      _libraries.any(isLiveTvLibrary) || _hasEnabledIptv;
 
   /// The libraries behind the Libraries tab. Live TV drops out of the list
   /// once it has a tab or tile of its own.
@@ -294,6 +300,7 @@ class BottomNavController extends ChangeNotifier {
       _messages?.removeListener(notifyListeners);
       _achievements?.removeListener(notifyListeners);
       _savedMedia?.removeListener(notifyListeners);
+      _iptv?.removeListener(notifyListeners);
     } catch (_) {}
     _userSub?.cancel();
     _librariesReloadDebounce?.cancel();

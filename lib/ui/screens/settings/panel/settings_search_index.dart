@@ -459,6 +459,12 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     icon: Icons.movie_filter,
     open: () => push(const SeerrConfigScreen()),
   );
+  final iptvSources = _SearchSection(
+    slug: 'iptv-sources',
+    path: [l10n.integrations, l10n.iptvSourcesTitle],
+    icon: Icons.live_tv,
+    open: () => push(const IptvSourcesScreen()),
+  );
   final about = _SearchSection(
     slug: 'about',
     path: [l10n.aboutTitle],
@@ -2659,6 +2665,18 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       'letterboxd',
       'reorder',
     ]),
+    if (GetIt.instance.isRegistered<IptvSourceService>())
+      iptvSources.screen(keywords: [
+        'iptv',
+        'xtream',
+        'm3u',
+        'xmltv',
+        'epg',
+        'tuner',
+        'plex',
+        'groups',
+        'channels',
+      ]),
     if (seerrOnAnyServer)
       seerr.screen(keywords: [
         'requests',

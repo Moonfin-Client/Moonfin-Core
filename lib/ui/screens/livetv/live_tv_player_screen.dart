@@ -14,6 +14,8 @@ import 'package:screen_brightness_platform_interface/screen_brightness_platform_
 import 'package:volume_controller/volume_controller.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../../data/services/iptv/composite_live_tv_client.dart';
+import '../../../data/services/iptv/iptv_source_service.dart';
 import '../../../data/services/log_service.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
@@ -81,7 +83,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       GetIt.instance.isRegistered<MediaKitPlayerBackend>()
       ? GetIt.instance<MediaKitPlayerBackend>()
       : null;
-  final _client = GetIt.instance<MediaServerClient>();
+  final _client = resolveLiveTvClient(GetIt.instance<MediaServerClient>());
   final _prefs = GetIt.instance<UserPreferences>();
   final _screensaverController = GetIt.instance<ScreensaverController>();
   SubtitleStyle? _lastSubtitleStyle;
@@ -854,10 +856,30 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
 
   Future<void> _toggleChannelFavorite() async {
     final channel = _currentChannel;
+    final next = !channel.isFavorite;
+    if (isIptvChannelId(channel.id) &&
+        GetIt.instance.isRegistered<IptvSourceService>()) {
+      try {
+        await GetIt.instance<IptvSourceService>().setFavorite(channel.id, next);
+        userDataSync.requestFavorite(channel.id, next);
+        userDataSync.confirmFavorite(channel.id, next);
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).failedToUpdateFavoriteChannel,
+              ),
+            ),
+          );
+        }
+      }
+      return;
+    }
     try {
       await ItemMutationRepository(_client).setFavorite(
         channel.id,
-        isFavorite: !channel.isFavorite,
+        isFavorite: next,
       );
     } catch (_) {
       if (mounted) {

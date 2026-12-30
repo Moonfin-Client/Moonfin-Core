@@ -57,7 +57,10 @@ class _BottomNavTabsScreenState extends State<_BottomNavTabsScreen> {
     // Not offered when no signed-in server has Live TV (all Silo, say). A
     // Live TV pin synced from another device stays listed so it can be
     // removed.
-    final liveTvOnAnyServer = liveTvOnAnySignedInServer();
+    final liveTvOnAnyServer =
+        liveTvOnAnySignedInServer() ||
+        (GetIt.instance.isRegistered<IptvSourceService>() &&
+            GetIt.instance<IptvSourceService>().hasEnabledPlaylists);
     final hint = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );

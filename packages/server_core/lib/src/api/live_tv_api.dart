@@ -83,3 +83,34 @@ abstract class LiveTvApi {
 
   Future<void> cancelSeriesTimer(String seriesTimerId);
 }
+
+/// One place Live TV channels come from: a tuner on the server, a free channel
+/// lineup, or the server's own Live TV as a whole.
+class LiveTvTunerSource {
+  /// Stable across sessions, so a choice to switch it off can be remembered.
+  final String id;
+  final String name;
+
+  /// `dvr` for a tuner, `cloud` for a free channel lineup, `server` otherwise.
+  final String kind;
+  final int? channelCount;
+
+  const LiveTvTunerSource({
+    required this.id,
+    required this.name,
+    this.kind = 'server',
+    this.channelCount,
+  });
+}
+
+/// Implemented by a [LiveTvApi] that can tell its tuners apart and leave some
+/// of them out. Kept apart from [LiveTvApi] so servers without separate tuners
+/// need nothing.
+abstract interface class LiveTvSourceProvider {
+  Future<List<LiveTvTunerSource>> getTunerSources();
+
+  /// The ids of the sources left out of the lineup.
+  Set<String> get disabledSourceIds;
+
+  void setDisabledSourceIds(Set<String> ids);
+}

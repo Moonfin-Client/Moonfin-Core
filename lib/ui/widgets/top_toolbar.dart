@@ -17,6 +17,7 @@ import '../../data/models/aggregated_library.dart';
 import '../../data/repositories/multi_server_repository.dart';
 import '../../data/repositories/user_views_repository.dart';
 import '../../data/services/achievements_service.dart';
+import '../../data/services/iptv/iptv_source_service.dart';
 import '../../data/services/library_scope_service.dart';
 import '../../data/services/plugin_sync_service.dart';
 import '../../preference/preference_constants.dart';
@@ -209,6 +210,9 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
     if (GetIt.instance.isRegistered<AchievementsService>()) {
       GetIt.instance<AchievementsService>().addListener(_onAchievementsChanged);
     }
+    if (GetIt.instance.isRegistered<IptvSourceService>()) {
+      GetIt.instance<IptvSourceService>().addListener(_onIptvSourcesChanged);
+    }
     _loadLibraries();
     final manager = GetIt.instance<PlaybackManager>();
     _playSub = manager.state.playingStream.listen((_) {
@@ -292,6 +296,9 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
         _onAchievementsChanged,
       );
     } catch (_) {}
+    try {
+      GetIt.instance<IptvSourceService>().removeListener(_onIptvSourcesChanged);
+    } catch (_) {}
     _prefs.removeListener(_onPrefsChanged);
     _currentTime.dispose();
     _playSub?.cancel();
@@ -329,6 +336,10 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   /// The service also notifies on every badge refresh, which the slot redraws
   /// by itself, so the bar only rebuilds when the button comes or goes.
+  void _onIptvSourcesChanged() {
+    if (mounted) setState(() {});
+  }
+
   void _onAchievementsChanged() {
     final available = FriendsNavSlot.isAvailable();
     if (!mounted || available == _friendsAvailable) return;
@@ -399,10 +410,14 @@ class _TopToolbarState extends State<TopToolbar> with RouteAware {
 
   // Kids Mode sends /live-tv back to home, so the guide button would only be a
   // dead end.
+  bool get _hasEnabledIptv =>
+      GetIt.instance.isRegistered<IptvSourceService>() &&
+      GetIt.instance<IptvSourceService>().hasEnabledPlaylists;
+
   bool get _showLiveTvButton =>
       !_kidsMode &&
       _prefs.get(UserPreferences.showLiveTvButton) &&
-      _libraries.any(isLiveTvLibrary);
+      (_libraries.any(isLiveTvLibrary) || _hasEnabledIptv);
 
   List<AggregatedLibrary> get _navLibraries =>
       librariesForNav(_libraries, _showLiveTvButton, hideLiveTv: _kidsMode);

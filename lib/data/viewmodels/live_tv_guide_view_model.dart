@@ -11,6 +11,7 @@ import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/trace.dart';
 import '../repositories/item_mutation_repository.dart';
+import '../services/iptv/iptv_source_service.dart';
 import '../services/recording_owners_service.dart';
 import '../services/user_data_sync.dart';
 import '../models/live_tv_recording_state.dart';
@@ -22,6 +23,9 @@ class GuideChannel {
   final String? number;
   final String? imageTag;
   final bool isFavorite;
+  final List<String> groups;
+  final String? sourceId;
+  final String? sourceName;
   final Map<String, dynamic> rawData;
 
   const GuideChannel({
@@ -30,8 +34,15 @@ class GuideChannel {
     this.number,
     this.imageTag,
     this.isFavorite = false,
+    this.groups = const [],
+    this.sourceId,
+    this.sourceName,
     required this.rawData,
   });
+
+  /// True for direct Xtream Codes / M3U channels added in Moonfin rather than
+  /// served by Plex, Jellyfin, Emby, or Silo.
+  bool get isDirectIptv => isIptvChannelId(id);
 
   GuideChannel withSyncedUserData() {
     final synced = userDataSync.favoriteFor(id);
@@ -43,6 +54,9 @@ class GuideChannel {
       number: number,
       imageTag: imageTag,
       isFavorite: synced,
+      groups: groups,
+      sourceId: sourceId,
+      sourceName: sourceName,
       rawData: {
         ...rawData,
         'UserData': {if (current is Map) ...current, 'IsFavorite': synced},
@@ -61,14 +75,83 @@ class GuideChannel {
     return null;
   }
 
+  /// Reads channel group names from `ChannelGroups` (direct IPTV / Plex cloud)
+  /// and `Tags` (Jellyfin / Emby M3U tuners).
+  ///
+  /// Jellyfin stores tags joined by `|` and splits on `|` when reading back,
+  /// turning `"US | Sports"` into `["US ", " Sports"]`. Adjacent fragments
+  /// whose boundary touches a space are rejoined here. Jellyfin also adds a
+  /// synthetic `Kids` tag to channels airing kids' shows, so standalone `Kids`
+  /// is dropped when other groups exist.
+  static List<String> parseGroupsFromRaw(Map<String, dynamic> raw) {
+    final result = <String>[];
+    final seen = <String>{};
+    void add(String value) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) return;
+      if (seen.add(trimmed.toLowerCase())) result.add(trimmed);
+    }
+
+    final rawGroups = raw['ChannelGroups'];
+    if (rawGroups is List) {
+      for (final entry in rawGroups) {
+        if (entry is String) add(entry);
+      }
+    }
+
+    final rawTags = raw['Tags'];
+    if (rawTags is List && rawTags.isNotEmpty) {
+      final tagStrings = [
+        for (final t in rawTags)
+          if (t is String) t,
+      ];
+      final rejoined = <String>[];
+      for (var i = 0; i < tagStrings.length; i++) {
+        var current = tagStrings[i];
+        while (i + 1 < tagStrings.length &&
+            (current.endsWith(' ') || tagStrings[i + 1].startsWith(' '))) {
+          current = '$current|${tagStrings[i + 1]}';
+          i++;
+        }
+        rejoined.add(current);
+      }
+      final hasNonKids =
+          result.isNotEmpty ||
+          rejoined.any((t) => t.trim().toLowerCase() != 'kids');
+      for (final tag in rejoined) {
+        if (hasNonKids && tag.trim().toLowerCase() == 'kids') continue;
+        add(tag);
+      }
+    }
+
+    return result.isEmpty ? const [] : List.unmodifiable(result);
+  }
+
   factory GuideChannel.fromRawItem(Map<String, dynamic> raw) => GuideChannel(
     id: raw['Id']?.toString() ?? '',
     name: raw['Name'] as String? ?? '',
     number: raw['ChannelNumber'] as String?,
     imageTag: (raw['ImageTags'] as Map?)?['Primary'] as String?,
     isFavorite: ((raw['UserData'] as Map?)?['IsFavorite'] == true),
+    groups: parseGroupsFromRaw(raw),
+    sourceId: raw['SourceId']?.toString(),
+    sourceName: raw['SourceName']?.toString(),
     rawData: raw,
   );
+}
+
+typedef GuideProgramSearchHit = ({GuideChannel channel, GuideProgram program});
+
+class GuideSearchResults {
+  final List<GuideChannel> channels;
+  final List<GuideProgramSearchHit> programs;
+
+  const GuideSearchResults({
+    this.channels = const [],
+    this.programs = const [],
+  });
+
+  bool get isEmpty => channels.isEmpty && programs.isEmpty;
 }
 
 /// Where a program's artwork lives: the item that carries it, the tag that
@@ -433,6 +516,133 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   GuideFilter _filter = GuideFilter.all;
   GuideFilter get filter => _filter;
 
+  String? _selectedGroup;
+  String? get selectedGroup => _selectedGroup;
+
+  String? _selectedSourceId;
+  String? get selectedSourceId => _selectedSourceId;
+
+  String _searchQuery = '';
+  String get searchQuery => _searchQuery;
+
+  /// True when a group, source, or search filter is narrowing the guide.
+  bool get hasActiveNarrowing =>
+      _selectedGroup != null ||
+      _selectedSourceId != null ||
+      _searchQuery.trim().isNotEmpty;
+
+  /// Distinct sources present in the loaded lineup, with channel counts.
+  List<({String id, String name, int count})> get channelSources {
+    final counts = <String, int>{};
+    final names = <String, String>{};
+    final order = <String>[];
+    for (final ch in _channels) {
+      final sid = ch.sourceId;
+      if (sid == null || sid.isEmpty) continue;
+      if (!counts.containsKey(sid)) {
+        counts[sid] = 0;
+        names[sid] = (ch.sourceName?.trim().isNotEmpty ?? false)
+            ? ch.sourceName!.trim()
+            : sid;
+        order.add(sid);
+      }
+      counts[sid] = counts[sid]! + 1;
+    }
+    return [
+      for (final sid in order)
+        (id: sid, name: names[sid]!, count: counts[sid]!),
+    ];
+  }
+
+  bool get hasMultipleSources => channelSources.length > 1;
+
+  /// Distinct channel groups present in the lineup (scoped to
+  /// [selectedSourceId] when one is active), with channel counts.
+  List<({String name, int count})> get channelGroups {
+    final counts = <String, int>{};
+    final display = <String, String>{};
+    final order = <String>[];
+    for (final ch in _channels) {
+      if (_selectedSourceId != null && ch.sourceId != _selectedSourceId) {
+        continue;
+      }
+      for (final g in ch.groups) {
+        final key = g.toLowerCase();
+        if (!counts.containsKey(key)) {
+          counts[key] = 0;
+          display[key] = g;
+          order.add(key);
+        }
+        counts[key] = counts[key]! + 1;
+      }
+    }
+    return [
+      for (final key in order) (name: display[key]!, count: counts[key]!),
+    ];
+  }
+
+  bool get hasGroups => channelGroups.isNotEmpty;
+
+  int get totalChannelCount => _channels.length;
+  int get favoriteChannelCount => _channels.where((c) => c.isFavorite).length;
+
+  void setSelectedGroup(String? group) {
+    final normalized = (group == null || group.trim().isEmpty)
+        ? null
+        : group.trim();
+    if (_selectedGroup == normalized) return;
+    _selectedGroup = normalized;
+    _notifyListeners();
+    _ensureProgramsForFilteredPrefix();
+  }
+
+  void setSelectedSource(String? sourceId) {
+    final normalized = (sourceId == null || sourceId.trim().isEmpty)
+        ? null
+        : sourceId.trim();
+    if (_selectedSourceId == normalized) return;
+    _selectedSourceId = normalized;
+    if (_selectedGroup != null) {
+      final stillExists = channelGroups.any(
+        (g) => g.name.toLowerCase() == _selectedGroup!.toLowerCase(),
+      );
+      if (!stillExists) _selectedGroup = null;
+    }
+    _notifyListeners();
+    _ensureProgramsForFilteredPrefix();
+  }
+
+  void setSearchQuery(String query) {
+    if (_searchQuery == query) return;
+    _searchQuery = query;
+    _notifyListeners();
+    if (query.trim().isNotEmpty) _ensureProgramsForFilteredPrefix();
+  }
+
+  void clearSearch() => setSearchQuery('');
+
+  void clearNarrowing() {
+    if (!hasActiveNarrowing) return;
+    _selectedGroup = null;
+    _selectedSourceId = null;
+    _searchQuery = '';
+    _notifyListeners();
+  }
+
+  void _ensureProgramsForFilteredPrefix() {
+    if (_state != GuideState.ready) return;
+    final ids = filteredChannels
+        .take(_programBatchSize)
+        .map((c) => c.id)
+        .toList();
+    if (ids.isEmpty) return;
+    unawaited(
+      ensureProgramsForChannels(ids).catchError((Object _) {
+        // Rows remain unloaded and retry when re-selected.
+      }),
+    );
+  }
+
   /// The filters the guide offers
   /// ([FeatureDetector.supportsGuideCategoryFilters]).
   List<GuideFilter> get filters =>
@@ -458,14 +668,145 @@ class LiveTvGuideViewModel extends ChangeNotifier {
   DateTime get windowEnd => _windowEnd;
 
   List<GuideChannel> get filteredChannels {
-    if (_filter == GuideFilter.all) return _channels;
-    if (_filter == GuideFilter.favorites) {
-      return _channels.where((ch) => ch.isFavorite).toList();
+    Iterable<GuideChannel> list;
+    if (_filter == GuideFilter.all) {
+      list = _channels;
+    } else if (_filter == GuideFilter.favorites) {
+      list = _channels.where((ch) => ch.isFavorite);
+    } else if (_categoryLoadedFor != _filter) {
+      return const [];
+    } else {
+      list = _channels.where((ch) => _categoryPrograms.containsKey(ch.id));
     }
-    if (_categoryLoadedFor != _filter) return const [];
-    return _channels
-        .where((ch) => _categoryPrograms.containsKey(ch.id))
-        .toList();
+
+    final sourceId = _selectedSourceId;
+    final groupKey = _selectedGroup?.toLowerCase();
+    final needle = _searchQuery.trim().toLowerCase();
+    if (sourceId == null && groupKey == null && needle.isEmpty) {
+      return list is List<GuideChannel> ? list : list.toList();
+    }
+    return list.where((ch) {
+      if (sourceId != null && ch.sourceId != sourceId) return false;
+      if (groupKey != null &&
+          !ch.groups.any((g) => g.toLowerCase() == groupKey)) {
+        return false;
+      }
+      if (needle.isNotEmpty && !_channelMatchesQuery(ch, needle)) return false;
+      return true;
+    }).toList();
+  }
+
+  bool _channelMatchesQuery(GuideChannel ch, String needle) {
+    if (ch.name.toLowerCase().contains(needle)) return true;
+    if ((ch.number ?? '').toLowerCase().contains(needle)) return true;
+    if (ch.groups.any((g) => g.toLowerCase().contains(needle))) return true;
+    if ((ch.sourceName ?? '').toLowerCase().contains(needle)) return true;
+    final programs = _programsByChannel[ch.id];
+    if (programs != null) {
+      for (final p in programs) {
+        if (p.name.toLowerCase().contains(needle) ||
+            (p.episodeTitle?.toLowerCase().contains(needle) ?? false) ||
+            (p.overview?.toLowerCase().contains(needle) ?? false)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// Fast ranked search across all channels and loaded EPG programs (plus any
+  /// cached direct-IPTV XMLTV guides that haven't scrolled into view yet).
+  GuideSearchResults searchGuide(
+    String query, {
+    int maxChannels = 40,
+    int maxPrograms = 50,
+  }) {
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) return const GuideSearchResults();
+
+    // Rank: exact number (0), number prefix (1), name prefix (2),
+    // name contains (3), group/source contains (4).
+    final scored = <({int rank, GuideChannel channel})>[];
+    for (final ch in _channels) {
+      final numLower = (ch.number ?? '').trim().toLowerCase();
+      final nameLower = ch.name.toLowerCase();
+      final int rank;
+      if (numLower.isNotEmpty && numLower == needle) {
+        rank = 0;
+      } else if (numLower.isNotEmpty && numLower.startsWith(needle)) {
+        rank = 1;
+      } else if (nameLower.startsWith(needle)) {
+        rank = 2;
+      } else if (nameLower.contains(needle)) {
+        rank = 3;
+      } else if (ch.groups.any((g) => g.toLowerCase().contains(needle)) ||
+          (ch.sourceName?.toLowerCase().contains(needle) ?? false)) {
+        rank = 4;
+      } else {
+        continue;
+      }
+      scored.add((rank: rank, channel: ch));
+    }
+    scored.sort((a, b) {
+      final byRank = a.rank.compareTo(b.rank);
+      if (byRank != 0) return byRank;
+      return comparatorFor(_sortBy)(a.channel, b.channel);
+    });
+    final matchedChannels = [
+      for (final s in scored.take(maxChannels)) s.channel,
+    ];
+
+    final now = _now();
+    final hits = <GuideProgramSearchHit>[];
+    final seenProgramIds = <String>{};
+    final channelById = {for (final ch in _channels) ch.id: ch};
+
+    void addProgram(GuideChannel ch, GuideProgram p) {
+      if (p.endDate.isBefore(now)) return;
+      if (!seenProgramIds.add(p.id)) return;
+      hits.add((channel: ch, program: p));
+    }
+
+    for (final entry in _programsByChannel.entries) {
+      final ch = channelById[entry.key];
+      if (ch == null) continue;
+      for (final p in entry.value) {
+        if (p.name.toLowerCase().contains(needle) ||
+            (p.episodeTitle?.toLowerCase().contains(needle) ?? false)) {
+          addProgram(ch, p);
+        }
+      }
+    }
+
+    if (GetIt.instance.isRegistered<IptvSourceService>()) {
+      final rawHits = GetIt.instance<IptvSourceService>().searchCachedPrograms(
+        needle,
+        from: now,
+        to: _windowEnd.add(const Duration(hours: 12)),
+        limit: maxPrograms,
+      );
+      for (final raw in rawHits) {
+        final program = _programFromRaw(raw);
+        if (program == null) continue;
+        final ch = channelById[program.channelId];
+        if (ch == null) continue;
+        addProgram(ch, program);
+      }
+    }
+
+    hits.sort((a, b) {
+      final aLive =
+          !now.isBefore(a.program.startDate) && now.isBefore(a.program.endDate);
+      final bLive =
+          !now.isBefore(b.program.startDate) && now.isBefore(b.program.endDate);
+      if (aLive != bLive) return aLive ? -1 : 1;
+      return a.program.startDate.compareTo(b.program.startDate);
+    });
+
+    return GuideSearchResults(
+      channels: matchedChannels,
+      programs: hits.length > maxPrograms ? hits.sublist(0, maxPrograms) : hits,
+    );
   }
 
   List<GuideProgram> programsForChannel(String channelId) {
@@ -579,10 +920,25 @@ class LiveTvGuideViewModel extends ChangeNotifier {
       number: current.number,
       imageTag: current.imageTag,
       isFavorite: next,
+      groups: current.groups,
+      sourceId: current.sourceId,
+      sourceName: current.sourceName,
       rawData: optimisticRaw,
     );
 
     _applyChannelUpdate(updated);
+    if (current.isDirectIptv &&
+        GetIt.instance.isRegistered<IptvSourceService>()) {
+      try {
+        await GetIt.instance<IptvSourceService>().setFavorite(channelId, next);
+        userDataSync.requestFavorite(channelId, next);
+        userDataSync.confirmFavorite(channelId, next);
+      } catch (_) {
+        _applyChannelUpdate(current);
+        rethrow;
+      }
+      return;
+    }
     try {
       await ItemMutationRepository(
         _client,
@@ -999,7 +1355,7 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     final response = await _client.liveTvApi.getChannels(
       sortBy: 'SortName',
       sortOrder: 'Ascending',
-      fields: 'ImageTags,UserData',
+      fields: 'ImageTags,UserData,Tags',
       enableTotalRecordCount: false,
       userId: _client.userId,
       // The guide fetches programs itself, so the server need not look up
