@@ -1933,7 +1933,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         animeMarkerItemId: item.id,
         posterBadgeItemId: item.id,
         recordingItemId: item.id,
-        imageOverlays: mergedServerCountOverlays(context, item),
+        bottomBadge: serverBadge(context, item),
         title: _title(item),
         subtitle: _cardSubtitle(item),
         showLabel: _showCardTitles,
@@ -2209,7 +2209,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                       return MediaCard(
                         posterBadgeItemId: item.id,
                         recordingItemId: item.id,
-                        imageOverlays: mergedServerCountOverlays(context, item),
+                        bottomBadge: serverBadge(context, item),
                         title: _title(item),
                         subtitle: _cardSubtitle(item),
                         showLabel: _showCardTitles,

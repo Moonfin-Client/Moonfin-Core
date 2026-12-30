@@ -426,9 +426,7 @@ class SearchViewModel extends ChangeNotifier {
     // Looked up once before the searches start, so each of them reuses it
     // instead of looking the servers up again.
     final sessions = await _multiServerRepository?.getLoggedInServers();
-    _serverNames = sessions != null && sessions.length > 1
-        ? {for (final session in sessions) session.server.id: session.server.name}
-        : const {};
+    _serverNames = serverNamesOf(sessions ?? const []);
     final peopleFuture = _searchEachServer(
       (repository) => repository
           .searchPeople(query, limit: _resultLimit)

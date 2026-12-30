@@ -207,6 +207,10 @@ class MediaCard extends StatefulWidget {
   /// favorite heart shifts down, like it does for the Seerr badge.
   final bool overlayOccupiesTopLeft;
 
+  /// Drawn at the bottom left, above the progress bar. The admin's labels move
+  /// up to make room for it, or go when the card is too short for that.
+  final Widget? bottomBadge;
+
   const MediaCard({
     super.key,
     this.title,
@@ -248,6 +252,7 @@ class MediaCard extends StatefulWidget {
     this.imageUnderlays = const [],
     this.imageSourceAspectRatio,
     this.overlayOccupiesTopLeft = false,
+    this.bottomBadge,
     this.isGenreFallback = false,
     this.fitImage = false,
     this.isBanner = false,
@@ -496,6 +501,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
             final cardWidth = cardConstraints.maxWidth.isFinite
                 ? cardConstraints.maxWidth
                 : (widget.width.isFinite ? widget.width : 150.0);
+            final imageHeight = cardWidth / widget.aspectRatio;
             final card = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -516,6 +522,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                       errorArt: widget.errorArt,
                       title: widget.title,
                       aspectRatio: widget.aspectRatio,
+                      height: imageHeight,
                       isFavorite: widget.isFavorite,
                       isPlayed: widget.isPlayed,
                       unplayedCount: widget.unplayedCount,
@@ -533,6 +540,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                       imageUnderlays: widget.imageUnderlays,
                       imageSourceAspectRatio: widget.imageSourceAspectRatio,
                       overlayOccupiesTopLeft: widget.overlayOccupiesTopLeft,
+                      bottomBadge: widget.bottomBadge,
                       animeMarkerItemId: widget.animeMarkerItemId,
                       posterBadgeItemId: widget.posterBadgeItemId,
                       recordingItemId: widget.recordingItemId,
@@ -614,7 +622,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
             // The artwork scales up from its bottom edge, so moving the whole
             // card down by that growth on the same curve holds its top still.
             final growth = cardActive
-                ? cardWidth / widget.aspectRatio * (MediaCard.focusScale - 1)
+                ? imageHeight * (MediaCard.focusScale - 1)
                 : 0.0;
             return TweenAnimationBuilder<double>(
               tween: Tween(end: growth),
@@ -803,6 +811,7 @@ class _CardImage extends StatelessWidget {
   final Widget? errorArt;
   final String? title;
   final double aspectRatio;
+  final double height;
   final bool isFavorite;
   final bool isPlayed;
   final int? unplayedCount;
@@ -820,6 +829,7 @@ class _CardImage extends StatelessWidget {
   final List<Widget> imageUnderlays;
   final double? imageSourceAspectRatio;
   final bool overlayOccupiesTopLeft;
+  final Widget? bottomBadge;
   final bool isGenreFallback;
   final bool fitImage;
   final String? animeMarkerItemId;
@@ -832,6 +842,7 @@ class _CardImage extends StatelessWidget {
     this.errorArt,
     this.title,
     required this.aspectRatio,
+    required this.height,
     required this.isFavorite,
     required this.isPlayed,
     this.unplayedCount,
@@ -849,6 +860,7 @@ class _CardImage extends StatelessWidget {
     this.imageUnderlays = const [],
     this.imageSourceAspectRatio,
     this.overlayOccupiesTopLeft = false,
+    this.bottomBadge,
     this.isGenreFallback = false,
     this.fitImage = false,
     this.animeMarkerItemId,
@@ -883,6 +895,9 @@ class _CardImage extends StatelessWidget {
     final bannerInset = seerrStyle == SeerrBadgeStyle.banner
         ? kSeerrStatusBannerHeight
         : 0.0;
+    final labelBottom =
+        (showsProgressBar(playedPercentage) ? 18.0 : 6.0) +
+        (bottomBadge == null ? 0 : 26);
 
     return AspectRatio(
       aspectRatio: aspectRatio,
@@ -1081,8 +1096,8 @@ class _CardImage extends StatelessWidget {
                       ),
                     ),
                   ),
-                // The other corners, clear of the Seerr banner, the watched tick and
-                // the progress bar.
+                // The other corners, clear of the Seerr banner, the watched tick,
+                // the progress bar and the bottom badge.
                 if (posterBadgeItemId != null)
                   Positioned.fill(
                     child: PosterBadgeCorners(
@@ -1091,7 +1106,22 @@ class _CardImage extends StatelessWidget {
                       top:
                           bannerInset +
                           (showSeerrDot || _showWatchedIndicator ? 34 : 6),
-                      bottom: showsProgressBar(playedPercentage) ? 18 : 6,
+                      // Raised labels need 42 px to stay below the heart.
+                      bottom:
+                          bottomBadge == null ||
+                              height - bannerInset - labelBottom >= 42
+                          ? labelBottom
+                          : null,
+                    ),
+                  ),
+                if (bottomBadge != null)
+                  Positioned(
+                    left: 6,
+                    right: 6,
+                    bottom: showsProgressBar(playedPercentage) ? 16 : 6,
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: bottomBadge,
                     ),
                   ),
                 ...imageOverlays,
