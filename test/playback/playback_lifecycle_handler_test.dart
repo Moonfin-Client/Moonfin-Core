@@ -205,6 +205,48 @@ void main() {
     });
   });
 
+  testWidgets('a pause from the media controls while it buffers holds on '
+      'Android TV', (tester) async {
+    await asAndroidTv(() async {
+      playerState
+        ..setBuffering(true)
+        ..setPlayWhenReady(false);
+      queue.setQueue(<dynamic>[item('Movie')]);
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+      verifyNever(() => manager.resume());
+    });
+  });
+
+  for (final pressedPlay in [true, false]) {
+    testWidgets('a paused video that reopens playing '
+        '${pressedPlay ? 'plays on after Play' : 'is paused'}', (tester) async {
+      await asAndroidTv(() async {
+        when(() => manager.viewerPaused).thenReturn(!pressedPlay);
+        when(
+          () => manager.startQueuedPlayback(
+            startPosition: any(named: 'startPosition'),
+            freshResolution: any(named: 'freshResolution'),
+            autoPlay: any(named: 'autoPlay'),
+          ),
+        ).thenAnswer((_) async => playerState.setPlaying(true));
+        queue.setQueue(<dynamic>[item('Movie')]);
+
+        handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+        await tester.pump(const Duration(seconds: 3));
+        handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await tester.pump();
+        if (pressedPlay) {
+          verifyNever(() => manager.pause());
+        } else {
+          verify(() => manager.pause()).called(1);
+        }
+      });
+    });
+  }
+
   testWidgets("a phone doesn't resume a video that was only buffering", (
     tester,
   ) async {

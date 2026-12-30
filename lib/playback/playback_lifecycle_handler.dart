@@ -235,8 +235,13 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
   bool get _isPlayingOrAboutTo {
     final state = _manager.state;
     if (state.isPlaying) return true;
-    if (!(_isAndroidTv || isAppleTv) || _manager.viewerPaused) return false;
-    return _manager.isStarting ? _manager.lastStartAutoPlay : state.isBuffering;
+    if (!(_isAndroidTv || isAppleTv)) return false;
+    if (_manager.isStarting) {
+      return _manager.lastStartAutoPlay && !_manager.viewerPaused;
+    }
+    // Android's media controls pause the player without telling the manager.
+    return state.isBuffering &&
+        (state.playWhenReady ?? !_manager.viewerPaused);
   }
 
   void _saveState() {
@@ -359,7 +364,7 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
           autoPlay: staleClaim.wasPlaying,
         );
         // Next Up can have moved on while this one was reopening.
-        if (!staleClaim.wasPlaying &&
+        if (_manager.viewerPaused &&
             identical(_manager.queueService.currentItem, staleClaim.item) &&
             _manager.state.isPlaying) {
           await _manager.pause();

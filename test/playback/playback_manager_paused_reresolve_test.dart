@@ -283,6 +283,21 @@ void main() {
     expect(backend.autoPlayValues.last, isFalse);
   });
 
+  test('Play or Pause pressed while a video reopens wins', () async {
+    await startPlayback();
+    for (final play in [true, false]) {
+      await manager.stopForBackground(manager.queueService.currentItem);
+      final reopening = manager.startQueuedPlayback(
+        freshResolution: true,
+        autoPlay: !play,
+      );
+      await (play ? manager.resume() : manager.pause());
+      await reopening;
+      expect(backend.isPlaying, play);
+      expect(manager.viewerPaused, !play);
+    }
+  });
+
   test('a stream change keeps its spot and whether it plays while the old '
       'stream closes', () async {
     await startPlayback();
