@@ -4,14 +4,14 @@ part of '../settings_side_panel.dart';
 // its search result in sync when the details style changes.
 String _seriesThumbnailTitle(AppLocalizations l10n, DetailScreenStyle style) =>
     style == DetailScreenStyle.spotlight
-    ? l10n.seriesThumbnails
+    ? '${l10n.player} · ${l10n.seriesThumbnails}'
     : l10n.detailUseSeriesThumbnails;
 
-String _seriesThumbnailSubtitle(
+String? _seriesThumbnailSubtitle(
   AppLocalizations l10n,
   DetailScreenStyle style,
 ) => style == DetailScreenStyle.spotlight
-    ? '${l10n.player} › ${l10n.episodes}'
+    ? null
     : l10n.detailUseSeriesThumbnailsSubtitle;
 
 class _DetailsScreenSettingsScreen extends StatefulWidget {

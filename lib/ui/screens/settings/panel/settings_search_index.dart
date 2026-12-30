@@ -837,6 +837,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         'thumbnails',
         'series artwork',
         'player episode list',
+        l10n.episodes,
       ],
     ),
     if (detailStyle == DetailScreenStyle.minimalist)

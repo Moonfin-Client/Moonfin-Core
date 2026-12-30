@@ -74,7 +74,11 @@ void main() {
         DetailScreenStyle.spotlight,
       );
       await tester.pumpAndSettle();
-      for (final locale in [const Locale('en', 'GB'), const Locale('hr')]) {
+      for (final locale in const [
+        Locale('en', 'GB'),
+        Locale('hr'),
+        Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+      ]) {
         dispatcher.localesTestValue = [locale];
         await tester.pumpAndSettle();
         final labels = lookupAppLocalizations(locale);
@@ -83,11 +87,12 @@ void main() {
           find.text(labels.detailUseSeriesThumbnailsSubtitle),
           findsNothing,
         );
-        expect(find.text(labels.seriesThumbnails), findsOneWidget);
+        expect(find.text(labels.seriesThumbnails), findsNothing);
         expect(
-          find.text('${labels.player} › ${labels.episodes}'),
+          find.text('${labels.player} · ${labels.seriesThumbnails}'),
           findsOneWidget,
         );
+        expect(find.textContaining('劇集數'), findsNothing);
       }
 
       dispatcher.localesTestValue = const [Locale('en', 'GB')];
