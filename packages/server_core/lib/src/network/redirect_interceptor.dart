@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import 'native_server_transport.dart';
+
 /// Interceptor that follows HTTP redirects (301, 302, 307, 308) for all
 /// request methods including POST/PUT, which Dart's HttpClient does not
 /// follow automatically.
@@ -9,7 +11,8 @@ import 'package:dio/dio.dart';
 /// origin, or upgrades `http` to `https` on the same host (see
 /// [isSameOriginRedirect]). Anything else is returned to the caller as the
 /// original error, so a bearer token or a password in the body never reaches
-/// another site. Off by default, which keeps the Jellyfin and Emby behavior.
+/// another site. Native reads always require the same HTTPS origin, including
+/// the port, even when the caller leaves [sameOriginOnly] off.
 Interceptor redirectInterceptor(Dio dio, {bool sameOriginOnly = false}) {
   return InterceptorsWrapper(
     onError: (error, handler) async {
@@ -24,7 +27,19 @@ Interceptor redirectInterceptor(Dio dio, {bool sameOriginOnly = false}) {
         if (depth >= 5) return handler.next(error);
         final location = error.response?.headers.value('location');
         if (location != null && location.isNotEmpty) {
-          final redirectUri = error.requestOptions.uri.resolve(location);
+          final reference = Uri.tryParse(location);
+          if (reference == null) return handler.next(error);
+          final redirectUri = error.requestOptions.uri.resolveUri(reference);
+          final native =
+              error.response?.extra[nativeRedirectKey] == true ||
+              error.requestOptions.extra[nativeRedirectKey] == true;
+          if (native &&
+              (redirectUri.userInfo.isNotEmpty ||
+                  !redirectUri.isScheme('https') ||
+                  redirectUri.host.isEmpty ||
+                  redirectUri.origin != error.requestOptions.uri.origin)) {
+            return handler.next(error);
+          }
           if (sameOriginOnly &&
               !isSameOriginRedirect(error.requestOptions.uri, redirectUri)) {
             return handler.next(error);
@@ -36,9 +51,11 @@ Interceptor redirectInterceptor(Dio dio, {bool sameOriginOnly = false}) {
               queryParameters: error.requestOptions.queryParameters,
               options: Options(
                 method: error.requestOptions.method,
+                followRedirects: native ? false : null,
                 headers: error.requestOptions.headers,
                 extra: {
                   ...error.requestOptions.extra,
+                  if (native) nativeRedirectKey: true,
                   '_redirectDepth': depth + 1,
                 },
               ),

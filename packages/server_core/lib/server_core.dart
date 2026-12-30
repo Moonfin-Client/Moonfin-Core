@@ -70,6 +70,7 @@ export 'src/models/games_models.dart';
 export 'src/feature/feature_detector.dart';
 export 'src/diagnostics/server_log_sink.dart';
 export 'src/network/configure_server_dio.dart';
+export 'src/network/native_server_transport.dart' show NativeServerTransport, nativeServerTransport;
 export 'src/network/client_certificate_material.dart';
 export 'src/network/client_certificates.dart';
 export 'src/network/insecure_certificates.dart';
