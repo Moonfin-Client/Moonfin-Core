@@ -186,6 +186,20 @@ void main() {
     expect(siloSchemaErrors('PlaybackStopBody', body), isEmpty);
   });
 
+  test('a session dropped at the resume point leaves it to Silo', () async {
+    final s = await _started(_stopped);
+    await s.service.onPlaybackStop(
+      const {
+        ..._item,
+        'UserData': {'PlaybackPositionTicks': 24000000000},
+      },
+      s.stream,
+      const Duration(minutes: 40),
+    );
+    final body = s.server.bodies(_sessionPath).single;
+    expect(body.keys, unorderedEquals(['installation_id', 'stop_id']));
+  });
+
   test('a stream a replan replaced stops nothing', () async {
     final s = await _started(_stopped);
     SiloPlaybackSessions.of(
