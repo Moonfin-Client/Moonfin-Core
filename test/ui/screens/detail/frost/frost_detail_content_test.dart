@@ -410,6 +410,39 @@ void main() {
     expect(find.text('Season 1'), findsOneWidget);
   });
 
+  testWidgets('an episode with no season number has a season to pick', (
+    tester,
+  ) async {
+    final vm = viewModel('Series');
+    addTearDown(vm.dispose);
+    when(
+      () => itemsApi.getEpisodes('item-1', fields: any(named: 'fields')),
+    ).thenAnswer(
+      (_) async => {
+        'Items': [
+          for (final (id, season) in [('stray', null), ('numbered', 1)])
+            {
+              'Id': id,
+              'Name': id,
+              'Type': 'Episode',
+              'ParentIndexNumber': season,
+            },
+        ],
+      },
+    );
+
+    await pumpContent(tester, vm);
+    await tester.tap(find.text('Episodes'));
+    await tester.pumpAndSettle();
+    expect(find.text('numbered'), findsOneWidget);
+    expect(find.text('stray'), findsNothing);
+
+    await tester.tap(find.text('Other'));
+    await tester.pumpAndSettle();
+    expect(find.text('numbered'), findsNothing);
+    expect(find.text('stray'), findsOneWidget);
+  });
+
   testWidgets('the Extras tab adds the extras of the season it opens on before '
       'the Episodes tab loads anything', (tester) async {
     final vm = viewModel('Series');
@@ -725,6 +758,7 @@ void main() {
           rawData: {
             'Name': 'Seerr series',
             'Type': 'Series',
+            'PosterPath': 'https://silo.test/poster.jpg',
             'SeerrMediaType': 'tv',
           },
         ),
@@ -745,14 +779,17 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Seerr title'), findsOneWidget);
     expect(find.text('Available'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is OfflineAwareImage &&
-            widget.imageUrl == '$seerrPosterBase/poster.jpg',
-      ),
-      findsOneWidget,
-    );
+    for (final url in [
+      '$seerrPosterBase/poster.jpg',
+      'https://silo.test/poster.jpg',
+    ]) {
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is OfflineAwareImage && widget.imageUrl == url,
+        ),
+        findsOneWidget,
+      );
+    }
 
     await tester.tap(find.text('Seerr series'));
     await tester.pumpAndSettle();

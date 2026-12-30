@@ -93,6 +93,7 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: _vm.ratings,
+      ratingPages: _vm.ratingPages,
       prefs: widget.prefs,
     );
 

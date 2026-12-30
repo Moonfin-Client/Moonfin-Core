@@ -100,7 +100,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Учётная запись пользователя $name сейчас недоступна.';
   }
 
   @override
@@ -108,8 +108,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Снова доступно через $minutes минуты',
+      many: 'Снова доступно через $minutes минут',
+      few: 'Снова доступно через $minutes минуты',
+      one: 'Снова доступно через $minutes минуту',
     );
     return '$_temp0';
   }
@@ -203,38 +205,38 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profilePictureFailed => 'Не удалось обновить фото профиля';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Выбрать аватар';
 
   @override
   String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+      'Это изображение станет фото вашего профиля на этом сервере.';
 
   @override
   String get avatarPickerPeople => 'Люди';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Животные';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Использовать этот аватар';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Изображение профиля обновлено';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Загрузить фото';
 
   @override
   String get avatarPickerNow => 'Сейчас';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Новый';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Текущее изображение';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Оставить текущее изображение';
 
   @override
   String get addUser => 'Добавить пользователя';
@@ -313,7 +315,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Используется для музыки, книг и плейлистов, пока включён макет темы «$themeName»';
   }
 
   @override
@@ -578,7 +580,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get detailScreenStyleFrost => 'Иней';
 
   @override
-  String get detailScreenStyleMarquee => 'Marquee';
+  String get detailScreenStyleMarquee => 'Афиша';
 
   @override
   String get quickLookOpenFullPage => 'Открыть полную страницу';
@@ -629,7 +631,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recommendationSystemTmdb => 'Схожесть TMDb';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Гибридный';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -647,47 +649,47 @@ class AppLocalizationsRu extends AppLocalizations {
       '«Автоматически» подстраивается под вашу платформу. Выберите Apple или Material, чтобы задать стиль принудительно.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Иконка приложения';
 
   @override
   String get appIconClassic => 'Классический';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Глубокое море';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Жемчуг';
 
   @override
   String get appIconAurora => 'Северное сияние';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Сумерки';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Угли';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Лагуна';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Позолота';
 
   @override
-  String get appIconNeon => 'Neon';
+  String get appIconNeon => 'Неон';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Графит';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Цветение';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Звёздный свет';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Moonfin закроется, чтобы сменить значок. Откройте его снова, нажав на новый значок.';
 
   @override
   String get interfaceStyleAutomatic => 'Автоматически';
@@ -1788,7 +1790,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get goToArtist => 'Перейти к исполнителю';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Перейти к альбому или исполнителю';
 
   @override
   String get editMetadata => 'Изменить метаданные';
@@ -1935,13 +1937,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get downloadQuality => 'Качество скачивания';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Высокий';
 
   @override
   String get downloadQualityMedium => 'Средний';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Низкое';
 
   @override
   String get downloadQualityMobile => 'Мобильный';
@@ -1973,10 +1975,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Все непросмотренные фильмы';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Все элементы';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Все непросмотренные элементы';
 
   @override
   String get downloadScopeLoading => 'Загрузка списка элементов...';
@@ -2287,13 +2289,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Очередь воспроизведения';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Предыдущий элемент очереди';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Следующий элемент очереди';
 
   @override
   String get queueIsEmpty => 'Очередь пуста';
@@ -2341,7 +2343,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String bitrateValueKbps(int kbps) {
-    return '$kbps kbps';
+    return '$kbps Кбит/с';
   }
 
   @override
@@ -2367,10 +2369,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unknown => 'Неизвестно';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Неизвестный размер';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Неизвестный кодек';
 
   @override
   String get playbackInformation => 'Сведения о воспроизведении';
@@ -3016,13 +3018,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Загрузка потока...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious =>
+      'Остановка предыдущего воспроизведения...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Восстановление позиции...';
 
   @override
   String get failedToLoadRecordings => 'Не удалось загрузить записи.';
@@ -3099,7 +3102,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Поиск продолжается: $sources';
   }
 
   @override
@@ -3203,7 +3206,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return 'Серии $first-$last';
   }
 
   @override
@@ -3468,7 +3471,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get focusBorderColor => 'Цвет рамки фокуса';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'По умолчанию для темы';
 
   @override
   String get watchedIndicators => 'Индикаторы просмотра';
@@ -3998,7 +4001,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'В стиле Stage отображается не более 5 кнопок, в Quick Look — 6, а в Frost — 5 или 6 в зависимости от экрана. Остальные находятся в меню «Ещё».';
 
   @override
   String get actionButtonsOnScreenAuto => 'Авто (по умолчанию для темы)';
@@ -4187,7 +4190,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Отображается на страницах, которые Minimalist передаёт в Spotlight';
 
   @override
   String get detailSectionGuestAppearances => 'Гостевое участие';
@@ -4506,18 +4509,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Способ передачи многоканального звука на телевизор или AV-ресивер.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Задержка аудио (декодирование)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Применяется ко всем видео, когда аудио декодируется на этом устройстве. При отрицательном значении звук воспроизводится раньше.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Задержка аудио (сквозной вывод)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Применяется ко всем видео, когда аудио передаётся на телевизор или ресивер в режиме сквозного вывода. При отрицательном значении звук воспроизводится раньше.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
@@ -5142,10 +5145,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navbarColor => 'Цвет панели навигации';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Цвет наложения';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Непрозрачность наложения';
 
   @override
   String get gray => 'Серый';
@@ -5523,7 +5526,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mediaBarNewSeason => 'Новый сезон';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Новая серия';
 
   @override
   String get mediaBarNewEpisodes => 'Новые эпизоды';
@@ -5748,10 +5751,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Настройте расстояние между рядами на главной странице';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Отступ рядов в стиле Classic';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Отступ рядов в стиле Modern';
 
   @override
   String get homeRowsGenresAndStudios => 'Жанры и студии';
@@ -6276,11 +6279,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Оповещения с сервера, тихие часы и история';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Выберите, какие оповещения о запросах, проблемах и библиотеке получать';
 
   @override
   String get notificationsLibrarySection => 'Библиотека';
@@ -6290,39 +6293,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'О фильмах уведомления приходят всегда. К сериалам, которые вы смотрите, относятся избранные и начатые.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Все сериалы';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching =>
+      'Только сериалы, которые я смотрю';
 
   @override
   String get notificationsRecordings => 'Записи';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Когда запланированная запись завершается или происходит сбой';
 
   @override
   String get notificationsOtherSection => 'Другой';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Тихие часы';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Откладывать уведомления на телефоне и отправлять одну сводку после их окончания';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Начало';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Окончание';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'История уведомлений';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6334,15 +6338,17 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString непрочитанного',
+      many: '$countString непрочитанных',
+      few: '$countString непрочитанных',
+      one: '$countString непрочитанное',
+      zero: 'Нет непрочитанных',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Уведомлений пока нет';
 
   @override
   String testNotificationSent(num count) {
@@ -6354,10 +6360,12 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString устройства',
+      many: '$countString устройств',
+      few: '$countString устройства',
+      one: '$countString устройство',
     );
-    return 'Sent to $_temp0.';
+    return 'Отправлено на $_temp0.';
   }
 
   @override
@@ -6370,8 +6378,11 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other:
+          '$countString устройства больше не зарегистрировано и было удалено.',
+      many: '$countString устройств больше не зарегистрировано и было удалено.',
+      few: '$countString устройства больше не зарегистрированы и были удалены.',
+      one: '$countString устройство больше не зарегистрировано и было удалено.',
     );
     return '$_temp0';
   }
@@ -6386,39 +6397,41 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: 'Не удалось связаться с $countString устройства.',
+      many: 'Не удалось связаться с $countString устройствами.',
+      few: 'Не удалось связаться с $countString устройствами.',
+      one: 'Не удалось связаться с $countString устройством.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Уведомление в приложении отправлено. Нет устройств, зарегистрированных для push-уведомлений.';
 
   @override
   String get notificationChannelGeneral => 'Общие';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Новые запросы';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Обновления запросов';
 
   @override
   String get notificationChannelIssues => 'Проблемы';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Новые медиафайлы';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Напоминания';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Сообщения сервера';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Совместные просмотры';
 
   @override
   String get notificationChannelRecordings => 'Записи';
@@ -6954,88 +6967,92 @@ class AppLocalizationsRu extends AppLocalizations {
   String get issueTypeAudio => 'Звук';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Информация или оформление';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Неверная версия или издание';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Подробности (необязательно)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Опишите проблему, чтобы отправить её в категории «Другое».';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Введите не более $max символов.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'Ваше сообщение видите только вы и администраторы.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Ваше сообщение в Silo видите только вы и администраторы. Оно также отправляется вместе с вашим именем в трекер проблем, который используют администраторы.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Сообщение о проблеме отправлено';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Отклонено';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count отчёта',
+      many: '$count отчётов',
+      few: '$count отчёта',
+      one: '$count отчёт',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Сообщили: $name и ещё $count';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Комментарии также передаются в трекер проблем, которым пользуются администраторы вашего сервера.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Отозвать обращение';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Отозвать это обращение? Ваше сообщение и комментарии будут удалены.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Удалить это обращение? Связанные сообщения и история будут удалены. Копия в трекере проблем останется.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'Сообщения о проблемах отключены на этом сервере.';
 
   @override
-  String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+  String get issueReportUnavailable => 'Этот материал вам больше недоступен.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'У вас слишком много открытых сообщений о проблемах. Новые можно будет отправить, когда часть из них будет решена.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Сейчас вы не можете отправлять новые сообщения о проблемах. Попробуйте позже.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed =>
+      'Не удалось отправить сообщение о проблеме. Попробуйте ещё раз.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed =>
+      'Не удалось обновить сообщение о проблеме. Попробуйте ещё раз.';
 
   @override
   String get whatsWrong => 'Опишите проблему';
@@ -12178,114 +12195,116 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'На этом устройстве не задан PIN для детского режима, поэтому он остаётся включён. Чтобы отключить его, очистите данные приложения.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Мои сериалы';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Скажи';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'По буквам';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Здесь пока нет сериалов';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Выбери букву';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return 'Ничего с названием «$letters»';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother =>
+      'Попробуй другую букву или выбери что-нибудь отсюда';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Мои фильмы';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Здесь пока нет фильмов';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Мои игры';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Здесь пока нет игр';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Привет, $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return 'Спросить: $names';
   }
 
   @override
   String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+      'Отправляет сообщение с просьбой выключить детский режим';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first или $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return 'Ждём ответа: $names';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title говорит: можно';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title говорит: не сейчас';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded =>
+      'Никто не ответил. Можешь спросить ещё раз позже.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => 'Сообщение не отправилось. Попробуй ещё раз.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return '$name хочет выйти из детского режима';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'После одобрения детский режим отключится на устройстве, которым пользуется $name.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return 'Детский режим отключается для профиля $name';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return 'Детский режим остаётся включённым для профиля $name';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return '$title: ответ уже дан';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'Этот запрос завершён';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'На этом устройстве включён детский режим, поэтому взрослый должен ответить со своего устройства.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
@@ -12293,10 +12312,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Слова на экране';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Почти всё!';
 
   @override
   String get pinIncorrect => 'Неверный PIN-код';
@@ -12614,7 +12633,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Удалить из избранного';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Перейти к сезону';
 
   @override
   String get contextMenuGoToSeries => 'Перейти к сериалу';
@@ -13423,7 +13442,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Не удалось загрузить эту тему. Проверьте подключение и повторите попытку.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13449,7 +13468,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Темы с вашего сервера и сохранённые из Магазина тем. Здесь можно удалить только темы из Магазина тем.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13470,44 +13489,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String get themePreviewKeep => 'Держать';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Вернуть';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return 'У темы «$themeName» собственный макет';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Использовать её макет и на этом устройстве? Будут изменены: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Применить макет темы';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Оставить свой';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Восстановить прежний макет';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Макет страницы описания';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Макет медиапанели';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Использовать макет темы';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return 'Тема «$themeName» использует собственный макет медиапанели вместо режима выше';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return 'Тема «$themeName» использует собственный макет этой страницы вместо стиля выше';
   }
 
   @override
@@ -13550,81 +13569,84 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показывать постеры, увеличивающиеся при фокусе. Отключите, чтобы всегда отображать горизонтальные миниатюры.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Все строки';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Используется для строк с параметром «Как для всех строк»';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Изображение карточки для строк с параметром «Как для всех строк»';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription =>
+      'Панель с информацией под строкой';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription =>
+      'Краткая строка с информацией под карточкой';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Выбор типа изображения, подробности вверху Главной';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Карточки сохраняют форму, без подробностей';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Как для всех рядов';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return 'Сейчас: $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Как для всех рядов ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Подробности показаны';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Подробности скрыты';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Показывать подробности о выбранном элементе на панели под рядом';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Показывать рейтинги и описание выбранного элемента под карточкой';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Показывать подробности о выбранном элементе вверху Главной';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription =>
+      'Изображение карточки для этого ряда';
 
   @override
   String get homeRowOptions => 'Параметры';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Показывать на Главной';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Для музыкальных рядов используются квадратные обложки без подробностей, поэтому параметры «Карусель», «Тип изображения» и «Подробности» здесь недоступны.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'В разделе «Мои медиа» используются плитки библиотек без подробностей, поэтому параметры «Карусель», «Тип изображения» и «Подробности» здесь недоступны.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Объединено с рядом «Продолжить просмотр», который задаёт оформление этого ряда.';
 
   @override
   String get sortOrder => 'Порядок сортировки';
@@ -14066,11 +14088,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Преобразует звук 5.1 и 7.1 в объёмное 3D-стерео. Работает только при подключённых наушниках.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Конфигурация динамиков Atmos';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Сохраняет Dolby Atmos в видео, которые Apple TV декодирует самостоятельно, например в формате AV1. Выберите конфигурацию динамиков ресивера или саундбара либо оставьте параметр выключенным, если Atmos не поддерживается.';
 
   @override
   String get loudnessTarget => 'Целевая громкость';
@@ -14152,37 +14174,37 @@ class AppLocalizationsRu extends AppLocalizations {
       'Если субтитры выключены, при перемотке назад на 30 секунд или меньше они временно включатся, пока воспроизведение не дойдёт до прежнего места.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Быстрое переключение субтитров';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Нажмите «Вверх», когда элементы управления скрыты, или коротко нажмите кнопку CC на пульте, чтобы включить или выключить субтитры. Удерживайте кнопку CC, чтобы выбрать дорожку.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'Нажмите кнопку субтитров, чтобы включить или выключить их. Удерживайте её, чтобы выбрать дорожку.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Нажмите C или щёлкните кнопку субтитров, чтобы включить или выключить их. Удерживайте кнопку, чтобы выбрать дорожку.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => 'Уведомление о переключении субтитров';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Показывать краткое уведомление при быстром переключении субтитров.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Субтитры: выключены';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Субтитры: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Нет доступных субтитров';
 
   @override
   String get webDiagnostics => 'Веб-диагностика';
@@ -16342,7 +16364,7 @@ class AppLocalizationsRu extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Битрейт файла ($fileBitrate) превышает лимит потоковой передачи, заданный на сервере ($maxBitrate).';
   }
 
   @override
@@ -16434,12 +16456,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Сортировка: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'Фильтр: $filter';
   }
 
   @override
@@ -16789,6 +16811,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String get seerrRuntime => 'Длительность';
 
   @override
+  String get seerrStatusReturning => 'Продолжается';
+
+  @override
+  String get seerrStatusPlanned => 'Запланировано';
+
+  @override
+  String get seerrStatusInProduction => 'В производстве';
+
+  @override
+  String get seerrStatusCanceled => 'Отменено';
+
+  @override
+  String get seerrStatusPilot => 'Пилот';
+
+  @override
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
+  }
+
+  @override
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
+
+  @override
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
+
+  @override
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
+
+  @override
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
   String get subtitleHdrSeparate => 'Отдельный стиль для HDR';
 
   @override
@@ -16904,11 +16971,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Заменять кадры эпизодов на обложку сериала на классическом экране сведений';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails =>
+      'Подробности о сериях в стиле Minimalist';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Показывать описание, длительность и прогресс на карточках серий в стиле Minimalist.';
 
   @override
   String get hideHomeMediaDescription => 'Скрывать описание на главном экране';
@@ -17035,24 +17103,24 @@ class AppLocalizationsRu extends AppLocalizations {
       'Название в полупрозрачном окне поверх размытого фона с вкладками под кнопками.';
 
   @override
-  String get setupStyleMarquee => 'Marquee';
+  String get setupStyleMarquee => 'Афиша';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Вкладки с подсветкой над названием, кнопка воспроизведения в виде билета и каждый раздел страницы на отдельной вкладке.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Сейчас в прокате';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Режиссёры и сценаристы';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Входит в';
 
   @override
   String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+    return 'Сер. $episode';
   }
 
   @override
@@ -17061,25 +17129,26 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes =>
+      'Прямое воспроизведение на этом устройстве';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Сведения о серии';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Открыть сезон';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Сейчас читают';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, книга $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Глава $number из $count';
   }
 
   @override
@@ -17090,21 +17159,23 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: 'В $count проекта',
+      many: 'В $count проектах',
+      few: 'В $count проектах',
+      one: 'В $count проекте',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Скоро';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Нет в вашей библиотеке';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Запрошено $date';
   }
 
   @override
@@ -17115,8 +17186,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count элемента',
+      many: '$count элементов',
+      few: '$count элемента',
+      one: '$count элемент',
     );
     return '$_temp0';
   }
@@ -17126,34 +17199,38 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '$count фильма',
+      many: '$count фильмов',
+      few: '$count фильма',
+      one: '$count фильм',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position из $count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return 'В библиотеке: $count';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Транскодирование на этом устройстве';
 
   @override
   String get setupNavbarStyleQuestion =>
       'Как оформить нижнюю панель навигации?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion =>
+      'Как должна выглядеть верхняя панель?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion =>
+      'Как должна выглядеть боковая панель?';
 
   @override
   String get setupNavbarStyleDockHint =>
@@ -17798,11 +17875,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeRows => 'Ряды на главной';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Порядок строк';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Включайте и выключайте строки, а также перемещайте их кнопками «Влево» и «Вправо»';
 
   @override
   String get homeRowsSubtitle => 'Включение, отключение и порядок рядов';
@@ -17837,19 +17914,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get advancedPlaybackSubtitle => 'Выбор движка, внешние плееры и mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer =>
+      'Открыть во внешнем плеере';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Транскодирование потока: высокое качество (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Транскодирование потока: среднее качество (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Транскодирование потока: низкое качество (480p)';
 
   @override
   String get settingsAccountSubtitle =>
@@ -18259,19 +18337,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Сервер преобразует видео, чтобы не превышать лимит потоковой передачи.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Сервер преобразует аудио, чтобы не превышать лимит потоковой передачи.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Сервер преобразует видео и аудио, чтобы не превышать лимит потоковой передачи.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Сервер преобразует этот файл, чтобы не превышать лимит потоковой передачи.';
 
   @override
   String get playbackInfoNoteOffline =>
@@ -19022,6 +19100,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsLivePreview => 'Предпросмотр';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
@@ -20204,160 +20288,161 @@ class AppLocalizationsRu extends AppLocalizations {
   String get originalTitleModeParentheses => 'Показывать в скобках';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Одна страница';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Две страницы';
 
   @override
   String get readerLayoutVertical => 'Вертикально';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Справа налево (манга)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Слева направо';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Миниатюры';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Выделить';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Выделение сохранено';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Текст выделен';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Поиск в документе';
 
   @override
   String get readerContents => 'Содержимое';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Выделения';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Выделений пока нет';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Настройки чтения';
 
   @override
   String get readerThemeOriginal => 'Оригинал';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Бумага';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Тихий';
 
   @override
   String get readerThemeCalm => 'Спокойный';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Ночь';
 
   @override
   String get readerFontSystem => 'Система';
 
   @override
-  String get readerFontSerif => 'Serif';
+  String get readerFontSerif => 'С засечками';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'Без засечек';
 
   @override
   String get readerFontMono => 'Моно';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'По ширине';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'Жирный';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Прокрутка';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Инвертировать цвета';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Отметить как прочитанную';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Перезагрузить';
 
   @override
   String get readerFontBook => 'Книга';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Не удалось открыть ссылку';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Вся страница';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'По ширине';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'По высоте';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'Масштаб';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Читать следующий выпуск';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword => 'Неверный пароль для этого PDF';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'ПОМОЩЬ С ВЫБОРОМ';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Вопрос $current из $total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current из $total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'ВАШИ ОТВЕТЫ';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Изменить';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'ВОПРОС $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Фильм или сериал?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub =>
+      'Выберите один вариант или пусть подойдёт любой.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Фильм';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Сериал';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Любой вариант';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Подойдёт всё';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Фильм или сериал';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20368,8 +20453,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString фильма',
+      many: '$countString фильмов',
+      few: '$countString фильма',
+      one: '$countString фильм',
     );
     return '$_temp0';
   }
@@ -20383,8 +20470,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString сериала',
+      many: '$countString сериалов',
+      few: '$countString сериала',
+      one: '$countString сериал',
     );
     return '$_temp0';
   }
@@ -20398,120 +20487,124 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString проекта',
+      many: '$countString проектов',
+      few: '$countString проекта',
+      one: '$countString проект',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Какая библиотека?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Показаны только библиотеки с фильмами.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Показаны только библиотеки с сериалами.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Показаны только библиотеки с фильмами или сериалами.';
 
   @override
   String get shufflePickAllLibraries => 'Все библиотеки';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Есть пожелания по жанру?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Выберите один вариант или оставьте любой.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Любой жанр';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Сколько у вас времени?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub =>
+      'Мы подберём только фильмы подходящей длительности.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'До 90 минут';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Что-нибудь покороче';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Около 2 часов';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Обычный киновечер';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Киноэпопея';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Можно и подлиннее';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Неважно';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Любая длительность';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Уже смотрели?';
 
   @override
   String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+      'Выберите что-то новое или вернитесь к давно любимому.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Что-то новое';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Ещё не смотрели';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Повторный просмотр';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Давно любимое';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Смотрели или нет';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Что-то новое или продолжить?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Начните новый сериал или вернитесь к начатому.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Начать что-то новое';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Сериалы, которые вы ещё не начинали';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Продолжить просмотр';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'С того места, где остановились';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Новое или начатое';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Удивите меня';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'ПОДОБРАНО ДЛЯ ВАС';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'БЛИЖАЙШЕЕ СОВПАДЕНИЕ';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20519,44 +20612,48 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'По всем ответам ничего не нашлось, поэтому этот вариант не учитывает ваши ответы ($answers).',
+      many:
+          'По всем ответам ничего не нашлось, поэтому этот вариант не учитывает ваши ответы ($answers).',
+      few:
+          'По всем ответам ничего не нашлось, поэтому этот вариант не учитывает ваши ответы ($answers).',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'По всем ответам ничего не нашлось, поэтому этот вариант не учитывает ваши ответы ($answers).',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'статус просмотра';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'новое или начатое';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'длительность';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'жанр';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'библиотека';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first и $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Подробнее';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Другой вариант';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Перемешать снова';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Начать заново';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20567,238 +20664,244 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Вариант $current из $totalString совпадения',
+      many: 'Вариант $current из $totalString совпадений',
+      few: 'Вариант $current из $totalString совпадений',
+      one: 'Вариант $current из $totalString совпадения',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'ТАКЖЕ ПОДОЙДУТ';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'В процессе';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Не из чего выбрать';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Не удалось загрузить данные с сервера.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Синхронизация с аудио';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Синхронизировать';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Сбросить тайминг';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Исходный тайминг';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Сервер анализирует аудиодорожку и сдвигает субтитры под неё. Для длинного видео это может занять несколько минут.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Ожидание сервера';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Анализ аудиодорожки';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Сопоставление субтитров';
 
   @override
   String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+      'Субтитры уже совпадают с аудиодорожкой.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Эти субтитры не подходят к аудиодорожке. Возможно, они от другого релиза.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'Сервер не может прочитать аудиодорожку этого видео.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Сервер сейчас не может синхронизировать субтитры. Попробуйте позже.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Субтитры изменились во время синхронизации. Попробуйте снова.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => 'Не удалось синхронизировать субтитры.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Исходный тайминг восстановлен.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Не удалось связаться с сервисом синхронизации субтитров на сервере.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden =>
+      'Эта учётная запись не может синхронизировать субтитры.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Синхронизировано ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Сервер всё ещё выполняет синхронизацию. Новый тайминг появится при следующей загрузке субтитров.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Любимые фильмы';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Любимые сериалы';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Любимые серии';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Любимые персоны';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Любимые исполнители';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Любимые клипы';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Любимые альбомы';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Любимые песни';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'Списки IMDb';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Сортировка строк чартов IMDb.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'Списки TMDB';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Сортировка строк чартов TMDB.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Чтобы использовать эту функцию, укажите ключ TMDB API в настройках Moonbase.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Строки Seerr';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Настройка рядов рекомендаций Seerr.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Пользовательские ряды';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'ДЛЯ ОПЫТНЫХ: настраивайте пользовательские строки на главной странице из разных источников.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Значки типа медиа';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Показывать метки ФИЛЬМ / СЕРИАЛ на карточках внешних рядов главного экрана';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Обновить пользовательские строки';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Принудительно выполнить полное обновление кэша пользовательских строк.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle =>
+      'Обновление пользовательских строк';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Обновление пользовательских строк и их кэша...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Пользовательские строки обновлены.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Не удалось обновить пользовательские строки: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Повторный просмотр';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Показывать ряд «Повторный просмотр»';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Показывать ряд «Пересмотреть» в разделах главной страницы.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Выберите способ сортировки просмотренных элементов';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Недавно просмотренное';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Случайно';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Включать фильмы';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Показывать просмотренные фильмы в ряду «Пересмотреть»';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Включать сериалы';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Показывать просмотренные сериалы в ряду «Пересмотреть»';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Включать коллекции';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Показывать просмотренные коллекции в ряду «Пересмотреть»';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Ряд коллекций';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Ряд коллекций с сервера $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Ряд с жанром';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Ряд плейлистов';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Строка аудио';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Показывать запрос «Продолжить просмотр» после X серий подряд.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle =>
+      'Определить заново и применить рекомендуемые';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Повторно определить параметры аудио и сбросить настройки до рекомендуемых.';
 }

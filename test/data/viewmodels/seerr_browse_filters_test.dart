@@ -23,7 +23,7 @@ class _Repo implements SeerrRepository {
 }
 
 void main() {
-  test('switching to movies keeps the sort by name and drops series statuses', () async {
+  test('switching to movies keeps the sort field and drops series statuses', () async {
     final repo = _Repo();
     final vm = SeerrBrowseViewModel(
       repo,
@@ -31,7 +31,7 @@ void main() {
       mediaType: 'tv',
       filterType: 'genre',
     );
-    vm.setSortBy(const SeerrSortOption('Title', 'name.desc'));
+    vm.setSortBy(const SeerrSortOption(SeerrSortField.title, 'name.desc'));
     vm.toggleTvStatus(SeerrTvStatus.ended);
     vm.toggleGenre(35);
 
@@ -50,7 +50,9 @@ void main() {
   test('a sort only movies have falls back to the first series sort', () async {
     final repo = _Repo();
     final vm = SeerrBrowseViewModel(repo, mediaType: 'movie', filterType: 'keyword');
-    vm.setSortBy(const SeerrSortOption('Revenue', 'revenue.desc'));
+    vm.setSortBy(
+      const SeerrSortOption(SeerrSortField.revenue, 'revenue.desc'),
+    );
 
     vm.setMediaType('tv');
     await Future<void>.delayed(Duration.zero);

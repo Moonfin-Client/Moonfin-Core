@@ -6,6 +6,7 @@ import '../../../preference/user_preferences.dart';
 import '../../widgets/baked_gradient.dart';
 import '../../widgets/bounded_network_image.dart';
 import '../../widgets/fullscreen_backdrop_switcher.dart';
+import '../../widgets/settings/preview_run_out.dart';
 
 class HomeGradientScrim extends StatelessWidget {
   const HomeGradientScrim({super.key});
@@ -14,15 +15,18 @@ class HomeGradientScrim extends StatelessWidget {
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: BakedGradient(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppColorScheme.scrim.withValues(alpha: 0.8),
-            AppColorScheme.scrim.withValues(alpha: 0.4),
-            AppColorScheme.scrim.withValues(alpha: 0.8),
-          ],
-          stops: const [0.0, 0.3, 1.0],
+        gradient: PreviewBleed.gradient(
+          context,
+          LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppColorScheme.scrim.withValues(alpha: 0.8),
+              AppColorScheme.scrim.withValues(alpha: 0.4),
+              AppColorScheme.scrim.withValues(alpha: 0.8),
+            ],
+            stops: const [0.0, 0.3, 1.0],
+          ),
         ),
       ),
     );

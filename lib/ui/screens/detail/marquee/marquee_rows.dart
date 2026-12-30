@@ -56,6 +56,8 @@ class MarqueeCard {
   final String? badgeItemId;
   final bool seerr;
 
+  final AggregatedItem? playItem;
+
   /// A title the library lacks: its Seerr status and type, which the card
   /// draws on the poster.
   final int? seerrStatus;
@@ -82,6 +84,7 @@ class MarqueeCard {
     this.seerr = false,
     this.seerrStatus,
     this.seerrMediaType,
+    this.playItem,
   });
 
   /// A library or Seerr title that opens its own page.
@@ -131,6 +134,7 @@ class MarqueeCard {
       seerr: seerr,
       seerrStatus: seerrStatus ?? item.seerrStatus,
       seerrMediaType: item.seerrMediaType,
+      playItem: item,
     );
   }
 }
@@ -452,6 +456,7 @@ class _MarqueeCardRowState extends State<MarqueeCardRow> {
               padding: EdgeInsets.only(top: detailRowRingRoom, right: m.side),
               clipBehavior: Clip.none,
               onTap: (_, card) => card.onTap(),
+              playItemOf: (card) => card.playItem,
               onLongPress: (_, card) => card.onLongPress?.call(),
               onVerticalNavigation: onVertical,
               onFocusChange: (has) {

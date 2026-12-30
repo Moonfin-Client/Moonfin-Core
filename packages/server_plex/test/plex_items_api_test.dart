@@ -2196,5 +2196,19 @@ void main() {
         'http://plex:32400/library/metadata/1715/clearLogo?X-Plex-Token=tok',
       );
     });
+
+    test('keeps the options a library collage carries', () {
+      const tag = '/library/sections/2/composite/1?width=1280&media=art';
+      expect(
+        images.getPrimaryImageUrl('section-2', tag: tag),
+        'http://plex:32400$tag&X-Plex-Token=tok',
+      );
+      expect(
+        Uri.parse(
+          images.getPrimaryImageUrl('section-2', maxWidth: 480, tag: tag),
+        ).queryParameters['url'],
+        tag,
+      );
+    });
   });
 }

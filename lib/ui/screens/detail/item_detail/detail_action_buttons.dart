@@ -1290,6 +1290,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return stackedRowLayout(width, scale: _desktopUiScale());
   }
 
+  /// Whether a row centers its buttons. Classic and phone tiles grow a line
+  /// when their label wraps, so those line up by their icons instead.
+  bool _centersButtons(BuildContext context) =>
+      widget.modernStyle && (widget.frosted || !_isCompact(context));
+
   int _calculateMaxVisibleButtons(BuildContext context, int? fit) {
     final prefs = GetIt.instance<UserPreferences>();
     final prefLimit = prefs.get(UserPreferences.detailButtonsMaxVisible);
@@ -1882,7 +1887,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             Wrap(
               spacing: widget.modernStyle ? 12.0 : 8.0,
               runSpacing: 12.0,
-              crossAxisAlignment: widget.modernStyle
+              crossAxisAlignment: _centersButtons(context)
                   ? WrapCrossAlignment.center
                   : WrapCrossAlignment.start,
               alignment: alignStart
@@ -2718,6 +2723,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final bool isTvSeries = item.type == 'Series';
     final bool isTvSeason = item.type == 'Season';
     final bool isModernMobile = widget.modernStyle && _isCompact(context);
+    final centersButtons = _centersButtons(context);
+    final wrapCrossAlignment = centersButtons
+        ? WrapCrossAlignment.center
+        : WrapCrossAlignment.start;
     final storedLimit = prefs.get(UserPreferences.detailButtonsMaxVisible);
     final prefLimit = widget.capsAll && storedLimit == -1 ? 0 : storedLimit;
     final bool isTwoColumnLayout = usesTwoColumnLayout(
@@ -2902,32 +2911,44 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       final rowAlignment = startsRow
           ? AlignmentDirectional.centerStart
           : Alignment.center;
-      // A classic tile grows a line when its label wraps, so the tiles line
-      // up by their icons. Modern buttons share a height and stay centered.
-      rowContent = prefLimit == -1
+      // A row that scrolls sideways has no width for a full-width Play to fill,
+      // so Play sits above it.
+      final playAbove =
+          prefLimit == -1 && widget.fullWidthPrimary && primaryAction != null;
+      final row = prefLimit == -1
           ? _HorizontalActionRow(
               spacing: buttonSpacing,
               buttonWidth: compact ? 80.0 : 108.0 * desktopScale,
               alignment: rowAlignment,
-              crossAxisAlignment: widget.modernStyle
+              crossAxisAlignment: centersButtons
                   ? CrossAxisAlignment.center
                   : CrossAxisAlignment.start,
-              children: normalizedButtons,
+              children: normalizedButtons.sublist(playAbove ? 1 : 0),
             )
           : Align(
               alignment: rowAlignment,
               child: Wrap(
                 spacing: circleSpacing(allButtons.length - 1),
                 runSpacing: buttonRunSpacing,
-                crossAxisAlignment: widget.modernStyle
-                    ? WrapCrossAlignment.center
-                    : WrapCrossAlignment.start,
+                crossAxisAlignment: wrapCrossAlignment,
                 alignment: startsRow
                     ? WrapAlignment.start
                     : WrapAlignment.center,
                 children: normalizedButtons,
               ),
             );
+      rowContent = playAbove
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                normalizedButtons.first,
+                if (normalizedButtons.length > 1) ...[
+                  SizedBox(height: buttonRunSpacing),
+                  row,
+                ],
+              ],
+            )
+          : row;
     } else {
       final normalizedPrimaryButtons = primaryButtons.asMap().entries.map((
         entry,
@@ -3134,7 +3155,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                 Wrap(
                   spacing: circleSpacing(rowCircles),
                   runSpacing: buttonRunSpacing,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                  crossAxisAlignment: wrapCrossAlignment,
                   // On mobile the collapsed row is full (overflow is active), so
                   // justify the tiles edge to edge with the full-width Play pill
                   // above instead of piling leftover space on the right.
@@ -3181,6 +3202,8 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           for (
                                             var i = start;
@@ -3203,7 +3226,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
                         : Wrap(
                             spacing: circleSpacing(extraButtons.length),
                             runSpacing: buttonRunSpacing,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                            crossAxisAlignment: wrapCrossAlignment,
                             // Match the collapsed row: justify the revealed
                             // tiles edge to edge on mobile instead of piling
                             // space on the right.

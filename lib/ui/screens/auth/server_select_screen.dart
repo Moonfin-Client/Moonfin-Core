@@ -13,8 +13,8 @@ import '../../../auth/models/user.dart';
 import '../../../auth/repositories/server_repository.dart';
 import '../../../auth/repositories/session_repository.dart';
 import '../../../auth/services/jellyfin_credentials_bridge.dart';
+import '../../../auth/services/jellyfin_web_login.dart';
 import '../../../auth/store/authentication_preferences.dart';
-import '../../../auth/store/authentication_store.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../auth/services/server_discovery_service.dart';
 import '../../../l10n/app_localizations.dart';
@@ -47,7 +47,6 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> {
   final _serverRepo = GetIt.instance<ServerRepository>();
   final _sessionRepo = GetIt.instance<SessionRepository>();
   final _clientFactory = GetIt.instance<MediaServerClientFactory>();
-  final _authStore = GetIt.instance<AuthenticationStore>();
   final _authPrefs = GetIt.instance<AuthenticationPreferences>();
   final _deviceInfo = GetIt.instance<DeviceInfo>();
   bool _removingServer = false;
@@ -243,51 +242,19 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> {
       return false;
     }
 
-    final server = await _ensureServer(candidateAddress);
-    if (server == null) {
-      return false;
-    }
-
-    final client = _clientFactory.getClient(
-      serverId: server.id,
-      serverType: server.serverType,
-      baseUrl: server.address,
-    );
-    client.accessToken = credentials.accessToken;
-    client.userId = credentials.userId;
-
     try {
-      final currentUser = await client.usersApi.getCurrentUser();
-      final resolvedUserId =
-          currentUser.id.trim().isNotEmpty ? currentUser.id : credentials.userId;
-      if (resolvedUserId.trim().isEmpty) {
+      final webLogin = GetIt.instance<JellyfinWebLogin>();
+      final user = await webLogin.inOneTab(
+        () => _signInFromJellyfinWeb(credentials, candidateAddress),
+      );
+      if (user == null) {
         return false;
       }
-
-      final resolvedUserName = (currentUser.name ?? '').trim();
-      final user = PrivateUser(
-        id: resolvedUserId,
-        name: resolvedUserName.isNotEmpty ? resolvedUserName : 'Moonfin User',
-        serverId: server.id,
-        accessToken: credentials.accessToken,
-        lastUsed: DateTime.now(),
-        imageTag: currentUser.primaryImageTag,
-        isAdministrator: currentUser.policy?.isAdministrator ?? false,
-        canDownload: currentUser.policy?.enableContentDownloading ?? false,
-        canManageSubtitles: currentUser.policy?.canFetchRemoteSubtitles ??
-            false,
-        canManageCollections:
-          currentUser.policy?.enableCollectionManagement ?? false,
-        canManageLiveTv:
-          currentUser.policy?.enableLiveTvManagement ?? false,
-      );
-
-      await _authStore.putUser(user);
-      await _authPrefs.setLastServerId(server.id);
+      await _authPrefs.setLastServerId(user.serverId);
       await _authPrefs.setLastUserId(user.id);
 
       final switched = await _sessionRepo.switchCurrentSession(
-        serverId: server.id,
+        serverId: user.serverId,
         userId: user.id,
       );
       if (!switched) {
@@ -301,6 +268,52 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> {
     } catch (_) {
       return false;
     }
+  }
+
+  Future<PrivateUser?> _signInFromJellyfinWeb(
+    JellyfinBootstrapCredentials credentials,
+    String address,
+  ) async {
+    await _serverRepo.loadStoredServers();
+    final server = await _ensureServer(address);
+    if (server == null) {
+      return null;
+    }
+
+    final client = _clientFactory.getClient(
+      serverId: server.id,
+      serverType: server.serverType,
+      baseUrl: server.address,
+    );
+    client.accessToken = credentials.accessToken;
+    client.userId = credentials.userId;
+
+    final currentUser = await client.usersApi.getCurrentUser();
+    final resolvedUserId =
+        currentUser.id.trim().isNotEmpty ? currentUser.id : credentials.userId;
+    if (resolvedUserId.trim().isEmpty) {
+      return null;
+    }
+
+    final resolvedUserName = (currentUser.name ?? '').trim();
+    final user = PrivateUser(
+      id: resolvedUserId,
+      name: resolvedUserName.isNotEmpty ? resolvedUserName : 'Moonfin User',
+      serverId: server.id,
+      accessToken: credentials.accessToken,
+      lastUsed: DateTime.now(),
+      imageTag: currentUser.primaryImageTag,
+      isAdministrator: currentUser.policy?.isAdministrator ?? false,
+      canDownload: currentUser.policy?.enableContentDownloading ?? false,
+      canManageSubtitles: currentUser.policy?.canFetchRemoteSubtitles ??
+          false,
+      canManageCollections:
+        currentUser.policy?.enableCollectionManagement ?? false,
+      canManageLiveTv:
+        currentUser.policy?.enableLiveTvManagement ?? false,
+    );
+
+    return GetIt.instance<JellyfinWebLogin>().signIn(server, user);
   }
 
   Future<Server?> _ensureServer(String address) async {

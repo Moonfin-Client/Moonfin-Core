@@ -32,7 +32,6 @@ class TrailerPlayerScreen extends StatefulWidget {
 
 class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
   static const _openTimeout = Duration(seconds: 12);
-  static const _resolveTimeout = Duration(seconds: 10);
 
   Player? _player;
   VideoController? _controller;
@@ -43,6 +42,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
   final _sponsorBlockSession = SponsorBlockSkipSession();
   bool _loading = true;
   String? _error;
+  final _videoKey = GlobalKey<VideoState>();
   String? _webVideoId;
   bool _useEmbeddedYouTube = false;
   bool _embedFallbackTriggered = false;
@@ -131,6 +131,26 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
     setState(() => _loading = false);
   }
 
+  /// mpv's open returns before anything has loaded, so a link it can't play
+  /// only shows by mpv going idle. The video goes too, since its controls would
+  /// keep their buffering spinner over the error.
+  Future<void> _showErrorOnceIdle(Player player) async {
+    final platform = player.platform;
+    if (platform is! NativePlayer) return;
+    final dynamic native = platform;
+    await native.observeProperty('idle-active', (String idle) async {
+      if (idle != 'yes' || !mounted) return;
+      // Leaving the screen stops mpv too.
+      if (ModalRoute.of(context)?.isActive != true) return;
+      await _videoKey.currentState?.exitFullscreen();
+      if (!mounted) return;
+      setState(() {
+        _controller = null;
+        _error = AppLocalizations.of(context).playbackFailedForTrailer;
+      });
+    });
+  }
+
   void _fallBackToStreamPlayback() {
     if (!mounted || _embedFallbackTriggered || !_useEmbeddedYouTube) {
       return;
@@ -167,46 +187,29 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
     })
   >
   _resolveStreamUrl() async {
-    String? streamUrl;
-    String? sponsorBlockVideoId;
-    bool useYouTubeHeaders = false;
-    String? audioLanguage;
-
-    if (widget.videoId != null && widget.videoId!.isNotEmpty) {
-      sponsorBlockVideoId = widget.videoId;
-      final stream = await YouTubeStreamResolver.resolve(
-        widget.videoId!,
-      ).timeout(_resolveTimeout, onTimeout: () => null);
-      streamUrl = stream?.url;
-      audioLanguage = stream?.audioLanguage;
-      if (streamUrl != null && streamUrl.isNotEmpty) {
-        useYouTubeHeaders = true;
-      } else {
-        streamUrl = 'https://www.youtube.com/watch?v=${widget.videoId!}';
-        useYouTubeHeaders = false;
-      }
-    } else if (widget.trailerUrl != null && widget.trailerUrl!.isNotEmpty) {
-      final trailerUrl = widget.trailerUrl!;
-      final youtubeVideoId = YouTubeStreamResolver.extractVideoId(trailerUrl);
-      sponsorBlockVideoId = youtubeVideoId;
-      final stream = await YouTubeStreamResolver.resolveFromUrl(
-        trailerUrl,
-      ).timeout(_resolveTimeout, onTimeout: () => null);
-      streamUrl = stream?.url;
-      audioLanguage = stream?.audioLanguage;
-      if (streamUrl != null && streamUrl.isNotEmpty) {
-        useYouTubeHeaders = youtubeVideoId != null;
-      } else {
-        streamUrl = trailerUrl;
-        useYouTubeHeaders = false;
-      }
+    final videoId = _resolvedVideoId();
+    if (videoId == null) {
+      return (
+        streamUrl: widget.trailerUrl,
+        sponsorBlockVideoId: null,
+        useYouTubeHeaders: false,
+        audioLanguage: null,
+      );
     }
-
+    final stream = await YouTubeStreamResolver.resolve(videoId);
+    // Only mpv on a computer can play the page itself, and only with yt-dlp
+    // installed.
+    final playsYouTubePages =
+        PlatformDetection.isLinux || PlatformDetection.isWindows;
     return (
-      streamUrl: streamUrl,
-      sponsorBlockVideoId: sponsorBlockVideoId,
-      useYouTubeHeaders: useYouTubeHeaders,
-      audioLanguage: audioLanguage,
+      streamUrl:
+          stream?.url ??
+          (playsYouTubePages
+              ? 'https://www.youtube.com/watch?v=$videoId'
+              : null),
+      sponsorBlockVideoId: videoId,
+      useYouTubeHeaders: stream != null,
+      audioLanguage: stream?.audioLanguage,
     );
   }
 
@@ -314,6 +317,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
       await applyMpvClientCertificate(_player!, streamUrl);
       await _player!.open(media).timeout(_openTimeout);
       if (!mounted) return;
+      unawaited(_showErrorOnceIdle(_player!));
       setState(() {
         _loading = false;
       });
@@ -445,6 +449,7 @@ class _TrailerPlayerScreenState extends State<TrailerPlayerScreen> {
                         : const SizedBox.shrink())
                   : (_controller != null
                         ? Video(
+                            key: _videoKey,
                             controller: _controller!,
                             wakelock: false,
                             controls: AdaptiveVideoControls,

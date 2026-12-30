@@ -79,7 +79,7 @@ class NouveauFilmographyCard extends StatelessWidget {
     final posterPath = item.rawData['PosterPath'] as String?;
 
     if (posterPath != null && posterPath.isNotEmpty) {
-      return '$seerrPosterLargeBase$posterPath';
+      return seerrImageUrl(seerrPosterLargeBase, posterPath);
     }
 
     return null;

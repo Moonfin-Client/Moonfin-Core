@@ -1393,12 +1393,14 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 return ("unsupported_video", message)
             case .noAudioStream:
                 return ("unsupported_audio", message)
-            case .noVideoStream, .hlsPlaylistOnRawLivePath:
+            case .noVideoStream, .hlsPlaylistOnRawLivePath, .encryptedWithoutKey,
+                .decryptionFailed, .proxiedOriginRelayUnavailable:
                 return ("unsupported_container", message)
-            // Both come from a reload rather than a load, so neither reaches
-            // this classifier. They are here because the switch has to be
-            // exhaustive.
-            case .loadIdentityNotCorrectable, .sessionNotReloadable:
+            // The first two come from a reload and the others need an option
+            // this app never sets, so none reaches this classifier. They are
+            // here because the switch has to be exhaustive.
+            case .loadIdentityNotCorrectable, .sessionNotReloadable,
+                .timelineOriginNeedsRemoteHLS, .timelineOriginRelayUnavailable:
                 return ("unsupported_container", message)
             }
         }

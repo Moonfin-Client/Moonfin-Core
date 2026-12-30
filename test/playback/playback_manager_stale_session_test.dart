@@ -5,6 +5,8 @@ import 'package:playback_core/playback_core.dart';
 
 class _TestBackend extends Fake implements PlayerBackend {
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
+  final positions = StreamController<Duration>.broadcast();
+  final completions = StreamController<bool>.broadcast();
   Completer<void>? playGate;
   Completer<void>? pauseGate;
   Completer<void>? pauseStarted;
@@ -45,6 +47,9 @@ class _TestBackend extends Fake implements PlayerBackend {
   }
 
   @override
+  Future<void> seekTo(Duration position) async => currentPosition = position;
+
+  @override
   Duration get position => currentPosition;
 
   @override
@@ -64,7 +69,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   bool get isBuffering => false;
 
   @override
-  Stream<Duration> get positionStream => const Stream<Duration>.empty();
+  Stream<Duration> get positionStream => positions.stream;
 
   @override
   Stream<Duration> get durationStream => const Stream<Duration>.empty();
@@ -79,7 +84,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   Stream<bool> get bufferingStream => const Stream<bool>.empty();
 
   @override
-  Stream<bool> get completedStream => const Stream<bool>.empty();
+  Stream<bool> get completedStream => completions.stream;
 
   @override
   Stream<Map<String, dynamic>>? get errorStream => _errors.stream;
@@ -101,7 +106,11 @@ class _TestBackend extends Fake implements PlayerBackend {
   @override
   Map<String, dynamic> getDeviceProfile({
     bool useProgressiveTranscode = false,
-  }) => <String, dynamic>{};
+  }) => <String, dynamic>{
+    'TranscodingProfiles': <Map<String, dynamic>>[
+      <String, dynamic>{'Type': 'Video', 'VideoCodec': 'hevc,h264'},
+    ],
+  };
 
   @override
   Future<void> play(
@@ -157,7 +166,11 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> setRepeatMode(RepeatMode mode) async {}
 
   @override
-  void dispose() => _errors.close();
+  void dispose() {
+    _errors.close();
+    positions.close();
+    completions.close();
+  }
 }
 
 class _TestResolver extends MediaStreamResolver {
@@ -167,6 +180,7 @@ class _TestResolver extends MediaStreamResolver {
   final List<int?> requestedStartTicks = <int?>[];
   final List<bool> requestedDirectPlay = <bool>[];
   final List<bool> requestedDirectStream = <bool>[];
+  final List<Object?> offeredVideoCodecs = <Object?>[];
   StreamPlayMethod playMethod = StreamPlayMethod.directStream;
   bool isLocalMedia = false;
   List<Map<String, dynamic>> mediaStreams = const [];
@@ -195,6 +209,9 @@ class _TestResolver extends MediaStreamResolver {
     requestedStartTicks.add(startTimeTicks);
     requestedDirectPlay.add(enableDirectPlay);
     requestedDirectStream.add(enableDirectStream);
+    offeredVideoCodecs.add(
+      deviceProfile!['TranscodingProfiles'].first['VideoCodec'],
+    );
     final type = (mediaItem as Map<String, dynamic>)['Type'];
     final isLive = type == 'TvChannel' || type == 'LiveTvChannel';
     return StreamResolutionResult(
@@ -207,6 +224,28 @@ class _TestResolver extends MediaStreamResolver {
       mediaStreams: mediaStreams,
     );
   }
+}
+
+/// Answers each failure with the next of [playMethods].
+class _ReplanningResolver extends _TestResolver implements StreamReplanner {
+  _ReplanningResolver(this.playMethods);
+
+  final List<StreamPlayMethod> playMethods;
+  int replans = 0;
+
+  @override
+  bool canReplan(StreamResolutionResult current) => true;
+
+  @override
+  Future<StreamResolutionResult> replan(
+    dynamic mediaItem,
+    StreamResolutionResult current,
+    ReplanRequest request,
+  ) async => StreamResolutionResult(
+    streamUrl: 'https://example.test/replan-$replans',
+    mediaSourceId: 'source',
+    playMethod: playMethods[replans++],
+  );
 }
 
 class _ProgressRequest {
@@ -246,6 +285,7 @@ class _TestService implements PlayerService {
   final List<StreamResolutionResult> stoppedResolutions =
       <StreamResolutionResult>[];
   final List<Duration> stoppedPositions = <Duration>[];
+  final List<Duration> progressPositions = <Duration>[];
   final List<StreamResolutionResult> transcodingStops =
       <StreamResolutionResult>[];
 
@@ -272,6 +312,7 @@ class _TestService implements PlayerService {
     bool? isMuted,
   }) {
     reportedVolumes.add((volumeLevel, isMuted));
+    progressPositions.add(position);
     if (!stallProgress) {
       events.add('progress:${resolution.playSessionId}:immediate');
       return Future<void>.value();
@@ -317,6 +358,19 @@ PlaybackManager _manager(
   ..setBackend(backend)
   ..setResolver(resolver)
   ..setPlayerService(service);
+
+/// Fails the way a player does, with the fault named and then a plain error.
+void _failWith(_TestBackend backend, String kind) => backend
+  ..emitError(<String, dynamic>{
+    'event': 'playerError',
+    'recoverable': true,
+    'kind': kind,
+    'message': 'The player gave up',
+  })
+  ..emitError(<String, dynamic>{
+    'event': 'error',
+    'message': 'The player gave up',
+  });
 
 void main() {
   for (final type in <String>['Movie', 'Episode']) {
@@ -1271,6 +1325,247 @@ void main() {
     }
   });
 
+  group('a restart', () {
+    const savedAt = Duration(minutes: 47, seconds: 12);
+    const playedTo = Duration(minutes: 3);
+    late Map<String, dynamic> movie;
+    late _TestBackend backend;
+    late _TestResolver resolver;
+    late _TestService service;
+    late PlaybackManager manager;
+
+    setUp(() {
+      movie = <String, dynamic>{
+        'Id': 'part-watched',
+        'Type': 'Movie',
+        'UserData': <String, dynamic>{
+          'PlaybackPositionTicks': savedAt.inMicroseconds * 10,
+        },
+      };
+      backend = _TestBackend();
+      resolver = _TestResolver();
+      service = _TestService();
+      manager = _manager(backend, resolver, service);
+    });
+    tearDown(() => manager.dispose());
+
+    Future<void> moveTo(Duration position) async {
+      backend.currentPosition = position;
+      backend.positions.add(position);
+      await pumpEventQueue(times: 4);
+    }
+
+    /// Stops while the stream is still being found, then lets it be found.
+    Future<void> stopWhileResolving(Future<void> Function() start) async {
+      final gate = resolver.resolveGate = Completer<void>();
+      final starting = start();
+      await pumpEventQueue(times: 10);
+      backend.currentPosition = Duration.zero;
+      await manager.stop();
+      gate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+    }
+
+    /// Stops while the player is still opening the stream.
+    Future<void> stopWhileOpening({Duration? seekTo}) async {
+      final gate = backend.playGate = Completer<void>();
+      final starting = manager.playItems(<dynamic>[movie]);
+      await pumpEventQueue(times: 10);
+      expect(backend.playedUrls, hasLength(1));
+      if (seekTo != null) await manager.seekTo(seekTo);
+      await manager.stop();
+      gate.complete();
+      await starting;
+      await pumpEventQueue(times: 10);
+    }
+
+    test('stopped while resolving keeps the resume point', () async {
+      await stopWhileResolving(() => manager.playItems(<dynamic>[movie]));
+
+      expect(backend.playedUrls, isEmpty);
+      expect(service.stoppedPositions, <Duration>[savedAt]);
+    });
+
+    test('stopped while opening keeps the resume point', () async {
+      await stopWhileOpening();
+
+      // The stop and the overtaken start each report one.
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(savedAt));
+    });
+
+    test('stopped after a seek while opening stops at the seek', () async {
+      await stopWhileOpening(seekTo: playedTo);
+
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(playedTo));
+    });
+
+    test('that has played stops where it got to', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await manager.stop();
+
+      expect(service.stoppedPositions, <Duration>[playedTo]);
+    });
+
+    test('that just began moving stops where the player is', () async {
+      await manager.playItems(<dynamic>[movie]);
+      backend.currentPosition = playedTo;
+      await manager.stop();
+
+      expect(service.stoppedPositions, <Duration>[playedTo]);
+    });
+
+    test('taken back to the start after playing stops there', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await manager.seekTo(Duration.zero);
+      await moveTo(Duration.zero);
+      await manager.stop();
+
+      expect(service.stoppedPositions, <Duration>[Duration.zero]);
+    });
+
+    testWidgets('reports the resume point as progress until it plays', (
+      tester,
+    ) async {
+      await manager.playItems(<dynamic>[movie]);
+      await tester.pump(const Duration(seconds: 6));
+      backend.currentPosition = playedTo;
+      backend.positions.add(playedTo);
+      await tester.pump(const Duration(seconds: 5));
+      await manager.stop();
+
+      expect(service.progressPositions, <Duration>[savedAt, playedTo]);
+    });
+
+    test('reopened before it plays keeps the resume point', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await manager.changeBitrate(4);
+      await pumpEventQueue(times: 10);
+      await manager.stop();
+
+      expect(backend.startPositions, <Duration>[Duration.zero, Duration.zero]);
+      expect(service.stoppedPositions, <Duration>[savedAt, savedAt]);
+    });
+
+    test('reopened after it played stops where it got to', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await stopWhileResolving(() => manager.changeBitrate(4));
+
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(playedTo));
+    });
+
+    test('reopened at the start after it played stops there', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await manager.seekTo(Duration.zero);
+      await moveTo(Duration.zero);
+      await stopWhileResolving(() => manager.changeBitrate(4));
+
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(Duration.zero));
+    });
+
+    test('of a movie already played goes back to where that stopped', () async {
+      await manager.playItems(<dynamic>[movie]);
+      await moveTo(playedTo);
+      await stopWhileResolving(() => manager.playFromQueue(0));
+
+      expect(service.stoppedPositions, isNotEmpty);
+      expect(service.stoppedPositions, everyElement(playedTo));
+    });
+
+    test('of a download leaves its own resume point alone', () async {
+      resolver.isLocalMedia = true;
+      await stopWhileOpening();
+
+      expect(service.stoppedPositions, <Duration>[Duration.zero]);
+    });
+  });
+
+  group('an item left and skipped again before it opens', () {
+    const start = Duration.zero;
+    const early = Duration(minutes: 3);
+    const halfway = Duration(minutes: 15);
+    const credits = Duration(minutes: 28);
+    const end = Duration(minutes: 29, seconds: 58);
+    const length = Duration(minutes: 30);
+    const unknown = Duration.zero;
+    const bookLength = Duration(hours: 5);
+    const late = Duration(hours: 4, minutes: 45);
+
+    for (final (type, saved, runtime, left, at, expected)
+        in <(String, Duration, Duration, String, Duration, Duration)>[
+          ('Audio', start, length, 'skipped', early, start),
+          ('Audio', start, length, 'finished', early, start),
+          ('Audio', start, length, 'ended', end, start),
+          ('Movie', early, length, 'finished', early, start),
+          ('Movie', early, unknown, 'finished', early, start),
+          ('Movie', early, length, 'ended', end, start),
+          ('Movie', early, length, 'skipped', credits, start),
+          ('Movie', halfway, length, 'skipped', early, early),
+          ('Movie', halfway, length, 'failed', early, early),
+          ('Movie', start, length, 'skipped', early, early),
+          ('AudioBook', early, bookLength, 'skipped', late, late),
+          ('AudioBook', early, length, 'ended', end, start),
+        ]) {
+      test('$type of $runtime saved at $saved, $left at $at', () async {
+        Map<String, dynamic> queued(String id) => <String, dynamic>{
+          'Id': id,
+          'Type': type,
+          'RunTimeTicks': runtime.inMicroseconds * 10,
+          'UserData': <String, dynamic>{
+            'PlaybackPositionTicks': saved.inMicroseconds * 10,
+          },
+        };
+        var now = DateTime(2026);
+        final backend = _TestBackend();
+        final resolver = _TestResolver();
+        final service = _TestService();
+        final manager = _manager(backend, resolver, service)
+          ..clock = (() => now);
+        addTearDown(manager.dispose);
+        await manager.playItems(<dynamic>[queued('a'), queued('b')]);
+        now = now.add(const Duration(minutes: 1));
+        backend.currentPosition = at;
+        backend.positions.add(at);
+        await pumpEventQueue(times: 6);
+        switch (left) {
+          case 'finished':
+            await manager.nextInQueueAsFinished();
+          case 'ended':
+            backend.completions.add(true);
+          case 'failed':
+            _failWith(backend, 'unsupported_video');
+            await pumpEventQueue(times: 20);
+            _failWith(backend, 'unsupported_video');
+          default:
+            await manager.next();
+        }
+        await pumpEventQueue(times: 20);
+        expect(service.stoppedPositions, isNotEmpty);
+        service.stoppedPositions.clear();
+
+        final gate = resolver.resolveGate = Completer<void>();
+        final back = manager.playFromQueue(0);
+        await pumpEventQueue(times: 10);
+        backend.currentPosition = Duration.zero;
+        final on = manager.next();
+        await pumpEventQueue(times: 10);
+        gate.complete();
+        await back;
+        await on;
+        await pumpEventQueue(times: 10);
+        expect(service.stoppedPositions.last, expected);
+      });
+    }
+  });
+
   test('a download overtaken while resolving reports no stop', () async {
     final backend = _TestBackend();
     final resolver = _TestResolver()..isLocalMedia = true;
@@ -1866,6 +2161,141 @@ void main() {
       expect(backend.stopCalls, greaterThan(stopsBefore));
       expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
       expect(manager.bringupState.error, unsupportedVideoError);
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  for (final (kind, error) in const [
+    ('unsupported_video', unsupportedVideoError),
+    ('unsupported_container', 'The player gave up'),
+    ('unsupported_audio', 'The player gave up'),
+  ]) {
+    test('$kind stops when the server hands back a direct play', () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver()
+        ..playMethod = StreamPlayMethod.directPlay;
+      final log = <String>[];
+      final manager = _manager(backend, resolver, _TestService())
+        ..setDiagnosticLogger(log.add);
+      final failures = <String?>[];
+      final states = manager.bringupStateStream.listen((state) {
+        if (state.phase == PlaybackBringupPhase.failed) {
+          failures.add(state.error);
+        }
+      });
+
+      try {
+        await manager.playItems(<dynamic>[
+          <String, dynamic>{'Id': 'no-transcode', 'Type': 'Movie'},
+        ]);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+        expect(resolver.requestedDirectPlay, <bool>[true, false]);
+        expect(resolver.requestedDirectStream, <bool>[true, false]);
+        expect(failures, isEmpty);
+
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+        expect(resolver.calls, 2);
+        expect(failures, <String>[error]);
+        expect(
+          log.where((line) => line.startsWith('Re-resolving for ')).single,
+          contains('${kind.replaceAll('_', '-')}-recovery'),
+        );
+      } finally {
+        await states.cancel();
+        manager.dispose();
+      }
+    });
+
+    test('$kind gets a new try once the viewer changes quality', () async {
+      final backend = _TestBackend();
+      final resolver = _TestResolver()
+        ..playMethod = StreamPlayMethod.directPlay;
+      final manager = _manager(backend, resolver, _TestService());
+
+      try {
+        await manager.playItems(<dynamic>[
+          <String, dynamic>{'Id': 'quality', 'Type': 'Movie'},
+        ]);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+        await manager.changeBitrate(null);
+        await pumpEventQueue(times: 10);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+
+        expect(resolver.requestedDirectPlay, <bool>[true, false, true, false]);
+      } finally {
+        manager.dispose();
+      }
+    });
+
+    test('$kind keeps going while the server can replan', () async {
+      final backend = _TestBackend();
+      final resolver = _ReplanningResolver([
+        StreamPlayMethod.directStream,
+        StreamPlayMethod.transcode,
+      ])..playMethod = StreamPlayMethod.directPlay;
+      final manager = _manager(backend, resolver, _TestService());
+
+      try {
+        await manager.playItems(<dynamic>[
+          <String, dynamic>{'Id': 'replanned', 'Type': 'Movie'},
+        ]);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+        _failWith(backend, kind);
+        await pumpEventQueue(times: 10);
+
+        expect(resolver.replans, 2);
+        expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+      } finally {
+        manager.dispose();
+      }
+    });
+  }
+
+  test('a channel that failed twice is tuned afresh', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()..playMethod = StreamPlayMethod.directPlay;
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'channel', 'Type': 'TvChannel'},
+      ]);
+      _failWith(backend, 'unsupported_container');
+      await pumpEventQueue(times: 10);
+      _failWith(backend, 'unsupported_container');
+      await pumpEventQueue(times: 10);
+      expect(resolver.requestedDirectPlay, <bool>[true, false, true]);
+
+      _failWith(backend, 'unsupported_container');
+      await pumpEventQueue(times: 10);
+      expect(resolver.requestedDirectPlay, <bool>[true, false, true, false]);
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  test('an unsupported video takes its codec off the next request', () async {
+    final backend = _TestBackend();
+    final resolver = _TestResolver()
+      ..mediaStreams = <Map<String, dynamic>>[
+        <String, dynamic>{'Type': 'Video', 'Codec': 'hevc'},
+      ];
+    final manager = _manager(backend, resolver, _TestService());
+
+    try {
+      await manager.playItems(<dynamic>[
+        <String, dynamic>{'Id': 'hevc', 'Type': 'Movie'},
+      ]);
+      _failWith(backend, 'unsupported_video');
+      await pumpEventQueue(times: 10);
+
+      expect(resolver.offeredVideoCodecs, <String>['hevc,h264', 'h264']);
     } finally {
       manager.dispose();
     }

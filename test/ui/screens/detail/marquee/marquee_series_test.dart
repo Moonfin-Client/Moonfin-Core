@@ -126,6 +126,17 @@ class _ItemsApi extends Mock implements ItemsApi {
     ],
   };
 
+  /// Adds a season the server has no number for, with extras of its own.
+  bool unnumberedSeason = false;
+
+  final extrasAsked = <String>[];
+
+  @override
+  Future<List<Map<String, dynamic>>> getSpecialFeatures(String itemId) async {
+    extrasAsked.add(itemId);
+    return const [];
+  }
+
   /// Holds the show's seasons back until completed.
   Completer<void>? seasonsGate;
 
@@ -157,6 +168,15 @@ class _ItemsApi extends Mock implements ItemsApi {
         'ChildCount': 0,
         'SeriesId': 'show',
       },
+      if (unnumberedSeason)
+        {
+          'Id': 'lost',
+          'Name': 'Season Unknown',
+          'Type': 'Season',
+          'ChildCount': 1,
+          'SpecialFeatureCount': 1,
+          'SeriesId': 'show',
+        },
       if (extraSeasons > 0)
         {
           'Id': 'season-0',
@@ -425,6 +445,20 @@ void main() {
     await tester.tap(find.text('E2 · Episode 2.2'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('S2:E2 · Episode 2.2'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a season with no number has its extras looked up on its own '
+      'tab only', (tester) async {
+    itemsApi.unnumberedSeason = true;
+    await openShow(tester);
+    expect(itemsApi.extrasAsked, isNot(contains('lost')));
+
+    await tester.tap(find.text('Season Unknown').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(itemsApi.extrasAsked, contains('lost'));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

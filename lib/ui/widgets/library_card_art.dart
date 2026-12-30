@@ -58,7 +58,7 @@ class LibraryCardArt extends StatelessWidget {
                 fit: banded ? BoxFit.fitWidth : BoxFit.cover,
                 sourceAspectRatio: 16 / 9,
                 maxWidth: MediaCard.decodeMaxWidthFor(16 / 9),
-                errorBuilder: (_, _, _) => inBand(tile),
+                errorBuilder: (_, _, _) => LibraryCardArt(item: item),
               );
         return Stack(
           fit: StackFit.expand,

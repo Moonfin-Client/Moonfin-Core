@@ -93,11 +93,16 @@ class _FakeClientFactory extends Fake implements MediaServerClientFactory {
   MediaServerClient? getClientIfExists(String serverId) => _client;
 }
 
-class _FakeBrowse extends Fake implements MediaBrowseService {}
+class _FakeBrowse extends Fake implements MediaBrowseService {
+  @override
+  List<String> dropRecents() => const [];
+}
 
 class _FakeSessionStore extends Fake implements LastPlaybackSessionStore {
+  LastPlaybackSession? saved;
+
   @override
-  Future<void> save(LastPlaybackSession session) async {}
+  Future<void> save(LastPlaybackSession session) async => saved = session;
 }
 
 class _RecordingRemoteService extends RemoteMediaNotificationService {
@@ -374,6 +379,88 @@ void main() {
 
     expect(handler.isRemoteMode, isFalse);
     expect(handler.mediaItem.value?.id, 'song-1');
+  });
+
+  group('stopping local music', () {
+    late PlaybackManager player;
+    late _FakeSessionStore store;
+
+    setUp(() {
+      player = PlaybackManager();
+      store = _FakeSessionStore();
+    });
+
+    MoonfinAudioHandler handlerForPlayer() {
+      final handler = MoonfinAudioHandler(
+        player,
+        _FakeClientFactory(),
+        _FakeBrowse(),
+        store,
+        remoteService: remoteService,
+      );
+      addTearDown(handler.disposeForTest);
+      return handler;
+    }
+
+    Future<void> playSong() async {
+      player.queueService.setQueue([_localSong]);
+      player.state.setPlaying(true);
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    test('ends as not playing, and the next song in the app shows again', () async {
+      final handler = handlerForPlayer();
+      await playSong();
+      await handler.stop();
+
+      expect(handler.playbackState.value.playing, isFalse);
+      expect(
+        handler.playbackState.value.processingState,
+        AudioProcessingState.idle,
+      );
+
+      await playSong();
+
+      expect(handler.playbackState.value.playing, isTrue);
+      expect(
+        handler.playbackState.value.processingState,
+        AudioProcessingState.ready,
+      );
+      expect(handler.mediaItem.value?.id, 'song-1');
+    });
+
+    test('hands the notification to an active remote session', () async {
+      final handler = handlerForPlayer();
+      await playSong();
+      remoteService.activeSessionNotifier.value = _remoteSession();
+      final states = <AudioProcessingState>[];
+      final sub = handler.playbackState.listen(
+        (state) => states.add(state.processingState),
+      );
+      addTearDown(sub.cancel);
+      await handler.stop();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(handler.isRemoteMode, isTrue);
+      expect(handler.mediaItem.value?.id, 'remote:sess-tv:ep-1');
+      expect(handler.playbackState.value.playing, isTrue);
+      // Idle would make Android end the service the notification needs.
+      expect(states, isNot(contains(AudioProcessingState.idle)));
+    });
+
+    test("doesn't save the 0 a player reports as it stops", () async {
+      player.queueService.setQueue([_localSong]);
+      player.state.setPosition(const Duration(seconds: 90));
+      handlerForPlayer();
+
+      player.state.setPosition(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(store.saved, isNull);
+
+      player.state.setPosition(const Duration(seconds: 91));
+      await Future<void>.delayed(Duration.zero);
+      expect(store.saved?.positionMs, 91000);
+    });
   });
 
   test('omits seek controls and exposes active cast kind when non-seekable Cast session is active', () async {

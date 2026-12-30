@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../util/platform_detection.dart';
 
-/// Wraps a category's first screen in the Settings panel. On a phone the
-/// category pill above already names it, so that screen drops its title bar.
+/// Wraps a category's first screen in the Settings panel. The category row
+/// above already names it, so that screen drops its title bar.
 class SettingsCategoryRoot extends InheritedWidget {
   const SettingsCategoryRoot({super.key, required super.child});
 
@@ -17,8 +17,7 @@ AppBar? buildSettingsAppBar(
   List<Widget>? actions,
   Widget? leading,
 }) {
-  if (PlatformDetection.useMobileUi &&
-      context.getInheritedWidgetOfExactType<SettingsCategoryRoot>() != null) {
+  if (context.getInheritedWidgetOfExactType<SettingsCategoryRoot>() != null) {
     return null;
   }
   return AppBar(
@@ -26,6 +25,7 @@ AppBar? buildSettingsAppBar(
     actions: actions,
     automaticallyImplyLeading: !PlatformDetection.isTV,
     leading: PlatformDetection.isTV ? const SizedBox.shrink() : leading,
+    leadingWidth: PlatformDetection.isTV ? 0 : null,
     scrolledUnderElevation: 0,
   );
 }

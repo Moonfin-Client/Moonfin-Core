@@ -10,7 +10,6 @@ import '../../../util/idiom/app_ui_idiom.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/trace.dart';
-import '../baked_gradient.dart';
 import 'preference_tiles.dart';
 import 'settings_preview_scope.dart';
 
@@ -52,10 +51,6 @@ class SettingsPanel extends StatelessWidget {
     }
   }
 
-  /// Whether [content] fills the window with a solid color. A phone's doesn't.
-  static bool _coversWindow(Widget content) =>
-      content is FullScreenSettingsContent && !PlatformDetection.useMobileUi;
-
   const SettingsPanel({
     super.key,
     required this.child,
@@ -71,7 +66,7 @@ class SettingsPanel extends StatelessWidget {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = AppLocalizations.of(context);
     isOpenNotifier.value = true;
-    _hidesScreen = _coversWindow(content);
+    _hidesScreen = content is FullScreenSettingsContent;
     final navigatorKey = GlobalKey();
     final future = showGeneralDialog<void>(
       context: context,
@@ -119,8 +114,7 @@ class SettingsPanel extends StatelessWidget {
         : (screenWidth - 16).clamp(320.0, 420.0);
     final panelCorner = fullWidth ? 0.0 : 16.0;
     final glass = AppColorScheme.isGlass;
-    final covers = _coversWindow(child);
-    final seeThrough = (glass || appleTv) && !covers;
+    final seeThrough = (glass || appleTv) && !fullScreen;
     final surface = Theme.of(context).colorScheme.surface;
     final Widget body = SizedBox(
       width: panelWidth,
@@ -132,22 +126,8 @@ class SettingsPanel extends StatelessWidget {
       ),
     );
     Widget content;
-    if (glass && covers) {
-      // Over a solid color the light along its top is all that shows of a glass
-      // pane, and the rest costs a TV most of a frame. The package's panes
-      // don't have that light.
-      content = GlassSettings.usePackageRenderer
-          ? body
-          : Stack(
-              children: [
-                body,
-                const Positioned.fill(
-                  child: IgnorePointer(
-                    child: BakedGradient(gradient: GlassRecipe.topHighlight),
-                  ),
-                ),
-              ],
-            );
+    if (fullScreen) {
+      content = body;
     } else if (glass) {
       content = GlassSurface(
         cornerRadius: panelCorner,
@@ -278,6 +258,23 @@ class _SettingsNavigatorState extends State<_SettingsNavigator> {
   }
 }
 
+/// Slides a settings page in while the one it covers fades out, since the pages
+/// can be see-through.
+Widget settingsPageTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) => FadeTransition(
+  opacity: ReverseAnimation(secondaryAnimation),
+  child: SlideTransition(
+    position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(
+      CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+    ),
+    child: child,
+  ),
+);
+
 extension SettingsPush on BuildContext {
   /// [previewPath] is the screen's place in Settings when it isn't the tile
   /// that opened it, as with a search result. Pass [autofocus] false for a
@@ -304,16 +301,7 @@ extension SettingsPush on BuildContext {
             ),
             transitionDuration: const Duration(milliseconds: 160),
             reverseTransitionDuration: const Duration(milliseconds: 130),
-            transitionsBuilder: (context, anim, _, child) {
-              final slide =
-                  Tween<Offset>(
-                    begin: const Offset(1.0, 0.0),
-                    end: Offset.zero,
-                  ).animate(
-                    CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
-                  );
-              return SlideTransition(position: slide, child: child);
-            },
+            transitionsBuilder: settingsPageTransition,
           ),
         )
         .then((_) {

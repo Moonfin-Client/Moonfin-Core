@@ -28,8 +28,8 @@ import '../../../widgets/home_row_spacing.dart';
 import '../../../widgets/info_area.dart';
 import '../../../widgets/media_card.dart';
 import '../../../widgets/modern_row.dart';
+import '../../../widgets/settings/preview_run_out.dart';
 import '../../../widgets/settings/settings_preview_scope.dart';
-import '../../home/home_backdrop.dart';
 import '../../home/home_row_card_image.dart';
 import '../../home/home_row_look.dart';
 import '../../home/home_view_model.dart';
@@ -440,7 +440,7 @@ class _PreviewRowOptionsHomeState extends State<PreviewRowOptionsHome> {
               ),
             if (caption != null && shown.blocked) ...[
               // Home as it stays, dimmed so the reason reads first.
-              const ColoredBox(color: Color(0x8C000000)),
+              const PreviewRunOut(child: ColoredBox(color: Color(0x8C000000))),
               Center(child: _Notice(text: caption)),
             ] else if (caption != null)
               Positioned(
@@ -1319,20 +1319,10 @@ class _FocusedHome extends StatelessWidget {
     return settingsNavbarPreviewOver(
       Builder(
         builder: (context) {
-          final backdrop = settingsHomeBackdropStyle(context);
           return Stack(
             fit: StackFit.expand,
             children: [
-              if (backdrop != UserPreferences.homeBackdropOff)
-                HomeBackdrop(
-                  url: _backdropUrl(focusedItem),
-                  blurAmount: previewValue(
-                    context,
-                    UserPreferences.browsingBackgroundBlurAmount,
-                  ).toDouble(),
-                  style: backdrop,
-                ),
-              const HomeGradientScrim(),
+              ...settingsHomeScenery(context, _backdropUrl(focusedItem)),
               AnimatedSwitcher(
                 duration: _fade(context),
                 layoutBuilder: (current, previous) => Stack(

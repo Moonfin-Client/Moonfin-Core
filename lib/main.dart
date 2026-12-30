@@ -619,7 +619,7 @@ Future<void> _detectAndSetAetherCapabilities() async {
   final caps = await _queryAppleVideoCaps(channel);
 
   // Fallback mirrors AetherEngine's guaranteed baseline on the hardware the
-  // deployment floors allow (iOS 16, macOS 14).
+  // deployment floors allow (iOS 17.4, macOS 14.4).
   PlatformDetection.setMediaCodecCapabilities(
     caps ??
         const {
