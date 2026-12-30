@@ -20,6 +20,7 @@ import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../../util/platform_detection.dart';
+import '../../../../util/time_left_label.dart';
 import '../../../../util/tv_ui_scale.dart';
 import '../../../util/home_row_title_localizer.dart';
 import '../../../widgets/bounded_network_image.dart';
@@ -1110,6 +1111,7 @@ class _HomeFrame {
       backdropUrl: api == null ? null : carouselBackdropUrl(item, api),
       ratings: CarouselPanel.homeRatings(item, prefs),
       showOverview: !prefs.get(UserPreferences.hideHomeMediaDescription),
+      showTimeLeft: !prefs.get(UserPreferences.hideHomeWatchProgress),
     );
   }
 
@@ -1619,9 +1621,12 @@ class _Row extends StatelessWidget {
   ) {
     final prefs = frame.prefs;
     final modern = frame.isModern(row);
+    final timeLeft = prefs.get(UserPreferences.hideHomeWatchProgress)
+        ? null
+        : timeLeftLabel(AppLocalizations.of(context), item);
     final subtitle = modern && isFocused && !row.isAudio
-        ? homeRowModernMetadataLine(item)
-        : item.subtitle;
+        ? homeRowModernMetadataLine(item, timeLeft: timeLeft)
+        : withTimeLeft(item.subtitle, timeLeft);
     final carousel = frame.isCarousel(row);
     final card = MediaCard(
       title: carousel ? null : item.name,

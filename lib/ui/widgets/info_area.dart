@@ -596,6 +596,7 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
             child: SimpleInfoRow(
               item: item,
               metadataSummary: _metadataSummary,
+              showTimeLeft: !_prefs.get(UserPreferences.hideHomeWatchProgress),
             ),
           ),
           if (ratings != null) ...[

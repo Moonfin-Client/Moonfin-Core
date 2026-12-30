@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/ui/widgets/bounded_network_image.dart';
 import 'package:moonfin/ui/widgets/carousel_panel.dart';
 import 'package:moonfin/util/platform_detection.dart';
 
 Widget _app(Widget child) => MaterialApp(
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(
     body: Center(child: SizedBox(width: 1600, height: 320, child: child)),
   ),
@@ -42,6 +45,27 @@ BoxDecoration _panelDecoration(WidgetTester tester) =>
         as BoxDecoration;
 
 void main() {
+  testWidgets('something stopped part way shows its time left', (tester) async {
+    final item = AggregatedItem(
+      id: 'e1',
+      serverId: 'srv',
+      rawData: {
+        ..._episode().rawData,
+        'RunTimeTicks': 50 * 600000000,
+        'UserData': {'PlaybackPositionTicks': 38 * 600000000},
+      },
+    );
+    await tester.pumpWidget(_app(CarouselPanel(item: item, desktopScale: 1)));
+    expect(find.text('12m left'), findsOneWidget);
+    expect(find.text('50m'), findsNothing);
+
+    await tester.pumpWidget(
+      _app(CarouselPanel(item: item, desktopScale: 1, showTimeLeft: false)),
+    );
+    expect(find.text('12m left'), findsNothing);
+    expect(find.text('50m'), findsOneWidget);
+  });
+
   testWidgets('an episode shows its series, episode line, info and pills', (
     tester,
   ) async {

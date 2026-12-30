@@ -379,4 +379,22 @@ void main() {
       expect(line({'Type': 'Episode', 'RunTimeTicks': 0}), '');
     },
   );
+
+  test('time left takes the runtime\'s place on the Modern metadata line', () {
+    expect(
+      homeRowModernMetadataLine(
+        const AggregatedItem(
+          id: 'i',
+          serverId: 's',
+          rawData: {
+            'Type': 'Movie',
+            'ProductionYear': 1999,
+            'RunTimeTicks': 136 * 600000000,
+          },
+        ),
+        timeLeft: '40m left',
+      ),
+      '1999 • 40m left',
+    );
+  });
 }
