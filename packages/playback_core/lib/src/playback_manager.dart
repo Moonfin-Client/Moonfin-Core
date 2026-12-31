@@ -6186,7 +6186,10 @@ class PlaybackManager implements AudioOwnable {
       }
     }
     // Silences a game, trailer or preview, as a server item does.
+    final sessionToken = _playbackSessionToken;
     await _arbiter?.acquire(AudioProducer.mainPlayback);
+    // Another start took over while the other sound let go.
+    if (sessionToken != _playbackSessionToken) return;
     try {
       await _backend!.play(
         _buildBackendMediaPayload(

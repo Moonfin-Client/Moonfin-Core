@@ -80,8 +80,11 @@ void navigateWhenReady(String route) {
 /// so it waits only for startup to settle, which would otherwise replace the
 /// player, and not for a signed-in session.
 Future<void> playLocalFileWhenReady(String path) async {
-  // A startup that never settles would replace the player later.
-  if (!await _startupSettled()) return;
+  // Startup replaces whatever opens over it, so the file waits for it however
+  // long a PIN or a warning holds it there.
+  while (_currentPath() == Destinations.startup) {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
   await GetIt.instance<PlaybackManager>().playOffline(path);
   // A player already open takes the new file. The top route is read, since a
   // pushed player leaves the configuration's uri on the page under it.

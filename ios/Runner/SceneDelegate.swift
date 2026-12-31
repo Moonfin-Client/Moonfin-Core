@@ -110,17 +110,22 @@ class SceneDelegate: FlutterSceneDelegate {
     // Another app's file arrives as a copy in Moonfin's inbox, which the Files
     // app shows. The copies sent before were only there to be played.
     let fileManager = FileManager.default
-    for copy in files where !copy.options.openInPlace {
-      let inbox = copy.url.deletingLastPathComponent()
-      // Only ever clean a folder inside Moonfin's own container.
-      guard inbox.standardizedFileURL.path.hasPrefix(
-        URL(fileURLWithPath: NSHomeDirectory()).standardizedFileURL.path + "/")
-      else { continue }
-      let kept = Set(openedFiles.map(\.standardizedFileURL))
-      let others = (try? fileManager.contentsOfDirectory(
-        at: inbox, includingPropertiesForKeys: nil)) ?? []
-      for other in others where !kept.contains(other.standardizedFileURL) {
-        try? fileManager.removeItem(at: other)
+    let kept = Set(openedFiles.map { $0.resolvingSymlinksInPath() })
+    var inboxes: [URL] = []
+    if let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first {
+      inboxes.append(documents.appendingPathComponent("Inbox"))
+    }
+    if let bundleId = Bundle.main.bundleIdentifier {
+      inboxes.append(
+        fileManager.temporaryDirectory.appendingPathComponent("\(bundleId)-Inbox"))
+    }
+    for inbox in inboxes {
+      let copies = (try? fileManager.contentsOfDirectory(
+        at: inbox, includingPropertiesForKeys: [.isRegularFileKey])) ?? []
+      for copy in copies where !kept.contains(copy.resolvingSymlinksInPath()) {
+        guard (try? copy.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
+        else { continue }
+        try? fileManager.removeItem(at: copy)
       }
     }
   }
