@@ -114,6 +114,7 @@ class _FocusableWrapperState extends State<FocusableWrapper>
   bool _hovered = false;
   Timer? _longPressTimer;
   bool _longPressFired = false;
+  bool _selectPressed = false;
   late final GlobalKey _contentKey = GlobalKey();
 
   FocusNode get _node => widget.focusNode ?? (_ownedNode ??= FocusNode());
@@ -140,6 +141,11 @@ class _FocusableWrapperState extends State<FocusableWrapper>
 
   void _handleFocusChange(bool hasFocus) {
     if (_focused == hasFocus) return;
+    if (!hasFocus) {
+      _longPressTimer?.cancel();
+      _longPressTimer = null;
+      _selectPressed = false;
+    }
     setState(() => _focused = hasFocus);
     if (hasFocus && !widget.disableScale) {
       _scaleController.forward();
@@ -201,6 +207,7 @@ class _FocusableWrapperState extends State<FocusableWrapper>
 
     if (widget.enableLongPress && widget.onSelect != null) {
       if (event is KeyDownEvent && event.logicalKey.isSelectKey) {
+        _selectPressed = true;
         _longPressFired = false;
         _longPressTimer?.cancel();
         _longPressTimer = Timer(widget.longPressDuration, () {
@@ -212,10 +219,12 @@ class _FocusableWrapperState extends State<FocusableWrapper>
       if (event is KeyUpEvent && event.logicalKey.isSelectKey) {
         _longPressTimer?.cancel();
         _longPressTimer = null;
-        if (!_longPressFired) {
+        final shouldSelect = _selectPressed && !_longPressFired;
+        _selectPressed = false;
+        _longPressFired = false;
+        if (shouldSelect) {
           widget.onSelect!();
         }
-        _longPressFired = false;
         return KeyEventResult.handled;
       }
     }

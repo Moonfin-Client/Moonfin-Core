@@ -378,6 +378,7 @@ class MusicTrackTile extends StatefulWidget {
   final bool highlighted;
   final FocusNode? focusNode;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final MusicGridEdges edges;
   final VoidCallback? onNavigateRight;
   final VoidCallback? onFocus;
@@ -387,6 +388,7 @@ class MusicTrackTile extends StatefulWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.onLongPress,
     this.imageUrl,
     this.leadingLabel,
     this.rank,
@@ -432,6 +434,8 @@ class _MusicTrackTileState extends State<MusicTrackTile> {
         if (focused) widget.onFocus?.call();
       },
       onSelect: widget.onTap,
+      enableLongPress: widget.onLongPress != null,
+      onLongPress: widget.onLongPress,
       onNavigateUp: widget.edges.up,
       onNavigateDown: widget.edges.down,
       onNavigateLeft: widget.edges.left,

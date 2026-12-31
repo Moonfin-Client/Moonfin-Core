@@ -1528,10 +1528,19 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
     final item = widget.viewModel.item;
     if (item == null) return;
+    if (item.type == 'Playlist' &&
+        widget.playlistTracksOverride != null &&
+        !widget.viewModel.tracksLoaded) {
+      return;
+    }
 
-    _autoPlayTriggered = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted ||
+          _autoPlayTriggered ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      _autoPlayTriggered = true;
       final fromStart =
           GoRouterState.of(context).uri.queryParameters['fromStart'] == 'true';
 
@@ -1548,7 +1557,11 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
 
       final isPhoto = item.type == 'Photo';
       final ws = watchStateOf(item);
-      _play(context, item, resume: !fromStart && !isPhoto && ws.hasProgress);
+      _play(
+        context,
+        item,
+        resume: !fromStart && !isPhoto && (ws.hasProgress || item.type == 'Playlist'),
+      );
     });
   }
 
@@ -1975,7 +1988,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             item,
             resume: isBoxSet
                 ? !boxSetAllUnwatched
-                : (!isPhoto && (hasProgress || (isSeries && isFullyWatched))),
+                : (!isPhoto &&
+                      (hasProgress ||
+                          item.type == 'Playlist' ||
+                          (isSeries && isFullyWatched))),
           );
         }
       },
@@ -3713,7 +3729,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
   }
 
   void _watchWithGroup(BuildContext context, AggregatedItem item) {
-    _play(context, item);
+    _play(context, item, resume: item.type == 'Playlist');
     final syncPlay = GetIt.instance<SyncPlayManager>();
     final l10n = AppLocalizations.of(context);
     final groupName =
@@ -3741,7 +3757,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     }
     final l10n = AppLocalizations.of(context);
     final resume =
-        !forceStartOver && (item.playbackPosition?.inMilliseconds ?? 0) > 0;
+        !forceStartOver &&
+        ((item.playbackPosition?.inMilliseconds ?? 0) > 0 ||
+            item.type == 'Playlist');
 
     final canChangeArtwork =
         GetIt.instance<UserRepository>().currentUser?.isAdministrator ?? false;
@@ -5279,10 +5297,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
             ensureLaunchStillWanted(launchSession);
 
             // Start at the first unwatched item, or resume the one left partway
-            // through, instead of always restarting from the top.
-            final (startIndex, startPosition) = _resolveQueueResumeStart(
-              tracks,
-            );
+            // through, unless Restart explicitly asked for the top.
+            final (startIndex, startPosition) = resume
+                ? _resolveQueueResumeStart(tracks)
+                : (0, Duration.zero);
 
             // Playlists can contain video, so honor the Dolby Vision
             // force-transcode check before allowing direct play/stream.
