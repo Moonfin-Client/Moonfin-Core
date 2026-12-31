@@ -56,7 +56,7 @@ import 'playback/subtitle_fonts.dart';
 import 'platform/background_refresh.dart';
 import 'platform/flatpak_portals.dart';
 import 'platform/web_runtime_config.dart';
-import 'preference/preference_constants.dart';
+import 'preference/preference_constants.dart' hide AppTheme;
 import 'preference/user_preferences.dart';
 import 'preview/preview_mode.dart';
 import 'util/fullscreen_helper.dart';
