@@ -447,6 +447,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
                     result.success(isTvDevice())
                 }
                 "supportsTouchLayout" -> result.success(supportsTouchLayoutOrNull(this))
+                "hasHanGlyph" -> result.success(android.graphics.Paint().hasGlyph("电"))
                 "displayHdrTypes" -> result.success(getDisplayHdrTypes())
                 "displayCapabilities" -> {
                     // The caller stamps why it asked, so the probe log can tell

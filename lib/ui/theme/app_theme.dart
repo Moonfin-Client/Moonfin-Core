@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
@@ -31,12 +32,31 @@ class AppTheme {
   // NotoSans stands behind every theme for the wider Latin, Greek and
   // Cyrillic a title can carry. The emoji fonts come after it, one per
   // platform, since an emoji typed next to text otherwise shows as a box.
-  static const _fontFallback = [
+  static const _defaultFallback = [
     'NotoSans',
     'Apple Color Emoji',
     'Segoe UI Emoji',
     'Noto Color Emoji',
   ];
+  static List<String> _fontFallback = _defaultFallback;
+
+  // Some stripped Android images have no Han glyphs. Reuse the subtitle
+  // asset there, leaving regional font selection to the OS everywhere else.
+  static Future<void> loadMissingHanFallback() async {
+    if (!PlatformDetection.isAndroid) return;
+    const channel = MethodChannel('org.moonfin.androidtv/platform');
+    const family = 'MoonfinHan';
+    if (_fontFallback.contains(family)) return;
+    try {
+      if (await channel.invokeMethod<bool>('hasHanGlyph') != false) return;
+      final loader = FontLoader(family)
+        ..addFont(rootBundle.load('assets/fonts/NotoSansCJK-Regular.otf'));
+      await loader.load();
+      _fontFallback = const [..._defaultFallback, family];
+    } catch (error) {
+      debugPrint('Could not initialize Han font fallback: $error');
+    }
+  }
 
   static String? _font(String? name) =>
       _bundledFonts.contains(name) ? name : null;
