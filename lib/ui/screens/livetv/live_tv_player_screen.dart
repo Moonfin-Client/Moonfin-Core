@@ -46,6 +46,7 @@ import '../../navigation/destinations.dart';
 import '../../widgets/adaptive/sf_symbol.dart';
 import '../../widgets/aether_video_view.dart';
 import '../../widgets/prismatic_video_view.dart';
+import '../../widgets/playback/player_loading_overlay.dart';
 import '../../widgets/playback/stream_info_dialog.dart';
 import '../../widgets/playback/subtitle_lift.dart';
 import '../../widgets/player_volume_control.dart';
@@ -2216,6 +2217,14 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
                 children: [
                   _buildVideoSurface(),
                   _buildBufferingIndicator(),
+                  AnimatedPositioned.fromRect(
+                    rect: _videoRect(MediaQuery.sizeOf(context)),
+                    duration: _kGuideResizeDuration,
+                    curve: Curves.easeInOut,
+                    child: SoundDeviceWaitOverlay(
+                      waiting: _activePrismaticBackend?.awaitsSoundDevice,
+                    ),
+                  ),
                   _buildReconnectingOverlay(),
                   if (PlatformDetection.isMobile) _buildBrightnessOverlay(),
                   if (PlatformDetection.isMobile) _buildVolumeOverlay(),

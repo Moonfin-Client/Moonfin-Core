@@ -4653,6 +4653,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                               : 0,
                         ),
                       _buildBufferingIndicator(),
+                      Positioned.fill(
+                        child: SoundDeviceWaitOverlay(
+                          waiting: _activePrismaticBackend?.awaitsSoundDevice,
+                        ),
+                      ),
                       _buildVolumeOverlay(),
                       if (PlatformDetection.useMobileUi)
                         _buildBrightnessOverlay(),

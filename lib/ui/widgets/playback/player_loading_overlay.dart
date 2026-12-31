@@ -9,9 +9,12 @@ import 'loading_animation_widget.dart';
 
 /// The loading animation where the viewer's settings put it on the screen.
 class PlacedPlayerLoadingOverlay extends StatelessWidget {
-  const PlacedPlayerLoadingOverlay({super.key, this.label});
+  const PlacedPlayerLoadingOverlay({super.key, this.label, this.showText});
 
   final String? label;
+
+  /// Null leaves it to the viewer's setting.
+  final bool? showText;
 
   @override
   Widget build(BuildContext context) {
@@ -21,15 +24,18 @@ class PlacedPlayerLoadingOverlay extends StatelessWidget {
       return BouncingPositionWrapper(
         speed: prefs.get(UserPreferences.loadingAnimationSpeed),
         safePadding: const EdgeInsets.all(40.0),
-        builder: (context, movingLeft) =>
-            PlayerLoadingOverlay(label: label, flipHorizontal: movingLeft),
+        builder: (context, movingLeft) => PlayerLoadingOverlay(
+          label: label,
+          customShowText: showText,
+          flipHorizontal: movingLeft,
+        ),
       );
     }
     return Align(
       alignment: position.alignment,
       child: Padding(
         padding: position.safePadding,
-        child: PlayerLoadingOverlay(label: label),
+        child: PlayerLoadingOverlay(label: label, customShowText: showText),
       ),
     );
   }
@@ -55,6 +61,31 @@ class NativePlayerLoadingOverlay extends StatelessWidget {
           )
         : const SizedBox.expand(),
   );
+}
+
+/// What shows while playback holds for a sound device that takes no sound. The
+/// text always shows, since nothing else says why the picture stands still.
+class SoundDeviceWaitOverlay extends StatelessWidget {
+  const SoundDeviceWaitOverlay({super.key, required this.waiting});
+
+  final ValueListenable<bool>? waiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final waiting = this.waiting;
+    if (waiting == null) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: ValueListenableBuilder(
+        valueListenable: waiting,
+        builder: (context, waits, _) => waits
+            ? PlacedPlayerLoadingOverlay(
+                label: AppLocalizations.of(context).playerWaitingForSoundDevice,
+                showText: true,
+              )
+            : const SizedBox.shrink(),
+      ),
+    );
+  }
 }
 
 class PlayerLoadingOverlay extends StatefulWidget {

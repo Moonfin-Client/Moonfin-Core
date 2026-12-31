@@ -19,6 +19,7 @@ import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/platform/pip_service.dart';
+import 'package:moonfin/playback/prismatic_backend.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/navigation/destinations.dart';
@@ -36,6 +37,13 @@ class _UserLibraryApi extends Mock implements UserLibraryApi {}
 class _Log extends Fake implements LogService {
   @override
   void playback(
+    String message, {
+    LogLevel level = LogLevel.debug,
+    Object? error,
+  }) {}
+
+  @override
+  void media(
     String message, {
     LogLevel level = LogLevel.debug,
     Object? error,
@@ -88,7 +96,7 @@ class _Backend extends Fake implements PlayerBackend {
 class _Manager extends PlaybackManager {
   _Manager(this.fakeBackend);
 
-  final _Backend fakeBackend;
+  PlayerBackend fakeBackend;
   final seeks = <Duration>[];
   final playedChannelIds = <String>[];
   final resumes = <bool>[];
@@ -297,6 +305,22 @@ void main() {
     await tester.pump();
     verify(() => userLibrary.unmarkFavorite('ard')).called(1);
     expect(find.byTooltip(l10n.favoriteChannel), findsOneWidget);
+  });
+
+  testWidgets('a wait for the sound device is named', (tester) async {
+    final engine = PrismaticBackend(GetIt.instance<UserPreferences>());
+    addTearDown(engine.dispose);
+    manager.fakeBackend = engine;
+    await pumpPlayer(tester);
+    final text = find.text(l10n.playerWaitingForSoundDevice.toUpperCase());
+    expect(text, findsNothing);
+    engine.awaitsSoundDevice.value = true;
+    await tester.pump();
+    expect(text, findsOneWidget);
+    engine.awaitsSoundDevice.value = false;
+    await tester.pump();
+    expect(text, findsNothing);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('Channel Up works off TV too', (tester) async {

@@ -440,6 +440,32 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+  testWidgets('a wait for the sound device is named and leaves the buttons', (
+    tester,
+  ) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.showLoadingAnimationText, false);
+    final backend = PrismaticBackend(prefs);
+    manager.setBackend(backend);
+    manager.state.setPlaying(true);
+    await mountPlayer(tester);
+    final text = find.text('WAITING FOR THE SOUND DEVICE...');
+    expect(text, findsNothing);
+
+    backend.awaitsSoundDevice.value = true;
+    await tester.pump();
+    expect(text, findsOneWidget);
+    // The text sits over the button in the middle.
+    await tester.tap(find.byIcon(Icons.pause_rounded).first);
+    await tester.pump();
+    expect(manager.transport, ['pause']);
+
+    backend.awaitsSoundDevice.value = false;
+    await tester.pump();
+    expect(text, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('the queue button shows for a playlist and follows its switch', (
     tester,
   ) async {

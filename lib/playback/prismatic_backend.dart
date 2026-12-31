@@ -164,6 +164,9 @@ class PrismaticBackend
   final _subtitleLoading = StreamController<bool>.broadcast();
   bool _isSubtitleLoading = false;
 
+  /// True while playback holds because the sound device takes no sound.
+  final ValueNotifier<bool> awaitsSoundDevice = ValueNotifier(false);
+
   /// The video texture and the picture size to lay it out at. Every video
   /// reuses the same texture id, so the size is what tells them apart.
   final ValueNotifier<({int id, Size size})?> texture = ValueNotifier(null);
@@ -808,6 +811,7 @@ class PrismaticBackend
     // Whoever still waits for the last open is told by the next one.
     if (_tracksReady?.isCompleted ?? true) _tracksReady = Completer<void>();
     _setSubtitleLoading(false);
+    awaitsSoundDevice.value = false;
     _firstPresented = false;
     texture.value = null;
     _stalled = false;
@@ -868,6 +872,7 @@ class PrismaticBackend
         }
         _ended = true;
         _setSubtitleLoading(false);
+        awaitsSoundDevice.value = false;
         _playing.add(false);
         _buffering.add(false);
         final item = opened?.item;
@@ -933,6 +938,10 @@ class PrismaticBackend
         _stalled = event.code == 1;
         if (_stalled && _firstPresented && !_seeking) _rebuffers++;
         _buffering.add(isBuffering);
+      case EngineEventKind.audioWaiting:
+        // What the engine still had to say comes in after a stop too.
+        awaitsSoundDevice.value =
+            event.code == 1 && (_pump?.isActive ?? false);
       case EngineEventKind.captionsFound:
         _hasCaptions = true;
         _tracksChanged.add(null);
@@ -1034,6 +1043,7 @@ class PrismaticBackend
     _shown = null;
     displayRate.stopped();
     _setSubtitleLoading(false);
+    awaitsSoundDevice.value = false;
     // The next video would get this one's position from it.
     _pump?.cancel();
     if (!isDisposed) _playing.add(false);
@@ -1761,6 +1771,7 @@ class PrismaticBackend
     underlay.dispose();
     underShownBy.dispose();
     inPictureInPicture.dispose();
+    awaitsSoundDevice.dispose();
     texture.dispose();
     crop.dispose();
     displayRate.release();

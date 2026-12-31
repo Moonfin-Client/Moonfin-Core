@@ -1692,6 +1692,48 @@ void main() {
     expect(backend.isPlaying, isTrue);
   });
 
+  test('the wait for the sound device ends with whatever ends it', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    Future<void> tell(EngineEventKind kind, {int code = 0}) {
+      api.queue(kind, code: code);
+      return Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+
+    Future<void> wait() async {
+      await tell(EngineEventKind.audioWaiting, code: 1);
+      expect(backend.awaitsSoundDevice.value, isTrue);
+    }
+
+    await backend.play({'url': 'https://host/x'});
+    await tell(EngineEventKind.opened);
+    expect(backend.awaitsSoundDevice.value, isFalse);
+    await wait();
+    await tell(EngineEventKind.audioWaiting);
+    expect(backend.awaitsSoundDevice.value, isFalse);
+
+    // The engine gives up without saying that the wait is over.
+    await wait();
+    await tell(
+      EngineEventKind.failed,
+      code: MediaFailure.output.wireValue,
+    );
+    expect(backend.awaitsSoundDevice.value, isFalse);
+
+    await backend.play({'url': 'https://host/x'});
+    await wait();
+    await backend.play({'url': 'https://host/y'});
+    expect(backend.awaitsSoundDevice.value, isFalse);
+
+    await wait();
+    await backend.stop();
+    expect(backend.awaitsSoundDevice.value, isFalse);
+    await tell(EngineEventKind.audioWaiting, code: 1);
+    // The last events are collected a second after a stop.
+    await Future<void>.delayed(const Duration(seconds: 1));
+    expect(backend.awaitsSoundDevice.value, isFalse);
+  });
+
   test('a picture the browser refuses is asked for in another format', () async {
     final backend = await makeBackend(
       controller,

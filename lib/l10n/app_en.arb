@@ -4017,6 +4017,10 @@
     "@playerRestoringPosition": {
         "description": "Under the loading animation while a video seeks to where it was left off"
     },
+    "playerWaitingForSoundDevice": "Waiting for the sound device...",
+    "@playerWaitingForSoundDevice": {
+        "description": "Under the loading animation while a video holds because the speakers, headphones or TV take no sound. It goes on by itself once they do"
+    },
     "failedToLoadRecordings": "Failed to load recordings",
     "@failedToLoadRecordings": {
         "description": "Error when recordings fail to load"
