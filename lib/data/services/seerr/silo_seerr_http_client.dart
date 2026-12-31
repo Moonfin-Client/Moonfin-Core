@@ -278,10 +278,20 @@ class SiloSeerrHttpClient extends SeerrHttpClient {
     final requestId = request['request_id']?.toString();
     final state = request['state']?.toString();
     final requestStatus = _requestStatusOfState(state);
+    final status = _mediaStatusOf(result['availability'], state);
+    // Silo can report a season request independently of the title. Keep
+    // that distinct from an explicitly reset Seerr title.
+    final seasonRequested = result['seasons'] is List &&
+        (result['seasons'] as List).whereType<Map>().any(
+          (s) => s['requested'] == true &&
+              s['availability'] != 'available' && s['availability'] != 'partial',
+        );
     return {
       'id': tmdbId,
       'tmdbId': tmdbId,
-      'status': _mediaStatusOf(result['availability'], state),
+      'status': status == _mediaUnknown && seasonRequested
+          ? _mediaProcessing
+          : status,
       'jellyfinMediaId': result['library_content_id'],
       'requests': [
         if (requestId != null && requestId.isNotEmpty)

@@ -94,6 +94,29 @@ void main() {
       expect(actionFor([1, 2]).label, _l10n.requestMore);
     });
 
+    test('an in-flight season blocks duplicates even on a partial series', () {
+      for (final status in [null, SeerrMediaStatus.partiallyAvailable]) {
+        final q = SeerrQualityStatus.of(
+          is4k: false,
+          mediaInfo: SeerrMediaInfo(
+            status: status,
+            seasons: const [
+              SeerrSeasonAvailability(seasonNumber: 1, status: 5),
+              SeerrSeasonAvailability(seasonNumber: 2, status: 3),
+            ],
+          ),
+          canManageRequests: false,
+          currentUserId: null,
+        );
+        SeerrRequestAction action(List<int> numbers) => seerrRequestActionFor(
+          q, _l10n, allowed: true, isTv: true, isContinuing: true,
+          hasUnrequestedSeasons: q.requestableSeasons(numbers).isNotEmpty,
+        );
+        expect(action([1, 2]).kind, SeerrRequestActionKind.requested);
+        expect(action([1, 2, 3]).label, _l10n.requestMore);
+      }
+    });
+
     test('a pending 4K movie without a request record already reads requested', () {
       final q = _track(status: SeerrMediaStatus.pending, is4k: true);
       final action = seerrRequestActionFor(q, _l10n, allowed: true);

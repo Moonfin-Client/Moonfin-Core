@@ -334,6 +334,27 @@ void main() {
     );
   });
 
+  test('an explicitly requested Silo season can stand for a missing title request', () async {
+    final client = _client(_Silo({
+      ..._base(),
+      'GET /api/v2/requests/detail/series/95396': (
+        200,
+        {
+          ..._severance,
+          'availability': 'missing',
+          'request': null,
+          'seasons': [
+            {'season_number': 1, 'availability': 'missing', 'requested': true},
+          ],
+        },
+      ),
+    }));
+    final tv = SeerrTvDetails.fromJson(await client.getTvDetails(95396));
+    expect(tv.mediaInfo!.status, SeerrMediaStatus.processing);
+    expect(tv.mediaInfo!.requests, isEmpty);
+    expect(tv.mediaInfo!.seasons!.single.status, SeerrMediaStatus.processing);
+  });
+
   test('a series detail reads as Seerr detail with its seasons', () async {
     final silo = _Silo({
       ..._base(),

@@ -38,9 +38,13 @@ class _FakeSeerr extends Fake implements SeerrRepository {
   @override
   Future<SeerrMovieDetails> getMovieDetails(int tmdbId) async {
     detailFetches++;
+    final snapshot = _details;
     await hold?.future;
-    return _details;
+    return snapshot;
   }
+
+  @override
+  Future<void> deleteRequest(int requestId) async {}
 
   @override
   Future<SeerrRequest> createRequest({
@@ -99,6 +103,30 @@ void main() {
       async.elapse(const Duration(minutes: 5));
       expect(seerr.detailFetches, fetchesOnceAvailable);
 
+      vm.dispose();
+    });
+  });
+
+  test('a poll started before cancellation cannot restore the old status', () {
+    fakeAsync((async) {
+      final seerr = _FakeSeerr()..mediaInfo = const SeerrMediaInfo(status: 3);
+      final vm = SeerrMediaDetailViewModel(seerr, _FakePrefs());
+      vm.load('299534', 'movie');
+      async.flushMicrotasks();
+      final held = Completer<void>();
+      seerr.hold = held;
+      async.elapse(const Duration(seconds: 30));
+      expect(seerr.detailFetches, 1);
+      seerr.hold = null;
+      seerr.mediaInfo = const SeerrMediaInfo(status: 1);
+      vm.cancelRequests([1]);
+      async.flushMicrotasks();
+      expect(vm.state.hd.status, 1);
+      held.complete();
+      async.flushMicrotasks();
+      expect(vm.state.hd.status, 1);
+      async.elapse(const Duration(minutes: 1));
+      expect(seerr.detailFetches, 2);
       vm.dispose();
     });
   });

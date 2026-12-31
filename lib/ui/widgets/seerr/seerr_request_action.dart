@@ -21,8 +21,8 @@ class SeerrRequestAction {
 
 /// Works out what the request control offers for one quality track.
 ///
-/// Asking wins over being told, so a partially available series with an open
-/// request still offers Request More rather than only reporting the request.
+/// A series with a request in progress offers Request More when another
+/// season is still free, even if part of the series is already available.
 /// Taking a request back is a separate control, from [seerrCancelLabelFor],
 /// so the two can sit side by side.
 ///
@@ -44,21 +44,16 @@ SeerrRequestAction seerrRequestActionFor(
   bool hasUnrequestedSeasons = false,
 }) {
   final continuingFullyAvailable = isTv && isContinuing && q.isFullyAvailable;
-  // Seerr can report a pending or processing title without returning a
-  // request. Without either the request or the seasons it covers, every
-  // season would look unrequested.
-  final hasRequest = q.hasExistingRequest || q.isPending || q.isProcessing;
-  final seasonsLeftToAsk = isTv &&
-      hasUnrequestedSeasons &&
-      (q.hasExistingRequest || q.requestedSeasons.isNotEmpty);
+  final hasRequest = q.hasRequestInProgress;
+  final seasonsLeftToAsk = isTv && hasUnrequestedSeasons && !q.hasUnscopedStatus;
   final canShowRequest = allowed &&
       (!q.isFullyAvailable || continuingFullyAvailable) &&
       (!hasRequest ||
-          q.isPartiallyAvailable ||
+          (!isTv && q.isPartiallyAvailable) ||
           continuingFullyAvailable ||
           seasonsLeftToAsk);
-  final hasOpenRequest = hasRequest &&
-      (!q.isFullyAvailable || continuingFullyAvailable);
+  final hasOpenRequest =
+      hasRequest && (!q.isFullyAvailable || continuingFullyAvailable);
 
   if (canShowRequest) {
     return SeerrRequestAction(

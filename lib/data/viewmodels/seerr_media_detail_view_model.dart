@@ -147,16 +147,26 @@ class SeerrQualityStatus {
 
   /// Whether the title or one of its seasons is still on its way into the
   /// library on this track, waiting on approval, a download or the import.
-  bool get isInFlight =>
-      isPending ||
-      isProcessing ||
-      download != null ||
-      seasonAvailability.any(_seasonInFlight);
+  bool get isInFlight => download != null || _hasInFlightStatus;
+
+  bool get _hasInFlightStatus =>
+      isPending || isProcessing || seasonAvailability.any(_seasonInFlight);
+
+  // Older Seerr servers can reset the title on cancellation but leave
+  // seasons processing. Silo normalizes its explicit season request flags
+  // before they reach us.
+  int? _seasonStatus(SeerrSeasonAvailability season) {
+    final value = is4k ? season.status4k : season.status;
+    if (status == SeerrMediaStatus.unknown && !hasExistingRequest &&
+        (value == SeerrMediaStatus.pending || value == SeerrMediaStatus.processing)) {
+      return SeerrMediaStatus.unknown;
+    }
+    return value;
+  }
 
   bool _seasonInFlight(SeerrSeasonAvailability season) {
-    final state = is4k ? season.status4k : season.status;
-    return state == SeerrMediaStatus.pending ||
-        state == SeerrMediaStatus.processing;
+    final value = _seasonStatus(season);
+    return value == SeerrMediaStatus.pending || value == SeerrMediaStatus.processing;
   }
 
   /// Seerr's delete rule: a request manager may remove any open request, and
@@ -211,6 +221,22 @@ class SeerrQualityStatus {
   Set<int> get unavailableOrRequestedSeasons =>
       {...requestedSeasons, ...availableSeasons};
 
+  bool get hasRequestInProgress => hasExistingRequest || _hasInFlightStatus;
+
+  /// Without a record or any season numbers, the title status alone can't
+  /// tell which season is free. Don't treat every season as a new request.
+  bool get hasUnscopedStatus =>
+      (isProcessing || isPending) &&
+      !hasExistingRequest &&
+      requestedSeasons.isEmpty;
+
+  List<int> requestableSeasons(Iterable<int> numbers) {
+    if (hasUnscopedStatus) return const [];
+    final taken = unavailableOrRequestedSeasons;
+    return numbers.where((n) => n > 0 && !taken.contains(n)).toSet().toList()
+      ..sort();
+  }
+
   /// Season number to media status (2 pending, 3 processing, 4 partial,
   /// 5 available) for this quality track, so a series can show where it stands
   /// season by season rather than only as a whole.
@@ -223,7 +249,7 @@ class SeerrQualityStatus {
 
     // What the server says, wherever it says anything.
     for (final s in seasonAvailability) {
-      final status = (is4k ? s.status4k : s.status) ?? 0;
+      final status = _seasonStatus(s) ?? 0;
       if (status > 1) byNumber[s.seasonNumber] = status;
     }
 
@@ -480,6 +506,7 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
 
   Timer? _statusPollTimer;
   Duration? _statusPollInterval;
+  int _statusGeneration = 0;
   bool _isDisposed = false;
 
   /// Bumped by every queue read, a removal and a new load, so an answer that
@@ -543,12 +570,17 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
             AppLifecycleState.detached) {
       return;
     }
+    final generation = ++_statusGeneration;
+    bool stale() =>
+        _isDisposed || generation != _statusGeneration || _state.isRequesting;
     try {
       if (_state.isTv) {
         final details = await _repo.getTvDetails(_state.tmdbId);
+        if (stale()) return;
         _state = _state.copyWith(tv: details);
       } else if (_state.isMovie) {
         final details = await _repo.getMovieDetails(_state.tmdbId);
+        if (stale()) return;
         _state = _state.copyWith(movie: details);
       } else {
         return;
@@ -726,6 +758,7 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
 
   Future<void> _load(String itemId, String mediaType, {String? title}) async {
     _relatedLoadComplete = false;
+    _statusGeneration++;
     // Drops a queue fetch still on its way for the previous title.
     _arrQueueGeneration++;
 
@@ -1050,6 +1083,8 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
   }
 
   Future<void> _reloadDetails(String successMessage) async {
+    // A poll started before the mutation must not undo the fresh result.
+    _statusGeneration++;
     try {
       if (_state.isTv) {
         final details = await _repo.getTvDetails(_state.tmdbId);
