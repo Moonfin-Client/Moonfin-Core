@@ -808,22 +808,29 @@ void main() {
 
   // A channel that failed can leave the player core unable to stop cleanly.
   // The viewer must still get out.
-  for (final (name, onStop) in <(String, Future<void> Function())>[
-    ('throws', () async => throw StateError('player gone')),
-    ('never returns', () => Completer<void>().future),
-  ]) {
-    testWidgets('a failed channel can be left when stop $name', (tester) async {
-      manager
-        ..failTune = true
-        ..onStop = onStop;
-      await pumpPlayer(tester);
-      expect(find.text(l10n.retry), findsOneWidget);
+  group('on a television', () {
+    setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.tv));
+    tearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
 
-      await press(tester, LogicalKeyboardKey.mediaStop);
-      await tester.pump(const Duration(seconds: 6));
-      await tester.pumpAndSettle();
+    for (final (name, onStop) in <(String, Future<void> Function())>[
+      ('throws', () async => throw StateError('player gone')),
+      ('never returns', () => Completer<void>().future),
+    ]) {
+      testWidgets('a failed channel can be left when stop $name', (tester) async {
+        manager
+          ..failTune = true
+          ..onStop = onStop;
+        await pumpPlayer(tester);
+        expect(find.text(l10n.retry), findsOneWidget);
 
-      expect(find.byType(LiveTvPlayerScreen), findsNothing);
-    });
-  }
+        await press(tester, LogicalKeyboardKey.mediaStop);
+        await tester.pump(const Duration(seconds: 6));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LiveTvPlayerScreen), findsNothing);
+      });
+    }
+  });
 }
