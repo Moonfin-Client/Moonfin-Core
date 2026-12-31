@@ -21471,6 +21471,10 @@
     "@discoveryRowNordicNoir": {
         "description": "Home and Discover row title. Scandinavian crime dramas."
     },
+    "discoveryRowPsychologicalThrillers": "Psychological Thrillers",
+    "@discoveryRowPsychologicalThrillers": {
+        "description": "Home and Discover row title. Thrillers that focus on the characters' state of mind."
+    },
     "discoveryRowReality": "Reality",
     "@discoveryRowReality": {
         "description": "Home and Discover row title. Reality television."

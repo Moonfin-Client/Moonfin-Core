@@ -144,6 +144,7 @@ final _titles = <String, _ReadTitle>{
     (l) => l.discoveryRowNatureAndWildlife,
     (l) => l.discoveryRowNewsAndCurrentAffairs,
     (l) => l.discoveryRowNordicNoir,
+    (l) => l.discoveryRowPsychologicalThrillers,
     (l) => l.discoveryRowReality,
     (l) => l.discoveryRowRealityTv,
     (l) => l.discoveryRowRomance,
