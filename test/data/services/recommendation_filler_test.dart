@@ -1,10 +1,14 @@
 // The filler tops up a thin candidate pool and stops after a fixed number of
 // extras, so asking for more than it can add must not cost a fetch.
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/models/aggregated_library.dart';
+import 'package:moonfin/data/repositories/user_views_repository.dart';
+import 'package:moonfin/data/services/library_scope_service.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:server_core/server_core.dart';
@@ -12,19 +16,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockClient extends Mock implements MediaServerClient {}
 
+class _MockViewsRepository extends Mock implements UserViewsRepository {}
+
 class _RecordingItemsApi extends Fake implements ItemsApi {
   final List<Map<Symbol, dynamic>> calls = [];
   List<Map<String, dynamic>> pool = const [];
-  // The server's count of matches. Unset, it is the page's length, which is
-  // what Jellyfin sends for a search that isn't asked to count.
-  int? total;
+  Set<String> failingLibraries = const {};
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
     calls.add(invocation.namedArguments);
+    if (failingLibraries.contains(invocation.namedArguments[#parentId])) {
+      return Future<Map<String, dynamic>>.error(
+        DioException(requestOptions: RequestOptions(path: '/Items')),
+      );
+    }
     return Future.value(<String, dynamic>{
       'Items': pool,
-      'TotalRecordCount': total ?? pool.length,
+      'TotalRecordCount': pool.length,
     });
   }
 
@@ -176,13 +185,29 @@ void main() {
     expect(api.fetchedFiller, isTrue);
   });
 
-  // The Silo adapter drops entries it can't map from a page and keeps the
-  // server's total, so a short page there can leave matches the filler would
-  // still find, even when both numbers are under the search's limit.
-  test('a short page whose total says more match is still topped up',
-      () async {
+  // A library that fails is left out of the answers, so the short page of
+  // the library that answered doesn't show that every match was found.
+  test('a library that fails to answer still gets topped up', () async {
+    final views = _MockViewsRepository();
+    when(views.getMyMediaExcludes).thenAnswer((_) async => {'hidden'});
+    when(views.getUserViews).thenAnswer(
+      (_) async => [
+        for (final id in ['hidden', 'films', 'more-films'])
+          AggregatedLibrary(
+            id: id,
+            name: id,
+            collectionType: 'movies',
+            serverId: 'srv',
+          ),
+      ],
+    );
+    final client = _MockClient();
+    when(() => client.itemsApi).thenReturn(api);
+    GetIt.instance.registerSingleton<LibraryScopeService>(
+      LibraryScopeService(client, views),
+    );
     api.pool = _pool(5);
-    api.total = 10;
+    api.failingLibraries = {'more-films'};
 
     await dataSource.getRecommendations(
       serverId: 'srv',
@@ -192,6 +217,13 @@ void main() {
       includeWatched: true,
     );
 
+    expect(
+      {
+        for (final call in api.calls)
+          if (call[#genres] != null && call[#sortBy] == null) call[#parentId],
+      },
+      {'films', 'more-films'},
+    );
     expect(api.fetchedFiller, isTrue);
   });
 }

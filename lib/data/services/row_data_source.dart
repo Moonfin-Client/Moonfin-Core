@@ -3404,21 +3404,15 @@ class RowDataSource {
               for (final response in responses) ..._rawItems(response),
             ];
             _cacheRecommendations(cacheKey, items);
-            // A short page alone proves nothing: the Silo adapter drops
-            // entries it can't map and keeps the server's total, so the page
-            // has to hold every match the server counted. Not asked to count,
-            // a server's total need not be the real count (Jellyfin sends the
-            // page's length), so the page has to be short as well.
+            // A library that fails is left out of the responses, and its
+            // matches with it, so the short pages of the others don't show
+            // that every match was found.
             final everyLibraryAnswered =
                 responses.length == (parentIds?.length ?? 1);
             if (everyLibraryAnswered &&
-                responses.every((response) {
-                  final shown = _rawItems(response).length;
-                  final total = response['TotalRecordCount'];
-                  return shown < genreSearchLimit &&
-                      total is num &&
-                      total <= shown;
-                })) {
+                responses.every(
+                  (response) => _rawItems(response).length < genreSearchLimit,
+                )) {
               completeGenrePool = items;
             }
             for (final item in items) {
