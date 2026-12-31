@@ -243,6 +243,11 @@ class PrismaticPreviewPlayer extends TexturePreviewPlayer {
             PlatformDetection.hasAmlogicDecoder && _engine.hardwareDecoding)) {
       underFilter = picture.hdr == PictureHdr.pq ? _hdr10AsSdr : null;
       await _leaveToDecoder(opening, windowTexture);
+      // The decoder shows all of a picture, with what its container trims off.
+      final whole = opening.isCompleted ? null : _engine.pictureSize;
+      if (whole != null) {
+        _pictureSize = Size(whole.width.toDouble(), whole.height.toDouble());
+      }
     }
     if (!opening.isCompleted) textureId = id;
   }

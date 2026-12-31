@@ -389,6 +389,10 @@ void main() {
     await showOne(1280, 720);
     expect(other.underTextureId, isNull, reason: 'its chip decodes nothing');
 
+    otherApi.shownSize = (width: 3840, height: 2160);
+    await showOne(3840, 1600);
+    expect(other.pictureSize, const Size(3840, 2160), reason: 'all of it shows');
+
     otherApi.seeks = EngineEventKind.failed;
     await expectLater(showOne(3840, 1600), throwsStateError);
     expect(other.textureId, isNull);

@@ -944,6 +944,13 @@ class PrismaticBackend
         }
       case EngineEventKind.seekSettled:
         _seeking = false;
+      case EngineEventKind.pictureSized:
+        // The server gives the size the picture is stored at, which can
+        // include a part its container trims off.
+        final size = engine?.pictureSize;
+        if (size == null) break;
+        _fullSize = Size(size.width.toDouble(), size.height.toDouble());
+        _layOut();
       case EngineEventKind.created ||
           EngineEventKind.cancelled ||
           EngineEventKind.expired ||
@@ -1687,11 +1694,16 @@ class PrismaticBackend
   Future<void> setLetterboxCrop(LetterboxCropRect? rect) async {
     if (rect == crop.value) return;
     crop.value = rect;
+    final engine = _controller;
+    if (engine != null && engine.isOpen) _writeCrop(engine);
+    _layOut();
+  }
+
+  /// Sizes the texture and fits the subtitles for the picture's size now.
+  void _layOut() {
     final next = _nextTexture;
     if (next != null) _nextTexture = (id: next.id, size: _pictureSize);
     if (texture.value != null) texture.value = _nextTexture;
-    final engine = _controller;
-    if (engine != null && engine.isOpen) _writeCrop(engine);
     _fitSubtitles();
   }
 

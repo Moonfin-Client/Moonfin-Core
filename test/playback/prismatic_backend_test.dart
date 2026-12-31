@@ -105,6 +105,7 @@ class _FakeEngineApi implements EngineApi {
   bool? nightMode;
   bool passesThrough = false;
   PictureArea? crop;
+  PictureSize? shownSize;
   CheckedPicture checked = (
     width: 1920,
     height: 1080,
@@ -221,6 +222,9 @@ class _FakeEngineApi implements EngineApi {
 
   @override
   CheckedPicture checkedPicture(int media) => checked;
+
+  @override
+  PictureSize? pictureSize(int media) => shownSize;
 
   @override
   void setCrop(int media, PictureArea? crop) => this.crop = crop;
@@ -640,6 +644,31 @@ void main() {
     api.queue(EngineEventKind.firstPresented);
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(backend.texture.value?.size, const Size(1920, 804));
+  });
+
+  test('the picture is laid out at the size the engine shows it at', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.configureSubtitleStyle(fontSize: 24);
+    await backend.play({
+      'url': '/media/film.mkv',
+      'videoWidth': 1920,
+      'videoHeight': 1080,
+    });
+    expect(api.subtitleStyle?.size, 55);
+    // The container trims the bars off, which the server doesn't say.
+    api.shownSize = (width: 1920, height: 810);
+    api.queue(EngineEventKind.pictureSized);
+    api.queue(EngineEventKind.firstPresented);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(backend.texture.value?.size, const Size(1920, 810));
+    expect(api.subtitleStyle?.size, closeTo(55 * 4 / 3, 1e-6));
+
+    // A live channel can change shape while it plays.
+    api.shownSize = (width: 1440, height: 1080);
+    api.queue(EngineEventKind.pictureSized);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(backend.texture.value?.size, const Size(1440, 1080));
   });
 
   test('a live playlist can be gone back in up to its live edge', () async {
