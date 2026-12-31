@@ -1133,11 +1133,22 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                   _manager.hasHeldPlaybackEnd)) {
             unawaited(_releaseAfterStillWatching());
           } else if (stalePreview) {
-            final ended = _manager.hasHeldPlaybackEnd;
-            _manager.discardAutoNextSuppression();
-            if (ended &&
-                _nextUpOwner.source == _manager.playbackIntent.source) {
+            // The old card cannot choose the next item. A real EOF still
+            // belongs to this playback and can follow the new queue order.
+            final endedHere =
+                _manager.hasHeldPlaybackEnd &&
+                _nextUpOwner.source == _manager.playbackIntent.source;
+            if (!endedHere) {
+              _manager.discardAutoNextSuppression();
+            } else if (!_queue.hasNext ||
+                (!_manager.autoAdvanceEnabled &&
+                    _queue.repeatMode == RepeatMode.none)) {
+              _manager.discardAutoNextSuppression();
               unawaited(_exitPlayback(finished: true));
+            } else if (_needsStillWatching) {
+              unawaited(_releaseAfterStillWatching());
+            } else {
+              _manager.releaseAutoNextSuppression();
             }
           } else {
             _manager.releaseAutoNextSuppression();
@@ -2912,8 +2923,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
   }
 
-  // Neither Repeat One nor an air-date card previews a successor. After
-  // confirmation the manager handles the original EOF under the same mode.
+  // With no valid preview, confirm the original EOF under the same mode.
+  // The manager selects the next occurrence from the current queue.
   Future<void> _releaseAfterStillWatching() async {
     final asked = _manager.playbackIntent;
     final entry = _queue.currentOccurrenceIdentity;

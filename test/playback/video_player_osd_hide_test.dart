@@ -850,6 +850,96 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  for (final (autoplay, repeatAll) in [
+    (true, false),
+    (false, true),
+    (false, false),
+  ]) {
+    testWidgets(
+      'restoring order at held EOF follows autoplay=$autoplay and repeatAll=$repeatAll',
+      (tester) async {
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(
+          UserPreferences.nextUpBehavior,
+          NextUpBehavior.extended,
+        );
+        await prefs.set(UserPreferences.autoplayNextEpisode, autoplay);
+        final queue = manager.queueService;
+        final first = nextUpEpisode('ep1');
+        final last = nextUpEpisode('ep3');
+        queue.setQueue([first, nextUpEpisode('ep2'), last], startIndex: 1);
+        manager.toggleShuffle();
+        // Fix the shuffled order at 2, 1, 3 regardless of the random seed.
+        if (queue.peekNext != first) queue.reorder(2, 1);
+        if (repeatAll) manager.toggleRepeat();
+        await mountRoutedPlayer(tester);
+        await tester.tap(find.byIcon(Icons.playlist_play_rounded));
+        await tester.pumpAndSettle();
+        await reachEnd(tester);
+        final card = tester.widget<NextUpOverlay>(find.byType(NextUpOverlay));
+        expect(card.nextItem, same(first));
+        manager.heldEnd = true;
+        await tester.tap(find.byKey(const ValueKey('queue-shuffle')));
+        await tester.pumpAndSettle();
+        card.onTimeout!();
+        await tester.pump();
+
+        expect(queue.peekNext, same(last));
+        expect(manager.finishedNextInQueueCalls, 0);
+        final advance = autoplay || repeatAll;
+        expect(manager.releases, advance ? 1 : 0);
+        expect(manager.finishedStopCalls, advance ? 0 : 1);
+        expect(
+          find.byType(VideoPlayerScreen),
+          advance ? findsOneWidget : findsNothing,
+        );
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  for (final proceed in [true, false]) {
+    testWidgets(
+      'a new successor at held EOF waits for Still Watching (continue=$proceed)',
+      (tester) async {
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(
+          UserPreferences.nextUpBehavior,
+          NextUpBehavior.extended,
+        );
+        await prefs.set(UserPreferences.autoplayNextEpisode, true);
+        await prefs.set(
+          UserPreferences.stillWatchingBehavior,
+          StillWatchingBehavior.short_,
+        );
+        final queue = manager.queueService;
+        queue.setQueue([for (var i = 0; i < 4; i++) nextUpEpisode('ep$i')]);
+        await mountRoutedPlayer(tester);
+        for (final index in [1, 2]) {
+          queue.jumpTo(index);
+          manager.reportReadyEpisodeTransition();
+          await tester.pump();
+        }
+        await reachEnd(tester);
+        expect(find.byType(NextUpOverlay), findsOneWidget);
+        manager.heldEnd = true;
+        queue.insertNext(nextUpEpisode('inserted'));
+        await tester.pumpAndSettle();
+        final dialog = find.byType(StillWatchingDialog);
+        expect(dialog, findsOneWidget);
+        expect(manager.releases, 0);
+        expect(manager.finishedStopCalls, 0);
+        Navigator.of(tester.element(dialog)).pop(proceed);
+        await tester.pumpAndSettle();
+        expect(manager.releases, proceed ? 1 : 0);
+        expect(manager.finishedStopCalls, proceed ? 0 : 1);
+        expect(manager.finishedNextInQueueCalls, 0);
+        expect(manager.transport, ['pause']);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
   for (final when in [
     'before stop',
     'same entry',
