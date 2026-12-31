@@ -1,14 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/services/socket_handler.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/remote_control_dialog.dart';
 import 'package:moonfin/ui/widgets/remote_search_sheet.dart';
+import 'package:moonfin/ui/widgets/seerr/seerr_text_field.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/ui/widgets/remote_navigation_pad.dart';
 import 'package:server_core/server_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Api extends Fake implements SessionApi {
   List<Map<String, dynamic>> sessions = [];
@@ -797,6 +803,100 @@ void main() {
     barrier.complete();
     await tester.pumpAndSettle();
     expect(messageTap(), isNotNull);
+    await disposeRemote(tester);
+  });
+
+  Future<void> switchAccount() async {
+    await GetIt.instance.unregister<MediaServerClient>();
+    GetIt.instance.registerSingleton<MediaServerClient>(_Client(_Api()));
+  }
+
+  testWidgets('an account change while composing sends no message', (
+    tester,
+  ) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'DisplayMessage');
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('remote-message-text')),
+      'Hello',
+    );
+    await switchAccount();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    expect(api.messages, isEmpty);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('an account change while confirming terminates nothing', (
+    tester,
+  ) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'Terminate');
+    await tester.pumpAndSettle();
+    await switchAccount();
+    await tester.tap(find.byKey(const ValueKey('remote-Terminate-confirm')));
+    await tester.pumpAndSettle();
+    expect(api.terminated, isEmpty);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('an idle TV receiver that never reports volume gets a setter', (
+    tester,
+  ) async {
+    api.sessions = [
+      {...idleSilo(), 'Client': 'Moonfin for webOS'},
+    ];
+    await open(tester);
+    await tester.tap(find.text('Moonfin for webOS · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'SetVolume');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set'));
+    await tester.pumpAndSettle();
+    expect(api.volumeArguments, ['50']);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('closing the TV keyboard does not send the draft', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    PlatformDetection.setTvMode(true);
+    addTearDown(() {
+      PlatformDetection.setTvMode(false);
+      debugDefaultTargetPlatformOverride = null;
+    });
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'DisplayMessage');
+    // The TV field keeps animating, so it never settles.
+    await tester.pump(const Duration(milliseconds: 500));
+    final field = tester.widget<SeerrTextField>(
+      find.byKey(const ValueKey('remote-message-text')),
+    );
+    field.controller.text = 'Hello';
+    // What the keyboard reports when it is dismissed.
+    field.onSubmitted!('Hello');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(api.messages, isEmpty);
+    final send = find.byKey(const ValueKey('remote-message-send'));
+    expect(Focus.of(tester.element(find.text('Send'))).hasFocus, isTrue);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(api.messages, [('silo', 'Hello')]);
     await disposeRemote(tester);
   });
 

@@ -120,6 +120,10 @@ class SiloSessionApi implements SessionApi {
   /// retry of the same intent, counted from when that outcome became unknown.
   static const unsettledLifetime = Duration(minutes: 2);
 
+  /// How close a listed position has to be to a kept seek's target for the
+  /// listing to show that seek happened.
+  static const seekLandedWithin = 5.0;
+
   /// How long a command waits for Silo's receipt. Well inside
   /// [unsettledLifetime], so a retry after it times out reuses the identity.
   static const commandTimeout = Duration(seconds: 30);
@@ -236,9 +240,10 @@ class SiloSessionApi implements SessionApi {
 
   /// Drops the kept identities a change since the last listing shows were
   /// overtaken: a pause or resume once the paused state flipped, a seek once
-  /// the reported position moved. A retry of those is a new intent. Others
-  /// (a message, say) leave no trace in the listing, so they're kept until
-  /// they expire.
+  /// the reported position moved to near its target (ordinary progress
+  /// elsewhere doesn't say it landed). A retry of those is a new intent.
+  /// Others (a message, say) leave no trace in the listing, so they're kept
+  /// until they expire or another command goes out.
   void _noteState(String sessionId, _ListedState state) {
     final previous = _lastState[sessionId];
     _lastState[sessionId] = state;
@@ -251,12 +256,17 @@ class SiloSessionApi implements SessionApi {
     kept.removeWhere(
       (_, identity) => switch (identity.action) {
         _pause || _resume => paused,
-        _seek => moved,
+        _seek => moved && _landed(identity.target, state.position),
         _ => false,
       },
     );
     if (kept.isEmpty) _unsettled.remove(sessionId);
   }
+
+  static bool _landed(double? target, Object? position) =>
+      target == null ||
+      position is! num ||
+      (position - target).abs() <= seekLandedWithin;
 
   /// [row] from `GET /admin/sessions` in the shape Moonfin's remote reads, or
   /// null without a session id. Visible for tests.
@@ -505,11 +515,11 @@ class SiloSessionApi implements SessionApi {
   ) async {
     await _requireAction(action, stamp);
     final intent = '$action ${jsonEncode(body)}';
-    final unsettled = _unsettled[sessionId];
-    final kept = unsettled?.remove(intent);
-    // A different body for the same action replaces whatever was meant
-    // before, so an earlier unknown outcome can't be retried any more.
-    unsettled?.removeWhere((_, identity) => identity.action == action);
+    // Any other command (another action, or the same one with a different
+    // body) overtakes whatever was meant before, as Silo's web client does,
+    // so an earlier unknown outcome can't be retried any more: only the
+    // same command, sent again with nothing in between, reuses its identity.
+    final kept = _unsettled.remove(sessionId)?[intent];
     var identity =
         kept != null && _clock().difference(kept.at) < unsettledLifetime
         ? kept
@@ -533,6 +543,7 @@ class SiloSessionApi implements SessionApi {
         if (status == null || status >= 500) {
           (_unsettled[sessionId] ??= {})[intent] = identity.unsettledAt(
             _clock(),
+            target: (body['position_seconds'] as num?)?.toDouble(),
           );
           rethrow;
         }
@@ -667,7 +678,13 @@ class _ListedState {
 }
 
 class _CommandIdentity {
-  _CommandIdentity(this.action, this.commandId, this.sequence, this.at);
+  _CommandIdentity(
+    this.action,
+    this.commandId,
+    this.sequence,
+    this.at, [
+    this.target,
+  ]);
 
   final String action;
   final String commandId;
@@ -676,8 +693,11 @@ class _CommandIdentity {
   /// When it was allocated, or when its outcome became unknown.
   final DateTime at;
 
-  _CommandIdentity unsettledAt(DateTime at) =>
-      _CommandIdentity(action, commandId, sequence, at);
+  /// Where a seek was going, in seconds.
+  final double? target;
+
+  _CommandIdentity unsettledAt(DateTime at, {double? target}) =>
+      _CommandIdentity(action, commandId, sequence, at, target);
 }
 
 /// The login or profile changed while a command waited to go out, so it

@@ -524,7 +524,7 @@ void main() {
       expect(bodies[2]['sequence'], greaterThan(bodies[0]['sequence'] as int));
     });
 
-    test('a retry keeps its identity across another command', () async {
+    test('another command in between drops a kept identity', () async {
       var calls = 0;
       final server = FixtureServer({
         _capabilitiesPath: _capabilities(['pause', 'message']),
@@ -541,8 +541,29 @@ void main() {
       await api.sendMessage('s-1', 'Hello');
       await api.sendPlayStateCommand('s-1', 'Pause');
       final bodies = _posts(server).map(_bodyOf).toList();
-      expect(bodies[2]['command_id'], bodies[0]['command_id']);
-      expect(bodies[2]['sequence'], bodies[0]['sequence']);
+      expect(bodies[2]['command_id'], isNot(bodies[0]['command_id']));
+      expect(bodies[2]['sequence'], greaterThan(bodies[1]['sequence'] as int));
+    });
+
+    test('a message repeated after another command is a new one', () async {
+      var calls = 0;
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['pause', 'message']),
+        '$_sessionsPath/s-1/message': (_) => ++calls == 1
+            ? FixtureServer.problem(503, 'unavailable', 'No reply')
+            : FixtureServer.json(202, '{}'),
+        '$_sessionsPath/s-1/pause': _json({}, 202),
+      });
+      final api = _client(server).sessionApi;
+      await expectLater(
+        api.sendMessage('s-1', 'Hello'),
+        throwsA(isA<DioException>()),
+      );
+      await api.sendPlayStateCommand('s-1', 'Pause');
+      await api.sendMessage('s-1', 'Hello');
+      final bodies = _posts(server).map(_bodyOf).toList();
+      expect(bodies[2]['command_id'], isNot(bodies[0]['command_id']));
+      expect(bodies[2]['sequence'], greaterThan(bodies[1]['sequence'] as int));
     });
 
     test('a kept identity expires', () async {
@@ -749,7 +770,7 @@ void main() {
       expect(ids.toSet(), hasLength(3));
     });
 
-    test('a position change drops a kept seek', () async {
+    test('a position at the seek target drops a kept seek', () async {
       var position = 100.0;
       var calls = 0;
       final server = FixtureServer({
@@ -769,11 +790,38 @@ void main() {
       );
       await api.getSessions();
       await expectLater(seek(), throwsA(isA<DioException>()));
-      position = 500;
+      position = 32;
       await api.getSessions();
       await seek();
       final bodies = _posts(server).map(_bodyOf).toList();
       expect(bodies[1]['command_id'], isNot(bodies[0]['command_id']));
+    });
+
+    test('ordinary progress keeps a kept seek', () async {
+      var position = 100.0;
+      var calls = 0;
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['seek']),
+        _sessionsPath: _listing(
+          () => [_row()..['position_seconds'] = position],
+        ),
+        '$_sessionsPath/s-1/seek': (_) => ++calls == 1
+            ? FixtureServer.problem(503, 'unavailable', 'No reply')
+            : FixtureServer.json(202, '{}'),
+      });
+      final api = _client(server).sessionApi;
+      Future<void> seek() => api.sendPlayStateCommand(
+        's-1',
+        'Seek',
+        seekPositionTicks: 30 * 10000000,
+      );
+      await api.getSessions();
+      await expectLater(seek(), throwsA(isA<DioException>()));
+      position = 105;
+      await api.getSessions();
+      await seek();
+      final bodies = _posts(server).map(_bodyOf).toList();
+      expect(bodies[1]['command_id'], bodies[0]['command_id']);
     });
 
     test('a pause change keeps a kept message', () async {

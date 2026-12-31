@@ -506,9 +506,9 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
       context: context,
       builder: (_) => const _MessageComposer(),
     );
-    if (!mounted || text == null || text.isEmpty) return;
+    if (!mounted || !_sameAccount || text == null || text.isEmpty) return;
     await _whenIdle();
-    if (!mounted) return;
+    if (!mounted || !_sameAccount) return;
     await _run(() => _sessionApi.sendMessage(id, text, timeoutMs: 5000));
   }
 
@@ -535,9 +535,9 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
         ],
       ),
     );
-    if (!mounted || confirmed != true) return;
+    if (!mounted || !_sameAccount || confirmed != true) return;
     await _whenIdle();
-    if (!mounted) return;
+    if (!mounted || !_sameAccount) return;
     await _run(() => _sessionApi.terminateSession(id));
   }
 
@@ -954,8 +954,10 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
           'moonfin for webos',
           'moonfin for tizen',
         }.contains(session['Client']?.toString().toLowerCase()))
-          _buildIdleVolume(session, l10n)
-        else if (supportsSetVolume &&
+          _buildIdleVolume(session, l10n),
+        // A server that never reports volume (Silo) still gets its one-shot
+        // setter, receiver or not.
+        if (supportsSetVolume &&
             playState?[sessionReportsVolumeKey] == false)
           Center(
             child: _ControlButton(
@@ -1517,6 +1519,7 @@ class _MessageComposer extends StatefulWidget {
 class _MessageComposerState extends State<_MessageComposer> {
   final _controller = TextEditingController();
   final _tvFocusNode = FocusNode(debugLabel: 'remote-message-text');
+  final _sendFocusNode = FocusNode(debugLabel: 'remote-message-send');
 
   @override
   void initState() {
@@ -1532,6 +1535,7 @@ class _MessageComposerState extends State<_MessageComposer> {
   void dispose() {
     _controller.dispose();
     _tvFocusNode.dispose();
+    _sendFocusNode.dispose();
     super.dispose();
   }
 
@@ -1543,14 +1547,16 @@ class _MessageComposerState extends State<_MessageComposer> {
     return AlertDialog.adaptive(
       title: Text(l10n.adminSendMessage),
       // On TV the field opens the on-screen keyboard on select and lets the
-      // D-pad move on to Send.
+      // D-pad move on to Send. The keyboard reports a submit when it is
+      // dismissed too, so that only moves focus to Send: a draft goes out
+      // only when Send is pressed.
       content: PlatformDetection.isTV
           ? SeerrTextField(
               key: const ValueKey('remote-message-text'),
               controller: _controller,
               hint: l10n.adminMessageTextHint,
               focusNode: _tvFocusNode,
-              onSubmitted: (_) => _send(),
+              onSubmitted: (_) => _sendFocusNode.requestFocus(),
             )
           : TextField(
               key: const ValueKey('remote-message-text'),
@@ -1564,7 +1570,12 @@ class _MessageComposerState extends State<_MessageComposer> {
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
-        FilledButton(onPressed: _send, child: Text(l10n.send)),
+        FilledButton(
+          key: const ValueKey('remote-message-send'),
+          focusNode: _sendFocusNode,
+          onPressed: _send,
+          child: Text(l10n.send),
+        ),
       ],
     );
   }

@@ -493,7 +493,7 @@ void main() {
       expect(find.text(l10n.adminSessionGoHome), findsNothing);
       expect(find.text(l10n.sessionPrev), findsNothing);
       expect(find.text(l10n.sessionVolumeUp), findsNothing);
-      expect(find.text(l10n.volume), findsNothing);
+      expect(find.text(l10n.volume.toUpperCase()), findsNothing);
 
       await tester.tap(find.text(l10n.pause));
       await tester.pumpAndSettle();
