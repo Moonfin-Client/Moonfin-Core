@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
-import '../../../../data/services/item_handoff.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../util/error_message.dart';
 import '../../../../util/image_mime.dart';
@@ -119,9 +118,6 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
     for (final node in _tabFocusNodes.values) {
       node.dispose();
     }
-    // Image changes, content types and refreshes reach the server without a
-    // save, so Home may hold this item as it was before any of them.
-    itemHandoff.clear();
     super.dispose();
   }
 
@@ -163,14 +159,10 @@ class _AdminMetadataEditScreenState extends State<AdminMetadataEditScreen>
         AdminDraft.single(
           working: item,
           reload: () => _itemsApi.getItem(widget.itemId).then(_withTags),
-          post: (merged) async {
-            await _api.updateItem(widget.itemId, {
-              for (final key in _itemFields)
-                if (merged.containsKey(key)) key: merged[key],
-            });
-            // Home may hold this item as it was before the edit.
-            itemHandoff.clear();
-          },
+          post: (merged) => _api.updateItem(widget.itemId, {
+            for (final key in _itemFields)
+              if (merged.containsKey(key)) key: merged[key],
+          }),
         ),
       );
     } catch (e) {

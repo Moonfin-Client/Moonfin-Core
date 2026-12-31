@@ -35,12 +35,6 @@ class UserDataSync extends ChangeNotifier {
   int get revision => _revision;
   int revisionFor(String itemId) => _itemRevisions[itemId] ?? 0;
 
-  /// The newest revision dropped to keep the tracked items bounded. Once an
-  /// item's revision is dropped, [revisionFor] reads 0 again, so work that
-  /// started at [revision] can no longer trust it while this is higher.
-  int get forgottenThrough => _forgottenThrough;
-  int _forgottenThrough = 0;
-
   /// Bumped by [reset], so work queued for one user can tell it is stale.
   int get session => _session;
   int _session = 0;
@@ -259,10 +253,7 @@ class UserDataSync extends ChangeNotifier {
     final excess = _userData.length - _maxTrackedItems;
     for (final key in _userData.keys.take(excess).toList()) {
       _userData.remove(key);
-      final dropped = _itemRevisions.remove(key);
-      if (dropped != null && dropped > _forgottenThrough) {
-        _forgottenThrough = dropped;
-      }
+      _itemRevisions.remove(key);
     }
   }
 

@@ -7,7 +7,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
-import 'package:moonfin/data/services/item_handoff.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/user_data_sync.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
@@ -21,10 +20,11 @@ class _ItemsApi extends Mock implements ItemsApi {}
 
 class _PluginSyncService extends Mock implements PluginSyncService {}
 
-// Pressing OK on a TV Home card should show the top of the item page filled at
-// once: the page starts from the item Home already fetched for the focused
-// card, and the extras list holds up the action buttons only when the item's
-// own counts can't say whether there is a trailer.
+// The action buttons wait for the extras list, since extras add buttons of
+// their own, such as Trailer, or Extras in the Minimalist style. Most films have
+// no extras and the server counts them, so a count of 0 lets the buttons show
+// without that round trip. Any other count, or none, still waits, or a button
+// can appear late and push the others over.
 void main() {
   late _Client client;
   late _ItemsApi itemsApi;
@@ -33,7 +33,6 @@ void main() {
   setUp(() async {
     await GetIt.instance.reset();
     userDataSync.reset();
-    itemHandoff.clear();
     SharedPreferences.setMockInitialValues({});
     final store = PreferenceStore();
     await store.init();
@@ -53,7 +52,6 @@ void main() {
   });
 
   tearDown(() async {
-    itemHandoff.clear();
     userDataSync.reset();
     await GetIt.instance.reset();
   });
@@ -91,54 +89,13 @@ void main() {
     'SpecialFeatureCount': 0,
     'LocalTrailerCount': 0,
   };
-  final oneExtraNoTrailer = <String, dynamic>{
+  final oneExtraAndTrailer = <String, dynamic>{
     'Id': 'movie-1',
     'Type': 'Movie',
     'Name': 'Charade',
     'SpecialFeatureCount': 1,
-    'LocalTrailerCount': 0,
-  };
-  final oneExtraAndTrailer = <String, dynamic>{
-    ...oneExtraNoTrailer,
     'LocalTrailerCount': 1,
   };
-
-  test('the page starts from the item Home fetched, without asking again',
-      () async {
-    when(() => itemsApi.getItem('movie-1')).thenAnswer((_) async => noExtras);
-    await itemHandoff.fetch(client, serverId: 'server-1', itemId: 'movie-1');
-    clearInteractions(itemsApi);
-
-    final vm = await openMovie();
-
-    expect(vm.item?.name, 'Metropolis');
-    verifyNever(
-      () => itemsApi.getItem(
-        'movie-1',
-        mediaSourceId: any(named: 'mediaSourceId'),
-        fields: any(named: 'fields'),
-      ),
-    );
-  });
-
-  // Reloading follows something the page did, such as downloading a
-  // subtitle, which a copy fetched before can't hold.
-  test('a reload asks the server even when Home has a copy again', () async {
-    serverAnswers(noExtras);
-    final vm = await openMovie();
-    when(() => itemsApi.getItem('movie-1')).thenAnswer((_) async => noExtras);
-    await itemHandoff.fetch(client, serverId: 'server-1', itemId: 'movie-1');
-    clearInteractions(itemsApi);
-
-    await vm.load();
-
-    verify(
-      () => itemsApi.getItem(
-        'movie-1',
-        mediaSourceId: any(named: 'mediaSourceId'),
-      ),
-    ).called(1);
-  });
 
   test('a film the server counts no extras for never asks for them', () async {
     serverAnswers(noExtras);
@@ -149,20 +106,9 @@ void main() {
     verifyNever(() => itemsApi.getSpecialFeatures(any()));
   });
 
-  test('a counted trailer lets the buttons show before the extras arrive',
+  test('a film with a trailer and extras holds the buttons until listed',
       () async {
     serverAnswers(oneExtraAndTrailer);
-
-    final vm = await openMovie();
-
-    verify(() => itemsApi.getSpecialFeatures('movie-1')).called(1);
-    expect(extras.isCompleted, isFalse);
-    expect(vm.actionsSettled, isTrue);
-  });
-
-  test('extras with no counted trailer still hold the buttons until listed',
-      () async {
-    serverAnswers(oneExtraNoTrailer);
 
     final vm = await openMovie();
     expect(vm.actionsSettled, isFalse);
