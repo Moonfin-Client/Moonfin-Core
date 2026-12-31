@@ -24,8 +24,9 @@ Widget? _seerrRequestButton(
     seerr.state.tv?.seasons ?? const [],
     seerr.state.numberOfSeasons ?? 0,
   );
-  final hasUnrequestedSeasons =
-      seerr.state.isTv && quality.requestableSeasons(seasons).isNotEmpty;
+  final hasUnrequestedSeasons = seasons.isEmpty
+      ? null
+      : quality.requestableSeasons(seasons).isNotEmpty;
   final action = seerrRequestActionFor(
     quality,
     l10n,

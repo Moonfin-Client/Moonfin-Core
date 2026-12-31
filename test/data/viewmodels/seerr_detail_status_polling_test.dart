@@ -107,6 +107,32 @@ void main() {
     });
   });
 
+  test('a download poll slower than its interval can still land', () {
+    fakeAsync((async) {
+      final seerr = _FakeSeerr()
+        ..mediaInfo = const SeerrMediaInfo(
+          status: 3,
+          downloadStatus: [
+            SeerrDownloadingItem(size: 100, sizeLeft: 10, downloadId: 'dl'),
+          ],
+        );
+      final vm = SeerrMediaDetailViewModel(seerr, _FakePrefs());
+      vm.load('299534', 'movie');
+      async.flushMicrotasks();
+      final held = Completer<void>();
+      seerr.hold = held;
+      seerr.mediaInfo = const SeerrMediaInfo(status: 5);
+      async.elapse(const Duration(seconds: 35));
+      expect(seerr.detailFetches, 1);
+      held.complete();
+      async.flushMicrotasks();
+      expect(vm.state.hd.isFullyAvailable, isTrue);
+      async.elapse(const Duration(minutes: 1));
+      expect(seerr.detailFetches, 1);
+      vm.dispose();
+    });
+  });
+
   test('a poll started before cancellation cannot restore the old status', () {
     fakeAsync((async) {
       final seerr = _FakeSeerr()..mediaInfo = const SeerrMediaInfo(status: 3);

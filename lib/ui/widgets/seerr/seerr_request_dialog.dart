@@ -281,14 +281,14 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
           (widget.isContinuing && _quality.isFullyAvailable));
 
   bool get _hasChoice {
-    if (!widget.isTv) {
-      return !_quality.hasRequestInProgress && !_quality.isFullyAvailable;
-    }
-    if (_chosen.isNotEmpty) return true;
-    // Keep the original all-seasons path for a show without a season list
-    // or a continuing series whose next season has not been announced.
-    return _sendAll &&
-        (_seasonNumbers.isEmpty || (widget.isContinuing && _quality.isAvailable));
+    if (widget.isTv && !_allSeasons && _chosen.isEmpty) return false;
+    return seerrCanRequestTrack(
+      _quality,
+      isTv: widget.isTv,
+      isContinuing: widget.isContinuing,
+      hasUnrequestedSeasons:
+          _seasonNumbers.isEmpty ? null : _eligible.isNotEmpty,
+    );
   }
 
   bool get _quotaBlocked {

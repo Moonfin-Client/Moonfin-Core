@@ -521,6 +521,7 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
   Timer? _statusPollTimer;
   Duration? _statusPollInterval;
   int _statusGeneration = 0;
+  bool _pollingStatus = false;
   bool _isDisposed = false;
 
   /// Bumped by every queue read, a removal and a new load, so an answer that
@@ -576,6 +577,8 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
   /// isRequesting or requestSuccess, so no snackbar fires, and failures are
   /// ignored so a flaky tick never surfaces error UI.
   Future<void> _pollStatus() async {
+    // Let a slow poll finish. Only a new load or mutation supersedes it.
+    if (_pollingStatus || _isDisposed) return;
     if (_state.isLoading || _state.isRequesting || _state.tmdbId == 0) return;
     // Nobody is looking at the page while the app is in the background.
     if (WidgetsBinding.instance.lifecycleState
@@ -584,7 +587,8 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
             AppLifecycleState.detached) {
       return;
     }
-    final generation = ++_statusGeneration;
+    _pollingStatus = true;
+    final generation = _statusGeneration;
     bool stale() =>
         _isDisposed || generation != _statusGeneration || _state.isRequesting;
     try {
@@ -599,11 +603,16 @@ class SeerrMediaDetailViewModel extends ChangeNotifier {
       } else {
         return;
       }
-      await _refreshArrQueue();
-      notifyListeners();
     } catch (_) {
-      // Leave the details as-is and let the next tick retry.
+      return;
+    } finally {
+      _pollingStatus = false;
     }
+    // Queue refreshes have their own generation guard. A slow queue must
+    // not block the next details read.
+    await _refreshArrQueue();
+    if (stale()) return;
+    notifyListeners();
     _syncStatusPolling();
   }
 

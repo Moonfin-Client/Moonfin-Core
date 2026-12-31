@@ -19,6 +19,24 @@ class SeerrRequestAction {
   static const none = SeerrRequestAction(SeerrRequestActionKind.none, '');
 }
 
+/// Shared by the detail action and the sheet's submit button.
+/// A null season flag means there was no list to check. False means every
+/// known season is already covered.
+bool seerrCanRequestTrack(
+  SeerrQualityStatus q, {
+  required bool isTv,
+  required bool isContinuing,
+  required bool? hasUnrequestedSeasons,
+}) {
+  if (q.isFullyAvailable) return isTv && isContinuing;
+  if (!isTv) return q.isPartiallyAvailable || !q.hasRequestInProgress;
+  if (q.hasRequestInProgress) {
+    return hasUnrequestedSeasons == true && !q.hasUnscopedStatus;
+  }
+  return hasUnrequestedSeasons != false ||
+      (isContinuing && q.isPartiallyAvailable);
+}
+
 /// Works out what the request control offers for one quality track.
 ///
 /// A series with a request in progress offers Request More when another
@@ -29,29 +47,22 @@ class SeerrRequestAction {
 /// Full availability is only final for a movie or an ended series. A
 /// continuing series can always grow another season, so it keeps offering
 /// Request More even with every aired season in the library.
-///
-/// [hasUnrequestedSeasons] says a season is still there for the asking. The
-/// track status only describes what was already requested, so on its own it
-/// hides the button once any request is open, even for a season nobody has
-/// touched. The flag relaxes that one gate and nothing else, since a season
-/// left to ask for says nothing about whether the show is complete.
 SeerrRequestAction seerrRequestActionFor(
   SeerrQualityStatus q,
   AppLocalizations l10n, {
   required bool allowed,
   bool isTv = false,
   bool isContinuing = false,
-  bool hasUnrequestedSeasons = false,
+  bool? hasUnrequestedSeasons,
 }) {
   final continuingFullyAvailable = isTv && isContinuing && q.isFullyAvailable;
   final hasRequest = q.hasRequestInProgress;
-  final seasonsLeftToAsk = isTv && hasUnrequestedSeasons && !q.hasUnscopedStatus;
-  final canShowRequest = allowed &&
-      (!q.isFullyAvailable || continuingFullyAvailable) &&
-      (!hasRequest ||
-          (!isTv && q.isPartiallyAvailable) ||
-          continuingFullyAvailable ||
-          seasonsLeftToAsk);
+  final canShowRequest = allowed && seerrCanRequestTrack(
+    q,
+    isTv: isTv,
+    isContinuing: isContinuing,
+    hasUnrequestedSeasons: hasUnrequestedSeasons,
+  );
   final hasOpenRequest =
       hasRequest && (!q.isFullyAvailable || continuingFullyAvailable);
 
