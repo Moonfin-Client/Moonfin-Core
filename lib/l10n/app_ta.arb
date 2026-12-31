@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "முகப்புப் பிரிவுகளில் மீண்டும் பார்க்கும் வரிசையைக் காட்டவும்",
+    "displayRewatchRowSubtitle": "முகப்புப் பிரிவுகளில் மீண்டும் பார்க்கும் வரிசையைக் காட்டும்.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
@@ -21664,5 +21664,90 @@
     "audioRedetectSubtitle": "ஒலி அமைப்பை மீண்டும் கண்டறிந்து, பரிந்துரைக்கப்பட்ட அமைப்புகளுக்கு மீட்டமைக்கவும்.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "மீண்டும் வருகிறது",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "திட்டமிடப்பட்டது",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "தயாரிப்பில் உள்ளது",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "ரத்து செய்யப்பட்டது",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "அறிமுக அத்தியாயம்",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "seerrReleasedDecade": "{year}-கள்",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "{year}-க்கு முன்",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrRuntimeUnder": "{duration}-க்கும் குறைவு",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeBetween": "{from} முதல் {to} வரை",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "{duration}-க்கும் மேல்",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsHide": "அமைப்புகளை மறை",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "அமைப்புகளைக் காட்டு",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }

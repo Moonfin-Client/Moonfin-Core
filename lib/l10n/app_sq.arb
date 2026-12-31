@@ -21588,7 +21588,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Shfaq rreshtin e rishikimit në seksionet e kreut",
+    "displayRewatchRowSubtitle": "Shfaq rreshtin e rishikimit në seksionet e Kreut.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
@@ -21664,5 +21664,90 @@
     "audioRedetectSubtitle": "Kryeni sërish zbulimin e audios dhe rivendosni cilësimet e rekomanduara.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "Në vazhdim",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "I planifikuar",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "Në prodhim",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Anuluar",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Pilot",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "seerrReleasedDecade": "Vitet {year}",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "Para vitit {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrRuntimeUnder": "Nën {duration}",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeBetween": "Nga {from} në {to}",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "Mbi {duration}",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsHide": "Fshih cilësimet",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Shfaq cilësimet",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }

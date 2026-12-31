@@ -944,6 +944,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
         : RatingsRow.forDetailScreen(
             item: item,
             extraRatings: _vm.ratings,
+            ratingPages: _vm.ratingPages,
             prefs: widget.prefs,
           );
     final showOverview =

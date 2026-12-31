@@ -21714,7 +21714,7 @@
             }
         }
     },
-    "displayRewatchRowSubtitle": "Afișează rândul „De revizionat” în secțiunile paginii Acasă",
+    "displayRewatchRowSubtitle": "Arată rândul Revizionare în secțiunile ecranului principal",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
@@ -21750,5 +21750,90 @@
     "audioRedetectSubtitle": "Rulează din nou detectarea audio și revino la setările recomandate.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "Revine",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "Planificat",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "În producție",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Anulat",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Pilot",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "seerrReleasedDecade": "Anii {year}",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "Înainte de {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrRuntimeUnder": "Sub {duration}",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeBetween": "Între {from} și {to}",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "Peste {duration}",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsHide": "Ascunde setările",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Arată setările",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }

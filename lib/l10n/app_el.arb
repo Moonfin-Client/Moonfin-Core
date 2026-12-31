@@ -1037,7 +1037,7 @@
     "@read": {
         "description": "Action button label to start reading a book"
     },
-    "resumeFrom": "Βιογραφικό από {position}",
+    "resumeFrom": "Συνέχεια από {position}",
     "@resumeFrom": {
         "description": "Action button label showing resume position",
         "placeholders": {
@@ -3040,7 +3040,7 @@
             }
         }
     },
-    "resumeAndSkip": "Βιογραφικό & Παράλειψη",
+    "resumeAndSkip": "Συνέχεια & Παράλειψη",
     "@resumeAndSkip": {
         "description": "Section title for resume and skip settings"
     },
@@ -4357,7 +4357,7 @@
     "@submitRequest": {
         "description": "Button to finalize a media request"
     },
-    "allSeasons": "Όλες τις εποχές",
+    "allSeasons": "Όλοι οι κύκλοι",
     "@allSeasons": {
         "description": "Checkbox label for selecting all seasons"
     },
@@ -6649,7 +6649,7 @@
     "@desktopUiScale": {
         "description": "Setting for desktop UI scale"
     },
-    "nextUpDisplay": "Επόμενη Επόμενη Εμφάνιση",
+    "nextUpDisplay": "Εμφάνιση επόμενου επεισοδίου",
     "@nextUpDisplay": {
         "description": "Setting for next up behavior"
     },
@@ -21612,7 +21612,7 @@
     "@displayRewatchRow": {
         "description": "Settings: switch for the Rewatch home row"
     },
-    "displayRewatchRowSubtitle": "Εμφάνιση της γραμμής «Δείτε ξανά» στις ενότητες της Αρχικής",
+    "displayRewatchRowSubtitle": "Εμφάνιση της γραμμής «Ξαναδείτε» στις ενότητες της Αρχικής.",
     "@displayRewatchRowSubtitle": {
         "description": "Settings: subtitle of the Display Rewatch Row switch"
     },
@@ -21688,5 +21688,90 @@
     "audioRedetectSubtitle": "Εκ νέου εντοπισμός ήχου και επαναφορά στις προτεινόμενες ρυθμίσεις.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "seerrStatusReturning": "Επιστρέφει",
+    "@seerrStatusReturning": {
+        "description": "Series status filter in the Seerr browse dialog. The series has more episodes to come."
+    },
+    "seerrStatusPlanned": "Προγραμματισμένο",
+    "@seerrStatusPlanned": {
+        "description": "Series status filter in the Seerr browse dialog. The series is planned but not in production yet."
+    },
+    "seerrStatusInProduction": "Σε παραγωγή",
+    "@seerrStatusInProduction": {
+        "description": "Series status filter in the Seerr browse dialog. The series is being made and has not aired yet."
+    },
+    "seerrStatusCanceled": "Ακυρώθηκε",
+    "@seerrStatusCanceled": {
+        "description": "Series status filter in the Seerr browse dialog. The series was canceled."
+    },
+    "seerrStatusPilot": "Πιλοτικό",
+    "@seerrStatusPilot": {
+        "description": "Series status filter in the Seerr browse dialog. Only a pilot episode was made."
+    },
+    "seerrReleasedDecade": "Δεκαετία {year}",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedBefore": "Πριν από το {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrMinimumValue": "{value}+",
+    "@seerrMinimumValue": {
+        "description": "Minimum rating and minimum votes filters in the Seerr browse dialog. This number or more, such as 7+ or 500+.",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrRuntimeUnder": "Κάτω από {duration}",
+    "@seerrRuntimeUnder": {
+        "description": "Runtime filter in the Seerr browse dialog. Shorter than a duration such as 30m.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeBetween": "{from} έως {to}",
+    "@seerrRuntimeBetween": {
+        "description": "Runtime filter in the Seerr browse dialog. Between two durations, such as 30m to 1h.",
+        "placeholders": {
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "seerrRuntimeOver": "Πάνω από {duration}",
+    "@seerrRuntimeOver": {
+        "description": "Runtime filter in the Seerr browse dialog. Longer than a duration such as 2h.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsHide": "Απόκρυψη ρυθμίσεων",
+    "@settingsHide": {
+        "description": "Button that clears the settings away so the live preview fills the screen"
+    },
+    "settingsShow": "Εμφάνιση ρυθμίσεων",
+    "@settingsShow": {
+        "description": "Button that brings the settings back over the live preview"
     }
 }

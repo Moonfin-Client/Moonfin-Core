@@ -317,7 +317,10 @@ class DetailSimilarRow extends StatelessWidget {
                   )
                 : (item.rawData['PosterPath'] != null &&
                           (item.rawData['PosterPath'] as String).isNotEmpty
-                      ? 'https://image.tmdb.org/t/p/w342${item.rawData['PosterPath']}'
+                      ? seerrImageUrl(
+                          seerrPosterBase,
+                          item.rawData['PosterPath'] as String,
+                        )
                       : null),
             width: cardWidth,
             aspectRatio: ar,
@@ -339,6 +342,7 @@ class DetailSimilarRow extends StatelessWidget {
                 ),
             ],
             focusNode: index == 0 ? firstItemFocusNode : null,
+            playItem: item,
             onKeyEvent: onItemKeyEvent == null
                 ? null
                 : (_, event) => onItemKeyEvent!(index, event),
@@ -458,6 +462,7 @@ class DetailFeaturesRow extends StatelessWidget {
             watchedBehavior: watchedBehavior,
             itemType: item.type,
             focusNode: index == 0 ? firstItemFocusNode : null,
+            playItem: item,
             onKeyEvent: onItemKeyEvent == null
                 ? null
                 : (_, event) => onItemKeyEvent!(index, event),

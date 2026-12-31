@@ -161,9 +161,10 @@ class _PickerTileState<T> extends State<_PickerTile<T>> {
 
   Future<void> _pick(BuildContext context) async {
     if (_pickerOpen) return;
-    _pickerOpen = true;
     final preview = SettingsPreviewScope.maybeOf(context);
     final key = widget.previewKey;
+    if (preview?.picksInline(key) ?? false) return;
+    _pickerOpen = true;
     final result = await showSettingsPicker<T>(
       context,
       title: widget.title,
@@ -188,12 +189,19 @@ class _PickerTileState<T> extends State<_PickerTile<T>> {
   @override
   Widget build(BuildContext context) {
     return SettingsPreviewReporter(
+      tile: true,
       describe: () => SettingsPreviewEntry(
         prefKey: widget.previewKey,
         title: widget.title,
         description: widget.description,
         options: [for (final v in widget.values) widget.labelOf(v)],
         currentIndex: () => widget.values.indexOf(widget.current),
+        // A line under each choice only fits in the dialog.
+        pick: widget.subtitleOf == null
+            ? (index) => unawaited(
+                _save(widget.settingsFor(widget.values[index])),
+              )
+            : null,
       ),
       child: TvFocusHighlight(
         builder: (context, focused) => ListTile(
@@ -254,6 +262,7 @@ class _SwitchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SettingsPreviewReporter(
+      tile: true,
       describe: () => SettingsPreviewEntry(
         prefKey: previewKey,
         title: title,

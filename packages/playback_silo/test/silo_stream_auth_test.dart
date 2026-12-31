@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:playback_core/playback_core.dart';
 import 'package:playback_silo/playback_silo.dart';
+import 'package:server_core/server_core.dart';
 import 'package:server_silo/server_silo.dart';
 import 'package:test/test.dart';
 
@@ -45,6 +46,7 @@ void main() {
             deviceProfile: _profile,
           );
       expect(result.requestHeaders, {
+        'User-Agent': serverUserAgent,
         'Authorization': 'Bearer access-1',
         'X-Profile-Id': 'p1',
       });

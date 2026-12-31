@@ -1947,10 +1947,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get downloadUnwatchedMovies => 'Totes les pel·lícules no vistes';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Tots els elements';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Tots els elements no vistos';
 
   @override
   String get downloadScopeLoading => 'S\'estan carregant els elements...';
@@ -2993,13 +2993,14 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'S\'està carregant la transmissió...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious =>
+      'S\'està aturant la reproducció anterior...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'S\'està restaurant la posició...';
 
   @override
   String get failedToLoadRecordings =>
@@ -16869,6 +16870,51 @@ class AppLocalizationsCa extends AppLocalizations {
   String get seerrRuntime => 'Duració';
 
   @override
+  String get seerrStatusReturning => 'En emissió';
+
+  @override
+  String get seerrStatusPlanned => 'Planificat';
+
+  @override
+  String get seerrStatusInProduction => 'En producció';
+
+  @override
+  String get seerrStatusCanceled => 'Cancel·lat';
+
+  @override
+  String get seerrStatusPilot => 'Episodi pilot';
+
+  @override
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
+  }
+
+  @override
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
+
+  @override
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
+
+  @override
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
+
+  @override
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
   String get subtitleHdrSeparate => 'Estil HDR separat';
 
   @override
@@ -19098,6 +19144,12 @@ class AppLocalizationsCa extends AppLocalizations {
   String get settingsLivePreview => 'Vista prèvia en directe';
 
   @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
+
+  @override
   String settingsPreviewShowsOn(String screen) {
     return 'Es mostra a la vista prèvia de $screen';
   }
@@ -20739,128 +20791,133 @@ class AppLocalizationsCa extends AppLocalizations {
   String get favoriteSongsRow => 'Cançons preferides';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'Llistes d\'IMDb';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Ordena les files dels rànquings d\'IMDb.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'Llistes de TMDB';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Ordena les files dels rànquings de TMDB.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Cal configurar una clau d\'API de TMDB a la configuració de Moonbase per fer servir aquesta funció.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Files de Seerr';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle =>
+      'Configura les fileres de descoberta de Seerr.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Files personalitzades';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'AVANÇAT: configura files d\'inici personalitzades a partir de diverses fonts.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Insígnies de tipus de mitjà';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Mostra les etiquetes PEL·LÍCULA / SÈRIE a les targetes externes de les files d\'inici';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Actualitza les files personalitzades';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Força una actualització completa de la memòria cau de les files personalitzades.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle =>
+      'S\'estan actualitzant les files personalitzades';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'S\'estan actualitzant les teves files personalitzades i la seva memòria cau...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone =>
+      'S\'han actualitzat les teves files personalitzades.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'No s\'han pogut actualitzar les files personalitzades: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Torna a veure';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Mostra la fila de tornar a veure';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Mostra la fila de tornar a veure a les seccions d\'inici';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Tria el mètode d\'ordenació dels elements completats';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Vist recentment';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Aleatori';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Inclou les pel·lícules';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Mostra les pel·lícules vistes a la fila de tornar a veure';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Inclou les sèries';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Mostra les sèries vistes a la fila de tornar a veure';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Inclou les col·leccions';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Mostra les col·leccions vistes a la fila de tornar a veure';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Fila de col·leccions';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Fila de col·leccions de $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Fila de gèneres';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Fila de llistes de reproducció';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Fila d\'àudio';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Pregunta si vols continuar mirant després de X episodis consecutius.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle =>
+      'Torna a detectar i aplica la configuració recomanada';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Torna a executar la detecció d\'àudio i restableix la configuració recomanada.';
 }

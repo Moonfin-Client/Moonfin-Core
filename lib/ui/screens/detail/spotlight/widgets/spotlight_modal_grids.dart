@@ -236,6 +236,7 @@ class SpotlightMediaGridSection extends StatelessWidget {
                       isFavorite: entry.isFavorite,
                       itemType: entry.type,
                       focusNode: i == 0 ? firstFocusNode : null,
+                      playItem: entry,
                       focusColor: focusColor,
                       cardFocusExpansion: detailCardFocusExpansion,
                       watchedBehavior: isSeerrItem

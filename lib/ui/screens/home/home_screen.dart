@@ -599,7 +599,9 @@ class _HomeShellState extends State<_HomeShell>
         } catch (_) {}
       }
       if (!mounted) return;
-      await _viewModel.refreshResumeAndNextUp();
+      await (homeRefreshBus.consumePending()
+          ? _viewModel.refresh()
+          : _viewModel.refreshResumeAndNextUp());
       if (!mounted) return;
       _contentRowsKey.currentState?.ensureFocusAfterReturnRefresh(
         retireAnchor: returnRefresh == _returnRefreshes,
@@ -2051,6 +2053,9 @@ class HomeRowListState extends State<HomeRowList>
         return;
       }
       final previewUrl = source.url;
+      final previewHeaders = source.youTube
+          ? YouTubeStreamResolver.youtubeHeaders
+          : serverStreamHeaders;
       if (!source.youTube) {
         // Remembered so every finish path can tell the server to stop this
         // transcode instead of leaving the job to the idle reaper.
@@ -2094,8 +2099,7 @@ class HomeRowListState extends State<HomeRowList>
               'url': previewUrl,
               'mediaType': 'video',
               'preview': true,
-              if (source.youTube)
-                'headers': YouTubeStreamResolver.youtubeHeaders,
+              'headers': previewHeaders,
             })
             .timeout(_previewOpenTimeout);
         if (!_isPreviewRequestActive(requestId, previewKey)) {
@@ -2109,9 +2113,7 @@ class HomeRowListState extends State<HomeRowList>
         await player
             .open(
               previewUrl,
-              headers: source.youTube
-                  ? YouTubeStreamResolver.youtubeHeaders
-                  : null,
+              headers: previewHeaders,
               volume: previewVolume,
               startPosition: source.start,
               audioLanguage: source.audioLanguage,
@@ -2139,6 +2141,7 @@ class HomeRowListState extends State<HomeRowList>
           player,
           previewUrl,
           youTube: source.youTube,
+          headers: previewHeaders,
           maxHeight: 720,
           audioLanguage: source.audioLanguage,
         );
@@ -5366,6 +5369,7 @@ class HomeRowListState extends State<HomeRowList>
       rowsFadeForTrailer,
       rowInsets,
       headerCount,
+      widget.viewModel.serverNames,
     );
     final reuseRows = !rowsStale && rowsInputs == _builtRowsInputs;
     if (!reuseRows) _builtRows.clear();
@@ -6270,6 +6274,12 @@ class HomeRowListState extends State<HomeRowList>
   }) {
     final hideWatchProgress = prefs.get(UserPreferences.hideHomeWatchProgress);
     final hideUnwatchedCount = prefs.get(UserPreferences.hideHomeUnwatchedCount);
+    // Library, genre and studio tiles aren't titles to pick a copy of. A row
+    // of one genre's or studio's titles has the same type under another id.
+    final holdsTiles =
+        row.rowType == HomeRowType.libraryTiles ||
+        row.id == 'genres' ||
+        row.id == 'studios';
     final showMediaTypeBadges = showsMediaTypeBadges(
       prefs.get(UserPreferences.mediaTypeBadgeBehavior),
       row.items,
@@ -6782,7 +6792,16 @@ class HomeRowListState extends State<HomeRowList>
                         ? _buildWatchingNowOverlays(item, l10n)
                         : (isSeerrGenreCard
                             ? [Positioned.fill(child: SeerrGenreLabel(name: item.name))]
-                            : mergedServerCountOverlays(context, item)),
+                            : const []),
+                    bottomBadge: isWatchingNow
+                        ? null
+                        : serverBadge(
+                            context,
+                            item,
+                            serverName: holdsTiles
+                                ? null
+                                : widget.viewModel.serverNames[item.serverId],
+                          ),
                     imageUnderlays: [
                       if (glide != null &&
                           canUseExpandedV2Card &&
@@ -6814,6 +6833,9 @@ class HomeRowListState extends State<HomeRowList>
                     subtitleWidget: cardSubtitleWidget,
                     imageUrl: imageUrl,
                     art: libraryArt,
+                    errorArt: row.rowType == HomeRowType.libraryTiles
+                        ? LibraryCardArt(item: item)
+                        : null,
                     width: width,
                     aspectRatio: ar,
                     // Safe to compare doubles here, since ar is assigned

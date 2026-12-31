@@ -155,16 +155,6 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
   List<AggregatedItem> get _allEpisodes =>
       _isSeason ? _vm.episodes : _vm.seriesEpisodes;
 
-  List<int> _seasonNumbers(List<AggregatedItem> episodes) => episodes
-      .map((episode) => episode.parentIndexNumber)
-      .whereType<int>()
-      .toSet()
-      .toList()
-    ..sort();
-
-  String _seasonLabel(AppLocalizations l10n, int number) =>
-      number == 0 ? l10n.specials : l10n.seasonNumber(number);
-
   /// Each season's rail remembers its own place.
   String _hubKey(int? season) =>
       'minimalist-episodes-${_vm.item?.id ?? ''}-$season';
@@ -432,10 +422,11 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
       );
     }
 
-    final seasons = _seasonNumbers(all);
+    final seasons = _vm.seasonsOf(all);
     // Landing on an episode opens its own season rather than the first one,
     // and a series opens the season of the episode up next.
-    final arrivedIn = _openedIn ?? _startEpisode?.parentIndexNumber;
+    final start = _startEpisode;
+    final arrivedIn = _openedIn ?? (start == null ? null : _vm.seasonOf(start));
     final fallback = arrivedIn != null && seasons.contains(arrivedIn)
         ? arrivedIn
         : (seasons.isEmpty ? null : seasons.first);
@@ -448,8 +439,8 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     // Specials tab would come out of number order without this.
     final episodes = selected == null
         ? all
-        : (all.where((e) => e.parentIndexNumber == selected).toList()
-            ..sort(ItemDetailViewModel.compareEpisodes));
+        : (all.where((e) => _vm.seasonOf(e) == selected).toList()
+            ..sort(_vm.compareEpisodes));
     final hubKey = _hubKey(selected);
 
     // OK on a show's tab opens that season's page, so a show with one season
@@ -484,7 +475,7 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                 padding: MinimalistRailInsets.of(context),
                 child: SlidingPillTabs(
                   key: const ValueKey('minimalist-season-tabs'),
-                  labels: [for (final n in seasons) _seasonLabel(l10n, n)],
+                  labels: [for (final n in seasons) _vm.seasonLabel(l10n, n)],
                   selectedIndex: selected == null ? 0 : seasons.indexOf(selected),
                   onChanged: (index) => _selectSeason(seasons[index]),
                   onSelectCurrent: () => openSeasonPage(context, _vm, selected),

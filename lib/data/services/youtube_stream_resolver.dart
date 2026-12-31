@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:get_it/get_it.dart';
 import 'package:media_kit/media_kit.dart';
+
+import 'log_service.dart';
 
 class YouTubeStream {
   final String url;
@@ -129,12 +132,17 @@ class YouTubeStreamResolver {
   /// Resolves a YouTube video ID to a streamable URL.
   /// Returns null if resolution fails or times out.
   static Future<YouTubeStream?> resolve(String videoId) async {
-    try {
-      return await _tryInnertube(videoId)
-          .timeout(_resolveTimeout, onTimeout: () => null);
-    } catch (_) {
-      return null;
+    final (:stream, :refusal) = await _tryInnertube(videoId).timeout(
+      _resolveTimeout,
+      onTimeout: () => (stream: null, refusal: 'no answer in time'),
+    );
+    if (stream == null && GetIt.instance.isRegistered<LogService>()) {
+      GetIt.instance<LogService>().playback(
+        'YouTube gave no stream for trailer $videoId: $refusal',
+        level: LogLevel.warning,
+      );
     }
+    return stream;
   }
 
   /// Resolves a playable stream from any trailer URL.
@@ -460,7 +468,9 @@ class YouTubeStreamResolver {
     } catch (_) {}
   }
 
-  static Future<YouTubeStream?> _tryInnertube(String videoId) async {
+  static Future<({YouTubeStream? stream, String refusal})> _tryInnertube(
+    String videoId,
+  ) async {
     const clients = [
       _visionOs,
       _InnertubeClient(
@@ -481,6 +491,7 @@ class YouTubeStreamResolver {
       ),
     ];
 
+    final refusals = <String>[];
     for (final client in clients) {
       try {
         final data = await _requestPlayerWithVisitor(videoId, client);
@@ -488,12 +499,27 @@ class YouTubeStreamResolver {
 
         final url = extractInnertubeStreamUrl(data);
         if (url != null) {
-          return YouTubeStream(url, audioLanguage: originalAudioLanguage(data));
+          return (
+            stream: YouTubeStream(
+              url,
+              audioLanguage: originalAudioLanguage(data),
+            ),
+            refusal: '',
+          );
         }
-      } catch (_) {}
+        final playability = data['playabilityStatus'] as Map<String, dynamic>?;
+        refusals.add(
+          '${client.name} ${playability?['status']} ${playability?['reason'] ?? ''}'
+              .trim(),
+        );
+      } catch (e) {
+        refusals.add(
+          '${client.name} ${e is DioException ? e.type.name : e.runtimeType}',
+        );
+      }
     }
 
-    return null;
+    return (stream: null, refusal: refusals.join(', '));
   }
 
   /// A client that wants a visitor id and has none kept gets turned away with a

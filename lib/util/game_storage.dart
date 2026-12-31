@@ -19,6 +19,30 @@ class GameStorage {
   /// without asking the server, which matters when the TV is offline.
   static const _metaFile = '.game';
 
+  static final _downloads = <String, Future<void>>{};
+
+  /// Downloads [target] with [fetch] unless it's already here. A second call
+  /// for the same file waits for the first, since leaving the player doesn't
+  /// stop its download.
+  static Future<void> download(
+    File target,
+    Future<void> Function(String path) fetch,
+  ) => _downloads[target.path] ??= _download(target, fetch).whenComplete(() {
+    _downloads.remove(target.path);
+  });
+
+  static Future<void> _download(
+    File target,
+    Future<void> Function(String path) fetch,
+  ) async {
+    if (await target.exists()) return;
+    // A temporary name keeps a download that was cut short from passing as a
+    // finished file on the next start.
+    final partial = File('${target.path}.part');
+    await fetch(partial.path);
+    await partial.rename(target.path);
+  }
+
   static Future<Directory> _dir(Directory parent, String name) async {
     final dir = Directory('${parent.path}/$name');
     await dir.create(recursive: true);

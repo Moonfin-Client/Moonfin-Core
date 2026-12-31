@@ -8,10 +8,12 @@ import 'package:flutter/foundation.dart';
 /// This is how a widget tells it which lane it belongs in.
 enum ImageFetchPriority {
   /// The one image the screen is about: a detail hero, the backdrop behind
-  /// a browse, the current media bar slide. Ahead of everything.
+  /// a browse, the current media bar or screensaver slide. Ahead of
+  /// everything.
   high,
 
-  /// Whatever is being painted now. Newest batch first.
+  /// Whatever is being painted now. Newest batch first, apart from the share
+  /// that goes to requests which have waited too long.
   normal,
 
   /// A prefetch of something the user may look at next. Only when nothing

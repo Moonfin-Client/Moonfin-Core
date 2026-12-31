@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -35,6 +37,32 @@ class _Cache extends Fake implements HomeRowCacheStore {
 
   @override
   Future<void> write(String cacheKey, List<HomeRow> rows) async {}
+}
+
+/// Answers every list with a page of the same [count] entries, shuffled again
+/// for each page the way a server does when the sort is Random.
+class _ShufflingItems extends Fake implements ItemsApi {
+  _ShufflingItems(this.count);
+
+  final int count;
+  final offsets = <int>[];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    final start = invocation.namedArguments[#startIndex] as int?;
+    if (start != null) offsets.add(start);
+    final entries = [
+      for (var i = 0; i < count; i++)
+        {'Id': '$i', 'Name': '$i', 'Type': 'Movie'},
+    ]..shuffle(Random(start));
+    return Future<Map<String, dynamic>>.value({
+      'Items': entries
+          .skip(start ?? 0)
+          .take(invocation.namedArguments[#limit] as int)
+          .toList(),
+      'TotalRecordCount': entries.length,
+    });
+  }
 }
 
 const _page = 15;
@@ -178,6 +206,85 @@ void main() {
       ),
     ).called(1);
   });
+
+  /// Pages a row of [items] to its end through the real data source.
+  Future<HomeRow> pagedShuffled(
+    _ShufflingItems items,
+    String id,
+    HomeRowType rowType,
+  ) async {
+    final client = _Client();
+    when(() => client.itemsApi).thenReturn(items);
+    final dataSource = RowDataSource(client);
+    when(
+      () => source.loadMore(
+        row: any(named: 'row'),
+        serverId: any(named: 'serverId'),
+        offset: any(named: 'offset'),
+      ),
+    ).thenAnswer(
+      (invocation) => dataSource.loadMore(
+        row: invocation.namedArguments[#row] as HomeRow,
+        serverId: 'http://server',
+        offset: invocation.namedArguments[#offset] as int,
+      ),
+    );
+    final vm = await loaded();
+    vm.setRowsForTesting([
+      HomeRow(
+        id: id,
+        title: 'Shuffled',
+        rowType: rowType,
+        items: [
+          for (var i = 0; i < _page; i++)
+            AggregatedItem(id: '$i', serverId: 'http://server', rawData: {}),
+        ],
+        totalCount: items.count,
+      ),
+    ]);
+
+    while (vm.rows.single.hasMore) {
+      await vm.loadMoreForRow(0);
+    }
+
+    final ids = vm.rows.single.items.map((item) => item.id).toList();
+    expect(ids.toSet(), hasLength(ids.length));
+    return vm.rows.single;
+  }
+
+  for (final (id, rowType) in [
+    ('genres', HomeRowType.genres),
+    ('collections', HomeRowType.collections),
+  ]) {
+    test('a shuffled $id row pages on and repeats nothing', () async {
+      final items = _ShufflingItems(40);
+
+      final row = await pagedShuffled(items, id, rowType);
+
+      expect(row.items.length, greaterThan(_page));
+      expect(items.offsets, [
+        for (var i = 1; i <= items.offsets.length; i++) i * _page,
+      ]);
+      expect(items.offsets.last, lessThan(items.count));
+    });
+  }
+
+  for (final (count, shown) in [(40, 40), (150, 100)]) {
+    test('a Random genre of $count shows $shown after one request', () async {
+      await prefs.set(UserPreferences.genresRowSortBy, LibrarySortBy.random);
+      GetIt.instance.registerSingleton<UserPreferences>(prefs);
+      final items = _ShufflingItems(count);
+
+      final row = await pagedShuffled(
+        items,
+        'pluginDynamic:genres:srv:genre:horror',
+        HomeRowType.genres,
+      );
+
+      expect(row.items, hasLength(shown));
+      expect(items.offsets, [0]);
+    });
+  }
 
   test('loadMoreForRow preserves hasMore and pagination state when cumulative fetch retains cards with larger total', () async {
     final initialCards = [

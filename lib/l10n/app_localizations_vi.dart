@@ -16,7 +16,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get animeMarkerFiller => 'Filler';
 
   @override
-  String get animeMarkerMixed => 'Mixed';
+  String get animeMarkerMixed => 'Hỗn hợp';
 
   @override
   String get animeMarkerAnimeCanon => 'Anime Canon';
@@ -25,28 +25,28 @@ class AppLocalizationsVi extends AppLocalizations {
   String get animeMarkerMangaCanon => 'Manga Canon';
 
   @override
-  String get animeMarkerSubbed => 'Subbed';
+  String get animeMarkerSubbed => 'Phụ đề';
 
   @override
-  String get animeMarkerDubbed => 'Dubbed';
+  String get animeMarkerDubbed => 'Lồng tiếng';
 
   @override
-  String get animeMarkerSubbedAndDubbed => 'Subbed/Dubbed';
+  String get animeMarkerSubbedAndDubbed => 'Phụ đề/Lồng tiếng';
 
   @override
-  String get animeMarkerSubbedShort => 'Sub';
+  String get animeMarkerSubbedShort => 'Phụ đề';
 
   @override
-  String get animeMarkerDubbedShort => 'Dub';
+  String get animeMarkerDubbedShort => 'Lồng tiếng';
 
   @override
-  String get animeMarkerSubbedAndDubbedShort => 'Sub/Dub';
+  String get animeMarkerSubbedAndDubbedShort => 'Phụ đề/Lồng tiếng';
 
   @override
   String get animeMarkerPending => 'Chưa giải quyết';
 
   @override
-  String get animeMarkerRecap => 'Recap';
+  String get animeMarkerRecap => 'Tóm tắt';
 
   @override
   String get interfaceLanguage => 'Ngôn ngữ giao diện';
@@ -58,7 +58,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get signIn => 'Đăng nhập';
 
   @override
-  String get signingIn => 'Signing in...';
+  String get signingIn => 'Đang đăng nhập...';
 
   @override
   String get empty => 'Trống';
@@ -86,21 +86,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quickConnectScanHint =>
-      'Or scan this with a phone that\'s signed in to your server';
+      'Hoặc quét mã này bằng điện thoại đã đăng nhập vào máy chủ của bạn';
 
   @override
   String get quickConnectTapOrScanHint =>
-      'Tap to approve in your browser, or scan this with another device';
+      'Chạm để phê duyệt trong trình duyệt, hoặc quét mã này bằng thiết bị khác';
 
   @override
-  String get timesUpTitle => 'Time\'s up';
+  String get timesUpTitle => 'Hết giờ';
 
   @override
-  String get timesUpMessage => 'This account isn\'t available right now.';
+  String get timesUpMessage => 'Tài khoản này hiện không khả dụng.';
 
   @override
   String timesUpMessageNamed(String name) {
-    return '$name\'s account isn\'t available right now.';
+    return 'Tài khoản của $name hiện không khả dụng.';
   }
 
   @override
@@ -108,25 +108,25 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'Back in $minutes minutes',
-      one: 'Back in 1 minute',
+      other: 'Quay lại sau $minutes phút',
+      one: 'Quay lại sau 1 phút',
     );
     return '$_temp0';
   }
 
   @override
   String timesUpResumesToday(String time) {
-    return 'You can use it again today at $time.';
+    return 'Bạn có thể dùng lại hôm nay lúc $time.';
   }
 
   @override
   String timesUpResumesTomorrow(String time) {
-    return 'You can use it again tomorrow at $time.';
+    return 'Bạn có thể dùng lại ngày mai lúc $time.';
   }
 
   @override
   String timesUpResumesOn(String day, String time) {
-    return 'You can use it again on $day at $time.';
+    return 'Bạn có thể dùng lại vào $day lúc $time.';
   }
 
   @override
@@ -143,7 +143,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get loginForbidden =>
-      'This account can\'t sign in right now. It may be outside its allowed hours, locked or disabled. Try again later or ask an administrator.';
+      'Hiện không thể đăng nhập bằng tài khoản này. Tài khoản có thể đang ngoài khung giờ cho phép, bị khóa hoặc đã bị vô hiệu hóa. Hãy thử lại sau hoặc liên hệ quản trị viên.';
 
   @override
   String quickConnectUnavailable(String detail) {
@@ -159,82 +159,82 @@ class AppLocalizationsVi extends AppLocalizations {
   String get whosWatching => 'Ai đang xem?';
 
   @override
-  String get signedInOnThisDevice => 'Signed in on this device';
+  String get signedInOnThisDevice => 'Đã đăng nhập trên thiết bị này';
 
   @override
-  String get pinRequired => 'PIN required';
+  String get pinRequired => 'Yêu cầu mã PIN';
 
   @override
-  String get passwordRequired => 'Password required';
+  String get passwordRequired => 'Yêu cầu mật khẩu';
 
   @override
   String continueAsUser(String name) {
-    return 'Continue as $name';
+    return 'Tiếp tục với $name';
   }
 
   @override
   String switchToUser(String name) {
-    return 'Switch to $name';
+    return 'Chuyển sang $name';
   }
 
   @override
   String signedInAsOnServer(String user, String server) {
-    return 'Signed in as $user on $server';
+    return 'Đã đăng nhập với tên $user trên $server';
   }
 
   @override
   String get accountActive => 'Tích cực';
 
   @override
-  String get profilePictureChange => 'Change picture';
+  String get profilePictureChange => 'Đổi ảnh';
 
   @override
-  String get profilePictureRemove => 'Remove picture';
+  String get profilePictureRemove => 'Xóa ảnh';
 
   @override
-  String get profilePictureEditHint => 'Change profile picture';
+  String get profilePictureEditHint => 'Đổi ảnh hồ sơ';
 
   @override
   String profilePictureUnsupported(String server) {
-    return 'This image can\'t be used as a profile picture on $server';
+    return 'Không thể dùng ảnh này làm ảnh hồ sơ trên $server';
   }
 
   @override
-  String get profilePictureFailed => 'Couldn\'t update the profile picture';
+  String get profilePictureFailed => 'Không thể cập nhật ảnh hồ sơ';
 
   @override
-  String get avatarPickerTitle => 'Choose an avatar';
+  String get avatarPickerTitle => 'Chọn ảnh đại diện';
 
   @override
   String get avatarPickerSubtitle =>
-      'This becomes your profile picture on this server.';
+      'Đây sẽ là ảnh hồ sơ của bạn trên máy chủ này.';
 
   @override
   String get avatarPickerPeople => 'Mọi người';
 
   @override
-  String get avatarPickerAnimals => 'Animals';
+  String get avatarPickerAnimals => 'Động vật';
 
   @override
-  String get avatarPickerUse => 'Use this avatar';
+  String get avatarPickerUse => 'Dùng ảnh đại diện này';
 
   @override
-  String get avatarPickerUpdated => 'Profile picture updated';
+  String get avatarPickerUpdated => 'Đã cập nhật ảnh hồ sơ';
 
   @override
-  String get avatarPickerUploadPhoto => 'Upload a photo';
+  String get avatarPickerUploadPhoto => 'Tải ảnh lên';
 
   @override
   String get avatarPickerNow => 'Hiện nay';
 
   @override
-  String get avatarPickerNew => 'New';
+  String get avatarPickerNew => 'Mới';
 
   @override
-  String get avatarPickerYourPicture => 'Your picture now';
+  String get avatarPickerYourPicture => 'Ảnh hiện tại của bạn';
 
   @override
-  String get avatarPickerKeepCurrent => 'Keep your current picture';
+  String get avatarPickerKeepCurrent => 'Giữ ảnh hiện tại';
 
   @override
   String get addUser => 'Thêm người dùng';
@@ -313,7 +313,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String detailScreenStyleTreeDescription(String themeName) {
-    return 'Used for music, books and playlists while $themeName\'s layout is on';
+    return 'Dùng cho nhạc, sách và danh sách phát khi bố cục của $themeName đang bật';
   }
 
   @override
@@ -323,54 +323,54 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailScreenStyleModern => 'Hiện đại';
 
   @override
-  String get detailScreenStyleSpotlight => 'Spotlight';
+  String get detailScreenStyleSpotlight => 'Tiêu điểm';
 
   @override
-  String get spotlightMoreActions => 'More Actions';
+  String get spotlightMoreActions => 'Thao tác khác';
 
   @override
-  String get spotlightCastCrewStudios => 'Cast, Crew, and Studios';
+  String get spotlightCastCrewStudios => 'Diễn viên, ê-kíp và hãng phim';
 
   @override
-  String get spotlightChaptersExtras => 'Chapters and Extras';
+  String get spotlightChaptersExtras => 'Chương và nội dung bổ sung';
 
   @override
-  String get spotlightFileDetails => 'File Details';
+  String get spotlightFileDetails => 'Chi tiết tệp';
 
   @override
-  String get spotlightSimilarRecommendations => 'Similar and Recommendations';
+  String get spotlightSimilarRecommendations => 'Tương tự và đề xuất';
 
   @override
-  String get spotlightSeasonsEpisodes => 'Seasons and Episodes';
+  String get spotlightSeasonsEpisodes => 'Mùa và tập';
 
   @override
-  String get spotlightMoreEpisodes => 'More Episodes';
+  String get spotlightMoreEpisodes => 'Các tập khác';
 
   @override
-  String get spotlightFilmography => 'Filmography';
+  String get spotlightFilmography => 'Tác phẩm đã tham gia';
 
   @override
   String get spotlightCollectionsCard => 'Bộ sưu tập';
 
   @override
-  String get spotlightPlaylistOrder => 'Playlist Order';
+  String get spotlightPlaylistOrder => 'Thứ tự danh sách phát';
 
   @override
-  String get spotlightMoviesAndShows => 'Movies & Shows';
+  String get spotlightMoviesAndShows => 'Phim lẻ & phim bộ';
 
   @override
-  String get spotlightSimilarSeerr => 'Similar (Seerr)';
+  String get spotlightSimilarSeerr => 'Tương tự (Seerr)';
 
   @override
-  String get spotlightRecommendationsSeerr => 'Recommendations (Seerr)';
+  String get spotlightRecommendationsSeerr => 'Đề xuất (Seerr)';
 
   @override
   String spotlightPeopleCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people',
-      one: '1 person',
+      other: '$count người',
+      one: '1 người',
     );
     return '$_temp0';
   }
@@ -380,8 +380,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count facts',
-      one: '1 fact',
+      other: '$count thông tin',
+      one: '1 thông tin',
     );
     return '$_temp0';
   }
@@ -391,8 +391,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tags',
-      one: '1 tag',
+      other: '$count thẻ',
+      one: '1 thẻ',
     );
     return '$_temp0';
   }
@@ -402,8 +402,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count studios',
-      one: '1 studio',
+      other: '$count hãng phim',
+      one: '1 hãng phim',
     );
     return '$_temp0';
   }
@@ -413,8 +413,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chapters',
-      one: '1 chapter',
+      other: '$count chương',
+      one: '1 chương',
     );
     return '$_temp0';
   }
@@ -424,8 +424,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count extras',
-      one: '1 extra',
+      other: '$count nội dung bổ sung',
+      one: '1 nội dung bổ sung',
     );
     return '$_temp0';
   }
@@ -435,8 +435,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seasons',
-      one: '1 season',
+      other: '$count mùa',
+      one: '1 mùa',
     );
     return '$_temp0';
   }
@@ -446,8 +446,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count tập',
+      one: '1 tập',
     );
     return '$_temp0';
   }
@@ -457,8 +457,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count movies',
-      one: '1 movie',
+      other: '$count phim lẻ',
+      one: '1 phim lẻ',
     );
     return '$_temp0';
   }
@@ -468,8 +468,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count shows',
-      one: '1 show',
+      other: '$count phim bộ',
+      one: '1 phim bộ',
     );
     return '$_temp0';
   }
@@ -479,8 +479,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tracks',
-      one: '1 track',
+      other: '$count bản nhạc',
+      one: '1 bản nhạc',
     );
     return '$_temp0';
   }
@@ -490,8 +490,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count mục',
+      one: '1 mục',
     );
     return '$_temp0';
   }
@@ -501,7 +501,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count albums',
+      other: '$count album',
       one: '1 album',
     );
     return '$_temp0';
@@ -512,8 +512,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count collections',
-      one: '1 collection',
+      other: '$count bộ sưu tập',
+      one: '1 bộ sưu tập',
     );
     return '$_temp0';
   }
@@ -523,8 +523,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count titles',
-      one: '1 title',
+      other: '$count tựa phim',
+      one: '1 tựa phim',
     );
     return '$_temp0';
   }
@@ -533,32 +533,32 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailScreenStyleNouveau => 'Nouveau';
 
   @override
-  String get detailScreenStyleMinimalist => 'Minimalist';
+  String get detailScreenStyleMinimalist => 'Tối giản';
 
   @override
-  String get detailScreenStyleStage => 'Stage';
+  String get detailScreenStyleStage => 'Sân khấu';
 
   @override
   String get detailScreenStylePremiere => 'Buổi ra mắt';
 
   @override
-  String get detailScreenStyleQuickLook => 'Quick Look';
+  String get detailScreenStyleQuickLook => 'Xem nhanh';
 
   @override
-  String get detailScreenStyleFrost => 'Frost';
+  String get detailScreenStyleFrost => 'Kính mờ';
 
   @override
   String get detailScreenStyleMarquee => 'Marquee';
 
   @override
-  String get quickLookOpenFullPage => 'Open full page';
+  String get quickLookOpenFullPage => 'Mở trang đầy đủ';
 
   @override
-  String get quickLookBackToClose => 'Back to close';
+  String get quickLookBackToClose => 'Quay lại để đóng';
 
   @override
   String quickLookSeasonPlayed(int played, int total) {
-    return '$played of $total';
+    return '$played/$total';
   }
 
   @override
@@ -576,11 +576,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiển thị thông tin codec, độ phân giải và luồng trong phần tóm tắt biểu ngữ';
 
   @override
-  String get detailShowFullDate => 'Show Full Date';
+  String get detailShowFullDate => 'Hiển thị ngày đầy đủ';
 
   @override
   String get detailShowFullDateSubtitle =>
-      'Show the full release or air date instead of only the year on details pages';
+      'Hiển thị đầy đủ ngày phát hành hoặc ngày phát sóng thay vì chỉ hiển thị năm trên trang chi tiết';
 
   @override
   String get recommendationSystem => 'Hệ thống gợi ý';
@@ -593,13 +593,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recommendationSystemMoonfin => 'Moonfin Gợi ý';
 
   @override
-  String get recommendationSystemJellyfin => 'Server Recommends';
+  String get recommendationSystemJellyfin => 'Đề xuất từ máy chủ';
 
   @override
   String get recommendationSystemTmdb => 'Độ tương đồng TMDb';
 
   @override
-  String get recommendationSystemHybrid => 'Hybrid';
+  String get recommendationSystemHybrid => 'Kết hợp';
 
   @override
   String get recommendationsApplyParentalRatingCap =>
@@ -617,47 +617,47 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tự động sẽ khớp với thiết bị của bạn. Chọn Apple hoặc Material để dùng một giao diện cố định.';
 
   @override
-  String get appIcon => 'App Icon';
+  String get appIcon => 'Biểu tượng ứng dụng';
 
   @override
   String get appIconClassic => 'Cổ điển';
 
   @override
-  String get appIconDeepSea => 'Deep Sea';
+  String get appIconDeepSea => 'Biển sâu';
 
   @override
-  String get appIconPearl => 'Pearl';
+  String get appIconPearl => 'Ngọc trai';
 
   @override
-  String get appIconAurora => 'Aurora';
+  String get appIconAurora => 'Cực quang';
 
   @override
-  String get appIconDusk => 'Dusk';
+  String get appIconDusk => 'Hoàng hôn';
 
   @override
-  String get appIconEmber => 'Ember';
+  String get appIconEmber => 'Than hồng';
 
   @override
-  String get appIconLagoon => 'Lagoon';
+  String get appIconLagoon => 'Đầm xanh';
 
   @override
-  String get appIconGilded => 'Gilded';
+  String get appIconGilded => 'Mạ vàng';
 
   @override
   String get appIconNeon => 'Neon';
 
   @override
-  String get appIconGraphite => 'Graphite';
+  String get appIconGraphite => 'Than chì';
 
   @override
-  String get appIconBlossom => 'Blossom';
+  String get appIconBlossom => 'Cánh hoa';
 
   @override
-  String get appIconStarlight => 'Starlight';
+  String get appIconStarlight => 'Ánh sao';
 
   @override
   String get appIconAndroidCloses =>
-      'Moonfin will close to change its icon. Open it again from the new icon.';
+      'Moonfin sẽ đóng để đổi biểu tượng. Hãy mở lại ứng dụng từ biểu tượng mới.';
 
   @override
   String get interfaceStyleAutomatic => 'Tự động';
@@ -669,11 +669,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get interfaceStyleMaterial => 'Material';
 
   @override
-  String get interfaceLayout => 'Interface Layout';
+  String get interfaceLayout => 'Bố cục giao diện';
 
   @override
   String get interfaceLayoutSubtitle =>
-      'Override the detected layout when this device is read wrong. Restart Moonfin for changes to take effect.';
+      'Ghi đè bố cục tự nhận diện nếu thiết bị này bị nhận sai. Khởi động lại Moonfin để áp dụng thay đổi.';
 
   @override
   String get interfaceLayoutAutomatic => 'Tự động';
@@ -685,23 +685,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get interfaceLayoutDesktop => 'Máy tính để bàn';
 
   @override
-  String get interfaceLayoutPhone => 'Phone';
+  String get interfaceLayoutPhone => 'Điện thoại';
 
   @override
   String get glassQuality => 'Chất lượng hiệu ứng kính';
 
   @override
-  String get oledMode => 'OLED Mode';
+  String get oledMode => 'Chế độ OLED';
 
   @override
   String get oledModeSubtitle =>
-      'Deepen blacks and enrich artwork. Best on OLED displays.';
+      'Tăng độ sâu màu đen và làm sống động hình ảnh. Tốt nhất trên màn hình OLED.';
 
   @override
-  String get oledModeSubtle => 'Subtle';
+  String get oledModeSubtle => 'Nhẹ';
 
   @override
-  String get oledModeVivid => 'Vivid';
+  String get oledModeVivid => 'Sống động';
 
   @override
   String get glassQualitySubtitle =>
@@ -721,23 +721,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get performanceModeSubtitle =>
-      'Auto measures this device and holds back on the ones short on memory, which keeps fewer images in memory and leaves trailers as still images. Takes full effect on the next launch.';
+      'Tự động đánh giá thiết bị này và giảm tải trên thiết bị ít bộ nhớ, giúp lưu ít hình ảnh hơn trong bộ nhớ và giữ trailer ở dạng ảnh tĩnh. Có hiệu lực đầy đủ trong lần mở tiếp theo.';
 
   @override
   String get performanceModeAuto => 'Tự động';
 
   @override
-  String get performanceModeStandard => 'Standard';
+  String get performanceModeStandard => 'Tiêu chuẩn';
 
   @override
-  String get performanceModeReduced => 'Reduced';
+  String get performanceModeReduced => 'Giảm bớt';
 
   @override
-  String get rendererMode => 'Renderer';
+  String get rendererMode => 'Trình kết xuất';
 
   @override
   String get rendererModeSubtitle =>
-      'Auto uses Impeller on boxes whose graphics run it smoothly and Skia everywhere else. Pick Skia if animations or video look wrong. Takes effect on the next launch.';
+      'Tự động dùng Impeller trên các thiết bị chạy mượt công nghệ này và dùng Skia cho các thiết bị còn lại. Chọn Skia nếu hoạt ảnh hoặc video hiển thị lỗi. Có hiệu lực trong lần mở tiếp theo.';
 
   @override
   String get rendererModeAuto => 'Tự động';
@@ -747,7 +747,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get trailerPreviewHeldBack =>
-      'Off because Performance is set to Reduced for this device';
+      'Đang tắt vì Hiệu năng của thiết bị này đang đặt ở mức Giảm';
 
   @override
   String get settingsAppearanceThemeSubtitle =>
@@ -761,14 +761,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chủ đề tùy chỉnh thay đổi các thành phần giao diện trên toàn Moonfin. Hãy chọn một tùy chọn hợp với phong cách của bạn.';
 
   @override
-  String get keyboardStyle => 'Keyboard Style';
+  String get keyboardStyle => 'Kiểu bàn phím';
 
   @override
   String get keyboardStyleDescription =>
-      'Native uses your TV\'s own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys.';
+      'Hệ thống dùng bàn phím có sẵn của TV. Cổ điển là bàn phím gốc của Moonfin. Kính mờ có dạng bảng mờ với các phím lớn hơn. Gắn dưới phủ kín phần đáy màn hình và hiển thị nội dung bạn gõ phía trên các phím.';
 
   @override
-  String get keyboardStyleNative => 'Native';
+  String get keyboardStyleNative => 'Hệ thống';
 
   @override
   String get keyboardStyleClassic => 'Cổ điển';
@@ -777,26 +777,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get keyboardStyleGlass => 'Kính';
 
   @override
-  String get keyboardStyleDocked => 'Docked';
+  String get keyboardStyleDocked => 'Gắn cạnh dưới';
 
   @override
-  String get keyboardSpace => 'space';
+  String get keyboardSpace => 'dấu cách';
 
   @override
-  String get keyboardHoldForAccents => 'hold for accents';
+  String get keyboardHoldForAccents => 'giữ để gõ dấu';
 
   @override
-  String get keyboardClose => 'close';
+  String get keyboardClose => 'đóng';
 
   @override
-  String get controller => 'Controller';
+  String get controller => 'Tay cầm';
 
   @override
-  String get gamepadNavigation => 'Gamepad Navigation';
+  String get gamepadNavigation => 'Điều hướng bằng tay cầm';
 
   @override
   String get gamepadNavigationDescription =>
-      'Let a connected game controller move focus and select items';
+      'Cho phép tay cầm chơi game đang kết nối di chuyển tiêu điểm và chọn mục';
 
   @override
   String get themeMoonfin => 'Moonfin';
@@ -860,26 +860,27 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lỗi mạng khi liên hệ với Emby Connect hoặc máy chủ được chọn';
 
   @override
-  String get signInWithPlex => 'Sign in with Plex';
+  String get signInWithPlex => 'Đăng nhập bằng Plex';
 
   @override
   String get plexLinkInstructions =>
-      'Go to plex.tv/link on any device and enter this code';
+      'Truy cập plex.tv/link trên thiết bị bất kỳ và nhập mã này';
 
   @override
-  String get plexOpenLink => 'Open plex.tv/link';
+  String get plexOpenLink => 'Mở plex.tv/link';
 
   @override
-  String get plexWaitingForApproval => 'Waiting for you to approve the code...';
+  String get plexWaitingForApproval => 'Đang chờ bạn phê duyệt mã...';
 
   @override
-  String get plexSignInWithPassword => 'Sign in with a password';
+  String get plexSignInWithPassword => 'Đăng nhập bằng mật khẩu';
 
   @override
-  String get plexVerificationCode => 'Verification code';
+  String get plexVerificationCode => 'Mã xác minh';
 
   @override
-  String get plexNoServers => 'No Plex servers found on this account';
+  String get plexNoServers =>
+      'Không tìm thấy máy chủ Plex nào trong tài khoản này';
 
   @override
   String get loadingLinkedServers => 'Đang tải các máy chủ được liên kết...';
@@ -928,17 +929,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get gameFastForward => 'Tua nhanh';
 
   @override
-  String get gameOrientation => 'Game orientation';
+  String get gameOrientation => 'Hướng chơi game';
 
   @override
-  String get gameOrientationSubtitle =>
-      'Screen orientation while playing games';
+  String get gameOrientationSubtitle => 'Hướng màn hình khi chơi game';
 
   @override
-  String get landscape => 'Landscape';
+  String get landscape => 'Ngang';
 
   @override
-  String get portrait => 'Portrait';
+  String get portrait => 'Dọc';
 
   @override
   String get gameEmulatorSettings => 'Cài đặt trình giả lập';
@@ -951,20 +951,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get gameHoldToOpenMenu => 'Giữ để mở menu';
 
   @override
-  String get gameKeepPlaying => 'Keep playing';
+  String get gameKeepPlaying => 'Tiếp tục chơi';
 
   @override
-  String get gameSaveAndExit => 'Save & exit';
+  String get gameSaveAndExit => 'Lưu và thoát';
 
   @override
-  String get gameExitGame => 'Exit game';
+  String get gameExitGame => 'Thoát game';
 
   @override
-  String get gameSavingBeforeExit => 'Saving…';
+  String get gameSavingBeforeExit => 'Đang lưu…';
 
   @override
   String get gameSaveFailedStillPlaying =>
-      'Could not save state. Still playing.';
+      'Không thể lưu trạng thái. Vẫn đang chơi.';
 
   @override
   String get gamePlaybackUnsupported =>
@@ -1077,7 +1077,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ended => 'Đã kết thúc';
 
   @override
-  String get seriesStatusUnreleased => 'Unreleased';
+  String get seriesStatusUnreleased => 'Chưa phát sóng';
 
   @override
   String get sortAndFilter => 'Sắp xếp & Lọc';
@@ -1110,19 +1110,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get extraLarge => 'Cực lớn';
 
   @override
-  String get uiScaleGrandparents => 'Grandparents';
+  String get uiScaleGrandparents => 'Ông bà';
 
   @override
-  String get uiScaleGreatGrandparents => 'Great-Grandparents';
+  String get uiScaleGreatGrandparents => 'Ông bà cố';
 
   @override
-  String get scrollDirection => 'Scroll Direction';
+  String get scrollDirection => 'Hướng cuộn';
 
   @override
-  String get scrollDirectionVertical => 'Vertical';
+  String get scrollDirectionVertical => 'Dọc';
 
   @override
-  String get scrollDirectionHorizontal => 'Horizontal';
+  String get scrollDirectionHorizontal => 'Ngang';
 
   @override
   String libraryGenresTitle(String name) {
@@ -1200,7 +1200,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scrollRight => 'Cuộn sang phải';
 
   @override
-  String get scrollToTop => 'Scroll to top';
+  String get scrollToTop => 'Cuộn lên đầu';
 
   @override
   String get couldNotLoadGenre => 'Không thể tải thể loại này ngay bây giờ.';
@@ -1383,10 +1383,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get latestAudiobooks => 'Sách nói mới nhất';
 
   @override
-  String get latestComics => 'Latest Comics';
+  String get latestComics => 'Truyện tranh mới nhất';
 
   @override
-  String get comics => 'Comics';
+  String get comics => 'Truyện tranh';
 
   @override
   String bookSeriesItemCount(int count) {
@@ -1406,14 +1406,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bookFormatAudiobook => 'Sách nói';
 
   @override
-  String get bookFormatComic => 'Comic';
+  String get bookFormatComic => 'Truyện tranh';
 
   @override
   String get noBooksFound => 'Không tìm thấy sách nào cho tác giả này.';
 
   @override
   String get noBooksFoundDescription =>
-      'This library does not contain any books, audiobooks, or comics yet.';
+      'Thư viện này chưa có sách, sách nói hoặc truyện tranh nào.';
 
   @override
   String bookPercentRead(int percent) {
@@ -1625,7 +1625,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get extras => 'Nội dung thêm';
 
   @override
-  String get additionalParts => 'Additional Parts';
+  String get additionalParts => 'Các phần bổ sung';
 
   @override
   String get behindTheScenes => 'Hậu trường';
@@ -1721,18 +1721,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get downloaded => 'Đã tải xuống';
 
   @override
-  String get finalizingDownload => 'Finalizing…';
+  String get finalizingDownload => 'Đang hoàn tất…';
 
   @override
-  String get queuedDownload => 'Queued';
+  String get queuedDownload => 'Trong hàng chờ';
 
   @override
   String queuedMoreCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more queued',
-      one: '1 more queued',
+      other: 'Còn $count mục trong hàng chờ',
+      one: 'Còn 1 mục trong hàng chờ',
     );
     return '$_temp0';
   }
@@ -1756,7 +1756,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get goToArtist => 'Chuyển đến Nghệ sĩ';
 
   @override
-  String get goToAlbumOrArtist => 'Go to Album or Artist';
+  String get goToAlbumOrArtist => 'Đi đến album hoặc nghệ sĩ';
 
   @override
   String get editMetadata => 'Chỉnh sửa siêu dữ liệu';
@@ -1787,7 +1787,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String failedToDeleteItemWithError(String error) {
-    return 'Deletion operation failed with the following error: $error';
+    return 'Thao tác xóa không thành công do lỗi sau: $error';
   }
 
   @override
@@ -1845,7 +1845,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get audioTrack => 'Bản âm thanh';
 
   @override
-  String get noOtherAudioTracks => 'No other audio tracks';
+  String get noOtherAudioTracks => 'Không có rãnh âm thanh khác';
 
   @override
   String get subtitleTrack => 'Bản nhạc phụ đề';
@@ -1863,13 +1863,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get downloadSubtitles => 'Tải xuống phụ đề';
 
   @override
-  String get searchingSubtitles => 'Searching for subtitles…';
+  String get searchingSubtitles => 'Đang tìm phụ đề…';
 
   @override
-  String get fetchingSubtitles => 'Fetching subtitles';
+  String get fetchingSubtitles => 'Đang tải phụ đề';
 
   @override
-  String get downloadingSubtitle => 'Downloading subtitle…';
+  String get downloadingSubtitle => 'Đang tải phụ đề…';
 
   @override
   String get selectedSubtitleInvalid => 'Phụ đề đã chọn không hợp lệ.';
@@ -1903,13 +1903,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get downloadQuality => 'Chất lượng tải xuống';
 
   @override
-  String get downloadQualityHigh => 'High';
+  String get downloadQualityHigh => 'Cao';
 
   @override
   String get downloadQualityMedium => 'Trung bình';
 
   @override
-  String get downloadQualityLow => 'Low';
+  String get downloadQualityLow => 'Thấp';
 
   @override
   String get downloadQualityMobile => 'Điện thoại di động';
@@ -1924,40 +1924,40 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noEpisodesLoaded => 'Không có tập nào được tải';
 
   @override
-  String get downloadScopeTitle => 'What to download';
+  String get downloadScopeTitle => 'Chọn nội dung tải xuống';
 
   @override
-  String get downloadAllEpisodes => 'All episodes';
+  String get downloadAllEpisodes => 'Tất cả tập';
 
   @override
-  String get downloadUnwatchedEpisodes => 'All unwatched episodes';
+  String get downloadUnwatchedEpisodes => 'Tất cả tập chưa xem';
 
   @override
-  String get downloadAllMovies => 'All movies';
+  String get downloadAllMovies => 'Tất cả phim lẻ';
 
   @override
-  String get downloadUnwatchedMovies => 'All unwatched movies';
+  String get downloadUnwatchedMovies => 'Tất cả phim lẻ chưa xem';
 
   @override
-  String get downloadAllItems => 'All items';
+  String get downloadAllItems => 'Tất cả mục';
 
   @override
-  String get downloadUnwatchedItems => 'All unwatched items';
+  String get downloadUnwatchedItems => 'Tất cả mục chưa xem';
 
   @override
-  String get downloadScopeLoading => 'Loading items...';
+  String get downloadScopeLoading => 'Đang tải nội dung...';
 
   @override
-  String get downloadScopeLoadFailed => 'Could not load items to download';
+  String get downloadScopeLoadFailed => 'Không thể tải các mục để tải xuống';
 
   @override
   String downloadEstimateTotal(String size) {
-    return '~$size total';
+    return 'Tổng ~$size';
   }
 
   @override
   String downloadBytesOfTotal(String received, String total) {
-    return '$received of $total';
+    return '$received / $total';
   }
 
   @override
@@ -1967,12 +1967,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String downloadSizeTotal(String size) {
-    return '$size total';
+    return 'Tổng $size';
   }
 
   @override
   String downloadEstimateUnknownCount(int count) {
-    return '$count unknown';
+    return '$count không xác định';
   }
 
   @override
@@ -2001,7 +2001,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get director => 'GIÁM ĐỐC';
 
   @override
-  String get starring => 'STARRING';
+  String get starring => 'DIỄN VIÊN CHÍNH';
 
   @override
   String get directors => 'ĐẠO DIỄN';
@@ -2013,27 +2013,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get writers => 'BIÊN KỊCH';
 
   @override
-  String get episodeDirector => 'Episode Director';
+  String get episodeDirector => 'Đạo diễn tập phim';
 
   @override
   String episodeDirectorWithRole(String role) {
-    return '$role (Episode Director)';
+    return '$role (Đạo diễn tập phim)';
   }
 
   @override
-  String get episodeWriter => 'Episode Writer';
+  String get episodeWriter => 'Biên kịch tập phim';
 
   @override
   String episodeWriterWithRole(String role) {
-    return '$role (Episode Writer)';
+    return '$role (Biên kịch tập phim)';
   }
 
   @override
-  String get guestStar => 'Guest Star';
+  String get guestStar => 'Diễn viên khách mời';
 
   @override
   String guestStarWithRole(String role) {
-    return '$role (Guest Star)';
+    return '$role (Diễn viên khách mời)';
   }
 
   @override
@@ -2111,7 +2111,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shuffle => 'Phát ngẫu nhiên';
 
   @override
-  String get shuffleAll => 'Shuffle All';
+  String get shuffleAll => 'Phát ngẫu nhiên tất cả';
 
   @override
   String get shuffleAllMusic => 'Phát ngẫu nhiên toàn bộ nhạc';
@@ -2123,13 +2123,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get carServerUnreachable => 'Không kết nối được máy chủ của bạn';
 
   @override
-  String get carListenNow => 'Listen Now';
+  String get carListenNow => 'Nghe ngay';
 
   @override
-  String get carRecentlyPlayed => 'Recently Played';
+  String get carRecentlyPlayed => 'Phát gần đây';
 
   @override
-  String get carInstantMix => 'Instant Mix';
+  String get carInstantMix => 'Mix nhanh';
 
   @override
   String downloadsCount(int count) {
@@ -2140,10 +2140,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get perfectMatch => 'Kết hợp hoàn hảo';
 
   @override
-  String get aiTranslated => 'AI Translated';
+  String get aiTranslated => 'Dịch bằng AI';
 
   @override
-  String get machineTranslated => 'Machine Translated';
+  String get machineTranslated => 'Dịch máy';
 
   @override
   String get hearingImpaired => 'SDH';
@@ -2248,13 +2248,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get playerQueue => 'Playback queue';
+  String get playerQueue => 'Hàng chờ phát';
 
   @override
-  String get playerPreviousQueueItem => 'Previous queue item';
+  String get playerPreviousQueueItem => 'Mục trước trong hàng chờ';
 
   @override
-  String get playerNextQueueItem => 'Next queue item';
+  String get playerNextQueueItem => 'Mục tiếp theo trong hàng chờ';
 
   @override
   String get queueIsEmpty => 'Hàng đợi trống';
@@ -2328,74 +2328,74 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unknown => 'Không xác định';
 
   @override
-  String get unknownSize => 'Unknown Size';
+  String get unknownSize => 'Không rõ dung lượng';
 
   @override
-  String get unknownCodec => 'Unknown Codec';
+  String get unknownCodec => 'Codec không xác định';
 
   @override
   String get playbackInformation => 'Thông tin phát lại';
 
   @override
-  String get showMpvStats => 'Show mpv Statistics (Shift+I)';
+  String get showMpvStats => 'Hiện thống kê mpv (Shift+I)';
 
   @override
-  String get hideMpvStats => 'Hide mpv Statistics (Shift+I)';
+  String get hideMpvStats => 'Ẩn thống kê mpv (Shift+I)';
 
   @override
-  String get showPlaybackStats => 'Show Playback Stats';
+  String get showPlaybackStats => 'Hiện thông số phát';
 
   @override
-  String get hidePlaybackStats => 'Hide Playback Stats';
+  String get hidePlaybackStats => 'Ẩn thông số phát';
 
   @override
-  String get playbackStatsNetworkActivity => 'Network Activity';
+  String get playbackStatsNetworkActivity => 'Hoạt động mạng';
 
   @override
-  String get playbackStatsBufferHealth => 'Buffer Health';
+  String get playbackStatsBufferHealth => 'Tình trạng bộ nhớ đệm';
 
   @override
-  String get playbackStatsBufferMemory => 'Buffer Memory';
+  String get playbackStatsBufferMemory => 'Bộ nhớ đệm';
 
   @override
-  String get playbackStatsRebuffers => 'Rebuffers';
+  String get playbackStatsRebuffers => 'Số lần đệm lại';
 
   @override
-  String get keyboardShortcutsTitle => 'Keyboard shortcuts';
+  String get keyboardShortcutsTitle => 'Phím tắt';
 
   @override
   String get keyboardShortcutsSubtitle =>
-      'Keys for the app, video player and reader';
+      'Phím tắt cho ứng dụng, trình phát video và trình đọc';
 
   @override
   String get keyboardShortcutsPlayerHint =>
-      'Press ? or F1 while a video plays to see this list without leaving the player.';
+      'Nhấn ? hoặc F1 khi đang phát video để xem danh sách này mà không cần rời trình phát.';
 
   @override
-  String get keyboardShortcutsSectionApp => 'Everywhere';
+  String get keyboardShortcutsSectionApp => 'Mọi nơi';
 
   @override
-  String get keyboardShortcutsSectionAppScope => 'On any screen';
+  String get keyboardShortcutsSectionAppScope => 'Trên mọi màn hình';
 
   @override
-  String get keyboardShortcutsSectionPlayer => 'Video player';
+  String get keyboardShortcutsSectionPlayer => 'Trình phát video';
 
   @override
   String get keyboardShortcutsSectionPlayerScope =>
-      'While a video is open, playing or paused';
+      'Khi video đang mở, đang phát hoặc tạm dừng';
 
   @override
-  String get keyboardShortcutsSectionReader => 'Book and comic reader';
+  String get keyboardShortcutsSectionReader => 'Trình đọc sách và truyện tranh';
 
   @override
   String get keyboardShortcutsSectionReaderScope =>
-      'While reading a book or comic';
+      'Khi đang đọc sách hoặc truyện tranh';
 
   @override
-  String get keyNameArrowKeys => 'Arrow keys';
+  String get keyNameArrowKeys => 'Phím mũi tên';
 
   @override
-  String get keyNameSpace => 'Space';
+  String get keyNameSpace => 'Phím cách';
 
   @override
   String get keyNameEnter => 'Enter';
@@ -2404,7 +2404,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get keyNameEsc => 'Esc';
 
   @override
-  String get keyNameBackspace => 'Backspace';
+  String get keyNameBackspace => 'Phím lùi';
 
   @override
   String get keyNameDelete => 'Xóa';
@@ -2419,7 +2419,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get keyNameHome => 'Trang chủ';
 
   @override
-  String get keyNameEnd => 'End';
+  String get keyNameEnd => 'Kết thúc';
 
   @override
   String get keyNameShift => 'Shift';
@@ -2431,105 +2431,106 @@ class AppLocalizationsVi extends AppLocalizations {
   String get keyNameAlt => 'Alt';
 
   @override
-  String get keyNameScrollWheel => 'Scroll wheel';
+  String get keyNameScrollWheel => 'Con lăn chuột';
 
   @override
-  String get shortcutMoveFocus => 'Move between items';
+  String get shortcutMoveFocus => 'Di chuyển giữa các mục';
 
   @override
-  String get shortcutActivate => 'Open the selected item';
+  String get shortcutActivate => 'Mở mục đã chọn';
 
   @override
-  String get shortcutGoBack => 'Go back';
+  String get shortcutGoBack => 'Quay lại';
 
   @override
-  String get shortcutToggleFullscreen => 'Fullscreen on or off';
+  String get shortcutToggleFullscreen => 'Bật hoặc tắt toàn màn hình';
 
   @override
-  String get shortcutQuit => 'Quit Moonfin';
+  String get shortcutQuit => 'Thoát Moonfin';
 
   @override
-  String get shortcutPlayPause => 'Play or pause';
+  String get shortcutPlayPause => 'Phát hoặc tạm dừng';
 
   @override
   String get shortcutShowControlsOrPlayPause =>
-      'Show controls, or play/pause if shown';
+      'Hiện điều khiển, hoặc phát/tạm dừng nếu đang hiện';
 
   @override
-  String get shortcutSeekBack => 'Seek back (hold for bigger jumps)';
+  String get shortcutSeekBack => 'Tua lùi (giữ để tua xa hơn)';
 
   @override
-  String get shortcutSeekForward => 'Seek forward (hold for bigger jumps)';
+  String get shortcutSeekForward => 'Tua tới (giữ để tua xa hơn)';
 
   @override
-  String get shortcutVolumeUp => 'Volume up';
+  String get shortcutVolumeUp => 'Tăng âm lượng';
 
   @override
-  String get shortcutVolumeDown => 'Volume down';
+  String get shortcutVolumeDown => 'Giảm âm lượng';
 
   @override
-  String get shortcutMute => 'Mute or unmute';
+  String get shortcutMute => 'Tắt hoặc bật tiếng';
 
   @override
-  String get shortcutToggleSubtitles => 'Subtitles on or off';
+  String get shortcutToggleSubtitles => 'Bật hoặc tắt phụ đề';
 
   @override
-  String get shortcutSlower => 'Slow down';
+  String get shortcutSlower => 'Giảm tốc độ';
 
   @override
-  String get shortcutFaster => 'Speed up';
+  String get shortcutFaster => 'Tăng tốc độ';
 
   @override
-  String get shortcutPlaybackInfo => 'Show playback information';
+  String get shortcutPlaybackInfo => 'Hiện thông tin phát';
 
   @override
-  String get shortcutMpvStats => 'mpv statistics on or off';
+  String get shortcutMpvStats => 'Bật hoặc tắt thống kê mpv';
 
   @override
-  String get shortcutRecropBlackBars => 'Recrop black bars';
+  String get shortcutRecropBlackBars => 'Cắt lại viền đen';
 
   @override
   String get shortcutLeaveFullscreenOrStop =>
-      'Exit fullscreen, or stop if not fullscreen';
+      'Thoát toàn màn hình, hoặc dừng nếu không ở chế độ toàn màn hình';
 
   @override
-  String get shortcutHideControls => 'Hide controls';
+  String get shortcutHideControls => 'Ẩn điều khiển';
 
   @override
-  String get shortcutStopPlayback => 'Stop playback';
+  String get shortcutStopPlayback => 'Dừng phát';
 
   @override
-  String get shortcutNextItem => 'Next item';
+  String get shortcutNextItem => 'Mục tiếp theo';
 
   @override
-  String get shortcutPreviousItem => 'Previous item';
+  String get shortcutPreviousItem => 'Mục trước';
 
   @override
-  String get shortcutSkipSegment => 'Skip intro or credits when offered';
+  String get shortcutSkipSegment =>
+      'Bỏ qua giới thiệu hoặc danh đề khi hiển thị';
 
   @override
-  String get shortcutShowShortcuts => 'Show this list';
+  String get shortcutShowShortcuts => 'Hiện danh sách này';
 
   @override
-  String get shortcutNextPage => 'Next page';
+  String get shortcutNextPage => 'Trang tiếp theo';
 
   @override
-  String get shortcutPreviousPage => 'Previous page';
+  String get shortcutPreviousPage => 'Trang trước';
 
   @override
-  String get shortcutScrollPage => 'Scroll the page (ebooks)';
+  String get shortcutScrollPage => 'Cuộn trang (sách điện tử)';
 
   @override
-  String get shortcutFirstPage => 'First page, or start of chapter';
+  String get shortcutFirstPage => 'Trang đầu, hoặc đầu chương';
 
   @override
-  String get shortcutLastPage => 'Last page, or end of chapter';
+  String get shortcutLastPage => 'Trang cuối, hoặc cuối chương';
 
   @override
-  String get shortcutZoom => 'Zoom in or out (comics)';
+  String get shortcutZoom => 'Phóng to hoặc thu nhỏ (truyện tranh)';
 
   @override
-  String get shortcutResetZoom => 'Reset zoom (comics)';
+  String get shortcutResetZoom => 'Đặt lại mức thu phóng (truyện tranh)';
 
   @override
   String get playback => 'Phát lại';
@@ -2568,20 +2569,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get hdr => 'HDR';
 
   @override
-  String get videoRenderer => 'Video Renderer';
+  String get videoRenderer => 'Trình kết xuất video';
 
   @override
   String get videoRendererDescription =>
-      'Native window gives the smoothest motion and sends HDR to the display untouched. Try another option if video misbehaves.';
+      'Cửa sổ gốc cho chuyển động mượt nhất và truyền nguyên vẹn HDR ra màn hình. Hãy thử tùy chọn khác nếu video hiển thị bất thường.';
 
   @override
-  String get videoRendererNativeWindow => 'Native window (recommended)';
+  String get videoRendererNativeWindow => 'Cửa sổ gốc (khuyên dùng)';
 
   @override
-  String get videoRendererNativeHdrOnly => 'Native window for HDR only';
+  String get videoRendererNativeHdrOnly => 'Chỉ dùng cửa sổ gốc cho HDR';
 
   @override
-  String get videoRendererInApp => 'In-app (legacy)';
+  String get videoRendererInApp => 'Trong ứng dụng (cũ)';
 
   @override
   String get track => 'Track';
@@ -2613,11 +2614,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Kết xuất trong ứng dụng EPUB chưa khả dụng trên nền tảng này.';
 
   @override
-  String get bookReadingUnavailableTitle => 'Books can\'t be read on Apple TV';
+  String get bookReadingUnavailableTitle => 'Không thể đọc sách trên Apple TV';
 
   @override
   String get bookReadingUnavailableMessage =>
-      'Open it in Moonfin on a phone, tablet or computer to read it. Audiobooks still play here.';
+      'Mở sách bằng Moonfin trên điện thoại, máy tính bảng hoặc máy tính để đọc. Sách nói vẫn phát được tại đây.';
 
   @override
   String formatCannotRenderInApp(String extension) {
@@ -2800,13 +2801,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noChannelsFound => 'Không tìm thấy kênh nào';
 
   @override
-  String get noProgramData => 'No program data';
+  String get noProgramData => 'Không có dữ liệu chương trình';
 
   @override
   String get liveBadge => 'SỐNG';
 
   @override
-  String get liveTvJumpToLive => 'Jump to Live';
+  String get liveTvJumpToLive => 'Chuyển đến trực tiếp';
 
   @override
   String guideNextProgram(String time, String title) {
@@ -2852,61 +2853,59 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String nextSeriesRecording(String dateTime) {
-    return 'Next series recording: $dateTime';
+    return 'Lịch ghi hình loạt tiếp theo: $dateTime';
   }
 
   @override
   String get noUpcomingSeriesRecording =>
-      'Series recording is scheduled, but the guide has no upcoming episodes';
+      'Đã lên lịch ghi hình phim bộ, nhưng lịch phát sóng chưa có tập sắp phát';
 
   @override
   String get seriesRecordingSkipsShowing =>
-      'The series recording will skip this showing';
+      'Lịch ghi hình phim bộ sẽ bỏ qua lượt phát sóng này';
 
   @override
-  String get seriesRecordingEpisodesQuestion =>
-      'Which episodes should be recorded?';
+  String get seriesRecordingEpisodesQuestion => 'Ghi hình những tập nào?';
 
   @override
   String get seriesRecordingAllEpisodes => 'Tất cả các tập';
 
   @override
   String get seriesRecordingAllEpisodesDescription =>
-      'Every showing, including repeats';
+      'Mọi lượt phát, bao gồm cả phát lại';
 
   @override
-  String get seriesRecordingNotRecordedEpisodes =>
-      'Episodes Not Already Recorded';
+  String get seriesRecordingNotRecordedEpisodes => 'Các tập chưa ghi hình';
 
   @override
   String get seriesRecordingNotRecordedEpisodesDescription =>
-      'Skips episodes already in your library and records each episode once';
+      'Bỏ qua các tập đã có trong thư viện và chỉ ghi hình mỗi tập một lần';
 
   @override
-  String get seriesRecordingNewEpisodesOnly => 'New Episodes Only';
+  String get seriesRecordingNewEpisodesOnly => 'Chỉ tập mới';
 
   @override
   String get seriesRecordingNewEpisodesOnlyDescription =>
-      'First airings only, no repeats';
+      'Chỉ phát sóng lần đầu, không phát lại';
 
   @override
-  String get seriesRecordingSettings => 'Series Settings';
+  String get seriesRecordingSettings => 'Cài đặt phim bộ';
 
   @override
-  String get seriesRecordingUpdated => 'Series recording updated';
+  String get seriesRecordingUpdated => 'Đã cập nhật lịch ghi hình phim bộ';
 
   @override
   String get failedToUpdateSeriesRecording =>
-      'Unable to update series recording';
+      'Không thể cập nhật lịch ghi hình phim bộ';
 
   @override
-  String get recordCurrentEpisode => 'Record This Episode';
+  String get recordCurrentEpisode => 'Ghi hình tập này';
 
   @override
-  String get recordCurrentProgram => 'Record This Program';
+  String get recordCurrentProgram => 'Ghi hình chương trình này';
 
   @override
-  String get cancelCurrentRecording => 'Cancel This Recording';
+  String get cancelCurrentRecording => 'Hủy bản ghi này';
 
   @override
   String get cancelRecordingAction => 'Hủy ghi âm';
@@ -2921,30 +2920,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unableToCreateRecording => 'Không thể tạo bản ghi';
 
   @override
-  String get recordSeries => 'Record Series';
+  String get recordSeries => 'Ghi hình cả loạt';
 
   @override
-  String get seriesSetToRecord => 'Series set to record';
+  String get seriesSetToRecord => 'Đã đặt lịch ghi hình phim bộ';
 
   @override
-  String get seriesRecordingCancelled => 'Series recording cancelled';
+  String get seriesRecordingCancelled => 'Đã hủy ghi hình phim bộ';
 
   @override
   String get unableToCreateSeriesRecording =>
-      'Unable to create series recording';
+      'Không thể tạo lịch ghi hình phim bộ';
 
   @override
   String get watch => 'Xem';
 
   @override
-  String get watchChannelLive => 'Watch channel live';
+  String get watchChannelLive => 'Xem kênh trực tiếp';
 
   @override
-  String get liveTvWatchFromStart => 'Watch from the start';
+  String get liveTvWatchFromStart => 'Xem từ đầu';
 
   @override
   String get liveTvRecordingFromStartPrompt =>
-      'This program is being recorded, so you can watch it from the beginning.';
+      'Chương trình này đang được ghi hình nên bạn có thể xem từ đầu.';
 
   @override
   String get close => 'Đóng';
@@ -2956,30 +2955,30 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get playbackStreamLost =>
-      'Playback stopped and could not be recovered.';
+      'Quá trình phát đã dừng và không thể khôi phục.';
 
   @override
   String get playbackVideoUnsupported =>
-      'This device can\'t play this video\'s format. Try an external player.';
+      'Thiết bị không thể phát định dạng video này. Hãy thử trình phát ngoài.';
 
   @override
   String liveReconnecting(int attempt, int total) {
-    return 'Reconnecting… ($attempt of $total)';
+    return 'Đang kết nối lại… ($attempt/$total)';
   }
 
   @override
   String playerMatchingDisplayRate(String fps) {
-    return 'Matching display to $fps fps…';
+    return 'Đang khớp màn hình với $fps fps…';
   }
 
   @override
-  String get playerLoadingStream => 'Loading Stream...';
+  String get playerLoadingStream => 'Đang tải luồng phát...';
 
   @override
-  String get playerStoppingPrevious => 'Stopping previous playback...';
+  String get playerStoppingPrevious => 'Đang dừng nội dung phát trước...';
 
   @override
-  String get playerRestoringPosition => 'Restoring position...';
+  String get playerRestoringPosition => 'Đang khôi phục vị trí phát...';
 
   @override
   String get failedToLoadRecordings => 'Không tải được bản ghi';
@@ -3054,7 +3053,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String searchStillSearching(String sources) {
-    return 'Still searching $sources';
+    return 'Vẫn đang tìm trong $sources';
   }
 
   @override
@@ -3148,7 +3147,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String seasonEpisodeRangeLabel(int season, int first, int last) {
-    return 'S$season:E$first-$last';
+    return 'M$season:T$first-$last';
   }
 
   @override
@@ -3158,7 +3157,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String episodeRangeLabel(int first, int last) {
-    return 'Episode $first-$last';
+    return 'Tập $first-$last';
   }
 
   @override
@@ -3212,52 +3211,54 @@ class AppLocalizationsVi extends AppLocalizations {
   String get downloadedItems => 'Các mục đã tải xuống';
 
   @override
-  String get activeDownloads => 'Active Downloads';
+  String get activeDownloads => 'Đang tải xuống';
 
   @override
   String savedMediaCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count mục',
+      one: '1 mục',
     );
     return '$_temp0';
   }
 
   @override
   String savedMediaOfLimit(String used, String limit) {
-    return '$used of $limit';
+    return '$used trên $limit';
   }
 
   @override
-  String get savedMediaSelectItems => 'Select items';
+  String get savedMediaSelectItems => 'Chọn mục';
 
   @override
-  String get savedMediaNoDownloads => 'Nothing saved yet';
+  String get savedMediaNoDownloads => 'Chưa có mục nào được lưu';
 
   @override
   String get savedMediaNoDownloadsDetail =>
-      'Downloads you start appear here and play without a connection.';
+      'Các mục bạn tải xuống sẽ xuất hiện tại đây và phát được khi không có kết nối.';
 
   @override
-  String get savedMediaNoActiveDownloads => 'Nothing downloading right now';
+  String get savedMediaNoActiveDownloads =>
+      'Hiện không có mục nào đang tải xuống';
 
   @override
-  String get savedMediaNoResults => 'No downloads match that search';
+  String get savedMediaNoResults =>
+      'Không có bản tải xuống nào khớp với tìm kiếm';
 
   @override
-  String get savedMediaPlayFromStart => 'Play from start';
+  String get savedMediaPlayFromStart => 'Phát từ đầu';
 
   @override
-  String get savedMediaGoToDetails => 'Go to details';
+  String get savedMediaGoToDetails => 'Xem chi tiết';
 
   @override
-  String get savedMediaDeleteDownload => 'Delete download';
+  String get savedMediaDeleteDownload => 'Xóa bản tải xuống';
 
   @override
   String savedMediaDeleteSeason(String season) {
-    return 'Delete $season';
+    return 'Xóa $season';
   }
 
   @override
@@ -3265,32 +3266,32 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count episodes',
-      one: 'Delete 1 episode',
+      other: 'Xóa $count tập',
+      one: 'Xóa 1 tập',
     );
     return '$_temp0';
   }
 
   @override
-  String get savedMediaOpenShow => 'Open show';
+  String get savedMediaOpenShow => 'Mở phim bộ';
 
   @override
-  String get savedMediaPlayNextUnwatched => 'Play next unwatched';
+  String get savedMediaPlayNextUnwatched => 'Phát tập chưa xem tiếp theo';
 
   @override
   String get savedMediaRead => 'Đọc';
 
   @override
-  String get savedMediaCancelDownload => 'Cancel download';
+  String get savedMediaCancelDownload => 'Hủy tải xuống';
 
   @override
-  String get sortBySize => 'Size';
+  String get sortBySize => 'Dung lượng';
 
   @override
   String get sortByName => 'Tên';
 
   @override
-  String get sortByDateAdded => 'Date added';
+  String get sortByDateAdded => 'Ngày thêm';
 
   @override
   String get storageLimit => 'Giới hạn lưu trữ';
@@ -3334,7 +3335,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settings => 'Cài đặt';
 
   @override
-  String get settingsSearchHint => 'Search settings';
+  String get settingsSearchHint => 'Tìm kiếm cài đặt';
 
   @override
   String get authentication => 'Xác thực';
@@ -3416,23 +3417,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get focusBorderColor => 'Màu viền tiêu điểm';
 
   @override
-  String get focusColorThemeDefault => 'Theme Default';
+  String get focusColorThemeDefault => 'Mặc định của chủ đề';
 
   @override
   String get watchedIndicators => 'Các chỉ số đã xem';
 
   @override
-  String get showPosterLabels => 'Poster Labels';
+  String get showPosterLabels => 'Nhãn áp phích';
 
   @override
   String get showPosterLabelsSubtitle =>
-      'Show the labels on posters, such as 4K or HDR.';
+      'Hiển thị nhãn trên áp phích, chẳng hạn như 4K hoặc HDR.';
 
   @override
   String get always => 'Luôn luôn';
 
   @override
-  String get mixedRowsOnly => 'Mixed rows only';
+  String get mixedRowsOnly => 'Chỉ hàng hỗn hợp';
 
   @override
   String get hideUnwatched => 'Ẩn phần chưa xem';
@@ -3484,38 +3485,38 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiệu ứng hình ảnh và trang trí theo mùa';
 
   @override
-  String get loadingAnimation => 'Loading Animation';
+  String get loadingAnimation => 'Hiệu ứng tải';
 
   @override
   String get loadingAnimationDescription =>
-      'Customize the loading animations used throughout Moonfin';
+      'Tùy chỉnh hiệu ứng tải dùng xuyên suốt Moonfin';
 
   @override
-  String get loadingAnimationConfiguration => 'Loading Animation Configuration';
+  String get loadingAnimationConfiguration => 'Cấu hình hiệu ứng tải';
 
   @override
-  String get loadingAnimationImage => 'Image';
+  String get loadingAnimationImage => 'Hình ảnh';
 
   @override
-  String get loadingAnimationImageMoonfinLogo => 'Moonfin Logo';
+  String get loadingAnimationImageMoonfinLogo => 'Logo Moonfin';
 
   @override
-  String get loadingAnimationImageSpinner => 'Spinner';
+  String get loadingAnimationImageSpinner => 'Vòng xoay';
 
   @override
-  String get loadingAnimationImageRunner => 'Runner';
+  String get loadingAnimationImageRunner => 'Người chạy';
 
   @override
-  String get loadingAnimationImageMoonPhases => 'Moon Phases';
+  String get loadingAnimationImageMoonPhases => 'Chu kỳ mặt trăng';
 
   @override
-  String get loadingAnimationImageMoonfinPhases => 'Moonfin Phases';
+  String get loadingAnimationImageMoonfinPhases => 'Chu kỳ Moonfin';
 
   @override
-  String get loadingAnimationImageNeonfinPhases => 'Neonfin Phases';
+  String get loadingAnimationImageNeonfinPhases => 'Chu kỳ Neonfin';
 
   @override
-  String get loadingAnimationSize => 'Animation Size';
+  String get loadingAnimationSize => 'Kích thước hoạt ảnh';
 
   @override
   String get loadingAnimationSizeThumbnail => 'Hình thu nhỏ';
@@ -3530,58 +3531,58 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loadingAnimationSizeLarge => 'Lớn';
 
   @override
-  String get loadingAnimationPosition => 'Animation Position';
+  String get loadingAnimationPosition => 'Vị trí hoạt ảnh';
 
   @override
-  String get loadingAnimationPositionTopLeft => 'Top-Left';
+  String get loadingAnimationPositionTopLeft => 'Trên cùng bên trái';
 
   @override
-  String get loadingAnimationPositionTopCenter => 'Top-Center';
+  String get loadingAnimationPositionTopCenter => 'Trên cùng ở giữa';
 
   @override
-  String get loadingAnimationPositionTopRight => 'Top-Right';
+  String get loadingAnimationPositionTopRight => 'Trên cùng bên phải';
 
   @override
-  String get loadingAnimationPositionMiddleLeft => 'Middle-Left';
+  String get loadingAnimationPositionMiddleLeft => 'Giữa bên trái';
 
   @override
-  String get loadingAnimationPositionMiddle => 'Middle';
+  String get loadingAnimationPositionMiddle => 'Giữa';
 
   @override
-  String get loadingAnimationPositionMiddleRight => 'Middle-Right';
+  String get loadingAnimationPositionMiddleRight => 'Giữa bên phải';
 
   @override
-  String get loadingAnimationPositionBottomLeft => 'Bottom-Left';
+  String get loadingAnimationPositionBottomLeft => 'Phía dưới bên trái';
 
   @override
-  String get loadingAnimationPositionBottomCenter => 'Bottom-Center';
+  String get loadingAnimationPositionBottomCenter => 'Chính giữa phía dưới';
 
   @override
-  String get loadingAnimationPositionBottomRight => 'Bottom-Right';
+  String get loadingAnimationPositionBottomRight => 'Phía dưới bên phải';
 
   @override
   String get loadingAnimationPositionBouncing => 'Chuyển động';
 
   @override
-  String get loadingAnimationSpeed => 'Animation Speed';
+  String get loadingAnimationSpeed => 'Tốc độ hoạt ảnh';
 
   @override
-  String get loadingAnimationSpeedSlow => 'Slow';
+  String get loadingAnimationSpeedSlow => 'Chậm';
 
   @override
-  String get loadingAnimationSpeedModerate => 'Moderate';
+  String get loadingAnimationSpeedModerate => 'Vừa phải';
 
   @override
-  String get loadingAnimationSpeedFast => 'Fast';
+  String get loadingAnimationSpeedFast => 'Nhanh';
 
   @override
-  String get loadingAnimationSpeedUltra => 'Ultra';
+  String get loadingAnimationSpeedUltra => 'Siêu nhanh';
 
   @override
-  String get showLoadingAnimationText => 'Show Text';
+  String get showLoadingAnimationText => 'Hiển thị văn bản';
 
   @override
-  String get loadingAnimationPreview => 'Preview';
+  String get loadingAnimationPreview => 'Xem trước';
 
   @override
   String get snow => 'Tuyết';
@@ -3596,49 +3597,49 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fallingLeaves => 'Lá Rơi';
 
   @override
-  String get seasonalChristmas => 'Christmas';
+  String get seasonalChristmas => 'Giáng sinh';
 
   @override
-  String get seasonalPetals => 'Spring Petals';
+  String get seasonalPetals => 'Cánh hoa mùa xuân';
 
   @override
-  String get seasonalFireflies => 'Fireflies';
+  String get seasonalFireflies => 'Đom đóm';
 
   @override
   String get seasonalHalloween => 'Halloween';
 
   @override
-  String get seasonalDensity => 'Density';
+  String get seasonalDensity => 'Mật độ';
 
   @override
-  String get seasonalDensityLight => 'Light';
+  String get seasonalDensityLight => 'Nhẹ';
 
   @override
   String get seasonalDensityNormal => 'Bình thường';
 
   @override
-  String get seasonalDensityHeavy => 'Heavy';
+  String get seasonalDensityHeavy => 'Nhiều';
 
   @override
-  String get seasonalFollower => 'Focus Follower';
+  String get seasonalFollower => 'Biểu tượng theo tiêu điểm';
 
   @override
   String get seasonalFollowerDescription =>
-      'A holiday piece, like Halloween\'s planchette, follows what you select on Home';
+      'Biểu tượng lễ hội, chẳng hạn con trỏ cầu cơ dịp Halloween, sẽ đi theo mục bạn chọn trên Trang chủ';
 
   @override
   String get seasonalFollowerPointerDescription =>
-      'A holiday piece, like Halloween\'s planchette, replaces the mouse pointer on Home';
+      'Vật phẩm lễ hội, như con cơ Halloween, sẽ thay thế con trỏ chuột trên Trang chủ';
 
   @override
-  String get seasonalRow => 'Seasonal Row';
+  String get seasonalRow => 'Hàng theo mùa';
 
   @override
   String get seasonalRowDescription =>
-      'Show a row of holiday movies from your library, with Seerr suggestions when available.';
+      'Hiển thị một hàng phim dịp lễ từ thư viện của bạn, kèm gợi ý từ Seerr khi có sẵn.';
 
   @override
-  String get seasonalRowSubtitle => 'Seasonal';
+  String get seasonalRowSubtitle => 'Theo mùa';
 
   @override
   String get seasonalRowCountry => 'Quốc gia';
@@ -3647,7 +3648,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seasonalRowCountryAuto => 'Tự động';
 
   @override
-  String get countryUnitedStates => 'United States';
+  String get countryUnitedStates => 'Hoa Kỳ';
 
   @override
   String get countryCanada => 'Canada';
@@ -3656,41 +3657,42 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seasonalRowCountryOther => 'Khác';
 
   @override
-  String get seasonalRowHolidays => 'Holidays';
+  String get seasonalRowHolidays => 'Ngày lễ';
 
   @override
-  String get seasonalRowHolidaysHint => 'Untick a holiday to hide its row.';
+  String get seasonalRowHolidaysHint =>
+      'Bỏ chọn một ngày lễ để ẩn hàng tương ứng.';
 
   @override
-  String get seasonalRowAllYear => 'Show All Year';
+  String get seasonalRowAllYear => 'Hiện quanh năm';
 
   @override
   String get seasonalRowAllYearDescription =>
-      'Show a holiday row outside the holiday dates too, a different ticked holiday each day.';
+      'Hiển thị hàng ngày lễ cả ngoài dịp lễ, luân phiên các ngày lễ đã chọn mỗi ngày.';
 
   @override
-  String get holidayNewYear => 'New Year\'s';
+  String get holidayNewYear => 'Năm mới';
 
   @override
-  String get holidayValentines => 'Valentine\'s Day';
+  String get holidayValentines => 'Ngày lễ tình nhân';
 
   @override
-  String get holidayEaster => 'Easter';
+  String get holidayEaster => 'Lễ Phục sinh';
 
   @override
-  String get holidayPride => 'Pride';
+  String get holidayPride => 'Tháng Tự hào';
 
   @override
   String get holidayHalloween => 'Halloween';
 
   @override
-  String get holidayThanksgiving => 'Thanksgiving';
+  String get holidayThanksgiving => 'Lễ Tạ ơn';
 
   @override
-  String get holidayChristmas => 'Christmas Movies';
+  String get holidayChristmas => 'Phim Giáng sinh';
 
   @override
-  String get holidayLunarNewYear => 'Lunar New Year';
+  String get holidayLunarNewYear => 'Tết Nguyên Đán';
 
   @override
   String get holidayDiwali => 'Diwali';
@@ -3727,7 +3729,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailsBackgroundBlur => 'Chi tiết Làm mờ nền';
 
   @override
-  String get detailsBackgroundOpacity => 'Background Opacity';
+  String get detailsBackgroundOpacity => 'Độ mờ đục nền';
 
   @override
   String pixelValue(int value) {
@@ -3772,37 +3774,37 @@ class AppLocalizationsVi extends AppLocalizations {
   String get autoCrop => 'Tự động cắt';
 
   @override
-  String get cropBlackBars => 'Crop Black Bars';
+  String get cropBlackBars => 'Cắt viền đen';
 
   @override
   String get settingsCropBlackBarsDescription =>
-      'Detect encoded letterbox bars after playback starts, crop them, then fill the screen. Recrop from the player zoom button.';
+      'Phát hiện viền đen có sẵn sau khi bắt đầu phát, cắt bỏ để lấp đầy màn hình. Cắt lại từ nút thu phóng của trình phát.';
 
   @override
-  String get cropBlackBarsRecropInterval => 'Recrop Interval';
+  String get cropBlackBarsRecropInterval => 'Tần suất cắt lại';
 
   @override
-  String get cropBlackBarsOnce => 'Once at start';
+  String get cropBlackBarsOnce => 'Một lần khi bắt đầu';
 
   @override
-  String get cropBlackBarsEverySecond => 'Every second';
+  String get cropBlackBarsEverySecond => 'Mỗi giây';
 
   @override
   String get settingsCropBlackBarsIntervalDescription =>
-      'Follow aspect ratio changes during playback.';
+      'Theo dõi thay đổi tỷ lệ khung hình trong khi phát.';
 
   @override
-  String get playerRecroppingBlackBars => 'Recropping black bars';
+  String get playerRecroppingBlackBars => 'Đang cắt lại viền đen';
 
   @override
-  String get playerBlackBarsCropped => 'Black bars cropped';
+  String get playerBlackBarsCropped => 'Đã cắt viền đen';
 
   @override
-  String get playerNoBlackBarsFound => 'No black bars found';
+  String get playerNoBlackBarsFound => 'Không tìm thấy viền đen';
 
   @override
   String get playerBlackBarsNotDetected =>
-      'Couldn\'t detect black bars. Try again in a brighter scene';
+      'Không thể phát hiện viền đen. Hãy thử lại ở cảnh sáng hơn';
 
   @override
   String get stretch => 'Kéo dài';
@@ -3814,10 +3816,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get disabled => 'Đã tắt';
 
   @override
-  String get manual => 'Manual';
+  String get manual => 'Thủ công';
 
   @override
-  String get autoDetect => 'Auto Detect';
+  String get autoDetect => 'Tự động phát hiện';
 
   @override
   String get scaleOnTv => 'Cân trên TV';
@@ -3833,37 +3835,37 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiển thị hình thu nhỏ xem trước khi tìm kiếm';
 
   @override
-  String get trickplayDisplayStyleSingle => 'Single Thumbnail';
+  String get trickplayDisplayStyleSingle => 'Hình thu nhỏ đơn';
 
   @override
-  String get trickplayDisplayStyleStrip => 'Filmstrip';
+  String get trickplayDisplayStyleStrip => 'Dải phim';
 
   @override
-  String get trickplayModeFull => 'Full Screen';
+  String get trickplayModeFull => 'Toàn màn hình';
 
   @override
   String get trickplaySettingsPreviewHint =>
-      'Drag the slider to preview scrubbing';
+      'Kéo thanh trượt để xem trước khi tua';
 
   @override
-  String get trickplayPreviewScale => 'Preview Size';
+  String get trickplayPreviewScale => 'Kích thước xem trước';
 
   @override
-  String get trickplayVerticalOffset => 'Distance From Seekbar';
+  String get trickplayVerticalOffset => 'Khoảng cách với thanh tua';
 
   @override
-  String get trickplayFollowScrubPosition => 'Follow Scrub Position';
+  String get trickplayFollowScrubPosition => 'Bám theo vị trí tua';
 
   @override
   String get trickplayFollowScrubPositionSubtitle =>
-      'Preview slides along the seekbar as you scrub, instead of staying centered';
+      'Bản xem trước di chuyển theo thanh tua khi bạn tua, thay vì cố định ở giữa';
 
   @override
-  String get trickplayPauseWhileScrubbing => 'Pause While Scrubbing';
+  String get trickplayPauseWhileScrubbing => 'Tạm dừng khi tua';
 
   @override
   String get trickplayPauseWhileScrubbingSubtitle =>
-      'Playback pauses while you seek and resumes when you press play. Turn this off to keep playing and jump straight to the new spot';
+      'Quá trình phát sẽ tạm dừng khi bạn tua và tiếp tục khi bạn nhấn phát. Tắt tùy chọn này để tiếp tục phát và chuyển thẳng đến vị trí mới';
 
   @override
   String get showDescriptionOnPause => 'Hiển thị mô tả khi tạm dừng';
@@ -3873,11 +3875,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Làm mờ video và hiển thị văn bản tổng quan khi bị tạm dừng';
 
   @override
-  String get showChapterMarkers => 'Chapter Marks';
+  String get showChapterMarkers => 'Mốc chương';
 
   @override
   String get showChapterMarkersDescription =>
-      'Mark where each chapter starts on the seek bar';
+      'Đánh dấu vị trí bắt đầu của từng chương trên thanh tua';
 
   @override
   String get osdLockButton => 'Nút khóa OSD';
@@ -3887,139 +3889,139 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiển thị nút khóa chặn đầu vào cảm ứng cho đến khi được nhấn và giữ';
 
   @override
-  String get playerSwipeGestures => 'Volume and Brightness Swipes';
+  String get playerSwipeGestures => 'Vuốt chỉnh âm lượng và độ sáng';
 
   @override
   String get playerSwipeGesturesDescription =>
-      'Slide up or down on the player to change brightness on the left and volume on the right';
+      'Vuốt lên hoặc xuống trên trình phát để chỉnh độ sáng bên trái và âm lượng bên phải';
 
   @override
-  String get playerSwipeSeek => 'Swipe to Seek';
+  String get playerSwipeSeek => 'Vuốt để tua';
 
   @override
   String get playerSwipeSeekDescription =>
-      'Slide left or right on the player to go back or ahead while the controls are hidden';
+      'Vuốt trái hoặc phải trên trình phát để tua lùi hoặc tới khi ẩn điều khiển';
 
   @override
-  String get invertGestureIndicators => 'Invert Gesture Indicators';
+  String get invertGestureIndicators => 'Đảo ngược chỉ báo cử chỉ';
 
   @override
   String get invertGestureIndicatorsDescription =>
-      'Place brightness and volume visual indicators on same or opposite side of screen from swipe';
+      'Hiển thị chỉ báo độ sáng và âm lượng ở cùng phía hoặc phía đối diện với thao tác vuốt';
 
   @override
-  String get gestureIndicatorSame => 'Same';
+  String get gestureIndicatorSame => 'Cùng phía';
 
   @override
-  String get gestureIndicatorInverted => 'Inverted';
+  String get gestureIndicatorInverted => 'Đảo ngược';
 
   @override
-  String get osdButtons => 'Player Buttons';
+  String get osdButtons => 'Nút trình phát';
 
   @override
-  String get osdButtonsDescription => 'Choose which buttons the player shows';
+  String get osdButtonsDescription => 'Chọn các nút hiển thị trên trình phát';
 
   @override
   String get osdButtonsSectionDescription =>
-      'Playback controls are always shown. Everything below is up to you, and each kind of device keeps its own list.';
+      'Các nút điều khiển phát luôn hiển thị. Mọi mục bên dưới đều do bạn tùy chỉnh và mỗi loại thiết bị sẽ lưu danh sách riêng.';
 
   @override
-  String get detailButtons => 'Action Buttons';
+  String get detailButtons => 'Nút thao tác';
 
   @override
   String get detailButtonsDescription =>
-      'Choose which buttons the details screen shows';
+      'Chọn các nút hiển thị trên màn hình chi tiết';
 
   @override
   String get detailButtonsSectionDescription =>
-      'Play is always first and the locked buttons are always shown. Everything else is up to you, and each kind of device keeps its own list.';
+      'Nút Phát luôn ở đầu tiên và các nút đã khóa luôn hiển thị. Mọi mục khác đều do bạn tùy chỉnh và mỗi loại thiết bị sẽ lưu danh sách riêng.';
 
   @override
-  String get actionButtonsOnScreen => 'Action Buttons on Screen';
+  String get actionButtonsOnScreen => 'Số nút thao tác trên màn hình';
 
   @override
   String get actionButtonsOnScreenDescription =>
-      'Customize how many action buttons appear before folding into the More Actions menu.';
+      'Tùy chỉnh số nút thao tác hiển thị trước khi thu gọn vào menu Thao tác khác.';
 
   @override
   String get actionButtonsOnScreenCappedDescription =>
-      'Stage shows at most 5 buttons, Quick Look 6, and Frost 5 or 6 depending on the screen. The rest are under More.';
+      'Stage hiển thị tối đa 5 nút, Quick Look là 6 nút và Frost là 5 hoặc 6 nút tùy màn hình. Các nút còn lại nằm trong mục Thêm.';
 
   @override
-  String get actionButtonsOnScreenAuto => 'Auto (Theme Default)';
+  String get actionButtonsOnScreenAuto => 'Tự động (mặc định của chủ đề)';
 
   @override
-  String get actionButtonsOnScreenPlayOnly => '1 (Play only)';
+  String get actionButtonsOnScreenPlayOnly => '1 (Chỉ phát)';
 
   @override
-  String get actionButtonsOnScreenAll => 'All (Horizontal Scroll)';
+  String get actionButtonsOnScreenAll => 'Tất cả (cuộn ngang)';
 
   @override
-  String get detailMetadata => 'Metadata Row';
+  String get detailMetadata => 'Hàng siêu dữ liệu';
 
   @override
   String get detailMetadataDescription =>
-      'Choose and reorder what metadata the details screen shows';
+      'Chọn và sắp xếp lại siêu dữ liệu hiển thị trên màn hình chi tiết';
 
   @override
   String get detailMetadataSectionDescription =>
-      'Turn metadata items on or off, and arrange the order they appear on the details screen. Each kind of device keeps its own list.';
+      'Bật hoặc tắt các mục siêu dữ liệu và sắp xếp thứ tự hiển thị trên màn hình chi tiết. Mỗi loại thiết bị sẽ lưu danh sách riêng.';
 
   @override
-  String get detailMetadataYear => 'Release Year';
+  String get detailMetadataYear => 'Năm phát hành';
 
   @override
-  String get detailMetadataParentalRating => 'Parental Rating';
+  String get detailMetadataParentalRating => 'Phân loại độ tuổi';
 
   @override
-  String get detailMetadataRuntimeAndSeasons => 'Runtime & Seasons';
+  String get detailMetadataRuntimeAndSeasons => 'Thời lượng & số mùa';
 
   @override
   String get detailMetadataStatus => 'Trạng thái loạt phim';
 
   @override
   String get detailMetadataStatusSubtitle =>
-      'Shows whether the series is continuing, ended, or returning';
+      'Hiển thị trạng thái phim bộ: đang phát sóng, đã kết thúc hoặc sắp trở lại';
 
   @override
   String get detailMetadataGenres => 'Thể loại';
 
   @override
-  String get detailMetadataSeerrAvailability => 'Seerr Availability';
+  String get detailMetadataSeerrAvailability => 'Tình trạng trên Seerr';
 
   @override
   String get detailMetadataSeerrAvailabilitySubtitle =>
-      'Shows request and media availability status from Seerr';
+      'Hiển thị trạng thái yêu cầu và tình trạng có sẵn của nội dung từ Seerr';
 
   @override
-  String get detailMetadataUpcomingEpisodeDate => 'Upcoming Episodes';
+  String get detailMetadataUpcomingEpisodeDate => 'Tập sắp phát sóng';
 
   @override
   String get detailMetadataUpcomingEpisodeDateSubtitle =>
-      'Uses Sonarr and TMDB to show upcoming release dates';
+      'Dùng Sonarr và TMDB để hiển thị ngày phát hành sắp tới';
 
   @override
-  String get detailSections => 'Sections';
+  String get detailSections => 'Mục hiển thị';
 
   @override
   String get detailSectionsDescription =>
-      'Choose which parts of the Details screen to show';
+      'Chọn các phần hiển thị trên màn hình chi tiết';
 
   @override
   String get detailSectionsScreenDescription =>
-      'Only the sections the current Details screen style can show are listed. Hiding one hides it in every style that has it.';
+      'Chỉ liệt kê các mục mà kiểu màn hình chi tiết hiện tại hỗ trợ hiển thị. Việc ẩn một mục sẽ ẩn mục đó ở mọi kiểu màn hình có mục đó.';
 
   @override
-  String get detailSectionGroupHeader => 'Header';
+  String get detailSectionGroupHeader => 'Phần đầu trang';
 
   @override
-  String get detailSectionGroupSections => 'Sections';
+  String get detailSectionGroupSections => 'Mục hiển thị';
 
   @override
-  String get detailSectionGroupPerson => 'Person pages';
+  String get detailSectionGroupPerson => 'Trang diễn viên & ê-kíp';
 
   @override
-  String get detailSectionGroupCollection => 'Collection pages';
+  String get detailSectionGroupCollection => 'Trang bộ sưu tập';
 
   @override
   String get detailSectionGroupOther => 'Khác';
@@ -4028,7 +4030,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailSectionLogo => 'biểu tượng';
 
   @override
-  String get detailSectionLogoSubtitle => 'Shows the title as text when off';
+  String get detailSectionLogoSubtitle =>
+      'Hiển thị tiêu đề dạng văn bản khi tắt';
 
   @override
   String get detailSectionTagline => 'Dòng giới thiệu';
@@ -4037,7 +4040,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailSectionPoster => 'Áp phích';
 
   @override
-  String get detailSectionVersionBadge => 'Version badge';
+  String get detailSectionVersionBadge => 'Huy hiệu phiên bản';
 
   @override
   String get detailSectionUpNext => 'Tiếp theo';
@@ -4049,10 +4052,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailSectionCast => 'Truyền';
 
   @override
-  String get detailSectionCastSubtitle => 'Also on collection pages';
+  String get detailSectionCastSubtitle => 'Cũng hiển thị trên trang bộ sưu tập';
 
   @override
-  String get detailSectionCrew => 'Directors & writers';
+  String get detailSectionCrew => 'Đạo diễn & biên kịch';
 
   @override
   String get detailSectionStudios => 'Phim trường';
@@ -4071,164 +4074,164 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get detailSectionMoreLikeThisSubtitle =>
-      'Also similar albums and artists';
+      'Bao gồm cả album và nghệ sĩ tương tự';
 
   @override
-  String get detailSectionMoreEpisodes => 'More episodes';
+  String get detailSectionMoreEpisodes => 'Các tập khác';
 
   @override
-  String get detailSectionMoreEpisodesSubtitle => 'On episode pages';
+  String get detailSectionMoreEpisodesSubtitle => 'Trên trang tập phim';
 
   @override
-  String get detailSectionMediaInfo => 'Media info';
+  String get detailSectionMediaInfo => 'Thông tin media';
 
   @override
   String get detailSectionMediaInfoSubtitle =>
-      'File, streams and Direct Play check';
+      'Tệp, luồng và kiểm tra Phát trực tiếp';
 
   @override
-  String get detailSectionSeerrGenresTags => 'Genres & tags';
+  String get detailSectionSeerrGenresTags => 'Thể loại & thẻ';
 
   @override
-  String get detailSectionSeerrStats => 'Stats';
+  String get detailSectionSeerrStats => 'Thống kê';
 
   @override
-  String get detailSectionSeerrStreaming => 'Streaming services';
+  String get detailSectionSeerrStreaming => 'Dịch vụ phát trực tuyến';
 
   @override
-  String get seerrStreamingOn => 'Streaming on';
+  String get seerrStreamingOn => 'Phát trực tuyến trên';
 
   @override
   String get detailSectionSeerrRecommendations => 'Khuyến nghị';
 
   @override
-  String get detailSectionSeerrSimilar => 'Similar titles';
+  String get detailSectionSeerrSimilar => 'Nội dung tương tự';
 
   @override
-  String get detailSectionSeerrCollection => 'Collection banner';
+  String get detailSectionSeerrCollection => 'Biểu ngữ bộ sưu tập';
 
   @override
   String get detailSectionSeerrPersonAppearances => 'Tác phẩm tham gia';
 
   @override
-  String get detailSectionSeerrPersonCrew => 'Crew credits';
+  String get detailSectionSeerrPersonCrew => 'Vai trò ê-kíp';
 
   @override
-  String get detailSectionPersonPagesSubtitle => 'On person pages';
+  String get detailSectionPersonPagesSubtitle => 'Trên trang diễn viên & ê-kíp';
 
   @override
   String get detailSectionBiography => 'Tiểu sử';
 
   @override
-  String get detailSectionBirthplace => 'Birthplace';
+  String get detailSectionBirthplace => 'Nơi sinh';
 
   @override
-  String get detailSectionPersonLinks => 'Links';
+  String get detailSectionPersonLinks => 'Liên kết';
 
   @override
-  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB and social media';
+  String get detailSectionPersonLinksSubtitle => 'IMDb, TMDB và mạng xã hội';
 
   @override
   String get detailSectionMinimalistFallbackSubtitle =>
-      'Shown on pages Minimalist hands to Spotlight';
+      'Hiển thị trên các trang mà Minimalist chuyển sang kiểu Spotlight';
 
   @override
-  String get detailSectionGuestAppearances => 'Guest appearances';
+  String get detailSectionGuestAppearances => 'Vai khách mời';
 
   @override
-  String get detailSectionMusicVideos => 'Music videos';
+  String get detailSectionMusicVideos => 'Video ca nhạc';
 
   @override
-  String get detailSectionPlaylistOrder => 'Playlist order';
+  String get detailSectionPlaylistOrder => 'Thứ tự danh sách phát';
 
   @override
-  String get detailSectionBookGenres => 'Book genres';
+  String get detailSectionBookGenres => 'Thể loại sách';
 
   @override
-  String get detailSectionPhotoExif => 'Photo details';
+  String get detailSectionPhotoExif => 'Chi tiết ảnh';
 
   @override
   String upcomingEpisodeNext(String date, int season, int episode) {
-    return 'Next: $date (S$season:E$episode)';
+    return 'Tiếp theo: $date (M$season:T$episode)';
   }
 
   @override
   String get upcomingEpisodeToday => 'Hôm nay';
 
   @override
-  String get upcomingEpisodeTomorrow => 'Tomorrow';
+  String get upcomingEpisodeTomorrow => 'Ngày mai';
 
   @override
-  String get radarrCalendarRow => 'Upcoming Movies (Radarr)';
+  String get radarrCalendarRow => 'Phim lẻ sắp ra mắt (Radarr)';
 
   @override
-  String get sonarrCalendarRow => 'Upcoming TV Shows (Sonarr)';
+  String get sonarrCalendarRow => 'Phim bộ sắp ra mắt (Sonarr)';
 
   @override
-  String get mergedCalendarRow => 'Upcoming Releases';
+  String get mergedCalendarRow => 'Sắp phát hành';
 
   @override
-  String get arrCalendarsRowSubtitle => 'Radarr and Sonarr Calendars';
+  String get arrCalendarsRowSubtitle => 'Lịch Radarr và Sonarr';
 
   @override
-  String get radarrCalendarRowSubtitle => 'Radarr Calendar';
+  String get radarrCalendarRowSubtitle => 'Lịch Radarr';
 
   @override
-  String get sonarrCalendarRowSubtitle => 'Sonarr Calendar';
+  String get sonarrCalendarRowSubtitle => 'Lịch Sonarr';
 
   @override
   String calendarReleaseIn(int days, String date) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'In $days days',
-      one: 'Tomorrow',
-      zero: 'Today',
+      other: '$days ngày nữa',
+      one: 'Ngày mai',
+      zero: 'Hôm nay',
     );
     return '$_temp0 ($date)';
   }
 
   @override
-  String get calendarReleaseCinema => 'Cinema';
+  String get calendarReleaseCinema => 'Chiếu rạp';
 
   @override
-  String get calendarReleaseDigital => 'Digital';
+  String get calendarReleaseDigital => 'Kỹ thuật số';
 
   @override
-  String get calendarReleasePhysical => 'Physical';
+  String get calendarReleasePhysical => 'Bản vật lý';
 
   @override
-  String get upcomingCalendars => 'Upcoming Calendars';
+  String get upcomingCalendars => 'Lịch sắp phát hành';
 
   @override
   String get upcomingCalendarsDescription =>
-      'Choose what the Radarr and Sonarr rows show.';
+      'Chọn nội dung hiển thị ở hàng Radarr và Sonarr.';
 
   @override
-  String get radarrCalendarShowCinema => 'Show Upcoming Cinema Releases';
+  String get radarrCalendarShowCinema => 'Hiển thị lịch chiếu rạp sắp tới';
 
   @override
-  String get radarrCalendarShowDigital => 'Show Upcoming Digital Releases';
+  String get radarrCalendarShowDigital =>
+      'Hiển thị lịch phát hành kỹ thuật số sắp tới';
 
   @override
-  String get radarrCalendarShowPhysical => 'Show Upcoming Physical Releases';
+  String get radarrCalendarShowPhysical =>
+      'Hiển thị lịch phát hành vật lý sắp tới';
 
   @override
-  String get calendarShowReleaseDate => 'Show Release Date on Home Screen';
+  String get calendarShowReleaseDate => 'Hiện ngày phát hành trên Trang chủ';
 
   @override
-  String get radarrCalendarHideDownloaded =>
-      'Hide Movies Already on the Server';
+  String get radarrCalendarHideDownloaded => 'Ẩn phim lẻ đã có trên máy chủ';
 
   @override
-  String get sonarrCalendarShowEpisodeInfo => 'Display Episode Information';
+  String get sonarrCalendarShowEpisodeInfo => 'Hiển thị thông tin tập phim';
 
   @override
-  String get sonarrCalendarHideDownloaded =>
-      'Hide Episodes Already on the Server';
+  String get sonarrCalendarHideDownloaded => 'Ẩn tập đã có trên máy chủ';
 
   @override
-  String get mergeRadarrSonarrCalendars => 'Merge Sonarr and Radarr Calendars';
+  String get mergeRadarrSonarrCalendars => 'Gộp lịch Sonarr và Radarr';
 
   @override
   String get moveUp => 'Di chuyển lên';
@@ -4238,17 +4241,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get buttonOrderHint =>
-      'Use the arrows to change the order. On a remote, left and right move the highlighted button. Switching one off drops it below the rest.';
+      'Dùng các phím mũi tên để đổi thứ tự. Trên điều khiển từ xa, nhấn trái và phải để di chuyển nút đang chọn. Khi tắt một nút, nút đó sẽ được đưa xuống cuối danh sách.';
 
   @override
   String get buttonShownInSyncPlayGroup =>
-      'Only shows while you\'re in a watch party';
+      'Chỉ hiển thị khi bạn đang trong phòng xem chung';
 
   @override
-  String get orientationLock => 'Orientation Lock';
+  String get orientationLock => 'Khóa xoay màn hình';
 
   @override
-  String get fullscreen => 'Fullscreen';
+  String get fullscreen => 'Toàn màn hình';
 
   @override
   String get audioBehavior => 'Hành vi âm thanh';
@@ -4267,7 +4270,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get preferFileDefaultAudioTrackDescription =>
-      'Pick the track the file marks as default before matching languages.';
+      'Chọn bản âm thanh được tệp đánh dấu mặc định trước khi khớp theo ngôn ngữ.';
 
   @override
   String get preferAudioDescription => 'Ưu tiên bản thuyết minh mô tả';
@@ -4354,11 +4357,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chọn định dạng đích để chuyển mã âm thanh đa kênh khi luồng gốc không thể phát trực tiếp hoặc truyền thẳng.';
 
   @override
-  String get transcodeAudioCodecs => 'Transcode Audio Codecs';
+  String get transcodeAudioCodecs => 'Codec âm thanh chuyển mã';
 
   @override
   String get transcodeAudioCodecsDescription =>
-      'The server converts audio in these formats instead of sending it as is.';
+      'Máy chủ sẽ chuyển đổi âm thanh thuộc các định dạng này thay vì gửi nguyên bản.';
 
   @override
   String get settingsAudioFallbackCodecAuto =>
@@ -4441,97 +4444,99 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsAudioPassthroughModeDescription =>
-      'How compressed surround sound reaches your TV or receiver.';
+      'Cách âm thanh vòm nén được truyền đến TV hoặc bộ thu AV.';
 
   @override
-  String get settingsAudioDelayDecoded => 'Audio Delay (Decoded)';
+  String get settingsAudioDelayDecoded => 'Độ trễ âm thanh (giải mã)';
 
   @override
   String get settingsAudioDelayDecodedDescription =>
-      'Applied to every video when this device decodes the audio. Negative plays the sound earlier.';
+      'Áp dụng cho mọi video khi thiết bị này giải mã âm thanh. Giá trị âm sẽ phát âm thanh sớm hơn.';
 
   @override
-  String get settingsAudioDelayPassthrough => 'Audio Delay (Passthrough)';
+  String get settingsAudioDelayPassthrough => 'Độ trễ âm thanh (truyền qua)';
 
   @override
   String get settingsAudioDelayPassthroughDescription =>
-      'Applied to every video when the audio is passed through to your TV or receiver. Negative plays the sound earlier.';
+      'Áp dụng cho mọi video khi âm thanh được truyền qua TV hoặc đầu thu âm thanh của bạn. Giá trị âm sẽ phát âm thanh sớm hơn.';
 
   @override
   String get settingsAudioPassthroughModeDisabled =>
-      'Disabled (always decode on this device)';
+      'Tắt (luôn giải mã trên thiết bị này)';
 
   @override
   String get settingsAudioPassthroughModeAuto =>
-      'Auto (match detected device support)';
+      'Tự động (theo khả năng hỗ trợ của thiết bị)';
 
   @override
   String get settingsAudioPassthroughModeManual =>
-      'Manual (choose formats below)';
+      'Thủ công (chọn định dạng bên dưới)';
 
   @override
   String get settingsAudioPassthroughSystemNote =>
-      'Your Apple device decides on its own which audio reaches your receiver untouched. DTS and TrueHD are always decoded on the device first.';
+      'Thiết bị Apple của bạn tự quyết định âm thanh nào được truyền nguyên vẹn đến đầu thu âm thanh. DTS và TrueHD luôn được giải mã trước trên thiết bị.';
 
   @override
-  String get settingsAudioPassthroughOutput => 'Passthrough Output';
+  String get settingsAudioPassthroughOutput => 'Đầu ra truyền qua';
 
   @override
   String get settingsAudioPassthroughOutputDescription =>
-      'Who packs bitstreams for the HDMI link. Try the app packer if passthrough is silent or glitchy on this device.';
+      'Đơn vị đóng gói luồng bit cho kết nối HDMI. Hãy thử trình đóng gói của ứng dụng nếu chế độ truyền qua bị mất tiếng hoặc lỗi trên thiết bị này.';
 
   @override
   String get settingsAudioPassthroughOutputPlatform =>
-      'Automatic, system packer (AudioTrack RAW)';
+      'Tự động, trình đóng gói hệ thống (AudioTrack RAW)';
 
   @override
-  String get settingsAudioPassthroughOutputIec => 'App packer (AudioTrack IEC)';
+  String get settingsAudioPassthroughOutputIec =>
+      'Trình đóng gói ứng dụng (AudioTrack IEC)';
 
   @override
-  String get settingsAudioPassthroughOutputIecLabel => 'App (IEC)';
+  String get settingsAudioPassthroughOutputIecLabel => 'Ứng dụng (IEC)';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHd =>
-      'App packer for TrueHD only';
+      'Trình đóng gói ứng dụng chỉ cho TrueHD';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdLabel =>
-      'App (TrueHD only)';
+      'Ứng dụng (chỉ TrueHD)';
 
   @override
   String get settingsAudioPassthroughOutputPlatformHint =>
-      'Works with most TVs and receivers. Start here.';
+      'Tương thích với hầu hết TV và đầu thu. Nên thử tùy chọn này trước.';
 
   @override
   String get settingsAudioPassthroughOutputIecHint =>
-      'Try this if passthrough is silent or glitchy with Automatic.';
+      'Hãy thử tùy chọn này nếu truyền qua bị mất tiếng hoặc lỗi khi chọn Tự động.';
 
   @override
   String get settingsAudioPassthroughOutputIecTrueHdHint =>
-      'Try this if TrueHD plays without Atmos on Automatic, but other formats won\'t start with the app packer.';
+      'Hãy thử tùy chọn này nếu TrueHD không có Atmos khi chọn Tự động, nhưng các định dạng khác không phát được với trình đóng gói ứng dụng.';
 
   @override
-  String get settingsAudioPassthroughFallback => 'Decode Silent Passthrough';
+  String get settingsAudioPassthroughFallback =>
+      'Giải mã truyền qua khi mất tiếng';
 
   @override
   String get settingsAudioPassthroughFallbackDescription =>
-      'If the output can\'t play a passthrough track and stays silent, decode it on this device instead.';
+      'Nếu đầu ra không thể phát luồng truyền qua và bị mất tiếng, hãy giải mã trực tiếp trên thiết bị này.';
 
   @override
   String get settingsDownmixToStereoDescription =>
-      'Mix all decoded audio down to two channels.';
+      'Trộn tất cả âm thanh đã giải mã xuống hai kênh.';
 
   @override
   String get settingsAudioEac3IncludesAtmos =>
-      'Bitstream E-AC-3, including Dolby Atmos (JOC).';
+      'Xuất bitstream E-AC-3, bao gồm Dolby Atmos (JOC).';
 
   @override
   String get settingsAudioDtsHdIncludesDtsX =>
-      'Bitstream DTS-HD, including DTS:X.';
+      'Xuất bitstream DTS-HD, bao gồm DTS:X.';
 
   @override
   String get settingsAudioTrueHdIncludesAtmos =>
-      'Bitstream TrueHD, including Dolby Atmos.';
+      'Xuất bitstream TrueHD, bao gồm Dolby Atmos.';
 
   @override
   String get settingsAudioTrueHdPassthrough => 'Truyền qua TrueHD';
@@ -4691,19 +4696,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get defaultSubtitleLanguage => 'Ngôn ngữ phụ đề mặc định';
 
   @override
-  String get subtitleDownloadLanguages => 'Subtitle Download Languages';
+  String get subtitleDownloadLanguages => 'Ngôn ngữ tải phụ đề';
 
   @override
   String get subtitleDownloadLanguagesDescription =>
-      'Languages to search when downloading subtitles, up to 5. Auto searches one language picked from your default subtitle language or the video.';
+      'Các ngôn ngữ cần tìm khi tải phụ đề, tối đa 5 ngôn ngữ. Tự động sẽ tìm một ngôn ngữ theo phụ đề mặc định của bạn hoặc của video.';
 
   @override
   String get preferredSecondarySubtitleLanguage =>
-      'Preferred Secondary Subtitle Language';
+      'Ngôn ngữ phụ đề phụ ưu tiên';
 
   @override
   String get secondarySubtitlesEnabledSubtitle =>
-      'Show a second subtitle track at the same time. The subtitle menu then asks for the primary or secondary track first';
+      'Hiển thị đồng thời hai bản phụ đề. Sau đó, menu phụ đề sẽ yêu cầu chọn bản phụ đề chính hoặc phụ đề thứ hai trước';
 
   @override
   String get defaultToNoSubtitles => 'Mặc định là Không có phụ đề';
@@ -4715,25 +4720,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get subtitleSize => 'Kích thước phụ đề';
 
   @override
-  String get primarySubtitleSlot => 'Primary Track';
+  String get primarySubtitleSlot => 'Phụ đề chính';
 
   @override
-  String get secondarySubtitleSlot => 'Secondary Track';
+  String get secondarySubtitleSlot => 'Phụ đề phụ';
 
   @override
-  String get secondarySubtitleTrack => 'Secondary Subtitles';
+  String get secondarySubtitleTrack => 'Phụ đề thứ hai';
 
   @override
-  String get secondaryDelayAdjustment => 'Secondary Delay Adjustment';
+  String get secondaryDelayAdjustment => 'Điều chỉnh độ trễ phụ đề phụ';
 
   @override
   String decreaseValue(String setting) {
-    return 'Decrease $setting';
+    return 'Giảm $setting';
   }
 
   @override
   String increaseValue(String setting) {
-    return 'Increase $setting';
+    return 'Tăng $setting';
   }
 
   @override
@@ -4835,19 +4840,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get semiTransparentBlack => 'Màu đen bán trong suốt';
 
   @override
-  String get semiTransparentWhite => 'Semi-transparent White';
+  String get semiTransparentWhite => 'Trắng bán trong suốt';
 
   @override
-  String get lightGray => 'Light Gray';
+  String get lightGray => 'Xám nhạt';
 
   @override
-  String get darkGray => 'Dark Gray';
+  String get darkGray => 'Xám đậm';
 
   @override
-  String get blue => 'Blue';
+  String get blue => 'Xanh dương';
 
   @override
-  String get magenta => 'Magenta';
+  String get magenta => 'Hồng cánh sen';
 
   @override
   String get global => 'Toàn cầu';
@@ -4881,36 +4886,36 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String resetProfileTitle(String profile) {
-    return 'Reset $profile?';
+    return 'Đặt lại $profile?';
   }
 
   @override
   String resetProfileDescription(String profile) {
-    return 'This deletes the $profile profile from the server and puts every synced setting on this device back to its default.';
+    return 'Thao tác này sẽ xóa hồ sơ $profile khỏi máy chủ và đưa mọi cài đặt đã đồng bộ trên thiết bị này về mặc định.';
   }
 
   @override
   String get resetGlobalProfileDescription =>
-      'This deletes every saved profile from the server and puts every synced setting on this device back to its default.';
+      'Thao tác này sẽ xóa mọi hồ sơ đã lưu khỏi máy chủ và đưa mọi cài đặt đã đồng bộ trên thiết bị này về mặc định.';
 
   @override
   String profileReset(String profile) {
-    return 'Reset $profile profile to defaults.';
+    return 'Đã đặt lại hồ sơ $profile về mặc định.';
   }
 
   @override
-  String get resetRatingsTitle => 'Reset ratings?';
+  String get resetRatingsTitle => 'Đặt lại cài đặt đánh giá?';
 
   @override
   String get resetRatingsDescription =>
-      'This puts every ratings setting back to its default, including which sources show and the order they appear in.';
+      'Thao tác này sẽ đưa mọi cài đặt đánh giá về mặc định, bao gồm các nguồn hiển thị và thứ tự xuất hiện của chúng.';
 
   @override
-  String get ratingsReset => 'Reset ratings to defaults.';
+  String get ratingsReset => 'Đã đặt lại cài đặt đánh giá về mặc định.';
 
   @override
   String failedToResetProfile(String profile) {
-    return 'Failed to reset $profile profile.';
+    return 'Không thể đặt lại hồ sơ $profile.';
   }
 
   @override
@@ -4933,11 +4938,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wifiOnlyDownloads => 'Tải xuống chỉ qua Wi-Fi';
 
   @override
-  String get tvOfflineDownloads => 'Enable Offline Downloads';
+  String get tvOfflineDownloads => 'Bật tải xuống ngoại tuyến';
 
   @override
   String get tvOfflineDownloadsSubtitle =>
-      'Show download actions on item pages';
+      'Hiển thị thao tác tải xuống trên trang nội dung';
 
   @override
   String get reportDownloadsActivity => 'Hiển thị lượt tải xuống trên máy chủ';
@@ -4968,11 +4973,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get defaultLabel => 'Mặc định';
 
   @override
-  String get sdCard => 'SD card';
+  String get sdCard => 'Thẻ SD';
 
   @override
   String get downloadLocationLimitedByAndroid =>
-      'Android only lets Moonfin write to the folders it owns, and this device has no removable storage. Turn on Save to Downloads folder above to keep downloads somewhere other apps can reach.';
+      'Android chỉ cho phép Moonfin ghi vào các thư mục riêng của ứng dụng và thiết bị này không có bộ nhớ rời. Hãy bật tùy chọn Lưu vào thư mục Tải xuống ở trên để lưu nội dung ở nơi các ứng dụng khác có thể truy cập.';
 
   @override
   String get saveToDownloadsFolder => 'Lưu vào thư mục Tải xuống';
@@ -5013,7 +5018,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get transcodingTimeRemainingUnavailable =>
-      'Transcoding: Time Remaining Unavailable';
+      'Đang chuyển mã: chưa rõ thời gian còn lại';
 
   @override
   String get enable => 'Cho phép';
@@ -5044,20 +5049,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get showFavoritesButton => 'Hiển thị nút yêu thích';
 
   @override
-  String get showLiveTvButton => 'Show Live TV Button';
+  String get showLiveTvButton => 'Hiển thị nút Truyền hình trực tiếp';
 
   @override
-  String get showDownloadsButton => 'Show Downloads Button';
+  String get showDownloadsButton => 'Hiển thị nút tải xuống';
 
   @override
   String get showLibrariesInButton => 'Hiển thị Thư viện trong Thanh công cụ';
 
   @override
-  String get showLibrariesIndividually => 'Show Libraries Individually';
+  String get showLibrariesIndividually => 'Hiển thị riêng từng thư viện';
 
   @override
   String get showLibrariesIndividuallySubtitle =>
-      'Show each library as its own button in the navigation bar instead of in the Libraries menu';
+      'Hiển thị mỗi thư viện thành một nút riêng trên thanh điều hướng thay vì trong menu Thư viện';
 
   @override
   String get navbarAlwaysExpanded => 'Luôn hiển thị nhãn thanh điều hướng';
@@ -5072,10 +5077,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get navbarColor => 'Màu thanh điều hướng';
 
   @override
-  String get mediaBarOverlayColor => 'Overlay Color';
+  String get mediaBarOverlayColor => 'Màu lớp phủ';
 
   @override
-  String get mediaBarOverlayOpacity => 'Overlay Opacity';
+  String get mediaBarOverlayOpacity => 'Độ mờ đục lớp phủ';
 
   @override
   String get gray => 'Xám';
@@ -5137,57 +5142,57 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiển thị thư viện từ tất cả các máy chủ được kết nối';
 
   @override
-  String get mergeLibrariesByType => 'Merge Movie and TV Show Libraries';
+  String get mergeLibrariesByType => 'Gộp thư viện phim lẻ và phim bộ';
 
   @override
   String get mergeLibrariesByTypeDescription =>
-      'With multi-server libraries on, show one Movies library and one TV Shows library for all servers. A title several servers hold is listed once.';
+      'Khi bật thư viện đa máy chủ, hiển thị chung một thư viện Phim lẻ và một thư viện Phim bộ cho mọi máy chủ. Nội dung có trên nhiều máy chủ chỉ xuất hiện một lần.';
 
   @override
   String mergedServerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'On $count servers',
+      other: 'Có trên $count máy chủ',
     );
     return '$_temp0';
   }
 
   @override
   String mergedCopiesNotChanged(String servers) {
-    return 'Not changed on $servers';
+    return 'Không thay đổi được trên $servers';
   }
 
   @override
-  String get recentlyAddedAndReleased => 'Recently Added and Released';
+  String get recentlyAddedAndReleased => 'Mới thêm và mới phát hành';
 
   @override
-  String get hideWatchedInRecentRows => 'Hide Watched';
+  String get hideWatchedInRecentRows => 'Ẩn mục đã xem';
 
   @override
   String get hideWatchedInRecentRowsDescription =>
-      'Hide watched content from Recently Added and Recently Released home rows.';
+      'Ẩn nội dung đã xem khỏi các hàng Mới thêm và Mới phát hành trên Trang chủ.';
 
   @override
-  String get mergeRecentRowsByType => 'Merge Recent Rows by Type';
+  String get mergeRecentRowsByType => 'Gộp các hàng gần đây theo loại';
 
   @override
   String get mergeRecentRowsByTypeDescription =>
-      'Combine separate libraries of the same type for Recently Added and Recently Released home rows.';
+      'Gộp các thư viện riêng lẻ cùng loại cho hàng Mới thêm và Mới phát hành trên trang chủ.';
 
   @override
-  String get libraryView => 'Library View';
+  String get libraryView => 'Chế độ xem thư viện';
 
   @override
-  String get libraryStyle => 'Video Library Style';
+  String get libraryStyle => 'Kiểu thư viện video';
 
   @override
   String get libraryStyleDescription =>
-      'Classic is the original header with icon buttons. Modern puts search and labeled sort, group and filter buttons in one bar. Docked moves the controls and the letters into a side panel.';
+      'Cổ điển là thanh tiêu đề gốc với các nút biểu tượng. Hiện đại đặt tìm kiếm cùng các nút sắp xếp, nhóm và lọc có nhãn trên cùng một thanh. Cố định chuyển các điều khiển và dãy chữ cái vào thanh bên.';
 
   @override
   String get libraryStyleDescriptionPhone =>
-      'Classic is the original header with icon buttons. Modern adds labeled sort, group and filter chips under the search. Docked keeps the controls in a bar at the bottom of the screen.';
+      'Cổ điển là thanh tiêu đề gốc với các nút biểu tượng. Hiện đại thêm các thẻ sắp xếp, nhóm và lọc có nhãn dưới ô tìm kiếm. Cố định giữ các điều khiển trong một thanh ở cuối màn hình.';
 
   @override
   String get libraryStyleClassic => 'Cổ điển';
@@ -5196,66 +5201,66 @@ class AppLocalizationsVi extends AppLocalizations {
   String get libraryStyleModern => 'Hiện đại';
 
   @override
-  String get libraryStyleDocked => 'Docked';
+  String get libraryStyleDocked => 'Gắn cạnh dưới';
 
   @override
-  String get bookLibraryStyle => 'Book Library Style';
+  String get bookLibraryStyle => 'Kiểu thư viện sách';
 
   @override
   String get bookLibraryStyleDescription =>
-      'Classic is the original shelves under a featured title. Reading Room leads with what you\'re reading on large cards. Bookstore browses the whole library in a grid.';
+      'Cổ điển giữ các kệ nguyên bản bên dưới tựa sách nổi bật. Phòng đọc đưa sách bạn đang đọc lên đầu bằng thẻ lớn. Hiệu sách duyệt toàn bộ thư viện theo dạng lưới.';
 
   @override
   String get bookLibraryStyleClassic => 'Cổ điển';
 
   @override
-  String get bookLibraryStyleReadingRoom => 'Reading Room';
+  String get bookLibraryStyleReadingRoom => 'Phòng đọc';
 
   @override
-  String get bookLibraryStyleBookstore => 'Bookstore';
+  String get bookLibraryStyleBookstore => 'Nhà sách';
 
   @override
-  String get musicLibraryStyle => 'Music Library Style';
+  String get musicLibraryStyle => 'Kiểu thư viện nhạc';
 
   @override
   String get musicLibraryStyleDescription =>
-      'Classic is the original rows under a Jump Back In card. Quick Access starts with a grid of your recent albums and playlists. Immersive leads with the album you\'re listening to.';
+      'Cổ điển giữ các hàng nguyên bản bên dưới thẻ Nghe tiếp. Truy cập nhanh mở đầu bằng lưới album và danh sách phát gần đây của bạn. Đắm chìm đưa album bạn đang nghe lên đầu.';
 
   @override
   String get musicLibraryStyleClassic => 'Cổ điển';
 
   @override
-  String get musicLibraryStyleQuickAccess => 'Quick Access';
+  String get musicLibraryStyleQuickAccess => 'Truy cập nhanh';
 
   @override
-  String get musicLibraryStyleImmersive => 'Immersive';
+  String get musicLibraryStyleImmersive => 'Đắm chìm';
 
   @override
-  String get jumpBackIn => 'Jump Back In';
+  String get jumpBackIn => 'Tiếp tục nghe';
 
   @override
-  String get yourPlaylists => 'Your Playlists';
+  String get yourPlaylists => 'Danh sách phát của bạn';
 
   @override
-  String get fromThisAlbum => 'From This Album';
+  String get fromThisAlbum => 'Từ album này';
 
   @override
-  String get searchMusic => 'Search Music';
+  String get searchMusic => 'Tìm kiếm nhạc';
 
   @override
   String bookSeriesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count series',
-      one: '1 series',
+      other: '$count bộ sách',
+      one: '1 bộ sách',
     );
     return '$_temp0';
   }
 
   @override
   String bookInProgressCount(int count) {
-    return '$count in progress';
+    return '$count mục đang dở';
   }
 
   @override
@@ -5263,23 +5268,23 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Browse all $count titles',
-      one: 'Browse 1 title',
+      other: 'Xem tất cả $count tựa sách',
+      one: 'Xem 1 tựa sách',
     );
     return '$_temp0';
   }
 
   @override
-  String get searchBooks => 'Search books';
+  String get searchBooks => 'Tìm kiếm sách';
 
   @override
-  String get libraryShowLabel => 'Show';
+  String get libraryShowLabel => 'Hiển thị';
 
   @override
-  String get libraryAToZ => 'A to Z';
+  String get libraryAToZ => 'A đến Z';
 
   @override
-  String get libraryJumpToLetter => 'Jump to letter';
+  String get libraryJumpToLetter => 'Chuyển đến chữ cái';
 
   @override
   String get groupItemsIntoCollections => 'Nhóm các mục thành bộ sưu tập';
@@ -5310,21 +5315,21 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiển thị trên phương tiện truyền thông mới nhất';
 
   @override
-  String get libraryOrder => 'Library Order';
+  String get libraryOrder => 'Thứ tự thư viện';
 
   @override
-  String get libraryOrderSubtitle => 'Choose the order of your libraries';
+  String get libraryOrderSubtitle => 'Chọn thứ tự các thư viện của bạn';
 
   @override
   String get libraryOrderDescription =>
-      'Your libraries appear in this order on My Media, the recently added rows and the navigation bar. The order is saved to your server account, so other apps you sign in to use it too.';
+      'Thư viện sẽ hiển thị theo thứ tự này trong Nội dung của tôi, các hàng mới thêm và thanh điều hướng. Thứ tự được lưu vào tài khoản máy chủ, nên các ứng dụng khác bạn đăng nhập cũng sẽ dùng chung thứ tự này.';
 
   @override
   String get libraryOrderTvHint =>
-      'Press left or right to move the highlighted library.';
+      'Nhấn trái hoặc phải để di chuyển thư viện đang chọn.';
 
   @override
-  String get libraryOrderSaveFailed => 'Couldn\'t save the library order';
+  String get libraryOrderSaveFailed => 'Không thể lưu thứ tự thư viện';
 
   @override
   String get sourceLibraries => 'Thư viện nguồn';
@@ -5363,11 +5368,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chọn giữa Moonfin, MakD hoặc tắt thanh phương tiện';
 
   @override
-  String get peekHomeRows => 'Peek Home Rows';
+  String get peekHomeRows => 'Hé lộ hàng Trang chủ';
 
   @override
   String get peekHomeRowsDescription =>
-      'Show the top half of the first row along the bottom of the media bar';
+      'Hiển thị nửa trên của hàng đầu tiên ở cạnh dưới thanh phương tiện';
 
   @override
   String get mediaBarModeMoonfin => 'Moonfin';
@@ -5379,10 +5384,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mediaBarModeOff => 'Tắt';
 
   @override
-  String get mediaBarModeBookshelf => 'Bookshelf';
+  String get mediaBarModeBookshelf => 'Kệ sách';
 
   @override
-  String get mediaBarModeGallery => 'Gallery';
+  String get mediaBarModeGallery => 'Trưng bày';
 
   @override
   String get mediaBarModeBanner => 'Ngọn cờ';
@@ -5401,23 +5406,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get contentType => 'Loại nội dung';
 
   @override
-  String get mediaBarSourceType => 'Source';
+  String get mediaBarSourceType => 'Nguồn';
 
   @override
-  String get mediaBarSourceRandom => 'Random';
+  String get mediaBarSourceRandom => 'Ngẫu nhiên';
 
   @override
-  String get mediaBarSortOrder => 'Sort Order';
+  String get mediaBarSortOrder => 'Thứ tự sắp xếp';
 
   @override
   String get mediaBarSortOrderDescription =>
-      'Order in which selected media bar slides are displayed';
+      'Thứ tự hiển thị các mục đã chọn trên thanh nội dung';
 
   @override
-  String get mediaBarSortDefault => 'Source Default';
+  String get mediaBarSortDefault => 'Mặc định của nguồn';
 
   @override
-  String get mediaBarSortRandom => 'Random';
+  String get mediaBarSortRandom => 'Ngẫu nhiên';
 
   @override
   String get mediaBarSortDateAddedNewest => 'Ngày thêm (Mới nhất trước)';
@@ -5426,69 +5431,69 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mediaBarSortDateAddedOldest => 'Ngày thêm (Cũ nhất trước)';
 
   @override
-  String get mediaBarSortReleaseDateNewest => 'Release Date (Newest First)';
+  String get mediaBarSortReleaseDateNewest => 'Ngày phát hành (mới nhất trước)';
 
   @override
-  String get mediaBarSortReleaseDateOldest => 'Release Date (Oldest First)';
+  String get mediaBarSortReleaseDateOldest => 'Ngày phát hành (cũ nhất trước)';
 
   @override
-  String get mediaBarNewReleaseBanner => 'New Release Banner';
+  String get mediaBarNewReleaseBanner => 'Biểu ngữ phát hành mới';
 
   @override
   String get mediaBarNewReleaseDaysDescription =>
-      'How long after an episode airs it still counts as new.';
+      'Khoảng thời gian một tập vẫn được tính là mới sau khi phát sóng.';
 
   @override
-  String get mediaBarNewSeries => 'New Series';
+  String get mediaBarNewSeries => 'Phim bộ mới';
 
   @override
-  String get mediaBarNewSeason => 'New Season';
+  String get mediaBarNewSeason => 'Mùa mới';
 
   @override
-  String get mediaBarNewEpisode => 'New Episode';
+  String get mediaBarNewEpisode => 'Tập mới';
 
   @override
-  String get mediaBarNewEpisodes => 'New Episodes';
+  String get mediaBarNewEpisodes => 'Tập mới';
 
   @override
-  String get mediaBarNewMovie => 'New Movie';
+  String get mediaBarNewMovie => 'Phim lẻ mới';
 
   @override
-  String get mediaBarNewReleasesSection => 'New Releases';
+  String get mediaBarNewReleasesSection => 'Mới phát hành';
 
   @override
-  String get mediaBarSourceNewReleasesAll => 'New Releases';
+  String get mediaBarSourceNewReleasesAll => 'Mới phát hành';
 
   @override
   String get mediaBarNewReleaseBannerAllDescription =>
-      'Flag new series, seasons, episodes and movies.';
+      'Đánh dấu phim bộ, mùa, tập và phim lẻ mới.';
 
   @override
-  String get mediaBarNewReleaseKinds => 'Labels';
+  String get mediaBarNewReleaseKinds => 'Nhãn';
 
   @override
-  String get mediaBarNewEpisodeDays => 'New Episode Window';
+  String get mediaBarNewEpisodeDays => 'Thời gian gắn nhãn tập mới';
 
   @override
-  String get mediaBarNewMovieDays => 'New Movie Window';
+  String get mediaBarNewMovieDays => 'Thời gian gắn nhãn phim lẻ mới';
 
   @override
   String get mediaBarNewMovieDaysDescription =>
-      'How long a movie stays new after it comes out. Theatrical movies often reach servers a while after their release, so give it longer than for episodes.';
+      'Thời gian một phim lẻ được hiển thị nhãn mới sau khi phát hành. Phim chiếu rạp thường xuất hiện trên máy chủ chậm hơn ngày ra mắt, vì vậy nên đặt thời gian dài hơn so với tập phim.';
 
   @override
-  String get mediaBarNewMovieDetail => 'Show Tagline';
+  String get mediaBarNewMovieDetail => 'Hiển thị khẩu hiệu';
 
   @override
   String get mediaBarNewMovieDetailDescription =>
-      'Under New Movie, show the movie\'s tagline. With none, the label stays on its own.';
+      'Bên dưới nhãn Phim lẻ mới, hiển thị khẩu hiệu của phim. Nếu không có, chỉ hiển thị riêng nhãn.';
 
   @override
-  String get mediaBarFollowedFirst => 'Followed Series First';
+  String get mediaBarFollowedFirst => 'Ưu tiên phim bộ đang theo dõi';
 
   @override
   String get mediaBarFollowedFirstDescription =>
-      'Series you\'ve started or marked as favorite come first.';
+      'Phim bộ bạn đã bắt đầu xem hoặc đánh dấu yêu thích sẽ hiển thị trước.';
 
   @override
   String get moviesAndTvShows => 'Phim & Chương trình truyền hình';
@@ -5532,16 +5537,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bật âm thanh cho trailer trong thanh phương tiện';
 
   @override
-  String get trailerVolume => 'Trailer Volume';
+  String get trailerVolume => 'Âm lượng trailer';
 
   @override
-  String get trailerVolumeDescription => 'How loud media bar trailers play';
+  String get trailerVolumeDescription =>
+      'Âm lượng phát trailer trên thanh nội dung';
 
   @override
-  String get trailerCaptions => 'Trailer Captions';
+  String get trailerCaptions => 'Phụ đề trailer';
 
   @override
-  String get trailerCaptionsDescription => 'Show captions on YouTube trailers';
+  String get trailerCaptionsDescription =>
+      'Hiển thị phụ đề trên trailer YouTube';
 
   @override
   String get episodePreview => 'Xem trước tập';
@@ -5565,11 +5572,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bật âm thanh để xem trước đoạn giới thiệu và tập';
 
   @override
-  String get previewVolume => 'Preview Volume';
+  String get previewVolume => 'Âm lượng xem trước';
 
   @override
   String get previewVolumeDescription =>
-      'How loud media previews on cards play';
+      'Mức âm lượng khi phát bản xem trước trên thẻ';
 
   @override
   String get latestMedia => 'Phương tiện truyền thông mới nhất';
@@ -5578,11 +5585,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get recentlyReleased => 'Mới phát hành';
 
   @override
-  String get recentlyReleasedSeriesType => 'Recently Released Series Sort By';
+  String get recentlyReleasedSeriesType => 'Sắp xếp phim bộ mới phát hành theo';
 
   @override
   String get recentlyReleasedSeriesTypeDescription =>
-      'Sort Recently Released Series home rows by series, latest season, or latest episode air date';
+      'Sắp xếp các hàng phim bộ mới phát hành trên Trang chủ theo ngày phát sóng của phim bộ, mùa mới nhất hoặc tập mới nhất';
 
   @override
   String get myMedia => 'Phương tiện của tôi';
@@ -5609,7 +5616,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get liveTV => 'Truyền hình trực tiếp';
 
   @override
-  String get favoriteChannels => 'Favorite Channels';
+  String get favoriteChannels => 'Kênh yêu thích';
 
   @override
   String get resetToDefaults => 'Đặt lại về mặc định';
@@ -5630,28 +5637,28 @@ class AppLocalizationsVi extends AppLocalizations {
       'Kết hợp cả hai hàng thành một phần nhà duy nhất';
 
   @override
-  String get continueWatchingDefaultAction => 'Default Action';
+  String get continueWatchingDefaultAction => 'Hành động mặc định';
 
   @override
   String get continueWatchingDefaultActionDescription =>
-      'What selecting a Continue Watching or Next Up item does';
+      'Hành động khi chọn mục trong Tiếp tục xem hoặc Tiếp theo';
 
   @override
-  String get goToDetailsScreen => 'Go to Details';
+  String get goToDetailsScreen => 'Xem chi tiết';
 
   @override
-  String get playImmediately => 'Play immediately';
+  String get playImmediately => 'Phát ngay';
 
   @override
-  String get nextUpMaxDays => 'Max days in Next Up';
+  String get nextUpMaxDays => 'Số ngày tối đa trong Tiếp theo';
 
   @override
   String get nextUpMaxDaysDescription =>
-      'How long a show stays in Next Up after you last watched it';
+      'Thời gian phim bộ hiển thị trong mục Tiếp theo sau lần xem gần nhất';
 
   @override
   String daysValue(int days) {
-    return '$days days';
+    return '$days ngày';
   }
 
   @override
@@ -5662,26 +5669,26 @@ class AppLocalizationsVi extends AppLocalizations {
       'Giới hạn còn 1 hàng trang chủ mỗi màn hình';
 
   @override
-  String get homeRowsPadding => 'Row Padding';
+  String get homeRowsPadding => 'Khoảng đệm hàng';
 
   @override
   String get homeRowsPaddingDescription =>
-      'Customize padding between home rows';
+      'Tùy chỉnh khoảng cách giữa các hàng trên trang chủ';
 
   @override
-  String get homeRowsPaddingClassic => 'Classic Row Padding';
+  String get homeRowsPaddingClassic => 'Khoảng đệm hàng cổ điển';
 
   @override
-  String get homeRowsPaddingModern => 'Modern Row Padding';
+  String get homeRowsPaddingModern => 'Khoảng đệm hàng hiện đại';
 
   @override
-  String get homeRowsGenresAndStudios => 'Genres and Studios';
+  String get homeRowsGenresAndStudios => 'Thể loại và hãng phim';
 
   @override
   String get homeRowsExternalLists => 'Danh sách bên ngoài';
 
   @override
-  String get homeRowsStreamingServices => 'Streaming Services';
+  String get homeRowsStreamingServices => 'Dịch vụ phát trực tuyến';
 
   @override
   String get perRowSettings => 'Cài đặt mỗi hàng';
@@ -5728,11 +5735,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get enablePinCode => 'Kích hoạt mã PIN';
 
   @override
-  String get pinSynced => 'PIN synced';
+  String get pinSynced => 'Đã đồng bộ mã PIN';
 
   @override
   String get pinResetFailed =>
-      'The PIN on the server could not be cleared. If it is still set, ask a server administrator to remove it.';
+      'Không thể xóa mã PIN trên máy chủ. Nếu mã PIN vẫn còn được thiết lập, hãy nhờ quản trị viên máy chủ gỡ bỏ.';
 
   @override
   String get requirePinToAccess =>
@@ -5784,22 +5791,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dimmingLevel => 'Mức độ mờ';
 
   @override
-  String get screensaverDuringAudio => 'Show During Music and Audiobooks';
+  String get screensaverDuringAudio => 'Hiện khi nghe nhạc và sách nói';
 
   @override
   String get screensaverDuringAudioDescription =>
-      'Let the screensaver start while audio plays, so cover art doesn\'t sit on screen for hours.';
+      'Cho phép trình bảo vệ màn hình bật khi phát âm thanh để ảnh bìa không đứng yên nhiều giờ trên màn hình.';
 
   @override
-  String get sleepAfterIdle => 'Let TV Sleep After';
+  String get sleepAfterIdle => 'Để TV vào chế độ ngủ sau';
 
   @override
   String get sleepAfterIdleDescriptionAndroid =>
-      'Close Moonfin after this long without a button press so your TV\'s own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point.';
+      'Đóng Moonfin sau khoảng thời gian này nếu không có thao tác bấm nút để trình bảo vệ màn hình và hẹn giờ ngủ của TV hoạt động. Nội dung đang tạm dừng sẽ được dừng trước để giữ nguyên mốc tiếp tục xem.';
 
   @override
   String get sleepAfterIdleDescriptionAppleTv =>
-      'After this long without a button press, hand the screen back to your Apple TV\'s own screensaver and sleep setting. Moonfin stays open, so you pick up right where you left off.';
+      'Sau khoảng thời gian này không có thao tác bấm nút, trả màn hình về trình bảo vệ màn hình và chế độ ngủ của Apple TV. Moonfin vẫn mở để bạn có thể tiếp tục ngay tại vị trí vừa dừng.';
 
   @override
   String get maxAgeRating => 'Xếp hạng độ tuổi tối đa';
@@ -5832,10 +5839,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get screensaverGeneralSettings => 'Cài đặt chung';
 
   @override
-  String get screensaverVisualComponents => 'Visual Components';
+  String get screensaverVisualComponents => 'Thành phần hình ảnh';
 
   @override
-  String get screensaverLibraryContent => 'Library Content';
+  String get screensaverLibraryContent => 'Nội dung thư viện';
 
   @override
   String get screensaverBackdrop => 'Phông nền';
@@ -5847,34 +5854,34 @@ class AppLocalizationsVi extends AppLocalizations {
   String get screensaverBackdropMoonfin => 'Moonfin';
 
   @override
-  String get screensaverBackdropCalm => 'Calm';
+  String get screensaverBackdropCalm => 'Êm dịu';
 
   @override
   String get screensaverBackdropNeonPulse => 'Xung neon';
 
   @override
-  String get screensaverBackdropAurora => 'Aurora';
+  String get screensaverBackdropAurora => 'Cực quang';
 
   @override
-  String get screensaverAdditionalComponent => 'Additional Component';
+  String get screensaverAdditionalComponent => 'Thành phần bổ sung';
 
   @override
-  String get screensaverComponentMoonfinLogo => 'Moonfin Logo';
+  String get screensaverComponentMoonfinLogo => 'Logo Moonfin';
 
   @override
-  String get screensaverComponentRunner => 'Runner';
+  String get screensaverComponentRunner => 'Người chạy';
 
   @override
-  String get screensaverComponentMovement => 'Component Movement';
+  String get screensaverComponentMovement => 'Chuyển động thành phần';
 
   @override
-  String get screensaverComponentPosition => 'Component Position';
+  String get screensaverComponentPosition => 'Vị trí thành phần';
 
   @override
-  String get screensaverComponentSize => 'Component Size';
+  String get screensaverComponentSize => 'Kích thước thành phần';
 
   @override
-  String get screensaverSourceLibrariesDefault => 'All (Default)';
+  String get screensaverSourceLibrariesDefault => 'Tất cả (mặc định)';
 
   @override
   String get rottenTomatoesCritics => 'Rotten Tomatoes (Nhà phê bình)';
@@ -5916,16 +5923,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get additionalRatings => 'Xếp hạng bổ sung';
 
   @override
-  String get mdblistWatchingNow => 'Watching on MDBList';
+  String get mdblistWatchingNow => 'Đang xem trên MDBList';
 
   @override
   String watchingNowWatchersCount(int count) {
-    return '$count watching';
+    return '$count đang xem';
   }
 
   @override
   String watchingNowLiveSummary(String users, String movies, String shows) {
-    return '$users watching now · $movies movies · $shows shows';
+    return '$users đang xem · $movies phim lẻ · $shows phim bộ';
   }
 
   @override
@@ -5934,7 +5941,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String movies,
     String shows,
   ) {
-    return '$users watched today · $movies movies · $shows shows';
+    return '$users đã xem hôm nay · $movies phim lẻ · $shows phim bộ';
   }
 
   @override
@@ -5979,47 +5986,47 @@ class AppLocalizationsVi extends AppLocalizations {
       'Plugin máy chủ hiện không được phát hiện. Cài đặt cục bộ vẫn sử dụng các giá trị đã lưu hoặc mặc định tích hợp.';
 
   @override
-  String get moonbaseAddress => 'Moonbase Address';
+  String get moonbaseAddress => 'Địa chỉ Moonbase';
 
   @override
-  String get pluginConnected => 'Connected';
+  String get pluginConnected => 'Đã kết nối';
 
   @override
   String pluginConnectedVersion(String version) {
-    return 'Connected, version $version';
+    return 'Đã kết nối, phiên bản $version';
   }
 
   @override
-  String get pluginSyncOn => 'Sync on';
+  String get pluginSyncOn => 'Đã bật đồng bộ';
 
   @override
-  String get pluginSyncOff => 'Sync off';
+  String get pluginSyncOff => 'Đã tắt đồng bộ';
 
   @override
   String get syncProfileDescription =>
-      'This device syncs with the profile you pick until you pick another.';
+      'Thiết bị này sẽ đồng bộ với hồ sơ bạn chọn cho đến khi bạn chọn hồ sơ khác.';
 
   @override
-  String get profileAppliesEverywhere => 'Applies everywhere';
+  String get profileAppliesEverywhere => 'Áp dụng ở mọi nơi';
 
   @override
-  String get profileOverridesGlobal => 'Overrides Global';
+  String get profileOverridesGlobal => 'Ghi đè cài đặt chung';
 
   @override
-  String get profileThisDevice => 'This device';
+  String get profileThisDevice => 'Thiết bị này';
 
   @override
-  String get profileLoad => 'Load';
+  String get profileLoad => 'Nạp';
 
   @override
-  String get profileLoadSubtitle => 'Server to this device';
+  String get profileLoadSubtitle => 'Từ máy chủ sang thiết bị này';
 
   @override
-  String get profileSaveSubtitle => 'This device to server';
+  String get profileSaveSubtitle => 'Từ thiết bị này lên máy chủ';
 
   @override
   String resetNamedProfile(String profile) {
-    return 'Reset $profile Profile';
+    return 'Đặt lại hồ sơ $profile';
   }
 
   @override
@@ -6059,16 +6066,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tags => 'Thẻ';
 
   @override
-  String get genresAndTags => 'Genres and Tags';
+  String get genresAndTags => 'Thể loại và thẻ';
 
   @override
   String get seerrDiscoveryRows => 'Hàng khám phá Seerr';
 
   @override
-  String get seerrDiscoverSliders => 'Seerr Discover Sliders';
+  String get seerrDiscoverSliders => 'Thanh trượt khám phá Seerr';
 
   @override
-  String get yourWatchlist => 'Your Watchlist';
+  String get yourWatchlist => 'Danh sách theo dõi của bạn';
 
   @override
   String get resetRowsToDefaults => 'Đặt lại các hàng về mặc định';
@@ -6091,28 +6098,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get hideAdultContent => 'Ẩn nội dung người lớn trong kết quả';
 
   @override
-  String get showMissingCollectionItems => 'Show Missing Collection Items';
+  String get showMissingCollectionItems =>
+      'Hiển thị mục còn thiếu trong bộ sưu tập';
 
   @override
   String get showMissingCollectionItemsDesc =>
-      'Include missing items on Collection pages';
+      'Bao gồm các mục còn thiếu trên trang bộ sưu tập';
 
   @override
-  String get showSeerrAvailabilityBadges => 'Show Seerr Availability Badges';
+  String get showSeerrAvailabilityBadges =>
+      'Hiển thị huy hiệu trạng thái có sẵn của Seerr';
 
   @override
   String get showSeerrAvailabilityBadgesDescription =>
-      'Show the Seerr status on posters and seasons across the app';
+      'Hiển thị trạng thái Seerr trên áp phích và mùa trong toàn ứng dụng';
 
   @override
-  String get seerrBadgeStyle => 'Badge Style';
+  String get seerrBadgeStyle => 'Kiểu huy hiệu';
 
   @override
   String get seerrBadgeStyleDescription =>
-      'Badge puts Seerr\'s dot in a corner. Banner runs the status across the top of the poster.';
+      'Huy hiệu đặt dấu chấm của Seerr ở một góc. Biểu ngữ hiển thị trạng thái dọc theo cạnh trên của áp phích.';
 
   @override
-  String get seerrBadgeStyleBadge => 'Badge';
+  String get seerrBadgeStyleBadge => 'Huy hiệu';
 
   @override
   String get seerrNotificationsSection => 'Thông báo';
@@ -6138,18 +6147,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seerrNotifyIssuesSubtitle => 'Sự cố mới, phản hồi và cách xử lý';
 
   @override
-  String get seerrNotifyNewMediaTitle => 'New Media Added';
+  String get seerrNotifyNewMediaTitle => 'Nội dung mới được thêm';
 
   @override
   String get seerrNotifyNewMediaSubtitle =>
-      'Anything new added to the server library';
+      'Mọi nội dung mới được thêm vào thư viện máy chủ';
 
   @override
-  String get seerrTestNotification => 'Send Test Notification';
+  String get seerrTestNotification => 'Gửi thông báo thử';
 
   @override
   String get seerrTestNotificationDesc =>
-      'Verify in-app and background push delivery';
+      'Kiểm tra gửi thông báo trong ứng dụng và thông báo đẩy chạy nền';
 
   @override
   String seerrTestNotificationSentBody(num count) {
@@ -6161,83 +6170,83 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString thiết bị',
+      one: '1 thiết bị',
     );
-    return 'Dispatched to $_temp0.';
+    return 'Đã gửi đến $_temp0.';
   }
 
   @override
   String get seerrTestNotificationPushDisabled =>
-      'In-app notification sent. Server push is not enabled.';
+      'Đã gửi thông báo trong ứng dụng. Chưa bật thông báo đẩy từ máy chủ.';
 
   @override
-  String get seerrTestNotificationFailed => 'Failed to send test notification';
+  String get seerrTestNotificationFailed => 'Không thể gửi thông báo thử';
 
   @override
-  String get seerrPushServerStatus => 'Server Push';
+  String get seerrPushServerStatus => 'Thông báo đẩy từ máy chủ';
 
   @override
-  String get seerrPushDeviceStatus => 'Device Push';
+  String get seerrPushDeviceStatus => 'Thông báo đẩy trên thiết bị';
 
   @override
-  String get seerrPushDeviceRegistered => 'Registered';
+  String get seerrPushDeviceRegistered => 'Đã đăng ký';
 
   @override
-  String get seerrPushDeviceNotRegistered => 'Not registered';
+  String get seerrPushDeviceNotRegistered => 'Chưa đăng ký';
 
   @override
   String get notificationsTitle => 'Thông báo';
 
   @override
   String get notificationsSettingsSubtitle =>
-      'Alerts from your server, quiet hours, and history';
+      'Thông báo từ máy chủ, giờ yên tĩnh và lịch sử';
 
   @override
   String get notificationsSeerrLink =>
-      'Choose which request, issue, and library alerts you get';
+      'Chọn các thông báo về yêu cầu, sự cố và thư viện mà bạn muốn nhận';
 
   @override
   String get notificationsLibrarySection => 'Thư viện';
 
   @override
-  String get notificationsNewEpisodes => 'New Episodes';
+  String get notificationsNewEpisodes => 'Tập mới';
 
   @override
   String get notificationsNewEpisodesDescription =>
-      'Movies always notify. Shows you watch are ones you favorited or have started.';
+      'Phim lẻ luôn gửi thông báo. Phim bộ bạn xem là phim bạn đã yêu thích hoặc đã bắt đầu xem.';
 
   @override
-  String get notificationsNewEpisodesAll => 'All shows';
+  String get notificationsNewEpisodesAll => 'Tất cả phim bộ';
 
   @override
-  String get notificationsNewEpisodesWatching => 'Only shows I watch';
+  String get notificationsNewEpisodesWatching => 'Chỉ phim bộ tôi xem';
 
   @override
   String get notificationsRecordings => 'Bản ghi';
 
   @override
   String get notificationsRecordingsSubtitle =>
-      'When a recording you scheduled finishes or fails';
+      'Khi bản ghi bạn đã hẹn lịch hoàn tất hoặc thất bại';
 
   @override
   String get notificationsOtherSection => 'Khác';
 
   @override
-  String get quietHours => 'Quiet Hours';
+  String get quietHours => 'Giờ yên tĩnh';
 
   @override
   String get quietHoursSubtitle =>
-      'Hold phone notifications and send one summary when they end';
+      'Tạm giữ thông báo trên điện thoại và gửi một bản tóm tắt khi kết thúc';
 
   @override
-  String get quietHoursStart => 'Starts';
+  String get quietHoursStart => 'Bắt đầu';
 
   @override
-  String get quietHoursEnd => 'Ends';
+  String get quietHoursEnd => 'Kết thúc';
 
   @override
-  String get notificationHistory => 'Notification History';
+  String get notificationHistory => 'Lịch sử thông báo';
 
   @override
   String notificationHistoryUnread(num count) {
@@ -6249,15 +6258,15 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString unread',
-      one: '1 unread',
-      zero: 'Nothing unread',
+      other: '$countString thông báo chưa đọc',
+      one: '1 thông báo chưa đọc',
+      zero: 'Không có thông báo chưa đọc',
     );
     return '$_temp0';
   }
 
   @override
-  String get notificationHistoryEmpty => 'No notifications yet';
+  String get notificationHistoryEmpty => 'Chưa có thông báo nào';
 
   @override
   String testNotificationSent(num count) {
@@ -6269,10 +6278,10 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices',
-      one: '1 device',
+      other: '$countString thiết bị',
+      one: '1 thiết bị',
     );
-    return 'Sent to $_temp0.';
+    return 'Đã gửi đến $_temp0.';
   }
 
   @override
@@ -6285,8 +6294,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices are no longer registered and were removed.',
-      one: '1 device is no longer registered and was removed.',
+      other: '$countString thiết bị không còn được đăng ký và đã bị xóa.',
+      one: '1 thiết bị không còn được đăng ký và đã bị xóa.',
     );
     return '$_temp0';
   }
@@ -6301,39 +6310,39 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString devices couldn\'t be reached.',
-      one: '1 device couldn\'t be reached.',
+      other: 'Không thể kết nối đến $countString thiết bị.',
+      one: 'Không thể kết nối đến 1 thiết bị.',
     );
     return '$_temp0';
   }
 
   @override
   String get testNotificationNoDevices =>
-      'In-app notification sent. No devices are registered for push.';
+      'Đã gửi thông báo trong ứng dụng. Chưa có thiết bị nào đăng ký nhận thông báo đẩy.';
 
   @override
   String get notificationChannelGeneral => 'Chung';
 
   @override
-  String get notificationChannelRequests => 'New requests';
+  String get notificationChannelRequests => 'Yêu cầu mới';
 
   @override
-  String get notificationChannelRequestUpdates => 'Request updates';
+  String get notificationChannelRequestUpdates => 'Cập nhật yêu cầu';
 
   @override
   String get notificationChannelIssues => 'Sự cố';
 
   @override
-  String get notificationChannelNewMedia => 'New media';
+  String get notificationChannelNewMedia => 'Nội dung mới';
 
   @override
-  String get notificationChannelReminders => 'Reminders';
+  String get notificationChannelReminders => 'Lời nhắc';
 
   @override
-  String get notificationChannelMessages => 'Server messages';
+  String get notificationChannelMessages => 'Tin nhắn từ máy chủ';
 
   @override
-  String get notificationChannelWatchParty => 'Watch parties';
+  String get notificationChannelWatchParty => 'Phòng xem chung';
 
   @override
   String get notificationChannelRecordings => 'Bản ghi';
@@ -6496,7 +6505,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String seerrDownloadingSize(String done, String total) {
-    return 'Downloading · $done / $total';
+    return 'Đang tải xuống · $done / $total';
   }
 
   @override
@@ -6518,56 +6527,56 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seerrImportingStatus => 'Đang nhập';
 
   @override
-  String get seerrWaitingForImport => 'Downloaded, waiting for import';
+  String get seerrWaitingForImport => 'Đã tải xong, chờ nhập';
 
   @override
-  String get seerrDownloadStalled => 'Stalled';
+  String get seerrDownloadStalled => 'Đình trệ';
 
   @override
-  String get seerrDownloadFailed => 'Download failed';
+  String get seerrDownloadFailed => 'Tải xuống thất bại';
 
   @override
-  String get seerrImportBlocked => 'Import blocked';
+  String get seerrImportBlocked => 'Bị chặn khi nhập';
 
   @override
-  String get seerrNotFoundYet => 'Not found yet';
+  String get seerrNotFoundYet => 'Chưa tìm thấy';
 
   @override
-  String get seerrSearchingIndexers => 'Searching indexers';
+  String get seerrSearchingIndexers => 'Đang tìm trên trình lập chỉ mục';
 
   @override
   String seerrNotFoundYetSearched(String when) {
-    return 'Not found yet · searched $when';
+    return 'Chưa tìm thấy · đã tìm $when';
   }
 
   @override
-  String get seerrNotAvailableYet => 'Not available yet';
+  String get seerrNotAvailableYet => 'Chưa có sẵn';
 
   @override
   String seerrAvailableOn(String date) {
-    return 'Available $date';
+    return 'Có sẵn từ $date';
   }
 
   @override
   String seerrNextEpisodeOn(String date) {
-    return 'Next episode $date';
+    return 'Tập tiếp theo ngày $date';
   }
 
   @override
-  String get seerrGetDifferentRelease => 'Get a different release';
+  String get seerrGetDifferentRelease => 'Tìm bản phát hành khác';
 
   @override
   String seerrGetDifferentReleaseConfirm(String service, String release) {
-    return '$service will remove $release from the download client, block it so it isn\'t grabbed again, and search for another release.';
+    return '$service sẽ xóa $release khỏi trình tải xuống, chặn không cho tải lại và tìm kiếm bản phát hành khác.';
   }
 
   @override
   String seerrGetDifferentReleaseDone(String service) {
-    return 'Removed. $service is searching for another release.';
+    return 'Đã xóa. $service đang tìm bản phát hành khác.';
   }
 
   @override
-  String get seerrGetDifferentReleaseFailed => 'Couldn\'t remove the download';
+  String get seerrGetDifferentReleaseFailed => 'Không thể xóa bản tải xuống';
 
   @override
   String itemsCount(int count) {
@@ -6581,28 +6590,28 @@ class AppLocalizationsVi extends AppLocalizations {
   String get requestMore => 'Yêu cầu thêm';
 
   @override
-  String get requestMore4k => 'Request More in 4K';
+  String get requestMore4k => 'Yêu cầu thêm bản 4K';
 
   @override
   String get request => 'Lời yêu cầu';
 
   @override
-  String get request4k => 'Request 4K';
+  String get request4k => 'Yêu cầu 4K';
 
   @override
-  String get requested4k => '4K Requested';
+  String get requested4k => 'Đã yêu cầu 4K';
 
   @override
   String get cancelRequest => 'Hủy yêu cầu';
 
   @override
-  String get cancelRequest4k => 'Cancel 4K Request';
+  String get cancelRequest4k => 'Hủy yêu cầu 4K';
 
   @override
   String get playInMoonfin => 'Chơi ở Moonfin';
 
   @override
-  String get requestedByLabel => 'Requested by';
+  String get requestedByLabel => 'Người yêu cầu';
 
   @override
   String requestedByName(String name) {
@@ -6610,13 +6619,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get manageRequests => 'Manage Requests';
+  String get manageRequests => 'Quản lý yêu cầu';
 
   @override
-  String get watchlist => 'Watchlist';
+  String get watchlist => 'Danh sách theo dõi';
 
   @override
-  String get onWatchlist => 'On Watchlist';
+  String get onWatchlist => 'Trong danh sách theo dõi';
 
   @override
   String get approve => 'Chấp thuận';
@@ -6644,25 +6653,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String get keep => 'Giữ';
 
   @override
-  String get removeRequest => 'Remove Request';
+  String get removeRequest => 'Xóa yêu cầu';
 
   @override
   String removeFailedRequestForTitle(String title) {
-    return 'Your failed request for \"$title\" will be deleted. You can request it again later.';
+    return 'Yêu cầu bị lỗi cho \"$title\" của bạn sẽ bị xóa. Bạn có thể yêu cầu lại sau.';
   }
 
   @override
   String get removeFailedRequestRefused =>
-      'The request wasn\'t removed. It was retried, or part of it arrived.';
+      'Không thể xóa yêu cầu. Yêu cầu đã được thử lại hoặc một phần đã được tải về.';
 
   @override
   String removeOthersFailedRequestForTitle(String title, String name) {
-    return 'The failed request for \"$title\" by $name will be deleted. They can request it again later.';
+    return 'Yêu cầu bị lỗi cho \"$title\" của $name sẽ bị xóa. Người dùng này có thể yêu cầu lại sau.';
   }
 
   @override
-  String get removeFailedRequestError =>
-      'Couldn\'t remove the request. Try again.';
+  String get removeFailedRequestError => 'Không thể xóa yêu cầu. Hãy thử lại.';
 
   @override
   String get itemNotFoundInLibrary =>
@@ -6693,7 +6701,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String requestSeriesOrMovie4k(String type) {
-    return 'Request 4K $type';
+    return 'Yêu cầu $type 4K';
   }
 
   @override
@@ -6704,19 +6712,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get seerrSeriesContinuing =>
-      'Series Continuing · Future Seasons Can Be Requested';
+      'Phim bộ đang tiếp diễn · Có thể yêu cầu các mùa sau';
 
   @override
   String get seerrSeriesMatchDescription =>
-      'We couldn\'t match this series automatically. Pick the right one below.';
+      'Không thể tự động khớp phim bộ này. Hãy chọn kết quả đúng bên dưới.';
 
   @override
   String get seerrSeriesNoMatch =>
-      'We couldn\'t find a match for this series, so it can\'t be requested.';
+      'Không tìm thấy phim bộ phù hợp nên không thể gửi yêu cầu.';
 
   @override
   String get seerrSeriesMatchFailed =>
-      'Sonarr couldn\'t find a match for this series, or couldn\'t be reached. Try again, or check the series on Seerr.';
+      'Sonarr không tìm thấy phim bộ khớp với tựa này hoặc không thể kết nối. Hãy thử lại hoặc kiểm tra trên Seerr.';
 
   @override
   String get advancedOptions => 'Tùy chọn nâng cao';
@@ -6865,88 +6873,89 @@ class AppLocalizationsVi extends AppLocalizations {
   String get issueTypeAudio => 'Âm thanh';
 
   @override
-  String get issueTypeMetadata => 'Details or artwork';
+  String get issueTypeMetadata => 'Thông tin hoặc hình ảnh';
 
   @override
-  String get issueTypeVersion => 'Wrong version or edition';
+  String get issueTypeVersion => 'Sai phiên bản hoặc ấn bản';
 
   @override
-  String get issueDetailsOptional => 'Details (optional)';
+  String get issueDetailsOptional => 'Chi tiết (tùy chọn)';
 
   @override
   String get issueDetailsRequiredHint =>
-      'Describe the issue to report it under Other.';
+      'Mô tả sự cố để báo cáo trong mục Khác.';
 
   @override
   String issueDetailsTooLong(int max) {
-    return 'Use $max characters or fewer.';
+    return 'Nhập tối đa $max ký tự.';
   }
 
   @override
   String get issueReportPrivate =>
-      'Only you and the admins can see your report.';
+      'Chỉ bạn và quản trị viên mới thấy báo cáo của bạn.';
 
   @override
   String get issueReportSharedWithTracker =>
-      'Only you and the admins can see your report in Silo. It\'s also sent, with your name, to the issue tracker the admins use.';
+      'Chỉ bạn và quản trị viên mới thấy báo cáo của bạn trong Silo. Báo cáo cũng được gửi kèm tên bạn đến công cụ theo dõi sự cố của quản trị viên.';
 
   @override
-  String get issueReported => 'Issue reported';
+  String get issueReported => 'Đã báo cáo sự cố';
 
   @override
-  String get issueStatusDismissed => 'Dismissed';
+  String get issueStatusDismissed => 'Đã bỏ qua';
 
   @override
   String issueReportCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reports',
-      one: '1 report',
+      other: '$count báo cáo',
+      one: '1 báo cáo',
     );
     return '$_temp0';
   }
 
   @override
   String reportedByNameAndOthers(String name, int count) {
-    return 'Reported by $name and $count more';
+    return 'Do $name và $count người khác báo cáo';
   }
 
   @override
   String get issueCommentSharedWithTracker =>
-      'Comments also go to the issue tracker your server\'s admins use.';
+      'Bình luận cũng được gửi đến công cụ theo dõi sự cố của quản trị viên máy chủ.';
 
   @override
-  String get withdrawIssueAction => 'Withdraw issue';
+  String get withdrawIssueAction => 'Rút lại sự cố';
 
   @override
   String get withdrawIssueConfirm =>
-      'Withdraw this issue? Your report and comments will be deleted.';
+      'Rút lại sự cố này? Báo cáo và bình luận của bạn sẽ bị xóa.';
 
   @override
   String get deleteSiloIssueConfirm =>
-      'Delete this issue? Its reports and timeline will be deleted. Any copy in the issue tracker stays.';
+      'Xóa sự cố này? Các báo cáo và dòng thời gian của sự cố sẽ bị xóa. Mọi bản sao trong trình theo dõi sự cố vẫn được giữ lại.';
 
   @override
-  String get issueReportDisabled => 'Issues are turned off on this server.';
+  String get issueReportDisabled =>
+      'Tính năng báo cáo sự cố đã bị tắt trên máy chủ này.';
 
   @override
   String get issueReportUnavailable =>
-      'This title isn\'t available to you anymore.';
+      'Nội dung này không còn khả dụng với bạn.';
 
   @override
   String get issueReportQuota =>
-      'You have too many open issues. You can report more once some are resolved.';
+      'Bạn có quá nhiều sự cố đang mở. Bạn có thể báo cáo thêm khi một số sự cố được giải quyết.';
 
   @override
   String get issueReportLater =>
-      'You can\'t report more issues right now. Try again later.';
+      'Hiện không thể báo cáo thêm sự cố. Hãy thử lại sau.';
 
   @override
-  String get issueReportFailed => 'Couldn\'t report this issue. Try again.';
+  String get issueReportFailed => 'Không thể báo cáo sự cố này. Hãy thử lại.';
 
   @override
-  String get issueActionFailed => 'Couldn\'t update this issue. Try again.';
+  String get issueActionFailed => 'Không thể cập nhật sự cố này. Hãy thử lại.';
 
   @override
   String get whatsWrong => 'Có vấn đề gì?';
@@ -7245,83 +7254,83 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get adminPremiereNoteLiveTv =>
-      'Live TV needs Emby Premiere. Without it the server doesn\'t import channels or record anything.';
+      'Truyền hình trực tiếp cần Emby Premiere. Nếu không có, máy chủ sẽ không nhập kênh hoặc ghi hình bất kỳ nội dung nào.';
 
   @override
   String get adminPremiereNoteBackups =>
-      'Backup & Restore needs Emby Premiere once its trial ends.';
+      'Backup & Restore cần Emby Premiere sau khi hết thời gian dùng thử.';
 
   @override
-  String get adminGeneralRunAtStartup => 'Run the server at startup';
+  String get adminGeneralRunAtStartup => 'Chạy máy chủ khi khởi động';
 
   @override
   String get adminGeneralLaunchWebApp =>
-      'Open the web app in a browser when the server starts';
+      'Mở ứng dụng web trong trình duyệt khi máy chủ khởi động';
 
   @override
-  String get adminGeneralBannerText => 'Home screen banner text';
+  String get adminGeneralBannerText => 'Nội dung biểu ngữ trang chủ';
 
   @override
   String get adminGeneralBannerTextHelp =>
-      'Shown to every user on their home screen';
+      'Hiển thị cho mọi người dùng trên trang chủ của họ';
 
   @override
-  String get adminGeneralSectionMaintenance => 'Maintenance mode';
+  String get adminGeneralSectionMaintenance => 'Chế độ bảo trì';
 
   @override
   String get adminGeneralMaintenanceMode =>
-      'Put the server into maintenance mode';
+      'Chuyển máy chủ sang chế độ bảo trì';
 
   @override
   String get adminGeneralMaintenanceModeHelp =>
-      'Users only see the maintenance message.';
+      'Người dùng chỉ thấy thông báo bảo trì.';
 
   @override
-  String get adminGeneralMaintenanceMessage => 'Maintenance message';
+  String get adminGeneralMaintenanceMessage => 'Thông báo bảo trì';
 
   @override
   String get adminGeneralMaintenanceMessageHelp =>
-      'Leave it blank for a general message in each user\'s language.';
+      'Để trống để hiển thị thông báo chung theo ngôn ngữ của từng người dùng.';
 
   @override
-  String get adminGeneralSectionUpdates => 'Automatic updates';
+  String get adminGeneralSectionUpdates => 'Cập nhật tự động';
 
   @override
-  String get adminGeneralAutoUpdate => 'Update the server automatically';
+  String get adminGeneralAutoUpdate => 'Tự động cập nhật máy chủ';
 
   @override
   String get adminGeneralAutoRestart =>
-      'Restart automatically to apply updates';
+      'Tự động khởi động lại để áp dụng bản cập nhật';
 
   @override
   String get adminGeneralAutoRestartHelp =>
-      'The server only restarts while no users are active.';
+      'Máy chủ chỉ khởi động lại khi không có người dùng nào đang hoạt động.';
 
   @override
   String adminTaskTriggerSystemEvent(String event) {
-    return 'After a system event ($event)';
+    return 'Sau một sự kiện hệ thống ($event)';
   }
 
   @override
   String get adminPluginNeedsPremiere =>
-      'Needs Emby Premiere after a 14-day free trial';
+      'Cần Emby Premiere sau 14 ngày dùng thử miễn phí';
 
   @override
   String get adminEmbyBackupsHelp =>
-      'Emby backs up through its Backup & Restore plugin.';
+      'Emby sao lưu dữ liệu thông qua plugin Backup & Restore.';
 
   @override
   String get adminEmbyBackupsNoPlugin =>
-      'The Backup & Restore plugin isn\'t installed. Install it from the plugin catalog to back up this server.';
+      'Chưa cài đặt plugin Backup & Restore. Hãy cài đặt từ danh mục plugin để sao lưu máy chủ này.';
 
   @override
-  String get adminEmbyBackupNow => 'Back up now';
+  String get adminEmbyBackupNow => 'Sao lưu ngay';
 
   @override
-  String get adminEmbyFullBackup => 'Full backup';
+  String get adminEmbyFullBackup => 'Sao lưu đầy đủ';
 
   @override
-  String get adminEmbyLightBackups => 'Database backups';
+  String get adminEmbyLightBackups => 'Bản sao lưu cơ sở dữ liệu';
 
   @override
   String adminEmbyBackupServerVersion(String version) {
@@ -7330,1206 +7339,1213 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String adminEmbyRestoreConfirm(String name) {
-    return 'Restore $name? It replaces this server\'s libraries, settings, users and passwords, and the server shuts down when it\'s done. You may need to start it again yourself.';
+    return 'Khôi phục $name? Thao tác này sẽ thay thế toàn bộ thư viện, cài đặt, người dùng và mật khẩu của máy chủ này, sau đó máy chủ sẽ tắt khi hoàn tất. Bạn có thể cần tự khởi động lại máy chủ.';
   }
 
   @override
-  String get adminEmbyRestoreServerId => 'Restore the server ID';
+  String get adminEmbyRestoreServerId => 'Khôi phục ID máy chủ';
 
   @override
   String get adminEmbyRestoreServerIdHelp =>
-      'Turn this off when you restore the same backup onto more than one server.';
+      'Tắt tùy chọn này khi bạn khôi phục cùng một bản sao lưu lên nhiều máy chủ.';
 
   @override
   String get adminEmbyRestoreShuttingDown =>
-      'The restore is done and the server is shutting down. Start it again if it doesn\'t restart by itself.';
+      'Quá trình khôi phục đã hoàn tất và máy chủ đang tắt. Hãy tự bật lại nếu máy chủ không tự khởi động lại.';
 
   @override
   String get adminHiddenRemotely =>
-      'Hide from login screens when connected remotely';
+      'Ẩn khỏi màn hình đăng nhập khi kết nối từ xa';
 
   @override
   String get adminHiddenFromUnusedDevices =>
-      'Hide from login screens on devices they\'ve never signed in on';
+      'Ẩn khỏi màn hình đăng nhập trên các thiết bị chưa từng đăng nhập';
 
   @override
   String get adminSimultaneousStreamLimitHelp =>
-      'Limits how many videos this user can play at once.';
+      'Giới hạn số video người dùng này có thể phát cùng lúc.';
 
   @override
-  String get adminUnlimited => 'Unlimited';
+  String get adminUnlimited => 'Không giới hạn';
 
   @override
-  String get adminAutoRemoteQuality => 'Auto remote quality (Mbps)';
+  String get adminAutoRemoteQuality => 'Chất lượng từ xa tự động (Mbps)';
 
   @override
   String get adminAutoRemoteQualityHelp =>
-      'Used remotely when the player is set to auto quality. Leave empty to detect it.';
+      'Được dùng khi kết nối từ xa và trình phát đặt ở chế độ chất lượng tự động. Để trống để tự động phát hiện.';
 
   @override
-  String get adminAllowCameraUpload => 'Allow camera upload';
+  String get adminAllowCameraUpload => 'Cho phép tải lên từ camera';
 
   @override
-  String get adminAllowSubtitleDownloading => 'Allow subtitle downloading';
+  String get adminAllowSubtitleDownloading => 'Cho phép tải xuống phụ đề';
 
   @override
-  String get adminAllowMediaConversion => 'Allow media conversion';
+  String get adminAllowMediaConversion => 'Cho phép chuyển đổi nội dung';
 
   @override
   String get adminAllowSyncTranscoding =>
-      'Allow downloads that need transcoding';
+      'Cho phép tải xuống nội dung cần chuyển mã';
 
   @override
   String get adminAllowSharingPersonalItems =>
-      'Allow sharing playlists with other users';
+      'Cho phép chia sẻ danh sách phát với người dùng khác';
 
   @override
   String get adminAllowPreferenceAccess =>
-      'Allow changing their own password and profile image';
+      'Cho phép tự đổi mật khẩu và ảnh hồ sơ';
 
   @override
-  String get adminTagMode => 'Tag mode';
+  String get adminTagMode => 'Chế độ thẻ';
 
   @override
   String get adminEmbyConnect => 'Emby Kết nối';
 
   @override
-  String get adminEmbyConnectUser => 'Emby Connect username or email';
+  String get adminEmbyConnectUser => 'Tên người dùng hoặc e-mail Emby Connect';
 
   @override
   String get adminEmbyConnectHelp =>
-      'Lets this user sign in from any Emby app without knowing the server address.';
+      'Cho phép người dùng này đăng nhập từ bất kỳ ứng dụng Emby nào mà không cần biết địa chỉ máy chủ.';
 
   @override
-  String get adminEmbyConnectLink => 'Link';
+  String get adminEmbyConnectLink => 'Liên kết';
 
   @override
-  String get adminEmbyConnectUnlink => 'Unlink';
+  String get adminEmbyConnectUnlink => 'Hủy liên kết';
 
   @override
-  String get adminEmbyConnectLinked => 'Linked to Emby Connect';
+  String get adminEmbyConnectLinked => 'Đã liên kết với Emby Connect';
 
   @override
   String get adminEmbyConnectPending =>
-      'Invitation sent. The link is made once they accept it.';
+      'Đã gửi lời mời. Liên kết sẽ được thiết lập khi họ chấp nhận.';
 
   @override
-  String get adminEmbyConnectUnlinked => 'Emby Connect link removed';
+  String get adminEmbyConnectUnlinked => 'Đã gỡ liên kết Emby Connect';
 
   @override
   String get adminEmbyConnectNotFound =>
-      'No Emby Connect account has that username or email.';
+      'Không có tài khoản Emby Connect nào dùng tên người dùng hoặc e-mail này.';
 
   @override
-  String get adminLibImportPlaylists => 'Import playlist files';
+  String get adminLibImportPlaylists => 'Nhập tệp danh sách phát';
 
   @override
-  String get adminLibExcludeFromSearch => 'Exclude from global search';
+  String get adminLibExcludeFromSearch => 'Loại trừ khỏi tìm kiếm chung';
 
   @override
-  String get adminLibForcedSubtitlesOnly => 'Download forced subtitles only';
+  String get adminLibForcedSubtitlesOnly => 'Chỉ tải phụ đề bắt buộc';
 
   @override
   String get adminLibImportCollections =>
-      'Import collections from metadata downloaders';
+      'Nhập bộ sưu tập từ trình tải siêu dữ liệu';
 
   @override
-  String get adminLibThumbnailInterval => 'Preview thumbnail interval';
+  String get adminLibThumbnailInterval =>
+      'Khoảng thời gian tạo hình thu nhỏ xem trước';
 
   @override
   String adminLibThumbnailEverySeconds(int count) {
-    return 'Every $count seconds';
+    return 'Mỗi $count giây';
   }
 
   @override
-  String get adminLibThumbnailAtChapters => 'At chapter markers';
+  String get adminLibThumbnailAtChapters => 'Tại các dấu chương';
 
   @override
   String get adminLibSaveThumbnailsWithMedia =>
-      'Save preview thumbnails into media folders';
+      'Lưu hình thu nhỏ xem trước vào thư mục nội dung';
 
   @override
-  String get adminLibrarySectionMarkers => 'Intro markers';
+  String get adminLibrarySectionMarkers => 'Đánh dấu đoạn giới thiệu';
 
   @override
-  String get adminLibIntroDetection => 'Detect intros';
+  String get adminLibIntroDetection => 'Phát hiện đoạn giới thiệu';
 
   @override
   String get adminLibIntroDetectionDuringScan =>
-      'Detect intros during the library scan';
+      'Phát hiện đoạn giới thiệu khi quét thư viện';
 
   @override
-  String get adminProviderEmbyGuide => 'Emby Guide Data';
+  String get adminProviderEmbyGuide => 'Dữ liệu lịch phát sóng Emby';
 
   @override
   String get adminLiveTvEmbyGuideSelectLineup =>
-      'Select a lineup. If none are listed, check the postal code. Lineups need Emby Premiere.';
+      'Chọn một danh sách kênh. Nếu không có mục nào hiển thị, hãy kiểm tra mã bưu chính. Danh sách kênh yêu cầu Emby Premiere.';
 
   @override
-  String get adminLiveTvWakeServer => 'Wake the server for recordings';
+  String get adminLiveTvWakeServer => 'Đánh thức máy chủ để ghi hình';
 
   @override
-  String get adminDrawerLiveTvChannels => 'Live TV Channels';
+  String get adminDrawerLiveTvChannels => 'Kênh truyền hình trực tiếp';
 
   @override
   String get adminPageDescLiveTvChannels =>
-      'Turn channels on and off and set their order';
+      'Bật, tắt và sắp xếp thứ tự các kênh';
 
   @override
   String get adminLiveTvChannelsEmpty =>
-      'No channels yet. They show up here once a tuner is set up and the server has imported its channels.';
+      'Chưa có kênh nào. Kênh sẽ hiển thị tại đây sau khi thiết lập bộ dò kênh và máy chủ nhập xong danh sách kênh.';
 
   @override
   String get adminTranscodingHwaAdvanced => 'Trình độ cao';
 
   @override
   String get adminTranscodingHwaHelp =>
-      'Advanced lets you pick and order the hardware codecs.';
+      'Tùy chọn nâng cao cho phép bạn chọn và sắp xếp các codec phần cứng.';
 
   @override
-  String get adminTranscodingHwDecoders => 'Preferred hardware decoders';
+  String get adminTranscodingHwDecoders => 'Bộ giải mã phần cứng ưu tiên';
 
   @override
-  String get adminTranscodingHwEncoders => 'Preferred hardware encoders';
+  String get adminTranscodingHwEncoders => 'Bộ mã hóa phần cứng ưu tiên';
 
   @override
   String get adminTranscodingTempPathHelp =>
-      'Where the transcoder keeps its working files. Leave it empty to use the server\'s data folder.';
+      'Nơi trình chuyển mã lưu các tệp tạm. Để trống để dùng thư mục dữ liệu của máy chủ.';
 
   @override
   String get adminTranscodingThrottleHelp =>
-      'Slows transcoding down once enough is buffered, to lower CPU use.';
+      'Làm chậm quá trình chuyển mã khi đã nạp đủ bộ nhớ đệm để giảm mức dùng CPU.';
 
   @override
   String get adminTranscodingDownmixHelp =>
-      'Raises the volume when audio is downmixed. 1 keeps the original volume.';
+      'Tăng âm lượng khi gộp kênh âm thanh. Mức 1 giữ nguyên âm lượng gốc.';
 
   @override
   String get adminTranscodingFontExtraction =>
-      'Allow font extraction on the fly';
+      'Cho phép trích xuất phông chữ tức thời';
 
   @override
-  String get adminTranscodingMaxResolution => 'Max transcoding resolution';
+  String get adminTranscodingMaxResolution => 'Độ phân giải chuyển mã tối đa';
 
   @override
   String get adminTranscodingMaxResolutionHelp =>
-      'A limit on every transcode, whatever quality the app asks for.';
+      'Giới hạn áp dụng cho mọi lần chuyển mã, bất kể ứng dụng yêu cầu chất lượng nào.';
 
   @override
   String get adminTranscodingToneMapSoftware =>
-      'Tone mapping in software transcodes';
+      'Ánh xạ tông màu khi chuyển mã bằng phần mềm';
 
   @override
   String get adminTranscodingToneMapHardware =>
-      'Tone mapping in hardware transcodes';
+      'Ánh xạ tông màu khi chuyển mã bằng phần cứng';
 
   @override
   String get adminTranscodingToneMapHelp =>
-      'Keeps HDR video from looking dim and washed out when it\'s transcoded.';
+      'Giúp video HDR không bị tối và nhạt màu khi chuyển mã.';
 
   @override
-  String get adminNetworkingLocalAddress => 'Local IP address';
+  String get adminNetworkingLocalAddress => 'Địa chỉ IP cục bộ';
 
   @override
   String get adminNetworkingLocalAddressHelp =>
-      'The local address the server gives to apps. Leave it empty to detect it automatically.';
+      'Địa chỉ cục bộ mà máy chủ gửi cho các ứng dụng. Để trống để tự động phát hiện.';
 
   @override
-  String get adminNetworkingBehindProxy =>
-      'HTTPS is handled by a reverse proxy';
+  String get adminNetworkingBehindProxy => 'HTTPS được xử lý bởi proxy ngược';
 
   @override
-  String get adminNetworkingExternalDomain => 'External domain';
+  String get adminNetworkingExternalDomain => 'Tên miền bên ngoài';
 
   @override
   String get adminNetworkingExternalDomainHelp =>
-      'A domain or dynamic DNS name for remote connections, without the protocol or port. A custom certificate needs it.';
+      'Tên miền hoặc DNS động cho kết nối từ xa, không gồm giao thức hay cổng. Bắt buộc nếu dùng chứng chỉ tùy chỉnh.';
 
   @override
-  String get adminNetworkingUpnp => 'Enable automatic port mapping';
+  String get adminNetworkingUpnp => 'Bật ánh xạ cổng tự động';
 
   @override
   String get adminNetworkingUpnpHelp =>
-      'Tries to map the public port to the local port with UPnP. Some routers don\'t support it.';
+      'Thử ánh xạ cổng công khai sang cổng cục bộ bằng UPnP. Một số bộ định tuyến không hỗ trợ tính năng này.';
 
   @override
   String get adminNetworkingProxyHeaders =>
-      'Read proxy headers for client addresses';
+      'Đọc tiêu đề proxy để lấy địa chỉ máy khách';
 
   @override
   String get adminNetworkingProxyHeadersHelp =>
-      'Uses headers like X-Forwarded-For to find each client\'s address. Only turn this on behind a reverse proxy.';
+      'Dùng các tiêu đề như X-Forwarded-For để xác định địa chỉ từng máy khách. Chỉ bật khi đứng sau proxy ngược.';
 
   @override
-  String get adminNetworkingProxyHeadersRemote =>
-      'Only when they hold remote addresses';
+  String get adminNetworkingProxyHeadersRemote => 'Chỉ khi chứa địa chỉ từ xa';
 
   @override
-  String get adminNetworkingIpv4Only => 'Use IPv4 for outgoing requests';
+  String get adminNetworkingIpv4Only => 'Dùng IPv4 cho các yêu cầu gửi đi';
 
   @override
   String get adminNetworkingIpv4OnlyHelp =>
-      'For when metadata providers and other services can\'t be reached over IPv6.';
+      'Dùng khi không thể kết nối đến nhà cung cấp siêu dữ liệu và các dịch vụ khác qua IPv6.';
 
   @override
-  String get adminOnePerLine => 'One per line';
+  String get adminOnePerLine => 'Mỗi mục một dòng';
 
   @override
-  String get adminStreamingStreamLimit => 'Max simultaneous video streams';
+  String get adminStreamingStreamLimit =>
+      'Số luồng video phát đồng thời tối đa';
 
   @override
   String get adminStreamingStreamLimitHelp =>
-      'How many videos can play at once across the server. 0 means no limit.';
+      'Số lượng video có thể phát cùng lúc trên toàn máy chủ. 0 là không giới hạn.';
 
   @override
-  String get adminSyncJobsConversions => 'Conversion jobs';
+  String get adminSyncJobsConversions => 'Tác vụ chuyển đổi';
 
   @override
-  String get adminSyncJobsDownloads => 'Download jobs';
+  String get adminSyncJobsDownloads => 'Tác vụ tải xuống';
 
   @override
-  String get adminSyncJobsEmpty => 'No jobs';
+  String get adminSyncJobsEmpty => 'Không có tác vụ nào';
 
   @override
-  String get adminSyncJobCancel => 'Cancel job';
+  String get adminSyncJobCancel => 'Hủy tác vụ';
 
   @override
   String adminSyncJobCancelConfirm(String name) {
-    return 'Cancel $name and remove it from the list?';
+    return 'Hủy $name và xóa khỏi danh sách?';
   }
 
   @override
-  String get adminSyncJobConverting => 'Converting';
+  String get adminSyncJobConverting => 'Đang chuyển đổi';
 
   @override
-  String get adminSyncJobReady => 'Ready to transfer';
+  String get adminSyncJobReady => 'Sẵn sàng truyền';
 
   @override
-  String get adminSyncJobTransferring => 'Transferring';
+  String get adminSyncJobTransferring => 'Đang truyền';
 
   @override
-  String get adminSyncJobCompletedWithError => 'Completed with errors';
+  String get adminSyncJobCompletedWithError => 'Hoàn tất có lỗi';
 
   @override
   String adminSyncJobItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count mục',
+      one: '1 mục',
     );
     return '$_temp0';
   }
 
   @override
-  String get adminDrawerDatabase => 'Database';
+  String get adminDrawerDatabase => 'Cơ sở dữ liệu';
 
   @override
-  String get adminPageDescDatabase => 'Cache size and upkeep';
+  String get adminPageDescDatabase => 'Dung lượng và bảo trì bộ nhớ đệm';
 
   @override
   String get adminDatabaseWarning =>
-      'These are advanced options. Leave them at their defaults unless you have a reason to change them.';
+      'Đây là các tùy chọn nâng cao. Hãy giữ mặc định trừ khi bạn có lý do cụ thể để thay đổi.';
 
   @override
-  String get adminDatabaseCacheSize => 'Database cache size (MB)';
+  String get adminDatabaseCacheSize =>
+      'Dung lượng bộ nhớ đệm cơ sở dữ liệu (MB)';
 
   @override
   String get adminDatabaseCacheSizeHelp =>
-      'How much of each database file the server keeps in memory. More can make the server faster. Takes effect after a restart.';
+      'Phần dung lượng của mỗi tệp cơ sở dữ liệu mà máy chủ giữ trong bộ nhớ. Giá trị cao hơn có thể giúp máy chủ nhanh hơn. Có hiệu lực sau khi khởi động lại.';
 
   @override
-  String get adminDatabaseOptimize =>
-      'Optimize the database when the server shuts down';
+  String get adminDatabaseOptimize => 'Tối ưu cơ sở dữ liệu khi tắt máy chủ';
 
   @override
   String get adminDatabaseOptimizeHelp =>
-      'Usually this does nothing, but now and then it runs an analysis that helps the server\'s queries. Shutdowns can take longer.';
+      'Thường thì tùy chọn này không làm gì, nhưng thỉnh thoảng sẽ phân tích để tăng tốc truy vấn của máy chủ. Thời gian tắt máy chủ có thể lâu hơn.';
 
   @override
-  String get adminDatabaseAnalysisLimit => 'Analysis row limit';
+  String get adminDatabaseAnalysisLimit => 'Giới hạn số dòng phân tích';
 
   @override
   String get adminDatabaseAnalysisLimitHelp =>
-      'About how many rows of each index the optimize step reads. More rows work better but can slow shutdowns.';
+      'Số dòng ước lượng trong mỗi chỉ mục mà bước tối ưu sẽ đọc. Đọc nhiều dòng hơn sẽ hiệu quả hơn nhưng có thể làm chậm quá trình tắt máy chủ.';
 
   @override
-  String get adminDatabaseVacuum => 'Vacuum the database on the next startup';
+  String get adminDatabaseVacuum =>
+      'Thu gọn cơ sở dữ liệu ở lần khởi động tiếp theo';
 
   @override
   String get adminDatabaseVacuumHelp =>
-      'Rebuilds the database file so it takes up the least space, which can help performance. The server can\'t be used while it runs and shows no progress, so don\'t force it closed. It turns itself back off after that startup.';
+      'Tái tạo tệp cơ sở dữ liệu để chiếm ít dung lượng nhất, giúp cải thiện hiệu suất. Không thể dùng máy chủ trong lúc chạy và sẽ không hiển thị tiến trình, vì vậy đừng buộc dừng máy chủ. Tùy chọn này sẽ tự tắt sau lần khởi động đó.';
 
   @override
-  String get adminDrawerCinemaIntros => 'Cinema Intros';
+  String get adminDrawerCinemaIntros => 'Giới thiệu rạp phim';
 
   @override
-  String get adminPageDescCinemaIntros => 'Trailers and intros before playback';
+  String get adminPageDescCinemaIntros =>
+      'Trailer và đoạn giới thiệu trước khi phát';
 
   @override
-  String get adminCinemaIntrosPlayBefore => 'Play intros before';
+  String get adminCinemaIntrosPlayBefore => 'Phát đoạn giới thiệu trước';
 
   @override
   String get adminCinemaIntrosUpcoming =>
-      'Include trailers from new and upcoming movies';
+      'Bao gồm trailer phim mới và sắp ra mắt';
 
   @override
-  String get adminCinemaIntrosOlder => 'Include trailers from older movies';
+  String get adminCinemaIntrosOlder => 'Bao gồm trailer phim cũ hơn';
 
   @override
   String get adminCinemaIntrosLibrary =>
-      'Include trailers from movies in my libraries';
+      'Bao gồm trailer phim trong thư viện của tôi';
 
   @override
-  String get adminCinemaIntrosLibraryHelp => 'Needs local trailers set up.';
+  String get adminCinemaIntrosLibraryHelp => 'Cần thiết lập trailer cục bộ.';
 
   @override
-  String get adminCinemaIntrosCount => 'Number of trailers to play';
+  String get adminCinemaIntrosCount => 'Số trailer sẽ phát';
 
   @override
-  String get adminCinemaIntrosParental => 'Smart parental control';
+  String get adminCinemaIntrosParental => 'Kiểm soát của phụ huynh thông minh';
 
   @override
   String get adminCinemaIntrosParentalHelp =>
-      'Only picks trailers rated the same as or lower than what\'s being watched.';
+      'Chỉ chọn trailer có phân loại độ tuổi bằng hoặc thấp hơn nội dung đang xem.';
 
   @override
   String get adminCinemaIntrosUnwatchedOnly =>
-      'Only play intros before unwatched content';
+      'Chỉ phát đoạn giới thiệu trước nội dung chưa xem';
 
   @override
   String get adminCinemaIntrosSimilarOnly =>
-      'Only play trailers similar to what\'s being watched';
+      'Chỉ phát trailer tương tự nội dung đang xem';
 
   @override
   String get adminCinemaIntrosSimilarOnlyHelp =>
-      'Based on shared genres, tags, studios and so on.';
+      'Dựa trên thể loại, thẻ, hãng phim dùng chung và các yếu tố tương tự.';
 
   @override
-  String get adminCinemaIntrosCustom => 'Custom intros';
+  String get adminCinemaIntrosCustom => 'Đoạn giới thiệu tùy chỉnh';
 
   @override
-  String get adminCinemaIntrosCustomPath => 'Custom intros folder';
+  String get adminCinemaIntrosCustomPath => 'Thư mục đoạn giới thiệu tùy chỉnh';
 
   @override
   String get adminCinemaIntrosCustomPathHelp =>
-      'A folder of videos. One is picked at random and plays after the trailers.';
+      'Thư mục chứa video. Hệ thống sẽ chọn ngẫu nhiên một video để phát sau các trailer.';
 
   @override
-  String get adminCinemaIntrosCodecPath => 'Codec intros folder';
+  String get adminCinemaIntrosCodecPath => 'Thư mục đoạn giới thiệu theo codec';
 
   @override
   String get adminCinemaIntrosCodecPathHelp =>
-      'A folder of videos. One whose file name matches the video codec, audio codec, audio profile or a tag plays before the main feature.';
+      'Thư mục chứa video. Video có tên tệp khớp với codec video, codec âm thanh, cấu hình âm thanh hoặc một thẻ sẽ phát trước nội dung chính.';
 
   @override
   String get adminDrawerDlna => 'DLNA';
 
   @override
-  String get adminPageDescDlna => 'Play To and the DLNA server';
+  String get adminPageDescDlna => 'Play To và máy chủ DLNA';
 
   @override
-  String get adminDlnaPlayTo => 'Enable DLNA Play To';
+  String get adminDlnaPlayTo => 'Bật DLNA Play To';
 
   @override
   String get adminDlnaPlayToHelp =>
-      'Emby can find devices on your network and control them remotely.';
+      'Emby có thể tìm các thiết bị trên mạng và điều khiển từ xa.';
 
   @override
-  String get adminDlnaServer => 'Enable the DLNA server';
+  String get adminDlnaServer => 'Bật máy chủ DLNA';
 
   @override
   String get adminDlnaServerHelp =>
-      'Lets the server stream media to DLNA devices.';
+      'Cho phép máy chủ truyền phát nội dung đến các thiết bị DLNA.';
 
   @override
-  String get adminDlnaDefaultUser => 'Default user';
+  String get adminDlnaDefaultUser => 'Người dùng mặc định';
 
   @override
   String get adminDlnaDefaultUserHelp =>
-      'Whose libraries connected devices see. A device profile can override it.';
+      'Thư viện của người dùng này sẽ hiển thị trên các thiết bị đã kết nối. Hồ sơ thiết bị có thể ghi đè tùy chọn này.';
 
   @override
-  String get adminDlnaDebugLog => 'Enable DLNA debug logging';
+  String get adminDlnaDebugLog => 'Bật ghi nhật ký gỡ lỗi DLNA';
 
   @override
   String get adminDlnaDebugLogHelp =>
-      'Makes large log files. Only turn it on while troubleshooting.';
+      'Tạo các tệp nhật ký dung lượng lớn. Chỉ bật khi đang khắc phục sự cố.';
 
   @override
-  String get adminDrawerCameraUpload => 'Camera Upload';
+  String get adminDrawerCameraUpload => 'Tải lên từ camera';
 
   @override
-  String get adminPageDescCameraUpload => 'Where photos from phones are saved';
+  String get adminPageDescCameraUpload => 'Nơi lưu ảnh từ điện thoại';
 
   @override
-  String get adminCameraUploadPath => 'Camera upload folder';
+  String get adminCameraUploadPath => 'Thư mục tải lên từ camera';
 
   @override
   String get adminCameraUploadPathHelp =>
-      'Leave it blank to use the default folder. A custom folder also has to be added as a library.';
+      'Để trống để dùng thư mục mặc định. Nếu chọn thư mục tùy chỉnh, bạn cũng phải thêm nó làm một thư viện.';
 
   @override
-  String get adminCameraUploadSubfolders => 'Make a subfolder for each device';
+  String get adminCameraUploadSubfolders => 'Tạo thư mục con cho từng thiết bị';
 
   @override
-  String get adminDrawerConversions => 'Conversions';
+  String get adminDrawerConversions => 'Chuyển đổi';
 
   @override
-  String get adminPageDescConversions => 'Converted media and downloads';
+  String get adminPageDescConversions =>
+      'Nội dung đã chuyển đổi và bản tải xuống';
 
   @override
-  String get adminConversionsTempPath => 'Temporary file folder';
+  String get adminConversionsTempPath => 'Thư mục tệp tạm';
 
   @override
   String get adminConversionsTempPathHelp =>
-      'Where media is kept while it\'s being converted.';
+      'Nơi lưu nội dung trong khi đang chuyển đổi.';
 
   @override
-  String get adminConversionsFullSpeed => 'Convert at full speed';
+  String get adminConversionsFullSpeed => 'Chuyển đổi ở tốc độ tối đa';
 
   @override
   String get adminConversionsFullSpeedHelp =>
-      'Conversions run slowly by default to keep the load down.';
+      'Mặc định quá trình chuyển đổi chạy chậm để giảm tải cho máy chủ.';
 
   @override
   String get adminDrawerPremiere => 'Emby Premiere';
 
   @override
-  String get adminPageDescPremiere => 'License status and key';
+  String get adminPageDescPremiere => 'Trạng thái và khóa giấy phép';
 
   @override
-  String get adminPremiereActive => 'Premiere is active on this server.';
+  String get adminPremiereActive => 'Premiere đang hoạt động trên máy chủ này.';
 
   @override
-  String get adminPremiereInactive => 'This server has no Premiere key.';
+  String get adminPremiereInactive => 'Máy chủ này chưa có khóa Premiere.';
 
   @override
   String get adminPremiereKeyInvalid =>
-      'A key is set but isn\'t active. It may be mistyped or expired.';
+      'Đã thiết lập khóa nhưng không hoạt động. Có thể khóa bị nhập sai hoặc đã hết hạn.';
 
   @override
-  String get adminPremiereCurrentKey => 'Current key';
+  String get adminPremiereCurrentKey => 'Khóa hiện tại';
 
   @override
-  String get adminPremiereNewKey => 'New key';
+  String get adminPremiereNewKey => 'Khóa mới';
 
   @override
   String get adminPremiereNewKeyHint =>
-      'Paste the key from your Emby Premiere email.';
+      'Dán khóa từ email Emby Premiere của bạn.';
 
   @override
-  String get adminPremiereSaveKey => 'Save key';
+  String get adminPremiereSaveKey => 'Lưu khóa';
 
   @override
-  String get adminPremiereRemoveKey => 'Remove key';
+  String get adminPremiereRemoveKey => 'Xóa khóa';
 
   @override
   String get adminPremiereKeyRejected =>
-      'Emby saved the key but didn\'t accept it.';
+      'Emby đã lưu khóa nhưng không chấp nhận khóa này.';
 
   @override
-  String get adminPremiereLoadFailed => 'Couldn\'t load the Premiere status';
+  String get adminPremiereLoadFailed => 'Không thể tải trạng thái Premiere';
 
   @override
-  String get embyPremiereRequiredTitle => 'Emby Premiere required';
+  String get embyPremiereRequiredTitle => 'Cần Emby Premiere';
 
   @override
   String get embyPremiereRequiredBody =>
-      'This needs an active Emby Premiere subscription on the server.';
+      'Tính năng này cần gói đăng ký Emby Premiere đang hoạt động trên máy chủ.';
 
   @override
   String get embyPremiereRequiredSaveBody =>
-      'This needs an active Emby Premiere subscription. Emby keeps the setting but won\'t use it until Premiere is active.';
+      'Tính năng này cần gói đăng ký Emby Premiere đang hoạt động. Emby sẽ giữ cài đặt này nhưng không sử dụng cho đến khi Premiere hoạt động.';
 
   @override
-  String get embyPremiereLearnMore => 'Learn more';
+  String get embyPremiereLearnMore => 'Tìm hiểu thêm';
 
   @override
-  String get embyPremiereSaveAnyway => 'Save anyway';
+  String get embyPremiereSaveAnyway => 'Vẫn lưu';
 
   @override
-  String get embyPremiereEnterKey => 'Enter key';
+  String get embyPremiereEnterKey => 'Nhập khóa';
 
   @override
   String get adminPremiereNote =>
-      'Needs Emby Premiere. The server keeps this setting but won\'t use it until Premiere is active.';
+      'Cần Emby Premiere. Máy chủ sẽ giữ cài đặt này nhưng không sử dụng cho đến khi Premiere hoạt động.';
 
   @override
   String adminExternalIdLabel(String name) {
-    return '$name Id';
+    return 'ID $name';
   }
 
   @override
-  String get adminExternalIdTypePerson => 'Person';
+  String get adminExternalIdTypePerson => 'Nghệ sĩ';
 
   @override
-  String get adminExternalIdTypeArtist => 'Artist';
+  String get adminExternalIdTypeArtist => 'Nghệ sĩ';
 
   @override
-  String get adminExternalIdTypeAlbumArtist => 'Album Artist';
+  String get adminExternalIdTypeAlbumArtist => 'Nghệ sĩ album';
 
   @override
-  String get adminExternalIdTypeOtherArtist => 'Other Artist';
+  String get adminExternalIdTypeOtherArtist => 'Nghệ sĩ khác';
 
   @override
-  String get adminExternalIdTypeReleaseGroup => 'Release Group';
+  String get adminExternalIdTypeReleaseGroup => 'Nhóm phát hành';
 
   @override
   String get adminExternalIdTypeBook => 'Sách';
 
   @override
   String get adminPlaybackHwAccelWarning =>
-      'Hardware acceleration can be unstable on some systems. Keep the operating system and video drivers up to date, and set this back to None if video stops playing.';
+      'Tăng tốc phần cứng có thể không ổn định trên một số hệ thống. Hãy luôn cập nhật hệ điều hành và trình điều khiển video, đồng thời đặt lại thành Không nếu video ngừng phát.';
 
   @override
   String get adminLibMetadataChangeHelp =>
-      'Changes to metadata settings apply to new content. To update existing content, refresh it from its detail page or refresh the library.';
+      'Các thay đổi trong cài đặt siêu dữ liệu sẽ áp dụng cho nội dung mới. Để cập nhật nội dung hiện có, hãy làm mới từ trang chi tiết hoặc làm mới thư viện.';
 
   @override
-  String get adminLibFetcherSettings => 'Fetcher settings';
+  String get adminLibFetcherSettings => 'Cài đặt trình tải dữ liệu';
 
   @override
   String adminLibImageOptionsTitle(String type) {
-    return 'Image options for $type';
+    return 'Tùy chọn hình ảnh cho $type';
   }
 
   @override
-  String get adminLibFetchImages => 'Fetch images';
+  String get adminLibFetchImages => 'Tải hình ảnh';
 
   @override
-  String get adminLibMaxBackdrops => 'Maximum number of backdrops per item';
+  String get adminLibMaxBackdrops => 'Số ảnh nền tối đa cho mỗi mục';
 
   @override
-  String get adminLibMinBackdropWidth => 'Minimum backdrop download width';
+  String get adminLibMinBackdropWidth => 'Chiều rộng tối thiểu khi tải ảnh nền';
 
   @override
   String get adminImageTypeArt => 'Clearart';
 
   @override
-  String get adminImageTypeBox => 'Box';
+  String get adminImageTypeBox => 'Vỏ hộp';
 
   @override
-  String get adminImageTypeBoxRear => 'Box (back)';
+  String get adminImageTypeBoxRear => 'Vỏ hộp (mặt sau)';
 
   @override
-  String get adminImageTypeDisc => 'Disc';
+  String get adminImageTypeDisc => 'Đĩa';
 
   @override
   String get adminImageTypeMenu => 'Menu';
 
   @override
-  String get adminActivityMediaDetails => 'Media details';
+  String get adminActivityMediaDetails => 'Chi tiết phương tiện';
 
   @override
   String get adminNetworkingOtherPublishedUriHint =>
-      'e.g. 192.168.1.0/24=http://192.168.1.5:8096';
+      'VD: 192.168.1.0/24=http://192.168.1.5:8096';
 
   @override
-  String get adminMetadataFieldOriginalLanguage => 'Original language';
+  String get adminMetadataFieldOriginalLanguage => 'Ngôn ngữ gốc';
 
   @override
-  String get adminMetadataFieldDateAdded => 'Date added';
+  String get adminMetadataFieldDateAdded => 'Ngày thêm';
 
   @override
   String get adminMetadataFieldArtists => 'Nghệ sĩ';
 
   @override
-  String get adminMetadataFieldAlbumArtists => 'Album artists';
+  String get adminMetadataFieldAlbumArtists => 'Nghệ sĩ album';
 
   @override
   String get adminMetadataFieldAlbum => 'Album';
 
   @override
-  String get adminMetadataFieldSeriesName => 'Series name';
+  String get adminMetadataFieldSeriesName => 'Tên phim bộ';
 
   @override
-  String get adminMetadataFieldEpisodeNumber => 'Episode number';
+  String get adminMetadataFieldEpisodeNumber => 'Số tập';
 
   @override
-  String get adminMetadataFieldSeasonNumber => 'Season number';
+  String get adminMetadataFieldSeasonNumber => 'Số mùa';
 
   @override
-  String get adminMetadataFieldTrackNumber => 'Track number';
+  String get adminMetadataFieldTrackNumber => 'Số bài';
 
   @override
-  String get adminMetadataFieldDiscNumber => 'Disc number';
+  String get adminMetadataFieldDiscNumber => 'Số đĩa';
 
   @override
-  String get adminMetadataFieldAirTime => 'Air time';
+  String get adminMetadataFieldAirTime => 'Giờ phát sóng';
 
   @override
-  String get adminMetadataFieldRuntime => 'Runtime in minutes';
+  String get adminMetadataFieldRuntime => 'Thời lượng (phút)';
 
   @override
-  String get adminMetadataFieldPlaceOfBirth => 'Place of birth';
+  String get adminMetadataFieldPlaceOfBirth => 'Nơi sinh';
 
   @override
-  String get adminMetadataFieldBirthDate => 'Birth date';
+  String get adminMetadataFieldBirthDate => 'Ngày sinh';
 
   @override
-  String get adminMetadataFieldBirthYear => 'Birth year';
+  String get adminMetadataFieldBirthYear => 'Năm sinh';
 
   @override
-  String get adminMetadataFieldDeathDate => 'Death date';
+  String get adminMetadataFieldDeathDate => 'Ngày mất';
 
   @override
-  String get adminMetadataFieldAspectRatio => 'Original aspect ratio';
+  String get adminMetadataFieldAspectRatio => 'Tỷ lệ khung hình gốc';
 
   @override
-  String get adminMetadataFieldAirsBeforeSeason => 'Airs before season';
+  String get adminMetadataFieldAirsBeforeSeason => 'Phát sóng trước mùa';
 
   @override
-  String get adminMetadataFieldAirsAfterSeason => 'Airs after season';
+  String get adminMetadataFieldAirsAfterSeason => 'Phát sóng sau mùa';
 
   @override
-  String get adminMetadataFieldAirsBeforeEpisode => 'Airs before episode';
+  String get adminMetadataFieldAirsBeforeEpisode => 'Phát sóng trước tập';
 
   @override
   String get adminMetadataNamesHelp =>
-      'Separate several names with a semicolon.';
+      'Phân tách nhiều tên bằng dấu chấm phẩy.';
 
   @override
   String get adminMetadataSectionRatings => 'Xếp hạng';
 
   @override
   String get adminMetadataItemLocked =>
-      'This item\'s metadata is locked. Unlock it before you identify it.';
+      'Siêu dữ liệu của mục này đang bị khóa. Hãy mở khóa trước khi nhận diện.';
 
   @override
-  String get adminMetadataNameOrIdRequired => 'Enter a name or an external ID.';
+  String get adminMetadataNameOrIdRequired => 'Nhập tên hoặc ID bên ngoài.';
 
   @override
-  String get adminLibMetadataReaders => 'Metadata readers';
+  String get adminLibMetadataReaders => 'Trình đọc siêu dữ liệu';
 
   @override
   String adminLibSimilarProvidersFor(String type) {
-    return 'Similar item providers: $type';
+    return 'Nhà cung cấp mục tương tự: $type';
   }
 
   @override
-  String get adminLibMediaSegmentProviders => 'Media segment providers';
+  String get adminLibMediaSegmentProviders =>
+      'Nhà cung cấp phân đoạn phương tiện';
 
   @override
-  String get adminLibEnableLibrary => 'Enable the library';
+  String get adminLibEnableLibrary => 'Bật thư viện';
 
   @override
   String get adminLibEnableLibraryHelp =>
-      'Disabling the library hides it from all user views.';
+      'Tắt thư viện sẽ ẩn thư viện khỏi chế độ xem của mọi người dùng.';
 
   @override
-  String get adminLibSaveLyricsWithMedia => 'Save lyrics into media folders';
+  String get adminLibSaveLyricsWithMedia =>
+      'Lưu lời bài hát vào thư mục phương tiện';
 
   @override
-  String get adminLibUseCustomTagDelimiters => 'Use custom tag delimiter';
+  String get adminLibUseCustomTagDelimiters =>
+      'Dùng ký tự phân tách thẻ tùy chỉnh';
 
   @override
-  String get adminLibCustomTagDelimiters => 'Custom tag delimiter';
+  String get adminLibCustomTagDelimiters => 'Ký tự phân tách thẻ tùy chỉnh';
 
   @override
   String get adminLibCustomTagDelimitersHelp =>
-      'Characters to treat as delimiters that separate tags.';
+      'Các ký tự được dùng để phân tách thẻ.';
 
   @override
-  String get adminLibDelimiterWhitelist => 'Delimiter whitelist';
+  String get adminLibDelimiterWhitelist => 'Danh sách ngoại lệ ký tự phân tách';
 
   @override
   String get adminLibDelimiterWhitelistHelp =>
-      'Items to leave out of tag splitting, one per line.';
+      'Các mục bỏ qua khi tách thẻ, mỗi mục một dòng.';
 
   @override
-  String get adminLibDownloadLanguages => 'Download languages';
+  String get adminLibDownloadLanguages => 'Ngôn ngữ tải xuống';
 
   @override
   String get adminLibraryFolderRequired =>
-      'Add at least one folder to this library.';
+      'Thêm ít nhất một thư mục vào thư viện này.';
 
   @override
   String get adminRenameLibraryWarning =>
-      'Renaming a library loses all of its metadata. Proceed with caution.';
+      'Đổi tên thư viện sẽ làm mất toàn bộ siêu dữ liệu của thư viện đó. Hãy thận trọng khi tiếp tục.';
 
   @override
   String adminDeleteLibraryConfirm(String name) {
-    return 'Remove the library \"$name\"? Files on disk are not deleted.';
+    return 'Xóa thư viện \"$name\"? Các tệp trên ổ đĩa sẽ không bị xóa.';
   }
 
   @override
   String get adminDeleteLibraryLocations =>
-      'These media locations will be removed from the library:';
+      'Các vị trí phương tiện sau sẽ bị xóa khỏi thư viện:';
 
   @override
-  String get adminRefreshMode => 'Refresh mode';
+  String get adminRefreshMode => 'Chế độ làm mới';
 
   @override
-  String get adminRefreshModeScan => 'Scan for new and updated files';
+  String get adminRefreshModeScan => 'Quét tệp mới và tệp đã cập nhật';
 
   @override
-  String get adminRefreshModeMissing => 'Search for missing metadata';
+  String get adminRefreshModeMissing => 'Tìm siêu dữ liệu còn thiếu';
 
   @override
-  String get adminReplaceTrickplayImages => 'Replace existing trickplay images';
+  String get adminReplaceTrickplayImages => 'Thay thế ảnh trickplay hiện có';
 
   @override
   String get adminRefreshDialogHelp =>
-      'Metadata is refreshed based on the settings and internet services enabled in the dashboard.';
+      'Siêu dữ liệu được làm mới dựa trên cài đặt và các dịch vụ internet đang bật trong bảng điều khiển.';
 
   @override
   String adminActivityCount(String shown, String total) {
-    return '$shown of $total';
+    return '$shown trên $total';
   }
 
   @override
-  String get adminLiveTvTabSources => 'Tuners and guide';
+  String get adminLiveTvTabSources => 'Bộ dò sóng và lịch phát sóng';
 
   @override
   String get adminLiveTvTabRecordings => 'Bản ghi';
 
   @override
-  String get adminLiveTvAddTuner => 'Add tuner device';
+  String get adminLiveTvAddTuner => 'Thêm thiết bị dò sóng';
 
   @override
-  String get adminLiveTvEditTuner => 'Edit tuner device';
+  String get adminLiveTvEditTuner => 'Chỉnh sửa thiết bị dò sóng';
 
   @override
-  String get adminLiveTvTunerType => 'Tuner type';
+  String get adminLiveTvTunerType => 'Loại bộ dò sóng';
 
   @override
-  String get adminLiveTvDetectDevices => 'Detect my devices';
+  String get adminLiveTvDetectDevices => 'Dò tìm thiết bị';
 
   @override
-  String get adminLiveTvNoNewDevices => 'No new devices found';
+  String get adminLiveTvNoNewDevices => 'Không tìm thấy thiết bị mới';
 
   @override
-  String get adminLiveTvDrmNote => 'Channels with DRM will not be imported.';
+  String get adminLiveTvDrmNote => 'Các kênh có DRM sẽ không được nhập.';
 
   @override
-  String get adminLiveTvTunerSaved => 'Tuner saved';
+  String get adminLiveTvTunerSaved => 'Đã lưu bộ dò sóng';
 
   @override
-  String get adminLiveTvDeleteTuner => 'Delete tuner device';
+  String get adminLiveTvDeleteTuner => 'Xóa thiết bị dò sóng';
 
   @override
   String get adminLiveTvDeleteTunerConfirm =>
-      'Are you sure you want to delete this tuner device?';
+      'Bạn có chắc muốn xóa thiết bị dò sóng này không?';
 
   @override
-  String get adminLiveTvDeleteProvider => 'Delete guide provider';
+  String get adminLiveTvDeleteProvider => 'Xóa nhà cung cấp lịch phát sóng';
 
   @override
   String get adminLiveTvDeleteProviderConfirm =>
-      'Are you sure you want to delete this guide provider?';
+      'Bạn có chắc muốn xóa nhà cung cấp lịch phát sóng này không?';
 
   @override
-  String get adminLiveTvProviderSaved => 'Guide provider saved';
+  String get adminLiveTvProviderSaved => 'Đã lưu nhà cung cấp lịch phát sóng';
 
   @override
-  String get adminLiveTvAddProvider => 'Add provider';
+  String get adminLiveTvAddProvider => 'Thêm nhà cung cấp';
 
   @override
-  String get adminLiveTvRefreshGuide => 'Refresh guide data';
+  String get adminLiveTvRefreshGuide => 'Làm mới dữ liệu lịch phát sóng';
 
   @override
-  String get adminLiveTvMapChannels => 'Map channels';
+  String get adminLiveTvMapChannels => 'Ánh xạ kênh';
 
   @override
-  String get adminLiveTvNoTunerChannels => 'No tuner channels found';
+  String get adminLiveTvNoTunerChannels =>
+      'Không tìm thấy kênh nào từ bộ dò sóng';
 
   @override
   String get adminLiveTvXmltvPathHelp =>
-      'A path or URL to an XMLTV file. The server reads it and checks it for updates. You are responsible for creating and updating the file.';
+      'Đường dẫn hoặc URL đến tệp XMLTV. Máy chủ sẽ đọc và kiểm tra bản cập nhật của tệp này. Bạn tự chịu trách nhiệm tạo và cập nhật tệp.';
 
   @override
   String adminLiveTvSdCreateAccount(String url) {
-    return 'Create an account at $url';
+    return 'Tạo tài khoản tại $url';
   }
 
   @override
-  String get adminLiveTvSdSignIn => 'Sign in';
+  String get adminLiveTvSdSignIn => 'Đăng nhập';
 
   @override
-  String get adminLiveTvSdLineup => 'Lineup';
+  String get adminLiveTvSdLineup => 'Danh sách kênh';
 
   @override
   String get adminLiveTvSdSelectLineup =>
-      'Select a lineup. If none are listed, check your username, password and postal code.';
+      'Chọn một danh sách kênh. Nếu không có mục nào được liệt kê, hãy kiểm tra tên người dùng, mật khẩu và mã bưu chính của bạn.';
 
   @override
-  String get adminLiveTvGuideDays => 'Number of days of guide data to download';
+  String get adminLiveTvGuideDays => 'Số ngày dữ liệu lịch phát sóng cần tải';
 
   @override
   String get adminLiveTvGuideDaysHelp =>
-      'More days let you schedule further ahead and see more listings, but the download takes longer. Automatic picks a value from the number of channels.';
+      'Càng nhiều ngày thì bạn càng có thể lên lịch xa hơn và xem được nhiều lịch phát sóng hơn, nhưng thời gian tải sẽ lâu hơn. Chế độ Tự động sẽ chọn giá trị dựa trên số lượng kênh.';
 
   @override
-  String get adminLiveTvRecordingPath => 'Default recording path';
+  String get adminLiveTvRecordingPath => 'Đường dẫn lưu bản ghi mặc định';
 
   @override
   String get adminLiveTvRecordingPathHelp =>
-      'Where recordings are saved. If empty, the server\'s program data folder is used.';
+      'Nơi lưu các bản ghi. Nếu để trống, máy chủ sẽ dùng thư mục dữ liệu chương trình.';
 
   @override
-  String get adminLiveTvStartWhenPossible => 'Start when possible';
+  String get adminLiveTvStartWhenPossible => 'Bắt đầu khi có thể';
 
   @override
-  String get adminLiveTvStopWhenPossible => 'Stop when possible';
+  String get adminLiveTvStopWhenPossible => 'Dừng khi có thể';
 
   @override
-  String get adminLiveTvMinutesBefore => 'minutes before';
+  String get adminLiveTvMinutesBefore => 'phút trước';
 
   @override
-  String get adminLiveTvMinutesAfter => 'minutes after';
+  String get adminLiveTvMinutesAfter => 'phút sau';
 
   @override
-  String get adminLiveTvSectionGuide => 'Guide data';
+  String get adminLiveTvSectionGuide => 'Dữ liệu lịch phát sóng';
 
   @override
-  String get adminLiveTvSectionDefaultRecording => 'Default recording settings';
+  String get adminLiveTvSectionDefaultRecording => 'Cài đặt ghi hình mặc định';
 
   @override
-  String get adminLiveTvSectionMetadata => 'Recording metadata';
+  String get adminLiveTvSectionMetadata => 'Siêu dữ liệu bản ghi';
 
   @override
   String adminUserLastActivity(String time) {
-    return 'Last activity $time';
+    return 'Hoạt động gần nhất $time';
   }
 
   @override
-  String get adminCurrentPassword => 'Current password';
+  String get adminCurrentPassword => 'Mật khẩu hiện tại';
 
   @override
-  String get adminChannelAccess => 'Channel access';
+  String get adminChannelAccess => 'Quyền truy cập kênh';
 
   @override
-  String get adminDeviceAccess => 'Device access';
+  String get adminDeviceAccess => 'Quyền truy cập thiết bị';
 
   @override
-  String get adminDeleteFromAllLibraries => 'All libraries';
+  String get adminDeleteFromAllLibraries => 'Tất cả thư viện';
 
   @override
   String get adminUserDisabledBanner =>
-      'This user is disabled. Turn off Disabled under Permissions to let them sign in again.';
+      'Người dùng này đang bị vô hiệu hóa. Tắt tùy chọn Vô hiệu hóa trong mục Quyền để cho phép họ đăng nhập lại.';
 
   @override
-  String get adminNewPasswordEmpty => 'New password cannot be empty';
+  String get adminNewPasswordEmpty => 'Mật khẩu mới không được để trống';
 
   @override
   String get adminScheduleStartBeforeEnd =>
-      'The start time must be before the end time';
+      'Thời gian bắt đầu phải trước thời gian kết thúc';
 
   @override
-  String get adminDashboardAlerts => 'Alerts';
+  String get adminDashboardAlerts => 'Cảnh báo';
 
   @override
-  String get adminSessionGoHome => 'Go to home screen';
+  String get adminSessionGoHome => 'Về màn hình chính';
 
   @override
-  String get adminPlayMethodRemux => 'Remuxing';
+  String get adminPlayMethodRemux => 'Đang remux';
 
   @override
-  String get adminPlayMethodDirectStream => 'Direct streaming';
+  String get adminPlayMethodDirectStream => 'Đang truyền phát trực tiếp';
 
   @override
-  String get adminPlayMethodDirectPlay => 'Direct playing';
+  String get adminPlayMethodDirectPlay => 'Đang phát trực tiếp';
 
   @override
-  String get adminLogLevelTrace => 'Trace';
+  String get adminLogLevelTrace => 'Truy vết';
 
   @override
-  String get adminLogLevelDebug => 'Debug';
+  String get adminLogLevelDebug => 'Gỡ lỗi';
 
   @override
-  String get adminLogLevelInformation => 'Information';
+  String get adminLogLevelInformation => 'Thông tin';
 
   @override
-  String get adminLogLevelWarning => 'Warning';
+  String get adminLogLevelWarning => 'Cảnh báo';
 
   @override
-  String get adminLogLevelError => 'Error';
+  String get adminLogLevelError => 'Lỗi';
 
   @override
-  String get adminLogLevelCritical => 'Critical';
+  String get adminLogLevelCritical => 'Nghiêm trọng';
 
   @override
   String get adminLogLevelNone => 'Không có';
 
   @override
-  String get adminActivityAllUsers => 'All users';
+  String get adminActivityAllUsers => 'Tất cả người dùng';
 
   @override
   String adminTaskLastRan(String time, String duration) {
-    return 'Last ran $time, taking $duration.';
+    return 'Chạy lần cuối lúc $time, mất $duration.';
   }
 
   @override
   String get adminTaskResultFailed => 'Thất bại';
 
   @override
-  String get adminTaskResultCancelled => 'Cancelled';
+  String get adminTaskResultCancelled => 'Đã hủy';
 
   @override
-  String get adminTaskResultAborted => 'Aborted by server shutdown';
+  String get adminTaskResultAborted => 'Bị hủy do máy chủ tắt';
 
   @override
   String adminDurationSecondsShort(String seconds) {
-    return '${seconds}s';
+    return '$seconds giây';
   }
 
   @override
-  String get adminDeleteTaskTrigger => 'Delete task trigger';
+  String get adminDeleteTaskTrigger => 'Xóa điều kiện kích hoạt tác vụ';
 
   @override
   String get adminDeleteTaskTriggerConfirm =>
-      'Are you sure you want to delete this task trigger?';
+      'Bạn có chắc muốn xóa điều kiện kích hoạt tác vụ này không?';
 
   @override
   String adminTaskTriggerEveryMinutes(String minutes) {
-    return 'Every $minutes minutes';
+    return 'Mỗi $minutes phút';
   }
 
   @override
   String adminTaskTriggerEveryHours(String hours) {
-    return 'Every $hours hours';
+    return 'Mỗi $hours giờ';
   }
 
   @override
   String adminTaskMinutesValue(String minutes) {
-    return '$minutes minutes';
+    return '$minutes phút';
   }
 
   @override
   String adminTaskHoursValue(String hours) {
-    return '$hours hours';
+    return '$hours giờ';
   }
 
   @override
-  String get adminTimeLimitHours => 'Time limit (hours)';
+  String get adminTimeLimitHours => 'Giới hạn thời gian (giờ)';
 
   @override
-  String get adminTranscodingDecodingFor => 'Enable hardware decoding for';
+  String get adminTranscodingDecodingFor => 'Bật giải mã phần cứng cho';
 
   @override
   String get adminTranscodingThreadCountHelp =>
-      'The most threads a transcode can use. Fewer threads lower CPU use but may be too slow for smooth playback.';
+      'Số luồng tối đa mà tác vụ chuyển mã có thể dùng. Ít luồng hơn giúp giảm mức dùng CPU nhưng có thể quá chậm để phát mượt mà.';
 
   @override
-  String get adminTranscodingThreadMax => 'Max';
+  String get adminTranscodingThreadMax => 'Tối đa';
 
   @override
-  String get adminTranscodingFfmpegPath => 'FFmpeg path';
+  String get adminTranscodingFfmpegPath => 'Đường dẫn FFmpeg';
 
   @override
   String get adminTranscodingFfmpegPathHelp =>
-      'The FFmpeg the server runs. It is set on the server, not here.';
+      'FFmpeg mà máy chủ sử dụng. Tùy chọn này được đặt trên máy chủ, không phải tại đây.';
 
   @override
-  String get adminTranscodingAudioSeek => 'Audio seek strategy';
+  String get adminTranscodingAudioSeek => 'Chiến lược tua âm thanh';
 
   @override
   String get adminTranscodingAudioSeekHelp =>
-      'How the server handles audio when you seek in an HLS stream.';
+      'Cách máy chủ xử lý âm thanh khi bạn tua trong luồng HLS.';
 
   @override
-  String get adminTranscodingTrimCopiedAudio => 'Trim copied audio';
+  String get adminTranscodingTrimCopiedAudio => 'Cắt âm thanh sao chép';
 
   @override
-  String get adminTranscodingTranscodeAudio => 'Transcode audio';
+  String get adminTranscodingTranscodeAudio => 'Chuyển mã âm thanh';
 
   @override
   String get adminResumeMinAudiobookMinutes =>
-      'Minimum audiobook resume (minutes)';
+      'Thời gian tối thiểu để tiếp tục sách nói (phút)';
 
   @override
   String get adminResumeMinAudiobookHelp =>
-      'Audiobooks stopped before this time count as unplayed.';
+      'Sách nói dừng trước mốc này sẽ được tính là chưa nghe.';
 
   @override
   String get adminResumeAudiobookRemaining =>
-      'Audiobook remaining minutes to resume';
+      'Số phút còn lại để tiếp tục sách nói';
 
   @override
   String get adminResumeAudiobookRemainingHelp =>
-      'Audiobooks stopped with less than this many minutes left count as played.';
+      'Sách nói dừng khi còn ít hơn số phút này sẽ được tính là đã nghe.';
 
   @override
-  String get adminBrandingSplashSection => 'Splash screen';
+  String get adminBrandingSplashSection => 'Màn hình chờ';
 
   @override
-  String get adminBrandingSectionWebClient => 'Web client';
+  String get adminBrandingSectionWebClient => 'Ứng dụng web';
 
   @override
   String get adminBrandingSplashSizeHint =>
-      'Custom images should be in a 16x9 aspect ratio at a minimum size of 1920x1080.';
+      'Ảnh tùy chỉnh nên có tỷ lệ khung hình 16x9 với kích thước tối thiểu 1920x1080.';
 
   @override
-  String get adminNetworkingSectionServerAddress => 'Server address settings';
+  String get adminNetworkingSectionServerAddress => 'Cài đặt địa chỉ máy chủ';
 
   @override
-  String get adminNetworkingSectionHttps => 'HTTPS settings';
+  String get adminNetworkingSectionHttps => 'Cài đặt HTTPS';
 
   @override
-  String get adminNetworkingSectionRemoteAccess => 'Remote access settings';
+  String get adminNetworkingSectionRemoteAccess => 'Cài đặt truy cập từ xa';
 
   @override
-  String get adminNetworkingSectionIpProtocols => 'IP protocols';
+  String get adminNetworkingSectionIpProtocols => 'Giao thức IP';
 
   @override
-  String get adminNetworkingSectionDiscovery => 'Network discovery';
+  String get adminNetworkingSectionDiscovery => 'Phát hiện mạng';
 
   @override
-  String get adminNetworkingSectionFirewall => 'Firewall and proxy settings';
+  String get adminNetworkingSectionFirewall => 'Cài đặt tường lửa và proxy';
 
   @override
-  String get adminNetworkingLocalHttpPort => 'Local HTTP port number';
+  String get adminNetworkingLocalHttpPort => 'Số cổng HTTP cục bộ';
 
   @override
   String get adminNetworkingLocalHttpPortHelp =>
-      'The TCP port number for the HTTP server.';
+      'Số cổng TCP cho máy chủ HTTP.';
 
   @override
   String get adminNetworkingEnableHttpsHelp =>
-      'Listen on the HTTPS port. A valid certificate must also be set for this to take effect.';
+      'Lắng nghe trên cổng HTTPS. Cần thiết lập chứng chỉ hợp lệ để tùy chọn này có hiệu lực.';
 
   @override
-  String get adminNetworkingLocalHttpsPort => 'Local HTTPS port number';
+  String get adminNetworkingLocalHttpsPort => 'Số cổng HTTPS cục bộ';
 
   @override
   String get adminNetworkingLocalHttpsPortHelp =>
-      'The TCP port number for the HTTPS server.';
+      'Số cổng TCP cho máy chủ HTTPS.';
 
   @override
   String get adminNetworkingBaseUrlHelp =>
-      'Adds a subdirectory to the server URL, for example https://example.com/jellyfin.';
+      'Thêm thư mục con vào URL máy chủ, ví dụ https://example.com/jellyfin.';
 
   @override
-  String get adminNetworkingBindAddress => 'Bind to local network address';
+  String get adminNetworkingBindAddress => 'Liên kết với địa chỉ mạng cục bộ';
 
   @override
   String get adminNetworkingBindAddressHelp =>
-      'Overrides the local IP address of the HTTP server. Leave it empty to bind to all addresses. A change needs a restart.';
+      'Ghi đè địa chỉ IP cục bộ của máy chủ HTTP. Để trống để liên kết với tất cả địa chỉ. Cần khởi động lại sau khi thay đổi.';
 
   @override
   String get adminNetworkingLanNetworksHelp =>
-      'IP addresses or IP/netmask entries of networks treated as local for bandwidth and remote access limits. Leave it empty to treat all RFC1918 addresses as local.';
+      'Địa chỉ IP hoặc mục IP/netmask của mạng được coi là cục bộ đối với giới hạn băng thông và truy cập từ xa. Để trống để coi mọi địa chỉ RFC1918 là cục bộ.';
 
   @override
   String get adminNetworkingKnownProxiesHelp =>
-      'IP addresses or host names of the proxies in front of this server. Needed to read X-Forwarded-For headers. A change needs a restart.';
+      'Địa chỉ IP hoặc tên máy chủ của proxy đứng trước máy chủ này. Cần thiết để đọc tiêu đề X-Forwarded-For. Cần khởi động lại sau khi thay đổi.';
 
   @override
-  String get adminNetworkingCustomCertPath => 'Custom SSL certificate path';
+  String get adminNetworkingCustomCertPath =>
+      'Đường dẫn chứng chỉ SSL tùy chỉnh';
 
   @override
   String get adminNetworkingCertPathHelp =>
-      'Path to a PKCS #12 file with a certificate and private key, for TLS on a custom domain.';
+      'Đường dẫn đến tệp PKCS #12 chứa chứng chỉ và khóa riêng tư, dùng cho TLS trên tên miền tùy chỉnh.';
 
   @override
   String get adminNetworkingCertPasswordHelp =>
-      'Enter the password if your certificate needs one.';
+      'Nhập mật khẩu nếu chứng chỉ của bạn yêu cầu.';
 
   @override
   String get adminNetworkingAllowRemote =>
-      'Allow remote connections to this server';
+      'Cho phép kết nối từ xa đến máy chủ này';
 
   @override
   String get adminNetworkingAllowRemoteHelp =>
-      'When off, all remote connections are blocked.';
+      'Khi tắt, mọi kết nối từ xa sẽ bị chặn.';
 
   @override
   String get adminNetworkingRemoteIpFilterHelp =>
-      'IP addresses or IP/netmask entries of remote networks. Leave it empty to allow every remote address.';
+      'Địa chỉ IP hoặc mục IP/netmask của mạng từ xa. Để trống để cho phép mọi địa chỉ từ xa.';
 
   @override
-  String get adminNetworkingRemoteIpFilterMode =>
-      'Remote IP address filter mode';
+  String get adminNetworkingRemoteIpFilterMode => 'Chế độ lọc địa chỉ IP từ xa';
 
   @override
   String get adminNetworkingPublicHttpPortHelp =>
-      'The public port mapped to the local HTTP port.';
+      'Cổng công khai được ánh xạ tới cổng HTTP cục bộ.';
 
   @override
   String get adminNetworkingPublicHttpsPortHelp =>
-      'The public port mapped to the local HTTPS port.';
+      'Cổng công khai được ánh xạ tới cổng HTTPS cục bộ.';
 
   @override
-  String get adminNetworkingAutoDiscoveryLabel => 'Enable auto discovery';
+  String get adminNetworkingAutoDiscoveryLabel => 'Bật tự động phát hiện';
 
   @override
   String get adminNetworkingAutoDiscoveryHelp =>
-      'Lets apps find this server on UDP port 7359.';
+      'Cho phép ứng dụng tìm thấy máy chủ này qua cổng UDP 7359.';
 
   @override
   String get adminNetworkingSamePublishedUri =>
-      'Use the same published server URI for internal and external access';
+      'Dùng chung URI máy chủ công bố cho cả truy cập nội bộ và bên ngoài';
 
   @override
-  String get adminNetworkingPublishedUri => 'Published server URI';
+  String get adminNetworkingPublishedUri => 'URI máy chủ công bố';
 
   @override
   String get adminNetworkingPublishedUriHelp =>
-      'Overrides the URI the server gives out, based on the interface or the client IP address.';
+      'Ghi đè URI do máy chủ cung cấp, dựa trên giao diện mạng hoặc địa chỉ IP của thiết bị khách.';
 
   @override
-  String get adminNetworkingInternalUri => 'Internal URI';
+  String get adminNetworkingInternalUri => 'URI nội bộ';
 
   @override
   String get adminNetworkingInternalUriHelp =>
-      'Published server URI for internal access.';
+      'URI máy chủ công bố cho truy cập nội bộ.';
 
   @override
-  String get adminNetworkingExternalUri => 'External URI';
+  String get adminNetworkingExternalUri => 'URI bên ngoài';
 
   @override
   String get adminNetworkingExternalUriHelp =>
-      'Published server URI for external access.';
+      'URI máy chủ công bố cho truy cập bên ngoài.';
 
   @override
-  String get adminNetworkingOtherPublishedUris => 'Other published URIs';
+  String get adminNetworkingOtherPublishedUris => 'URI công bố khác';
 
   @override
   String get adminNetworkingOtherPublishedUrisHelp =>
-      'URIs for one subnet or interface, written as subnet=URI.';
+      'URI cho một mạng con hoặc giao diện mạng, viết theo dạng subnet=URI.';
 
   @override
   String get adminBackupsHelp =>
-      'Create and restore snapshots of your server. They can include the database, metadata, subtitles and trickplay images.';
+      'Tạo và khôi phục bản chụp của máy chủ. Bản chụp có thể bao gồm cơ sở dữ liệu, siêu dữ liệu, phụ đề và ảnh xem trước khi tua.';
 
   @override
   String get adminBackupDisclaimer =>
-      'Depending on the size of your library, the backup can take a while.';
+      'Tùy vào dung lượng thư viện, quá trình sao lưu có thể mất khá lâu.';
 
   @override
-  String get adminBackupTasksWarningTitle => 'Scheduled tasks are running';
+  String get adminBackupTasksWarningTitle => 'Có tác vụ theo lịch đang chạy';
 
   @override
   String get adminBackupTasksWarning =>
-      'Stop these tasks or wait for them to finish before you create a backup.';
+      'Hãy dừng các tác vụ này hoặc đợi chúng hoàn tất trước khi tạo bản sao lưu.';
 
   @override
   String get adminBackupArchiveNotFound =>
-      'The server could not find this backup archive.';
+      'Máy chủ không tìm thấy tệp sao lưu này.';
 
   @override
-  String get adminRestoreInProgress => 'Restore in progress';
+  String get adminRestoreInProgress => 'Đang khôi phục';
 
   @override
   String get adminRestoreWaitingForServer =>
-      'Waiting for the server to come back.';
+      'Đang chờ máy chủ hoạt động trở lại.';
 
   @override
-  String get adminRestoreSucceeded => 'Restore completed';
+  String get adminRestoreSucceeded => 'Khôi phục hoàn tất';
 
   @override
   String get adminLogWatch => 'Xem';
 
   @override
-  String get adminLogStopWatching => 'Stop watching';
+  String get adminLogStopWatching => 'Ngừng xem';
 
   @override
-  String get adminPluginInstallConfirmTitle => 'Confirm plugin installation';
+  String get adminPluginInstallConfirmTitle => 'Xác nhận cài đặt plugin';
 
   @override
   String get adminPluginInstallDisclaimer =>
-      'Installing a third party plugin carries risks. It may contain unstable or malicious code, and it can change at any time. Only install plugins from authors you trust, and know what they can do, such as query outside services, slow down library scans or add background work.';
+      'Cài đặt plugin bên thứ ba tiềm ẩn rủi ro. Plugin có thể chứa mã không ổn định hoặc độc hại và có thể thay đổi bất cứ lúc nào. Chỉ cài đặt plugin từ tác giả bạn tin tưởng và hiểu rõ những gì plugin có thể làm, như truy vấn dịch vụ bên ngoài, làm chậm quá trình quét thư viện hoặc thêm tác vụ nền.';
 
   @override
   String get adminGroupOverview => 'Tổng quan';
@@ -8544,114 +8560,117 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminGroupPeople => 'Mọi người';
 
   @override
-  String get adminGroupSystem => 'System';
+  String get adminGroupSystem => 'Hệ thống';
 
   @override
-  String get adminAreasLabel => 'Admin areas';
+  String get adminAreasLabel => 'Khu vực quản trị';
 
   @override
-  String get adminPagesLabel => 'Pages';
+  String get adminPagesLabel => 'Trang';
 
   @override
   String get adminPageDescDashboard =>
-      'Server health, sessions and recent activity';
+      'Tình trạng máy chủ, phiên và hoạt động gần đây';
 
   @override
-  String get adminPageDescAnalytics => 'Library sizes, codecs and formats';
+  String get adminPageDescAnalytics =>
+      'Dung lượng thư viện, codec và định dạng';
 
   @override
-  String get adminPageDescActivity => 'Everything that happened on the server';
+  String get adminPageDescActivity => 'Mọi sự kiện đã diễn ra trên máy chủ';
 
   @override
-  String get adminPageDescTasks => 'Scans, cleanups and their triggers';
+  String get adminPageDescTasks =>
+      'Tác vụ quét, dọn dẹp và điều kiện kích hoạt';
 
   @override
   String get adminPageDescLibraries =>
-      'Folders, scanners and metadata fetchers';
+      'Thư mục, trình quét và nguồn lấy siêu dữ liệu';
 
   @override
-  String get adminPageDescDisplay => 'How libraries show to users';
+  String get adminPageDescDisplay => 'Cách thư viện hiển thị với người dùng';
 
   @override
-  String get adminPageDescMetadata => 'Default language, country and images';
+  String get adminPageDescMetadata => 'Ngôn ngữ, quốc gia và hình ảnh mặc định';
 
   @override
-  String get adminPageDescNfo => 'Kodi NFO reading and saving';
+  String get adminPageDescNfo => 'Đọc và lưu tệp NFO của Kodi';
 
   @override
-  String get adminPageDescLiveTv => 'Tuners, guide data and recordings';
+  String get adminPageDescLiveTv => 'Bộ thu, dữ liệu lịch phát sóng và bản ghi';
 
   @override
   String get adminPageDescTranscoding =>
-      'Hardware acceleration, encoders, tone mapping';
+      'Tăng tốc phần cứng, bộ mã hóa, ánh xạ tông màu';
 
   @override
-  String get adminPageDescResume => 'When items count as started or played';
+  String get adminPageDescResume =>
+      'Thời điểm tính mục là đã bắt đầu hoặc đã xem';
 
   @override
-  String get adminPageDescStreaming => 'Remote bitrate limit';
+  String get adminPageDescStreaming => 'Giới hạn tốc độ bit từ xa';
 
   @override
-  String get adminPageDescTrickplay => 'Seek preview thumbnails';
+  String get adminPageDescTrickplay => 'Hình thu nhỏ xem trước khi tua';
 
   @override
-  String get adminPageDescUsers => 'Accounts, access and parental control';
+  String get adminPageDescUsers =>
+      'Tài khoản, quyền truy cập và kiểm soát của phụ huynh';
 
   @override
-  String get adminPageDescDevices => 'Signed in devices and their names';
+  String get adminPageDescDevices => 'Thiết bị đã đăng nhập và tên thiết bị';
 
   @override
-  String get adminPageDescApiKeys => 'Keys for apps and scripts';
+  String get adminPageDescApiKeys => 'Khóa cho ứng dụng và tập lệnh';
 
   @override
   String get adminPageDescSettings =>
-      'Server name, language, paths, performance';
+      'Tên máy chủ, ngôn ngữ, đường dẫn, hiệu năng';
 
   @override
   String get adminPageDescBranding =>
-      'Login message, custom CSS, splash screen';
+      'Thông báo đăng nhập, CSS tùy chỉnh, màn hình chờ';
 
   @override
-  String get adminPageDescNetworking => 'Ports, HTTPS, LAN and remote access';
+  String get adminPageDescNetworking => 'Cổng, HTTPS, LAN và truy cập từ xa';
 
   @override
-  String get adminPageDescPlugins => 'Installed plugins and the catalog';
+  String get adminPageDescPlugins => 'Plugin đã cài đặt và danh mục';
 
   @override
-  String get adminPageDescRepositories => 'Where plugins come from';
+  String get adminPageDescRepositories => 'Nguồn cung cấp plugin';
 
   @override
-  String get adminPageDescBackups => 'Create and restore server backups';
+  String get adminPageDescBackups => 'Tạo và khôi phục bản sao lưu máy chủ';
 
   @override
-  String get adminPageDescLogs => 'Server log files';
+  String get adminPageDescLogs => 'Tệp nhật ký máy chủ';
 
   @override
   String adminSearchSettingsHint(int count) {
-    return 'Search $count settings';
+    return 'Tìm trong $count cài đặt';
   }
 
   @override
-  String get adminSearchNoResults => 'No settings match';
+  String get adminSearchNoResults => 'Không có cài đặt phù hợp';
 
   @override
-  String get adminSearchClear => 'Clear search';
+  String get adminSearchClear => 'Xóa tìm kiếm';
 
   @override
-  String get adminUnsavedChanges => 'Unsaved changes';
+  String get adminUnsavedChanges => 'Thay đổi chưa lưu';
 
   @override
-  String get adminDiscard => 'Discard';
+  String get adminDiscard => 'Bỏ thay đổi';
 
   @override
-  String get adminLeaveTitle => 'Discard unsaved changes?';
+  String get adminLeaveTitle => 'Bỏ các thay đổi chưa lưu?';
 
   @override
-  String get adminLeaveMessage =>
-      'The changes on this page haven\'t been saved yet.';
+  String get adminLeaveMessage => 'Các thay đổi trên trang này chưa được lưu.';
 
   @override
-  String get adminKeepEditing => 'Keep editing';
+  String get adminKeepEditing => 'Tiếp tục chỉnh sửa';
 
   @override
   String get adminDashboardLoadFailed => 'Không tải được trang tổng quan';
@@ -10602,7 +10621,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminMetadataFieldCriticRating => 'Đánh giá phê bình';
 
   @override
-  String get adminMetadataFieldCustomRating => 'Custom rating';
+  String get adminMetadataFieldCustomRating => 'Đánh giá tùy chỉnh';
 
   @override
   String get adminMetadataFieldTagline => 'Dòng giới thiệu';
@@ -10611,154 +10630,154 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminMetadataFieldOverview => 'Tổng quan';
 
   @override
-  String get adminMetadataFieldDisplayOrder => 'Display order';
+  String get adminMetadataFieldDisplayOrder => 'Thứ tự hiển thị';
 
   @override
-  String get adminMetadataDisplayOrderAired => 'Aired';
+  String get adminMetadataDisplayOrderAired => 'Phát sóng';
 
   @override
-  String get adminMetadataDisplayOrderOriginalAirDate => 'Original air date';
+  String get adminMetadataDisplayOrderOriginalAirDate => 'Ngày phát sóng gốc';
 
   @override
-  String get adminMetadataDisplayOrderAbsolute => 'Absolute';
+  String get adminMetadataDisplayOrderAbsolute => 'Tuyệt đối';
 
   @override
   String get adminMetadataDisplayOrderDvd => 'DVD';
 
   @override
-  String get adminMetadataDisplayOrderDigital => 'Digital';
+  String get adminMetadataDisplayOrderDigital => 'Kỹ thuật số';
 
   @override
-  String get adminMetadataDisplayOrderStoryArc => 'Story arc';
+  String get adminMetadataDisplayOrderStoryArc => 'Mạch truyện';
 
   @override
-  String get adminMetadataDisplayOrderProduction => 'Production';
+  String get adminMetadataDisplayOrderProduction => 'Sản xuất';
 
   @override
   String get adminMetadataDisplayOrderTv => 'TV';
 
   @override
-  String get adminMetadataDisplayOrderAlternate => 'Alternate';
+  String get adminMetadataDisplayOrderAlternate => 'Thay thế';
 
   @override
-  String get adminMetadataDisplayOrderRegional => 'Regional';
+  String get adminMetadataDisplayOrderRegional => 'Khu vực';
 
   @override
-  String get adminMetadataDisplayOrderAlternateDvd => 'Alternate DVD';
+  String get adminMetadataDisplayOrderAlternateDvd => 'DVD thay thế';
 
   @override
-  String get adminMetadataDisplayOrderDateModified => 'Date modified';
+  String get adminMetadataDisplayOrderDateModified => 'Ngày sửa đổi';
 
   @override
-  String get adminMetadataDisplayOrderSortName => 'Sort name';
+  String get adminMetadataDisplayOrderSortName => 'Tên sắp xếp';
 
   @override
-  String get adminMetadataDisplayOrderReleaseDate => 'Release date';
+  String get adminMetadataDisplayOrderReleaseDate => 'Ngày phát hành';
 
   @override
-  String get adminMetadataSettings => 'Metadata Settings';
+  String get adminMetadataSettings => 'Cài đặt siêu dữ liệu';
 
   @override
-  String get adminMetadataDownloadLanguage => 'Preferred download language';
+  String get adminMetadataDownloadLanguage => 'Ngôn ngữ tải xuống ưu tiên';
 
   @override
-  String get adminMetadataCountryRegion => 'Country/Region';
+  String get adminMetadataCountryRegion => 'Quốc gia/Khu vực';
 
   @override
   String get adminMetadataInheritHelp =>
-      'Leave this on Default to inherit the setting from a parent item, or from the server default.';
+      'Giữ ở mức Mặc định để kế thừa cài đặt từ mục cha hoặc từ mặc định của máy chủ.';
 
   @override
-  String get adminMetadataField3DFormat => '3D format';
+  String get adminMetadataField3DFormat => 'Định dạng 3D';
 
   @override
-  String get adminMetadataPersonKindActor => 'Actor';
+  String get adminMetadataPersonKindActor => 'Diễn viên';
 
   @override
-  String get adminMetadataPersonKindDirector => 'Director';
+  String get adminMetadataPersonKindDirector => 'Đạo diễn';
 
   @override
-  String get adminMetadataPersonKindComposer => 'Composer';
+  String get adminMetadataPersonKindComposer => 'Nhà soạn nhạc';
 
   @override
-  String get adminMetadataPersonKindWriter => 'Writer';
+  String get adminMetadataPersonKindWriter => 'Biên kịch';
 
   @override
-  String get adminMetadataPersonKindGuestStar => 'Guest star';
+  String get adminMetadataPersonKindGuestStar => 'Diễn viên khách mời';
 
   @override
-  String get adminMetadataPersonKindProducer => 'Producer';
+  String get adminMetadataPersonKindProducer => 'Nhà sản xuất';
 
   @override
-  String get adminMetadataPersonKindConductor => 'Conductor';
+  String get adminMetadataPersonKindConductor => 'Nhạc trưởng';
 
   @override
-  String get adminMetadataPersonKindLyricist => 'Lyricist';
+  String get adminMetadataPersonKindLyricist => 'Người viết lời';
 
   @override
-  String get adminMetadataPersonKindArranger => 'Arranger';
+  String get adminMetadataPersonKindArranger => 'Người phối khí';
 
   @override
-  String get adminMetadataPersonKindEngineer => 'Engineer';
+  String get adminMetadataPersonKindEngineer => 'Kỹ sư âm thanh';
 
   @override
-  String get adminMetadataPersonKindMixer => 'Mixer';
+  String get adminMetadataPersonKindMixer => 'Kỹ sư hòa âm';
 
   @override
-  String get adminMetadataPersonKindRemixer => 'Remixer';
+  String get adminMetadataPersonKindRemixer => 'Người phối lại';
 
   @override
-  String get adminMetadataPersonKindCreator => 'Creator';
+  String get adminMetadataPersonKindCreator => 'Nhà sáng tạo';
 
   @override
-  String get adminMetadataPersonKindArtist => 'Artist';
+  String get adminMetadataPersonKindArtist => 'Nghệ sĩ';
 
   @override
-  String get adminMetadataPersonKindAlbumArtist => 'Album artist';
+  String get adminMetadataPersonKindAlbumArtist => 'Nghệ sĩ album';
 
   @override
   String get adminMetadataPersonKindAuthor => 'Tác giả';
 
   @override
-  String get adminMetadataPersonKindIllustrator => 'Illustrator';
+  String get adminMetadataPersonKindIllustrator => 'Họa sĩ minh họa';
 
   @override
-  String get adminMetadataPersonKindPenciller => 'Penciller';
+  String get adminMetadataPersonKindPenciller => 'Họa sĩ vẽ chì';
 
   @override
-  String get adminMetadataPersonKindInker => 'Inker';
+  String get adminMetadataPersonKindInker => 'Họa sĩ đi nét';
 
   @override
-  String get adminMetadataPersonKindColorist => 'Colorist';
+  String get adminMetadataPersonKindColorist => 'Họa sĩ tô màu';
 
   @override
-  String get adminMetadataPersonKindLetterer => 'Letterer';
+  String get adminMetadataPersonKindLetterer => 'Người chèn chữ';
 
   @override
-  String get adminMetadataPersonKindCoverArtist => 'Cover artist';
+  String get adminMetadataPersonKindCoverArtist => 'Họa sĩ bìa';
 
   @override
-  String get adminMetadataPersonKindEditor => 'Editor';
+  String get adminMetadataPersonKindEditor => 'Biên tập viên';
 
   @override
-  String get adminMetadataPersonKindTranslator => 'Translator';
+  String get adminMetadataPersonKindTranslator => 'Dịch giả';
 
   @override
-  String get adminMetadataPersonKindNarrator => 'Narrator';
+  String get adminMetadataPersonKindNarrator => 'Người dẫn chuyện';
 
   @override
-  String get adminMetadataAirDays => 'Air days';
+  String get adminMetadataAirDays => 'Ngày phát sóng';
 
   @override
   String get adminMetadataLockItem =>
-      'Lock this item to prevent future metadata changes';
+      'Khóa mục này để ngăn thay đổi siêu dữ liệu trong tương lai';
 
   @override
-  String get adminMetadataEnabledFields => 'Enabled Fields';
+  String get adminMetadataEnabledFields => 'Trường được bật';
 
   @override
   String get adminMetadataEnabledFieldsHelp =>
-      'Uncheck a field to lock it and prevent its data from being changed.';
+      'Bỏ chọn một trường để khóa và ngăn thay đổi dữ liệu của trường đó.';
 
   @override
   String get adminMetadataLockFieldName => 'Tên';
@@ -10770,17 +10789,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminMetadataLockFieldGenres => 'Thể loại';
 
   @override
-  String get adminMetadataLockFieldOfficialRating => 'Parental rating';
+  String get adminMetadataLockFieldOfficialRating => 'Phân loại độ tuổi';
 
   @override
   String get adminMetadataLockFieldCast => 'Mọi người';
 
   @override
-  String get adminMetadataLockFieldProductionLocations =>
-      'Production locations';
+  String get adminMetadataLockFieldProductionLocations => 'Địa điểm sản xuất';
 
   @override
-  String get adminMetadataLockFieldBirthLocation => 'Birth location';
+  String get adminMetadataLockFieldBirthLocation => 'Nơi sinh';
 
   @override
   String get adminMetadataLockFieldRuntime => 'Thời gian chạy';
@@ -10909,7 +10927,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminPluginsRestart => 'Khởi động lại';
 
   @override
-  String get adminPluginsRestartRequired => 'Restart required';
+  String get adminPluginsRestartRequired => 'Cần khởi động lại';
 
   @override
   String get adminPluginsNoSearchResults =>
@@ -10919,11 +10937,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminPluginsNoneInstalled => 'Không có plugin nào được cài đặt';
 
   @override
-  String get adminPluginsNoneActive => 'No active plugins';
+  String get adminPluginsNoneActive => 'Không có plugin nào đang hoạt động';
 
   @override
   String get adminPluginsNoneRequireRestart =>
-      'No plugins require a server restart';
+      'Không có plugin nào cần khởi động lại máy chủ';
 
   @override
   String adminPluginsUpdateAvailable(String version) {
@@ -11727,13 +11745,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get syncPlayRepeat => 'Lặp lại';
 
   @override
-  String get syncPlayRepeatSubtitle => 'Replay one item or the whole queue';
+  String get syncPlayRepeatSubtitle => 'Phát lại một mục hoặc toàn bộ hàng chờ';
 
   @override
   String get syncPlayRepeatOne => 'Một';
 
   @override
-  String get syncPlayShuffleSubtitle => 'Play the queue in order or shuffled';
+  String get syncPlayShuffleSubtitle =>
+      'Phát hàng chờ theo thứ tự hoặc ngẫu nhiên';
 
   @override
   String get syncPlayShuffleModeShuffled => 'Đã xáo trộn';
@@ -11742,7 +11761,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get syncPlayShuffleModeSorted => 'Đã sắp xếp';
 
   @override
-  String get syncPlayParticipantYou => 'You';
+  String get syncPlayParticipantYou => 'Bạn';
 
   @override
   String syncPlayGroupSubtitle(String participants, String detail) {
@@ -11750,11 +11769,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get syncPlayNothingQueued => 'nothing queued yet';
+  String get syncPlayNothingQueued => 'chưa có nội dung trong hàng chờ';
 
   @override
   String get syncPlayOthersCanJoinHint =>
-      'Others can join from their SyncPlay screen while this group exists.';
+      'Người khác có thể tham gia từ màn hình SyncPlay khi nhóm này đang hoạt động.';
 
   @override
   String get syncPlaySyncCurrentQueue =>
@@ -11783,7 +11802,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get syncPlayCreateGroupSubtitle =>
-      'Watch together with everyone who joins';
+      'Cùng xem với tất cả những người tham gia';
 
   @override
   String get syncPlayGroupName => 'Tên nhóm';
@@ -11799,7 +11818,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String syncPlayAvailableGroupsCount(int count) {
-    return 'Available groups · $count';
+    return 'Nhóm có sẵn · $count';
   }
 
   @override
@@ -11807,7 +11826,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get syncPlayNoGroupsAvailableHint =>
-      'Groups other people create on this server will show up here.';
+      'Các nhóm do người khác tạo trên máy chủ này sẽ xuất hiện tại đây.';
 
   @override
   String get syncPlayJoinGroupQuestion => 'Tham gia nhóm SyncPlay?';
@@ -11818,7 +11837,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get syncPlayJoinReplacesQueueNote =>
-      'Joining a group may replace your current playback queue.';
+      'Việc tham gia nhóm có thể thay thế hàng chờ phát hiện tại của bạn.';
 
   @override
   String get syncPlayJoin => 'Tham gia';
@@ -12010,146 +12029,147 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get kidsMode => 'Kids Mode';
+  String get kidsMode => 'Chế độ trẻ em';
 
   @override
   String get kidsModeSubtitle =>
-      'Simplify the app and lock the way out with a PIN';
+      'Đơn giản hóa ứng dụng và khóa lối thoát bằng mã PIN';
 
   @override
-  String get kidsModeExit => 'Exit Kids Mode';
+  String get kidsModeExit => 'Thoát chế độ trẻ em';
 
   @override
-  String get kidsModeExitSubtitle => 'Enter your PIN to restore the full app';
+  String get kidsModeExitSubtitle =>
+      'Nhập mã PIN của bạn để khôi phục toàn bộ ứng dụng';
 
   @override
   String get kidsModeNoPin =>
-      'There\'s no Kids Mode PIN on this device, so Kids Mode stays on. Clearing the app\'s data turns it off.';
+      'Thiết bị này chưa có mã PIN Chế độ trẻ em nên chế độ này vẫn bật. Xóa dữ liệu ứng dụng để tắt.';
 
   @override
-  String get kidsShowsTitle => 'My Shows';
+  String get kidsShowsTitle => 'Phim bộ của mình';
 
   @override
-  String get kidsShowsSayIt => 'Say it';
+  String get kidsShowsSayIt => 'Nói tên';
 
   @override
-  String get kidsShowsSpellIt => 'Spell it';
+  String get kidsShowsSpellIt => 'Đánh vần';
 
   @override
-  String get kidsShowsEmpty => 'No shows here yet';
+  String get kidsShowsEmpty => 'Chưa có phim bộ nào ở đây';
 
   @override
-  String get kidsSpellPickLetter => 'Pick a letter';
+  String get kidsSpellPickLetter => 'Chọn một chữ cái';
 
   @override
   String kidsSpellNoMatch(String letters) {
-    return 'Nothing called “$letters”';
+    return 'Không có gì tên là “$letters”';
   }
 
   @override
-  String get kidsSpellTryAnother => 'Try another letter, or pick one of these';
+  String get kidsSpellTryAnother =>
+      'Thử chữ cái khác, hoặc chọn một mục bên dưới';
 
   @override
-  String get kidsMoviesTitle => 'My Movies';
+  String get kidsMoviesTitle => 'Phim lẻ của mình';
 
   @override
-  String get kidsMoviesEmpty => 'No movies here yet';
+  String get kidsMoviesEmpty => 'Chưa có phim lẻ nào ở đây';
 
   @override
-  String get kidsGamesTitle => 'My Games';
+  String get kidsGamesTitle => 'Trò chơi của mình';
 
   @override
-  String get kidsGamesEmpty => 'No games here yet';
+  String get kidsGamesEmpty => 'Chưa có trò chơi nào ở đây';
 
   @override
   String kidsHomeGreeting(String name) {
-    return 'Hi, $name!';
+    return 'Chào $name!';
   }
 
   @override
   String kidsModeAsk(String names) {
-    return 'Ask $names';
+    return 'Hỏi $names';
   }
 
   @override
-  String get kidsModeAskSubtitle =>
-      'Sends them a message to turn off Kids Mode';
+  String get kidsModeAskSubtitle => 'Gửi tin nhắn để nhờ tắt Chế độ trẻ em';
 
   @override
   String kidsModeAskOr(String first, String last) {
-    return '$first or $last';
+    return '$first hoặc $last';
   }
 
   @override
   String kidsModeAskWaiting(String names) {
-    return 'Waiting for $names to answer';
+    return 'Đang chờ $names trả lời';
   }
 
   @override
   String kidsModeAskYes(String title) {
-    return '$title said yes';
+    return '$title đồng ý rồi';
   }
 
   @override
   String kidsModeAskNo(String title) {
-    return '$title said not now';
+    return '$title bảo để lúc khác';
   }
 
   @override
-  String get kidsModeAskEnded => 'Nobody answered. You can ask again later.';
+  String get kidsModeAskEnded => 'Chưa ai trả lời. Bạn có thể hỏi lại sau.';
 
   @override
-  String get kidsModeAskFailed => 'The message didn\'t go through. Try again.';
+  String get kidsModeAskFailed => 'Không gửi được tin nhắn. Hãy thử lại.';
 
   @override
   String kidsAskTitle(String name) {
-    return '$name wants to leave Kids Mode';
+    return '$name muốn thoát Chế độ trẻ em';
   }
 
   @override
   String kidsAskBody(String name) {
-    return 'Approving turns off Kids Mode on the device $name is using.';
+    return 'Phê duyệt sẽ tắt Chế độ trẻ em trên thiết bị $name đang dùng.';
   }
 
   @override
   String kidsAskApproved(String name) {
-    return 'Kids Mode is turning off for $name';
+    return 'Đang tắt Chế độ trẻ em cho $name';
   }
 
   @override
   String kidsAskDenied(String name) {
-    return 'Kids Mode stays on for $name';
+    return 'Chế độ trẻ em vẫn bật cho $name';
   }
 
   @override
   String kidsAskAlreadyAnswered(String title) {
-    return '$title already answered';
+    return '$title đã trả lời rồi';
   }
 
   @override
-  String get kidsAskGone => 'This ask has ended';
+  String get kidsAskGone => 'Yêu cầu này đã kết thúc';
 
   @override
   String get kidsAskInKidsMode =>
-      'This device is in Kids Mode, so a grown-up has to answer on their own device.';
+      'Thiết bị này đang ở Chế độ trẻ em nên người lớn cần trả lời trên thiết bị riêng của mình.';
 
   @override
   String kidsModePinToSwitchUser(String name) {
-    return 'Enter the Kids Mode PIN to switch to $name';
+    return 'Nhập mã PIN Chế độ trẻ em để chuyển sang $name';
   }
 
   @override
-  String get kidsPlayerWords => 'Words on screen';
+  String get kidsPlayerWords => 'Chữ trên màn hình';
 
   @override
-  String get kidsPlayerAlmostDone => 'Almost done!';
+  String get kidsPlayerAlmostDone => 'Sắp hết rồi!';
 
   @override
   String get pinIncorrect => 'Mã PIN không chính xác';
 
   @override
   String pinTryAgainIn(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Nhập sai quá nhiều lần. Thử lại sau $wait.';
   }
 
   @override
@@ -12337,15 +12357,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addToPlaylist => 'Thêm vào danh sách phát';
 
   @override
-  String get removeFromPlaylist => 'Remove from Playlist';
+  String get removeFromPlaylist => 'Gỡ khỏi danh sách phát';
 
   @override
   String removeFromPlaylistConfirm(String item, String playlist) {
-    return 'Remove $item from $playlist?';
+    return 'Xóa $item khỏi $playlist?';
   }
 
   @override
-  String get removeFromPlaylistFailed => 'Failed to remove from playlist';
+  String get removeFromPlaylistFailed => 'Không thể xóa khỏi danh sách phát';
 
   @override
   String get lyricsNotAvailable => 'Không có lời bài hát nào';
@@ -12415,13 +12435,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playerTooltipExitFloatOnTop => 'Vô hiệu hóa float trên cùng';
 
   @override
-  String get playerTooltipPictureInPicture => 'Picture-in-picture';
+  String get playerTooltipPictureInPicture => 'Hình trong hình';
 
   @override
-  String get playerTooltipExitPictureInPicture => 'Exit picture-in-picture';
+  String get playerTooltipExitPictureInPicture => 'Thoát hình trong hình';
 
   @override
-  String get playerPlayingInPictureInPicture => 'Playing in picture-in-picture';
+  String get playerPlayingInPictureInPicture =>
+      'Đang phát ở chế độ hình trong hình';
 
   @override
   String get playerTooltipLockLandscape => 'Khóa phong cảnh';
@@ -12439,10 +12460,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playerTooltipSeekForward => 'Tìm về phía trước';
 
   @override
-  String get playerTooltipMinimize => 'Minimize player';
+  String get playerTooltipMinimize => 'Thu nhỏ trình phát';
 
   @override
-  String get miniPlayerOpenPlayer => 'Open player';
+  String get miniPlayerOpenPlayer => 'Mở trình phát';
 
   @override
   String get contextMenuMarkWatched => 'Đánh dấu là đã xem';
@@ -12457,7 +12478,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get contextMenuRemoveFromFavorites => 'Xóa khỏi Mục yêu thích';
 
   @override
-  String get contextMenuGoToSeason => 'Go to Season';
+  String get contextMenuGoToSeason => 'Đi đến mùa';
 
   @override
   String get contextMenuGoToSeries => 'Đi tới loạt bài';
@@ -12472,15 +12493,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get contextMenuAddToCollection => 'Thêm vào bộ sưu tập';
 
   @override
-  String get contextMenuRemoveFromCollection => 'Remove from Collection';
+  String get contextMenuRemoveFromCollection => 'Gỡ khỏi bộ sưu tập';
 
   @override
   String removeFromCollectionConfirm(String item, String collection) {
-    return 'Remove $item from $collection? The item stays in your library.';
+    return 'Gỡ $item khỏi $collection? Mục này vẫn còn trong thư viện của bạn.';
   }
 
   @override
-  String get removeFromCollectionFailed => 'Failed to remove from collection';
+  String get removeFromCollectionFailed => 'Không thể xóa khỏi bộ sưu tập';
 
   @override
   String get settingsAdministrationSubtitle => 'Truy cập bảng quản trị máy chủ';
@@ -12513,100 +12534,99 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get untrustedServerCertificate =>
-      'This server\'s certificate isn\'t trusted. If it\'s your own server and uses a self-signed or private certificate, you can allow it here.';
+      'Chứng chỉ của máy chủ này không đáng tin cậy. Nếu đây là máy chủ của bạn và dùng chứng chỉ tự ký hoặc riêng tư, bạn có thể cho phép tại đây.';
 
   @override
-  String get clientCertTitle => 'Client certificate';
+  String get clientCertTitle => 'Chứng chỉ máy khách';
 
   @override
   String clientCertHost(String host) {
-    return 'Certificate for $host';
+    return 'Chứng chỉ cho $host';
   }
 
   @override
-  String get clientCertChooseFile => 'Choose file';
+  String get clientCertChooseFile => 'Chọn tệp';
 
   @override
-  String get clientCertPassword => 'Certificate password';
+  String get clientCertPassword => 'Mật khẩu chứng chỉ';
 
   @override
-  String get clientCertStartUpload => 'Send from phone';
+  String get clientCertStartUpload => 'Gửi từ điện thoại';
 
   @override
   String get clientCertUploadHint =>
-      'Scan this code with your phone, or open the address in its browser, then pick the file and enter its password.';
+      'Quét mã này bằng điện thoại hoặc mở địa chỉ trên trình duyệt của điện thoại, sau đó chọn tệp và nhập mật khẩu của tệp.';
 
   @override
-  String get clientCertStopUpload => 'Stop waiting';
+  String get clientCertStopUpload => 'Ngừng chờ';
 
   @override
-  String get clientCertNoFileData => 'Couldn\'t read the file. Try again.';
+  String get clientCertNoFileData => 'Không thể đọc tệp. Hãy thử lại.';
 
   @override
-  String get clientCertPickFailed => 'Couldn\'t open the file picker.';
+  String get clientCertPickFailed => 'Không thể mở trình chọn tệp.';
 
   @override
   String get clientCertUploadFailed =>
-      'Couldn\'t start the upload page. Try again.';
+      'Không thể khởi chạy trang tải lên. Hãy thử lại.';
 
   @override
   String get clientCertNoSecureStorage =>
-      'This device has no secure storage, so the certificate can\'t be saved. On Linux, install libsecret and try again.';
+      'Thiết bị này không có bộ nhớ bảo mật nên không thể lưu chứng chỉ. Trên Linux, hãy cài đặt libsecret rồi thử lại.';
 
   @override
   String get clientCertDecodeFailed =>
-      'Couldn\'t read that file as a certificate. Make sure it\'s a .p12 or .pfx.';
+      'Không thể đọc tệp đó dưới dạng chứng chỉ. Hãy đảm bảo tệp có định dạng .p12 hoặc .pfx.';
 
   @override
   String get clientCertWrongPassword =>
-      'That password doesn\'t unlock this certificate.';
+      'Mật khẩu đó không thể mở khóa chứng chỉ này.';
 
   @override
   String get clientCertRequired =>
-      'This server needs a client certificate (mTLS). Add one for this host to continue.';
+      'Máy chủ này cần chứng chỉ máy khách (mTLS). Hãy thêm một chứng chỉ cho địa chỉ máy chủ này để tiếp tục.';
 
   @override
   String clientCertExpired(String date) {
-    return 'The certificate for this server expired on $date. Replace it to continue.';
+    return 'Chứng chỉ cho máy chủ này đã hết hạn vào $date. Hãy thay thế để tiếp tục.';
   }
 
   @override
-  String get clientCertAddButton => 'Add client certificate';
+  String get clientCertAddButton => 'Thêm chứng chỉ máy khách';
 
   @override
-  String get settingsClientCertificates => 'Client certificates';
+  String get settingsClientCertificates => 'Chứng chỉ máy khách';
 
   @override
   String get settingsClientCertificatesSubtitle =>
-      'Certificates this app presents to servers that require one (mTLS)';
+      'Chứng chỉ ứng dụng xuất trình cho máy chủ có yêu cầu (mTLS)';
 
   @override
-  String get clientCertSubject => 'Subject';
+  String get clientCertSubject => 'Chủ thể';
 
   @override
   String clientCertExpires(String date) {
-    return 'Expires $date';
+    return 'Hết hạn vào $date';
   }
 
   @override
-  String get clientCertReplace => 'Replace';
+  String get clientCertReplace => 'Thay thế';
 
   @override
-  String get clientCertAdd => 'Add certificate';
+  String get clientCertAdd => 'Thêm chứng chỉ';
 
   @override
-  String get clientCertAddHostPrompt =>
-      'Which server host needs a certificate?';
+  String get clientCertAddHostPrompt => 'Tên máy chủ nào cần chứng chỉ?';
 
   @override
-  String get itemBlockedByParentalControls => 'This isn\'t available';
+  String get itemBlockedByParentalControls => 'Nội dung này không khả dụng';
 
   @override
   String get blockedRatingsCeilingHint =>
-      'Blocking a rating also blocks everything stronger than it.';
+      'Chặn một mức phân loại độ tuổi cũng sẽ chặn tất cả các mức cao hơn.';
 
   @override
-  String get blockedRatingsUnrankedSection => 'Only blocks itself';
+  String get blockedRatingsUnrankedSection => 'Chỉ chặn đúng mức này';
 
   @override
   String get settingsHomePage => 'Trang chủ';
@@ -12619,20 +12639,20 @@ class AppLocalizationsVi extends AppLocalizations {
       'Sử dụng định dạng thời gian 24 giờ ở bất cứ nơi nào đồng hồ được hiển thị';
 
   @override
-  String get settingsDateFormat => 'Date Format';
+  String get settingsDateFormat => 'Định dạng ngày';
 
   @override
   String get settingsDateFormatDescription =>
-      'Choose between month-day, day-month, or locale default for calendar and release dates';
+      'Chọn hiển thị tháng-ngày, ngày-tháng hoặc mặc định theo khu vực cho lịch và ngày phát hành';
 
   @override
-  String get dateFormatSystem => 'Locale Default';
+  String get dateFormatSystem => 'Mặc định theo khu vực';
 
   @override
-  String get dateFormatMonthDay => 'Month / Day (Nov 10)';
+  String get dateFormatMonthDay => 'Tháng / Ngày (thg 11 10)';
 
   @override
-  String get dateFormatDayMonth => 'Day / Month (10 Nov)';
+  String get dateFormatDayMonth => 'Ngày / Tháng (10 thg 11)';
 
   @override
   String get settingsShowShuffleButtonInNavigation =>
@@ -12648,7 +12668,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsShowLiveTvButtonInNavigation =>
-      'Show the Live TV button in the navigation bar when the server has a Live TV library';
+      'Hiển thị nút Truyền hình trực tiếp trên thanh điều hướng khi máy chủ có thư viện Truyền hình trực tiếp';
 
   @override
   String get settingsShowLibrariesButtonInNavigation =>
@@ -12677,74 +12697,76 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsSeasonalSurprise => 'Bất ngờ theo mùa';
 
   @override
-  String get useNativeEmulator => 'Native Emulation';
+  String get useNativeEmulator => 'Giả lập gốc';
 
   @override
   String get useNativeEmulatorSubtitle =>
-      'Play games with native cores instead of the EmulatorJS web player';
+      'Chơi trò chơi bằng nhân giả lập gốc thay vì trình phát web EmulatorJS';
 
   @override
-  String get emulatorCores => 'Emulator Cores';
+  String get emulatorCores => 'Nhân giả lập';
 
   @override
-  String get emulatorCoresSubtitle => 'Download systems to play games natively';
+  String get emulatorCoresSubtitle =>
+      'Tải xuống hệ máy để chơi trò chơi qua giả lập gốc';
 
   @override
   String get emulatorCoresDescription =>
-      'Choose which systems to install. Cores are provided by the libretro project and let games run natively instead of in a browser view.';
+      'Chọn các hệ máy muốn cài đặt. Nhân giả lập do dự án libretro cung cấp, giúp trò chơi chạy trực tiếp trên thiết bị thay vì qua trình duyệt.';
 
   @override
   String get emulatorCoreDownloading => 'Đang tải xuống';
 
   @override
-  String get emulatorCoreUnavailable => 'Not available for this device';
+  String get emulatorCoreUnavailable => 'Không khả dụng cho thiết bị này';
 
   @override
   String get emulatorCoreDownloadFailed =>
-      'Could not download the core. Check your connection and try again.';
+      'Không thể tải xuống nhân giả lập. Hãy kiểm tra kết nối và thử lại.';
 
   @override
   String emulatorCoreResetSettings(String system) {
-    return 'Reset $system settings to defaults';
+    return 'Đặt lại cài đặt $system về mặc định';
   }
 
   @override
-  String get emulatorCoreSettingsReset => 'Settings reset to defaults.';
+  String get emulatorCoreSettingsReset => 'Đã đặt lại cài đặt về mặc định.';
 
   @override
   String get emulatorCoreResetSettingsFailed =>
-      'Could not reset settings. Check your connection and try again.';
+      'Không thể đặt lại cài đặt. Hãy kiểm tra kết nối và thử lại.';
 
   @override
-  String get downloadedGames => 'Downloaded Games';
+  String get downloadedGames => 'Trò chơi đã tải xuống';
 
   @override
-  String get downloadedGamesSubtitle => 'Free up space used by game files';
+  String get downloadedGamesSubtitle =>
+      'Giải phóng dung lượng do tệp trò chơi sử dụng';
 
   @override
   String get downloadedGamesDescription =>
-      'Games are copied to this device before they play. Remove the ones you have finished to free up space. Saves are kept on the server and are not deleted.';
+      'Trò chơi được sao chép vào thiết bị này trước khi chơi. Hãy xóa những trò chơi bạn đã chơi xong để giải phóng dung lượng. Bản lưu được giữ trên máy chủ và sẽ không bị xóa.';
 
   @override
   String get downloadedGamesEmpty =>
-      'No games have been downloaded to this device yet.';
+      'Chưa có trò chơi nào được tải xuống thiết bị này.';
 
   @override
   String downloadedGamesTotal(int count, String size) {
-    return '$count games, $size';
+    return '$count trò chơi, $size';
   }
 
   @override
-  String get removeAllDownloadedGames => 'Remove All';
+  String get removeAllDownloadedGames => 'Xóa tất cả';
 
   @override
   String removeDownloadedGameConfirm(String title) {
-    return 'Remove $title from this device? It will download again the next time you play it.';
+    return 'Xóa $title khỏi thiết bị này? Trò chơi sẽ được tải lại vào lần chơi tiếp theo.';
   }
 
   @override
   String get removeAllDownloadedGamesConfirm =>
-      'Remove all downloaded games from this device? They will download again the next time you play them.';
+      'Xóa tất cả trò chơi đã tải xuống khỏi thiết bị này? Các trò chơi sẽ được tải lại vào lần chơi tiếp theo.';
 
   @override
   String get settingsHigh => 'Cao';
@@ -12839,7 +12861,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String settingsMediaSegmentTypeAction(String segment) {
-    return '$segment Segments';
+    return 'Phân đoạn $segment';
   }
 
   @override
@@ -12855,11 +12877,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsNone => 'Không có';
 
   @override
-  String get settingsSkipButtonAutoHide => 'Auto Hide Skip Button';
+  String get settingsSkipButtonAutoHide => 'Tự động ẩn nút bỏ qua';
 
   @override
   String get settingsSkipButtonAutoHideDescription =>
-      'Automatically dismiss the skip intro and outro button after a few seconds.';
+      'Tự động ẩn nút bỏ qua giới thiệu và kết thúc sau vài giây.';
 
   @override
   String get settingsPromptUser => 'Nhắc người dùng';
@@ -12897,29 +12919,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsPlaybackEngineMpvLegacy => 'mpv (cũ)';
 
   @override
-  String get settingsRedetectDisplay => 'Re-detect display';
+  String get settingsRedetectDisplay => 'Phát hiện lại màn hình';
 
   @override
   String get settingsRedetectDisplayDescription =>
-      'Ask the TV again what HDR formats it supports. Use this if Dolby Vision or HDR10 titles are being transcoded after the TV or receiver was powered on late.';
+      'Kiểm tra lại các định dạng HDR mà TV hỗ trợ. Hãy dùng tùy chọn này nếu nội dung Dolby Vision hoặc HDR10 bị chuyển mã do TV hoặc bộ thu được bật sau.';
 
   @override
-  String get settingsDisplayIsSdr => 'My TV is not HDR';
+  String get settingsDisplayIsSdr => 'TV của tôi không hỗ trợ HDR';
 
   @override
   String get settingsDisplayIsSdrDescription =>
-      'Stop advertising HDR support for this display. Use this only if detection keeps reporting HDR your TV can\'t actually show.';
+      'Ngừng báo cáo hỗ trợ HDR cho màn hình này. Chỉ dùng tùy chọn này nếu quá trình phát hiện vẫn ghi nhận HDR mà TV thực tế không thể hiển thị.';
 
   @override
   String settingsDisplayRedetected(String formats) {
-    return 'Display re-detected: $formats';
+    return 'Đã phát hiện lại màn hình: $formats';
   }
 
   @override
-  String get settingsDisplayNoHdrDetected => 'No HDR formats detected';
+  String get settingsDisplayNoHdrDetected =>
+      'Không phát hiện định dạng HDR nào';
 
   @override
-  String get settingsDisplayMarkedSdr => 'Display saved as SDR';
+  String get settingsDisplayMarkedSdr => 'Đã lưu màn hình ở chế độ SDR';
 
   @override
   String get settingsDolbyVisionFallback => 'Dự phòng Dolby Vision';
@@ -12983,18 +13006,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nhảy về phía trước bao nhiêu giây sau khi nhấn nút tua đi nhanh.';
 
   @override
-  String get settingsHideControlsAfter => 'Hide Controls After';
+  String get settingsHideControlsAfter => 'Ẩn điều khiển sau';
 
   @override
   String get settingsHideControlsAfterDescription =>
-      'How long the player controls stay on screen after your last button press, tap or mouse move.';
+      'Thời gian các nút điều khiển trình phát hiển thị trên màn hình sau lần nhấn nút, chạm hoặc di chuyển chuột cuối cùng.';
 
   @override
-  String get settingsHdrControlsDimming => 'Dim Controls in HDR';
+  String get settingsHdrControlsDimming => 'Làm mờ điều khiển khi phát HDR';
 
   @override
   String get settingsHdrControlsDimmingDescription =>
-      'White looks far brighter next to HDR video, so the player controls dim by this much while it plays.';
+      'Màu trắng trông chói hơn nhiều cạnh video HDR nên điều khiển trình phát sẽ mờ đi theo mức này khi phát.';
 
   @override
   String get settingsBitstreamAc3ToExternalDecoder =>
@@ -13008,11 +13031,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Phát đoạn giới thiệu/đoạn trước trước tính năng chính';
 
   @override
-  String get settingsCinemaModeEpisodes => 'Cinema Mode for episodes';
+  String get settingsCinemaModeEpisodes => 'Cinema Mode cho tập phim';
 
   @override
   String get settingsCinemaModeEpisodesSubtitle =>
-      'Also play prerolls before TV episodes';
+      'Phát cả video mở đầu trước các tập phim';
 
   @override
   String get settingsNextUpDisplayDescription =>
@@ -13174,11 +13197,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get stripDolbyVisionHdr10PlusTitle =>
-      'Play Dolby Vision with HDR10+ as HDR10+';
+      'Phát Dolby Vision kèm HDR10+ dưới dạng HDR10+';
 
   @override
   String get stripDolbyVisionHdr10PlusSubtitle =>
-      'Drop the Dolby Vision layer from videos that also have HDR10+. Turn this on if those videos play with sound but a black screen.';
+      'Loại bỏ lớp Dolby Vision đối với video cũng có HDR10+. Hãy bật tùy chọn này nếu các video đó có âm thanh nhưng màn hình bị đen.';
 
   @override
   String get subtitlesUseEmbeddedStyles => 'Sử dụng kiểu phụ đề được nhúng';
@@ -13203,11 +13226,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiển thị chi tiết của mục đang chọn ở đầu trang Thư viện.';
 
   @override
-  String get libraryCardTitles => 'Titles Under Posters';
+  String get libraryCardTitles => 'Tiêu đề dưới áp phích';
 
   @override
   String get libraryCardTitlesDescription =>
-      'Show each item\'s title and details below its artwork in library grids.';
+      'Hiển thị tiêu đề và chi tiết của từng mục bên dưới hình ảnh trong lưới thư viện.';
 
   @override
   String get useDetailedSubHeadings => 'Sử dụng các tiêu đề phụ chi tiết';
@@ -13255,7 +13278,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get themeStoreNetworkErrorMessage =>
-      'Couldn\'t download this theme. Check your connection and try again.';
+      'Không thể tải xuống chủ đề này. Kiểm tra kết nối và thử lại.';
 
   @override
   String themeStoreSavedMessage(String themeName) {
@@ -13281,7 +13304,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get savedThemesListDescription =>
-      'Themes from your server and the ones you saved from the Theme Store. Only Theme Store themes can be deleted here.';
+      'Chủ đề từ máy chủ của bạn và chủ đề đã lưu từ Cửa hàng chủ đề. Tại đây chỉ có thể xóa chủ đề từ Cửa hàng chủ đề.';
 
   @override
   String savedThemesCurrentThemeId(String themeId) {
@@ -13296,50 +13319,50 @@ class AppLocalizationsVi extends AppLocalizations {
       'Quản lý các chủ đề plugin đã tải xuống trên thiết bị này';
 
   @override
-  String get themePreview => 'Preview';
+  String get themePreview => 'Xem trước';
 
   @override
   String get themePreviewKeep => 'Giữ';
 
   @override
-  String get themePreviewRevert => 'Revert';
+  String get themePreviewRevert => 'Hoàn tác';
 
   @override
   String themeLayoutPromptTitle(String themeName) {
-    return '$themeName has its own layout';
+    return '$themeName có bố cục riêng';
   }
 
   @override
   String themeLayoutPromptMessage(String settings) {
-    return 'Use its layout on this device too? It changes: $settings.';
+    return 'Áp dụng luôn bố cục này trên thiết bị? Các cài đặt sẽ thay đổi: $settings.';
   }
 
   @override
-  String get themeLayoutUse => 'Use its layout';
+  String get themeLayoutUse => 'Dùng bố cục này';
 
   @override
-  String get themeLayoutKeepMine => 'Keep mine';
+  String get themeLayoutKeepMine => 'Giữ cài đặt của tôi';
 
   @override
-  String get themeLayoutRestore => 'Restore my previous layout';
+  String get themeLayoutRestore => 'Khôi phục bố cục trước đó';
 
   @override
-  String get themeLayoutScreens => 'Details Page Layout';
+  String get themeLayoutScreens => 'Bố cục trang chi tiết';
 
   @override
-  String get themeLayoutMediaBar => 'Media Bar Layout';
+  String get themeLayoutMediaBar => 'Bố cục thanh nội dung';
 
   @override
-  String get themeScreenLayouts => 'Use the Theme\'s Layout';
+  String get themeScreenLayouts => 'Dùng bố cục của chủ đề';
 
   @override
   String themeMediaBarLayoutSubtitle(String themeName) {
-    return '$themeName lays out the media bar its own way, in place of the mode above';
+    return '$themeName sắp xếp thanh phương tiện theo bố cục riêng, thay cho chế độ ở trên';
   }
 
   @override
   String themeScreenLayoutsSubtitle(String themeName) {
-    return '$themeName lays out this page its own way, in place of the style above';
+    return '$themeName sắp xếp trang này theo bố cục riêng, thay cho kiểu ở trên';
   }
 
   @override
@@ -13362,7 +13385,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeRowsStyleModern => 'Hiện đại';
 
   @override
-  String get homeRowsStyleCarousel => 'Carousel';
+  String get homeRowsStyleCarousel => 'Băng chuyền';
 
   @override
   String get homeRowsSection => 'Hàng nhà';
@@ -13375,97 +13398,98 @@ class AppLocalizationsVi extends AppLocalizations {
       'Classic giữ loại hình ảnh và lớp phủ thông tin trên mỗi hàng. Hiện đại sử dụng các hàng từ dọc đến phông nền.';
 
   @override
-  String get modernCardsOnMyMediaRow => 'Modern cards on My Media row';
+  String get modernCardsOnMyMediaRow =>
+      'Thẻ hiện đại trên hàng Nội dung của tôi';
 
   @override
   String get modernCardsOnMyMediaRowDescription =>
-      'Display customizable posters that expand on focus. Disable to always show landscape thumbnail.';
+      'Hiển thị áp phích tùy chỉnh có thể mở rộng khi được chọn. Tắt để luôn hiển thị hình thu nhỏ nằm ngang.';
 
   @override
-  String get homeRowsAllRows => 'All rows';
+  String get homeRowsAllRows => 'Tất cả hàng';
 
   @override
   String get homeRowsAllRowsTypeDescription =>
-      'Rows set to Follow All rows use this';
+      'Các hàng đặt chế độ Theo tất cả hàng sẽ dùng thiết lập này';
 
   @override
   String get homeRowsAllRowsImageTypeDescription =>
-      'Card image for rows set to Follow All rows';
+      'Ảnh thẻ cho các hàng đặt chế độ Theo tất cả hàng';
 
   @override
-  String get homeRowTypeCarouselDescription => 'Details panel under the row';
+  String get homeRowTypeCarouselDescription => 'Bảng chi tiết bên dưới hàng';
 
   @override
-  String get homeRowTypeModernDescription => 'Short info line under the card';
+  String get homeRowTypeModernDescription => 'Dòng thông tin ngắn dưới thẻ';
 
   @override
   String get homeRowTypeClassicDescription =>
-      'Pick an image type, details at the top of Home';
+      'Chọn loại ảnh, chi tiết hiển thị ở đầu Trang chủ';
 
   @override
   String get homeRowTypeClassicPlainDescription =>
-      'Cards keep their shape, no details';
+      'Thẻ giữ nguyên tỷ lệ, không hiện chi tiết';
 
   @override
-  String get homeRowFollowAllRows => 'Follow All rows';
+  String get homeRowFollowAllRows => 'Theo tất cả hàng';
 
   @override
   String homeRowFollowAllRowsNow(String type) {
-    return '$type right now';
+    return 'Hiện tại: $type';
   }
 
   @override
   String homeRowFollowAllRowsLine(String type) {
-    return 'Follow All rows ($type)';
+    return 'Theo tất cả hàng ($type)';
   }
 
   @override
-  String get homeRowDetailsOn => 'Details on';
+  String get homeRowDetailsOn => 'Bật chi tiết';
 
   @override
-  String get homeRowDetailsOff => 'Details off';
+  String get homeRowDetailsOff => 'Tắt chi tiết';
 
   @override
   String get homeRowDetailsCarouselDescription =>
-      'Show the focused item\'s details in the panel under the row';
+      'Hiện chi tiết của mục đang chọn trong bảng dưới hàng';
 
   @override
   String get homeRowDetailsModernDescription =>
-      'Show the focused item\'s ratings and overview under its card';
+      'Hiện đánh giá và tóm tắt của mục đang chọn dưới thẻ';
 
   @override
   String get homeRowDetailsClassicDescription =>
-      'Show the focused item\'s details at the top of Home';
+      'Hiện chi tiết của mục đang chọn ở đầu Trang chủ';
 
   @override
-  String get homeRowImageTypeDescription => 'Card image for this row';
+  String get homeRowImageTypeDescription => 'Ảnh thẻ cho hàng này';
 
   @override
   String get homeRowOptions => 'Tùy chọn';
 
   @override
-  String get homeRowShowOnHome => 'Show on Home';
+  String get homeRowShowOnHome => 'Hiện trên Trang chủ';
 
   @override
   String get homeRowMusicNote =>
-      'Music rows keep square covers and never show details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Hàng nhạc giữ ảnh bìa vuông và không hiện chi tiết, nên các tùy chọn Băng chuyền, Loại ảnh và Chi tiết không khả dụng tại đây.';
 
   @override
   String get homeRowMyMediaNote =>
-      'My Media keeps its library tiles and never shows details, so Carousel, Image Type and Details aren\'t offered here.';
+      'Nội dung của tôi giữ các ô thư viện và không hiện chi tiết, nên các tùy chọn Băng chuyền, Loại ảnh và Chi tiết không khả dụng tại đây.';
 
   @override
   String get homeRowMergedNextUpNote =>
-      'Merged with Continue Watching, which sets this row\'s look.';
+      'Đã gộp với Tiếp tục xem, dùng chung giao diện của hàng đó.';
 
   @override
-  String get sortOrder => 'Sort Order';
+  String get sortOrder => 'Thứ tự sắp xếp';
 
   @override
-  String get ascending => 'Ascending';
+  String get ascending => 'Tăng dần';
 
   @override
-  String get descending => 'Descending';
+  String get descending => 'Giảm dần';
 
   @override
   String get displayFavoritesRows => 'Hiển thị hàng yêu thích';
@@ -13483,7 +13507,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get favoritesRowSortOrderDescription =>
-      'Sort Favorites rows in ascending or descending order.';
+      'Sắp xếp các hàng Yêu thích theo thứ tự tăng dần hoặc giảm dần.';
 
   @override
   String get displayCollectionsRows => 'Hiển thị các hàng bộ sưu tập';
@@ -13501,14 +13525,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get collectionsRowSortOrderDescription =>
-      'Sort Collections rows in ascending or descending order.';
+      'Sắp xếp các hàng Bộ sưu tập theo thứ tự tăng dần hoặc giảm dần.';
 
   @override
-  String get collectionsRowShowEpisodes => 'Show Individual Episodes';
+  String get collectionsRowShowEpisodes => 'Hiển thị từng tập riêng lẻ';
 
   @override
   String get collectionsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Mở rộng phim bộ để hiển thị riêng từng tập.';
 
   @override
   String get displayGenresRows => 'Hiển thị dòng thể loại';
@@ -13526,7 +13550,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get genresRowSortOrderDescription =>
-      'Sort Genres rows in ascending or descending order.';
+      'Sắp xếp các hàng Thể loại theo thứ tự tăng dần hoặc giảm dần.';
 
   @override
   String get genresRowItems => 'Các mục hàng thể loại';
@@ -13536,122 +13560,123 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiển thị Phim, Bộ hoặc cả hai trong hàng Thể loại.';
 
   @override
-  String get displayStudiosRows => 'Display Studio Row';
+  String get displayStudiosRows => 'Hiển thị hàng hãng phim';
 
   @override
-  String get displayStudiosRowsSubtitle => 'Show Studio row in Home Sections.';
+  String get displayStudiosRowsSubtitle =>
+      'Hiển thị hàng Hãng phim trong các mục Trang chủ.';
 
   @override
-  String get sinceYouWatched => 'Since You Watched';
+  String get sinceYouWatched => 'Vì bạn đã xem';
 
   @override
-  String get sinceYouWatchedRowTitle => 'Since you watched';
+  String get sinceYouWatchedRowTitle => 'Vì bạn đã xem';
 
   @override
   String sinceYouWatchedItemRowTitle(String title) {
-    return 'Since you watched \"$title\"';
+    return 'Vì bạn đã xem \"$title\"';
   }
 
   @override
   String sinceYouWatchedRowNumber(int number) {
-    return 'Since You Watched Row $number';
+    return 'Hàng Vì bạn đã xem $number';
   }
 
   @override
-  String get displaySinceYouWatchedRows => 'Display Since You Watched Rows';
+  String get displaySinceYouWatchedRows => 'Hiển thị hàng Vì bạn đã xem';
 
   @override
   String get displaySinceYouWatchedRowsSubtitle =>
-      'Show and customize Since You Watched rows in Home Sections.';
+      'Hiển thị và tùy chỉnh hàng Vì bạn đã xem trong Mục trang chủ.';
 
   @override
-  String get sinceYouWatchedSource => 'Recommendation Source';
+  String get sinceYouWatchedSource => 'Nguồn đề xuất';
 
   @override
   String get sinceYouWatchedSourceDescription =>
-      'Choose recommendation source (Moonfin Recommends custom local algorithm, Server Recommends from your media server, or TMDb\'s similarity metrics. Note: Online recommendations require Seerr integration).';
+      'Chọn nguồn đề xuất (Moonfin đề xuất: thuật toán cục bộ tùy chỉnh; Máy chủ đề xuất: từ máy chủ nội dung của bạn; hoặc chỉ số tương đồng của TMDb. Lưu ý: Đề xuất trực tuyến yêu cầu tích hợp Seerr).';
 
   @override
   String get sinceYouWatchedSourceLocal => 'Moonfin Gợi ý';
 
   @override
-  String get sinceYouWatchedSourceServer => 'Server Recommends';
+  String get sinceYouWatchedSourceServer => 'Đề xuất từ máy chủ';
 
   @override
   String get sinceYouWatchedSourceOnline => 'Độ tương đồng TMDb';
 
   @override
-  String get sinceYouWatchedSourceType => 'Source Type';
+  String get sinceYouWatchedSourceType => 'Loại nguồn';
 
   @override
   String get sinceYouWatchedSourceTypeDescription =>
-      'Choose type of items to recommend';
+      'Chọn loại nội dung muốn đề xuất';
 
   @override
-  String get sinceYouWatchedSourceItem => 'Source Item';
+  String get sinceYouWatchedSourceItem => 'Mục nguồn';
 
   @override
   String get sinceYouWatchedSourceItemDescription =>
-      'Choose which source item to base recommendations on';
+      'Chọn mục nguồn làm cơ sở đề xuất';
 
   @override
-  String get sinceYouWatchedRecentlyWatched => 'Recently Watched';
+  String get sinceYouWatchedRecentlyWatched => 'Đã xem gần đây';
 
   @override
-  String get sinceYouWatchedNumRows => 'Number of Rows to Add';
+  String get sinceYouWatchedNumRows => 'Số hàng muốn thêm';
 
   @override
   String get sinceYouWatchedNumRowsDescription =>
-      'Choose how many Since You Watched rows to display (1-5)';
+      'Chọn số hàng Vì bạn đã xem muốn hiển thị (1-5)';
 
   @override
-  String get sinceYouWatchedIncludeWatched => 'Include Previously Watched';
+  String get sinceYouWatchedIncludeWatched => 'Bao gồm mục đã xem trước đó';
 
   @override
   String get sinceYouWatchedIncludeWatchedSubtitle =>
-      'Include watched items in recommendations';
+      'Bao gồm mục đã xem trong đề xuất';
 
   @override
-  String get studiosRowSorting => 'Studio Row Sorting';
+  String get studiosRowSorting => 'Sắp xếp hàng hãng phim';
 
   @override
   String get studiosRowSortingDescription =>
-      'Studio row by name, recently added, and more.';
+      'Hàng hãng phim theo tên, mới thêm gần đây và nhiều tùy chọn khác.';
 
   @override
   String get studiosRowSortOrderDescription =>
-      'Choose Ascending or Descending sort order.';
+      'Chọn thứ tự sắp xếp tăng dần hoặc giảm dần.';
 
   @override
-  String get selectStudiosToInclude => 'Select Studios to Include';
+  String get selectStudiosToInclude => 'Chọn hãng phim hiển thị';
 
   @override
   String get selectStudiosToIncludeDescription =>
-      'Select which studios should be included on the home row.';
+      'Chọn hãng phim sẽ hiển thị trên hàng Trang chủ.';
 
   @override
   String get selectAllStudios => 'Chọn tất cả';
 
   @override
-  String get deselectAllStudios => 'Deselect All';
+  String get deselectAllStudios => 'Bỏ chọn tất cả';
 
   @override
-  String get tvStudiosFilter => 'TV Studios';
+  String get tvStudiosFilter => 'Hãng phim truyền hình';
 
   @override
-  String get movieStudiosFilter => 'Movie Studios';
+  String get movieStudiosFilter => 'Hãng phim điện ảnh';
 
   @override
-  String get selectedStudiosFilter => 'Selected Studios';
+  String get selectedStudiosFilter => 'Hãng phim đã chọn';
 
   @override
-  String get unselectedStudiosFilter => 'Unselected Studios';
+  String get unselectedStudiosFilter => 'Hãng phim chưa chọn';
 
   @override
   String get filtersHeader => 'Bộ lọc';
 
   @override
-  String get showHeader => 'Show';
+  String get showHeader => 'Hiển thị';
 
   @override
   String get displayPlaylistsRows => 'Hiển thị hàng danh sách phát';
@@ -13669,14 +13694,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get playlistsRowSortOrderDescription =>
-      'Sort Playlist rows in ascending or descending order.';
+      'Sắp xếp các hàng Danh sách phát theo thứ tự tăng dần hoặc giảm dần.';
 
   @override
-  String get playlistsRowShowEpisodes => 'Show Individual Episodes';
+  String get playlistsRowShowEpisodes => 'Hiển thị từng tập riêng lẻ';
 
   @override
   String get playlistsRowShowEpisodesSubtitle =>
-      'Expand TV shows to display each episode separately.';
+      'Mở rộng phim bộ để hiển thị riêng từng tập.';
 
   @override
   String get displayAudioRows => 'Hiển thị hàng âm thanh';
@@ -13694,46 +13719,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get audioRowsSortOrderDescription =>
-      'Sort Audio rows in ascending or descending order.';
+      'Sắp xếp các hàng Âm thanh theo thứ tự tăng dần hoặc giảm dần.';
 
   @override
-  String get sorting => 'Sorting';
+  String get sorting => 'Sắp xếp';
 
   @override
-  String get imdbRowsSorting => 'IMDb Row Sorting';
+  String get imdbRowsSorting => 'Sắp xếp hàng IMDb';
 
   @override
   String get imdbRowsSortingDescription =>
-      'Sort IMDb rows by name, release date, rating, and more.';
+      'Sắp xếp hàng IMDb theo tên, ngày phát hành, đánh giá và nhiều tiêu chí khác.';
 
   @override
   String get imdbRowsSortOrderDescription =>
-      'Sort IMDb rows in ascending or descending order.';
+      'Sắp xếp hàng IMDb theo thứ tự tăng dần hoặc giảm dần.';
 
   @override
-  String get tmdbRowsSorting => 'TMDB Row Sorting';
+  String get tmdbRowsSorting => 'Sắp xếp hàng TMDB';
 
   @override
   String get tmdbRowsSortingDescription =>
-      'Sort TMDB rows by name, release date, rating, and more.';
+      'Sắp xếp hàng TMDB theo tên, ngày phát hành, đánh giá và nhiều tiêu chí khác.';
 
   @override
   String get tmdbRowsSortOrderDescription =>
-      'Sort TMDB rows in ascending or descending order.';
+      'Sắp xếp hàng TMDB theo thứ tự tăng dần hoặc giảm dần.';
 
   @override
-  String get seerrRowsSorting => 'Seerr Row Sorting';
+  String get seerrRowsSorting => 'Sắp xếp hàng Seerr';
 
   @override
   String get seerrRowsSortingDescription =>
-      'Sort Seerr rows by name, release date, rating, and more.';
+      'Sắp xếp hàng Seerr theo tên, ngày phát hành, đánh giá và nhiều tiêu chí khác.';
 
   @override
   String get seerrRowsSortOrderDescription =>
-      'Sort Seerr rows in ascending or descending order.';
+      'Sắp xếp hàng Seerr theo thứ tự tăng dần hoặc giảm dần.';
 
   @override
-  String get externalRowSortDefault => 'Default (List Order)';
+  String get externalRowSortDefault => 'Mặc định (theo thứ tự danh sách)';
 
   @override
   String get externalRowSortName => 'Tên';
@@ -13742,10 +13767,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get externalRowSortReleaseDate => 'Ngày phát hành';
 
   @override
-  String get externalRowSortRating => 'Rating';
+  String get externalRowSortRating => 'Đánh giá';
 
   @override
-  String get externalRowSortPopularity => 'Popularity';
+  String get externalRowSortPopularity => 'Độ phổ biến';
 
   @override
   String get externalRowSortShuffle => 'Phát ngẫu nhiên';
@@ -13795,10 +13820,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get connection => 'Sự liên quan';
 
   @override
-  String get locallyDecodedCodecs => 'Locally Decoded Codecs';
+  String get locallyDecodedCodecs => 'Codec giải mã trên thiết bị';
 
   @override
-  String get transcodeTargetCodecs => 'Transcode Target Codecs';
+  String get transcodeTargetCodecs => 'Codec đích khi chuyển mã';
 
   @override
   String get passthrough => 'Truyền qua';
@@ -13837,101 +13862,103 @@ class AppLocalizationsVi extends AppLocalizations {
       'Sử dụng FFmpeg (âm thanh) và libgav1 (AV1) trước bộ giải mã phần cứng. Tắt nếu quá trình truyền âm thanh HDMI bị hỏng.';
 
   @override
-  String get hevcSoftwareDirectPlay => 'Direct Play HEVC (Software Decode)';
+  String get hevcSoftwareDirectPlay =>
+      'Phát trực tiếp HEVC (giải mã bằng phần mềm)';
 
   @override
   String get hevcSoftwareDirectPlaySubtitle =>
-      'Play HEVC up to 1080p from the original file instead of asking the server to transcode it. This Apple TV decodes it in software, so heavy 10-bit or high bitrate files may stutter.';
+      'Phát HEVC tối đa 1080p từ tệp gốc thay vì yêu cầu máy chủ chuyển mã. Apple TV này giải mã bằng phần mềm nên các tệp 10-bit nặng hoặc có tốc độ bit cao có thể bị giật.';
 
   @override
-  String get av1SoftwareUhdDirectPlay => 'Direct Play 4K AV1 (Software Decode)';
+  String get av1SoftwareUhdDirectPlay =>
+      'Phát trực tiếp 4K AV1 (giải mã bằng phần mềm)';
 
   @override
   String get av1SoftwareUhdDirectPlaySubtitle =>
-      'Play AV1 above 1080p, including HDR10, from the original file instead of asking the server to transcode it. This device decodes AV1 in software, so heavy 4K or high bitrate files may stutter.';
+      'Phát AV1 trên 1080p, gồm cả HDR10, từ tệp gốc thay vì yêu cầu máy chủ chuyển mã. Thiết bị này giải mã AV1 bằng phần mềm nên các tệp 4K nặng hoặc có tốc độ bit cao có thể bị giật.';
 
   @override
-  String get cadenceSlowdown => 'Smooth 24 fps on a 60 Hz TV';
+  String get cadenceSlowdown => 'Làm mượt 24 fps trên TV 60 Hz';
 
   @override
   String get cadenceSlowdownSubtitle =>
-      'When Match Frame Rate is off, play 24 fps video 0.1% slower so it fits the TV without dropped frames. Not used when audio is passed through to a receiver.';
+      'Khi tắt Khớp tốc độ khung hình, phát video 24 fps chậm hơn 0,1% để khớp với TV mà không rớt khung hình. Không áp dụng khi âm thanh được truyền qua bộ thu âm thanh.';
 
   @override
-  String get upscaleLowResolutionVideo => 'Upscale video below 1080p';
+  String get upscaleLowResolutionVideo => 'Nâng cấp video dưới 1080p';
 
   @override
   String get upscaleLowResolutionVideoSubtitle =>
-      'Sharpens SD and 720p video to fit your screen. Needs iOS, tvOS or macOS 26 and uses more power. HDR and Dolby Vision play as usual.';
+      'Làm nét video SD và 720p cho vừa màn hình. Yêu cầu iOS, tvOS hoặc macOS 26 và tiêu thụ nhiều năng lượng hơn. HDR và Dolby Vision vẫn phát như bình thường.';
 
   @override
-  String get upscaleFullHdVideo => 'Upscale 1080p video';
+  String get upscaleFullHdVideo => 'Nâng cấp video 1080p';
 
   @override
   String get upscaleFullHdVideoSubtitle =>
-      'Sharpens 1080p video on screens above 1080p, like a 4K TV. Needs iOS, tvOS or macOS 26 and uses more power. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Làm nét video 1080p trên màn hình có độ phân giải trên 1080p, như TV 4K. Yêu cầu iOS, tvOS hoặc macOS 26 và tiêu thụ nhiều năng lượng hơn. Trên Apple TV, Dolby Atmos trong Dolby Digital Plus sẽ phát ở dạng âm thanh vòm thường.';
 
   @override
-  String get upscaleAnimationLineArt => 'Upscale anime with line art';
+  String get upscaleAnimationLineArt => 'Nâng cấp anime kiểu nét vẽ';
 
   @override
   String get upscaleAnimationLineArtSubtitle =>
-      'Uses a scaler made for drawn animation on animated shows and anything in the Anime genre, up to 1080p. Needs iOS, tvOS or macOS 26 and uses more power.';
+      'Dùng bộ nâng cấp chuyên cho hoạt hình vẽ tay đối với phim hoạt hình và nội dung thuộc thể loại Anime, tối đa 1080p. Yêu cầu iOS, tvOS hoặc macOS 26 và tiêu thụ nhiều năng lượng hơn.';
 
   @override
-  String get hdrToneMapping => 'HDR tone mapping';
+  String get hdrToneMapping => 'Ánh xạ tông màu HDR';
 
   @override
   String get hdrToneMappingDescription =>
-      'Set this to your screen\'s peak brightness, and HDR10 titles mastered brighter get tone mapped to it in Moonfin instead of by the screen. Needs tvOS or macOS 26. Dolby Vision and HDR10+ play as usual. On Apple TV, Dolby Atmos in Dolby Digital Plus plays as plain surround.';
+      'Đặt theo độ sáng tối đa của màn hình để Moonfin tự ánh xạ tông màu cho các nội dung HDR10 sáng hơn thay vì để màn hình xử lý. Yêu cầu tvOS hoặc macOS 26. Dolby Vision và HDR10+ vẫn phát như bình thường. Trên Apple TV, Dolby Atmos trong Dolby Digital Plus sẽ phát ở dạng âm thanh vòm thường.';
 
   @override
-  String get binauralHeadphones => 'Binaural audio for headphones';
+  String get binauralHeadphones => 'Âm thanh binaural cho tai nghe';
 
   @override
   String get binauralHeadphonesSubtitle =>
-      'Plays 5.1 and 7.1 audio as 3D stereo, so surround sound comes from around you. Only used while headphones are connected.';
+      'Phát âm thanh 5.1 và 7.1 dưới dạng stereo 3D để âm thanh vòm bao quanh bạn. Chỉ áp dụng khi đang kết nối tai nghe.';
 
   @override
-  String get atmosSpeakerLayout => 'Atmos speaker layout';
+  String get atmosSpeakerLayout => 'Bố cục loa Atmos';
 
   @override
   String get atmosSpeakerLayoutDescription =>
-      'Keeps Dolby Atmos on videos the Apple TV decodes itself, such as AV1. Pick the speaker layout of your receiver or soundbar, or leave it off if it has no Atmos.';
+      'Giữ lại Dolby Atmos trên video do Apple TV tự giải mã, như AV1. Chọn bố cục loa của bộ thu âm thanh hoặc loa thanh, hoặc để tắt nếu thiết bị không có Atmos.';
 
   @override
-  String get loudnessTarget => 'Loudness target';
+  String get loudnessTarget => 'Mức âm lượng mục tiêu';
 
   @override
   String get loudnessTargetDescription =>
-      'Raises quietly mixed movies and shows to an even loudness. It never turns anything down. While it\'s on, Atmos plays as plain surround and passthrough is off.';
+      'Tăng âm lượng các phim và chương trình có bản phối nhỏ lên mức đồng đều. Không bao giờ giảm âm lượng. Khi bật, Atmos sẽ phát ở dạng âm thanh vòm thường và chế độ truyền qua sẽ tắt.';
 
   @override
-  String get loudnessTargetStandard => 'Standard (-24 LUFS)';
+  String get loudnessTargetStandard => 'Tiêu chuẩn (-24 LUFS)';
 
   @override
-  String get loudnessTargetLoud => 'Loud (-16 LUFS)';
+  String get loudnessTargetLoud => 'Lớn (-16 LUFS)';
 
   @override
-  String get bufferAhead => 'Buffer Ahead';
+  String get bufferAhead => 'Tải trước bộ đệm';
 
   @override
   String get bufferAheadDescription =>
-      'How far ahead a video loads while it plays. More helps on a weak connection but uses more storage. Live TV and transcoded videos aren\'t affected.';
+      'Lượng video được tải trước trong khi phát. Giá trị cao giúp phát ổn định khi mạng yếu nhưng tốn dung lượng lưu trữ hơn. Không áp dụng cho truyền hình trực tiếp và video chuyển mã.';
 
   @override
-  String get bufferAheadWholeVideo => 'Whole video';
+  String get bufferAheadWholeVideo => 'Toàn bộ video';
 
   @override
-  String get cadenceTipTitle => 'Turn On Match Frame Rate';
+  String get cadenceTipTitle => 'Bật Khớp tốc độ khung hình';
 
   @override
   String get cadenceTipMessage =>
-      'This video can\'t play smoothly at your TV\'s current refresh rate. On your Apple TV, open Settings > Video and Audio > Match Content and turn on Match Frame Rate.';
+      'Video này không thể phát mượt ở tần số quét hiện tại của TV. Trên Apple TV, mở Cài đặt > Video và âm thanh > Khớp nội dung rồi bật Khớp tốc độ khung hình.';
 
   @override
   String get cadenceTipSlowdownHint =>
-      'Or turn on Smooth 24 fps on a 60 Hz TV in Moonfin under Playback > Quality & Decoding.';
+      'Hoặc bật Làm mượt 24 fps trên TV 60 Hz trong Moonfin tại Phát lại > Chất lượng & giải mã.';
 
   @override
   String get useExternalPlayer => 'Sử dụng trình phát bên ngoài';
@@ -13941,11 +13968,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mở tính năng phát lại video trong ứng dụng bên ngoài đã chọn của bạn trên Android TV.';
 
   @override
-  String get externalPlayerLiveTvOnly => 'Live TV Only';
+  String get externalPlayerLiveTvOnly => 'Chỉ truyền hình trực tiếp';
 
   @override
   String get externalPlayerLiveTvOnlySubtitle =>
-      'Use the external player for Live TV and keep everything else in the built-in player.';
+      'Dùng trình phát bên ngoài cho truyền hình trực tiếp và phát mọi nội dung khác bằng trình phát tích hợp.';
 
   @override
   String get automaticQueuing => 'Xếp hàng tự động';
@@ -13958,58 +13985,58 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ưu tiên các bản phụ đề SDH/CC khi tự động chọn.';
 
   @override
-  String get preferTextSubtitles => 'Prefer Text Subtitles';
+  String get preferTextSubtitles => 'Ưu tiên phụ đề văn bản';
 
   @override
   String get preferTextSubtitlesSubtitle =>
-      'Prioritize text-based subtitles (SRT, VTT) over image-based formats (PGS, VobSub).';
+      'Ưu tiên phụ đề dạng văn bản (SRT, VTT) hơn định dạng hình ảnh (PGS, VobSub).';
 
   @override
-  String get preferExternalSubtitles => 'Prefer External Subtitles';
+  String get preferExternalSubtitles => 'Ưu tiên phụ đề rời';
 
   @override
   String get preferExternalSubtitlesSubtitle =>
-      'Prioritize external subtitle files over embedded tracks.';
+      'Ưu tiên tệp phụ đề rời hơn bản phụ đề nhúng.';
 
   @override
-  String get rewindSubtitles => 'Subtitles on Short Rewind';
+  String get rewindSubtitles => 'Phụ đề khi tua lùi ngắn';
 
   @override
   String get rewindSubtitlesDescription =>
-      'With subtitles off, going back 30 seconds or less shows them until playback catches up.';
+      'Khi đang tắt phụ đề, tua lùi từ 30 giây trở xuống sẽ hiện phụ đề cho đến khi phát lại đến vị trí cũ.';
 
   @override
-  String get quickSubtitleToggle => 'Quick Subtitle Toggle';
+  String get quickSubtitleToggle => 'Bật/tắt nhanh phụ đề';
 
   @override
   String get quickSubtitleToggleDescriptionTv =>
-      'Press Up while controls are hidden or short-press the CC remote button to toggle subtitles on and off. Long-press CC to pick a track.';
+      'Nhấn Lên khi thanh điều khiển đang ẩn hoặc nhấn nhanh nút CC trên điều khiển để bật/tắt phụ đề. Nhấn giữ CC để chọn bản phụ đề.';
 
   @override
   String get quickSubtitleToggleDescriptionMobile =>
-      'Tap the subtitle button to toggle subtitles on and off. Long-press it to pick a track.';
+      'Chạm vào nút phụ đề để bật/tắt phụ đề. Nhấn giữ để chọn bản phụ đề.';
 
   @override
   String get quickSubtitleToggleDescriptionDesktop =>
-      'Press C or click the subtitle button to toggle subtitles on and off. Long-press the button to pick a track.';
+      'Nhấn C hoặc nhấp vào nút phụ đề để bật/tắt phụ đề. Nhấn giữ nút để chọn bản phụ đề.';
 
   @override
-  String get quickSubtitleToggleToast => 'Subtitle Toggle Notification';
+  String get quickSubtitleToggleToast => 'Thông báo bật/tắt phụ đề';
 
   @override
   String get quickSubtitleToggleToastDescription =>
-      'Show a brief notification when quick-toggling subtitles.';
+      'Hiện thông báo ngắn khi bật/tắt nhanh phụ đề.';
 
   @override
-  String get playerSubtitlesOff => 'Subtitles: Off';
+  String get playerSubtitlesOff => 'Phụ đề: Tắt';
 
   @override
   String playerSubtitlesOn(String track) {
-    return 'Subtitles: $track';
+    return 'Phụ đề: $track';
   }
 
   @override
-  String get playerNoSubtitlesAvailable => 'No subtitles available';
+  String get playerNoSubtitlesAvailable => 'Không có phụ đề khả dụng';
 
   @override
   String get webDiagnostics => 'Chẩn đoán web';
@@ -14203,300 +14230,297 @@ class AppLocalizationsVi extends AppLocalizations {
   String get crewContributionsSeerr => 'Đóng góp của ê-kíp (Seerr)';
 
   @override
-  String get personWebsite => 'Official website';
+  String get personWebsite => 'Trang web chính thức';
 
   @override
   String get watchWithGroup => 'Xem cùng nhóm';
 
   @override
-  String get watchPartyGroupSubtitles => 'Subtitles for everyone';
+  String get watchPartyGroupSubtitles => 'Phụ đề cho mọi người';
 
   @override
-  String get watchPartyOwnSubtitles => 'Each person\'s choice';
+  String get watchPartyOwnSubtitles => 'Mỗi người tự chọn';
 
   @override
-  String get watchPartyLobby => 'In the lobby';
+  String get watchPartyLobby => 'Trong phòng chờ';
 
   @override
-  String get watchPartyUpNextLabel => 'Up next';
+  String get watchPartyUpNextLabel => 'Tiếp theo';
 
   @override
-  String get watchPartyRoomSettings => 'Room settings';
+  String get watchPartyRoomSettings => 'Cài đặt phòng';
 
   @override
-  String get watchPartyCodeOrLink => 'Room code or invite link';
+  String get watchPartyCodeOrLink => 'Mã phòng hoặc liên kết mời';
 
   @override
-  String get watchPartyCopyInvite => 'Copy invite link';
+  String get watchPartyCopyInvite => 'Sao chép liên kết mời';
 
   @override
-  String get watchPartyInviteCopied => 'Invite link copied';
+  String get watchPartyInviteCopied => 'Đã sao chép liên kết mời';
 
   @override
-  String get watchPartyLetEveryoneVote => 'Let everyone vote on movies';
+  String get watchPartyLetEveryoneVote => 'Cho phép mọi người bình chọn phim';
 
   @override
   String get watchPartyVoteHelp =>
-      'Add movies for everyone to vote on, then play the one you want. TV episodes are still your pick.';
+      'Thêm phim lẻ để mọi người bình chọn, rồi phát phim bạn muốn. Tập phim bộ vẫn do bạn tự chọn.';
 
   @override
   String get watchPartyGuestVoteHelp =>
-      'Vote for what you want to watch. The host plays one.';
+      'Bình chọn phim bạn muốn xem. Chủ phòng sẽ phát một phim.';
 
   @override
-  String get watchPartySearchMovies => 'Search movies';
+  String get watchPartySearchMovies => 'Tìm kiếm phim';
 
   @override
-  String get watchPartyNoSuggestions => 'No movies to vote on yet.';
+  String get watchPartyNoSuggestions => 'Chưa có phim nào để bình chọn.';
 
   @override
-  String get watchPartySuggested => 'Added to the Watch Party vote';
+  String get watchPartySuggested => 'Đã thêm vào bình chọn xem chung';
 
   @override
   String watchPartyVoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count votes',
-      one: '$count vote',
+      other: '$count lượt bình chọn',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchParty => 'Watch Party';
+  String get watchParty => 'Xem chung';
 
   @override
-  String get watchPartyUnavailable => 'This server doesn\'t offer Watch Party.';
+  String get watchPartyUnavailable => 'Máy chủ này không hỗ trợ Xem chung.';
 
   @override
-  String get watchPartyRoomCode => 'Room code';
+  String get watchPartyRoomCode => 'Mã phòng';
 
   @override
-  String get watchPartyStart => 'Start a watch party';
+  String get watchPartyStart => 'Bắt đầu phòng xem chung';
 
   @override
   String get watchPartyPickTitle =>
-      'Open a title and choose Watch with group to pick what everyone watches.';
+      'Mở một nội dung và chọn Xem cùng nhóm để chọn nội dung cả nhóm cùng xem.';
 
   @override
-  String get watchPartyWaitingForHost =>
-      'Waiting for the host to pick something.';
+  String get watchPartyWaitingForHost => 'Đang chờ chủ phòng chọn nội dung.';
 
   @override
   String get watchPartyShareCode =>
-      'Others join with this code from their Watch Party screen.';
+      'Người khác có thể tham gia bằng mã này từ màn hình Xem chung.';
 
   @override
-  String get watchPartyReconnecting => 'Reconnecting...';
+  String get watchPartyReconnecting => 'Đang kết nối lại...';
 
   @override
-  String get watchPartyOffline => 'offline';
+  String get watchPartyOffline => 'ngoại tuyến';
 
   @override
-  String get watchPartyStartForEveryone => 'Start for everyone';
+  String get watchPartyStartForEveryone => 'Bắt đầu cho mọi người';
 
   @override
   String watchPartyResumeAt(String time) {
-    return 'Resume at $time';
+    return 'Tiếp tục từ $time';
   }
 
   @override
-  String get watchPartyStartFromBeginning => 'Start from the beginning';
+  String get watchPartyStartFromBeginning => 'Phát từ đầu';
 
   @override
   String watchPartyResumeWhere(String name) {
-    return 'Where $name left off, the earliest anyone here has reached.';
+    return 'Vị trí $name đang xem dở, sớm nhất trong phòng.';
   }
 
   @override
   String get watchPartyResumeEarliest =>
-      'The earliest point anyone here has reached.';
+      'Thời điểm sớm nhất mà bất kỳ ai ở đây đã xem tới.';
 
   @override
   String get watchPartyResumeYours =>
-      'Where you left off. Everyone starts from there.';
+      'Đoạn bạn đang xem dở. Mọi người sẽ bắt đầu từ đó.';
 
   @override
   String watchPartyResumeNotStarted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count people haven\'t started it yet.',
-      one: '1 person hasn\'t started it yet.',
+      other: '$count người chưa bắt đầu xem.',
+      one: '1 người chưa bắt đầu xem.',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyBackToLobby => 'Back to the lobby';
+  String get watchPartyBackToLobby => 'Về phòng chờ';
 
   @override
-  String get watchPartyGuestsCanPause => 'Guests can play and pause';
+  String get watchPartyGuestsCanPause => 'Khách có thể phát và tạm dừng';
 
   @override
-  String get watchPartyEnd => 'End for everyone';
+  String get watchPartyEnd => 'Kết thúc cho tất cả';
 
   @override
-  String get watchPartyEnded => 'The Watch Party has ended.';
+  String get watchPartyEnded => 'Buổi xem chung đã kết thúc.';
 
   @override
-  String get watchPartyStaged => 'Picked for the Watch Party';
+  String get watchPartyStaged => 'Đã chọn cho buổi xem chung';
 
   @override
   String watchPartyUpNext(String title) {
-    return 'Up next: $title';
+    return 'Tiếp theo: $title';
   }
 
   @override
-  String get watchParties => 'Watch Parties';
+  String get watchParties => 'Đã bật SyncPlay';
 
   @override
-  String get watchPartyStartWith => 'Start parties with';
+  String get watchPartyStartWith => 'Bắt đầu xem chung bằng';
 
   @override
   String get watchPartyServiceMoonbaseHint =>
-      'Chat, reactions and voting. Runs on Moonbase.';
+      'Trò chuyện, thả biểu cảm và bình chọn. Chạy trên Moonbase.';
 
   @override
   String get watchPartyServiceSyncPlayHint =>
-      'Jellyfin\'s own. Friends on other Jellyfin apps can join.';
+      'Tính năng riêng của Jellyfin. Bạn bè dùng ứng dụng Jellyfin khác có thể tham gia.';
 
   @override
   String get watchPartyServiceNote =>
-      'You can join rooms of both kinds. This only picks what you start.';
+      'Bạn có thể tham gia cả hai loại phòng. Tùy chọn này chỉ áp dụng khi bạn tạo phòng.';
 
   @override
-  String get watchPartyDuringParty => 'During a party';
+  String get watchPartyDuringParty => 'Trong khi xem chung';
 
   @override
-  String get watchPartyChatOverlay => 'Show chat over the video';
+  String get watchPartyChatOverlay => 'Hiển thị trò chuyện trên video';
 
   @override
   String get watchPartyChatOverlaySubtitle =>
-      'New messages show for a few seconds';
+      'Tin nhắn mới sẽ hiển thị trong vài giây';
 
   @override
-  String get watchPartyAlerts => 'Party alerts';
+  String get watchPartyAlerts => 'Thông báo xem chung';
 
   @override
   String get watchPartyAlertsSubtitle =>
-      'Tell me when someone on this server starts one';
+      'Thông báo khi có người trên máy chủ này bắt đầu xem chung';
 
   @override
-  String get watchPartyJoinWithCode => 'Join with a code';
+  String get watchPartyJoinWithCode => 'Tham gia bằng mã';
 
   @override
-  String get watchPartyOnThisServer => 'On this server';
+  String get watchPartyOnThisServer => 'Trên máy chủ này';
 
   @override
   String watchPartyCountOnServer(int count) {
-    return '$count on this server';
+    return '$count phòng trên máy chủ này';
   }
 
   @override
   String get watchPartyRoomsHint =>
-      'You need access to the item to join. A room closes when its last person leaves.';
+      'Bạn cần có quyền truy cập nội dung để tham gia. Phòng sẽ đóng khi người cuối cùng rời đi.';
 
   @override
   String get watchPartyRoomsEmpty =>
-      'Parties you can watch show up here. Got a code from someone? Pick Join with a code.';
+      'Các phòng xem chung bạn có thể tham gia sẽ hiển thị tại đây. Có mã từ người khác? Hãy chọn Tham gia bằng mã.';
 
   @override
   String get watchPartyPasteHint =>
-      'Pasting an invite link here works too. On a phone, the link opens Moonfin straight into the party.';
+      'Bạn cũng có thể dán liên kết mời vào đây. Trên điện thoại, liên kết sẽ mở thẳng Moonfin vào phòng xem chung.';
 
   @override
   String watchPartyWatchingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count watching',
-      one: '$count watching',
+      other: '$count người đang xem',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyHostsParty(String name) {
-    return '$name\'s party';
+    return 'Phòng của $name';
   }
 
   @override
-  String get watchPartyEveryoneControlsShort => 'Everyone controls';
+  String get watchPartyEveryoneControlsShort => 'Tất cả cùng điều khiển';
 
   @override
-  String get watchPartyVotingNow => 'Voting on what to watch';
+  String get watchPartyVotingNow => 'Đang bình chọn nội dung xem';
 
   @override
   String get watchPartyNeedsMoonbase =>
-      'Watch Parties need Moonbase on this server';
+      'Tính năng xem chung cần có Moonbase trên máy chủ này';
 
   @override
   String get watchPartyNeedsMoonbaseHint =>
-      'Ask whoever runs the server to install the Moonbase plugin. On Jellyfin, SyncPlay still works without it.';
+      'Hãy nhờ người quản trị máy chủ cài đặt plugin Moonbase. Trên Jellyfin, SyncPlay vẫn hoạt động mà không cần plugin này.';
 
   @override
-  String get watchPartyWrongPin => 'That PIN didn\'t work. Try again.';
+  String get watchPartyWrongPin => 'Mã PIN không đúng. Hãy thử lại.';
 
   @override
-  String get watchPartyTooManyTries => 'Too many tries. Wait a minute.';
+  String get watchPartyTooManyTries => 'Thử quá nhiều lần. Hãy đợi một phút.';
 
   @override
-  String get watchPartyFull => 'This party is full.';
+  String get watchPartyFull => 'Phòng xem chung này đã đầy.';
 
   @override
-  String get watchPartyNoSuchCode => 'No room has that code.';
+  String get watchPartyNoSuchCode => 'Không tìm thấy phòng với mã đó.';
 
   @override
   String get watchPartyNoAccess =>
-      'You don\'t have access to what they\'re watching.';
+      'Bạn không có quyền xem nội dung họ đang phát.';
 
   @override
-  String get watchPartyRemoved => 'The host removed you from the party.';
+  String get watchPartyRemoved => 'Chủ phòng đã xóa bạn khỏi phòng xem chung.';
 
   @override
-  String get watchPartyYours => 'Your watch party';
+  String get watchPartyYours => 'Phòng xem chung của bạn';
 
   @override
   String get watchPartyInviteHint =>
-      'Paste it in any chat. It opens a page on this server with an Open in Moonfin button.';
+      'Dán vào bất kỳ cuộc trò chuyện nào. Liên kết sẽ mở một trang trên máy chủ này kèm nút Mở trong Moonfin.';
 
   @override
-  String get watchPartySendInvite => 'Send the invite';
+  String get watchPartySendInvite => 'Gửi lời mời';
 
   @override
   String get watchPartyScanInvite =>
-      'Scan with your phone to get the invite link, then send it from there. Or just share the code.';
+      'Quét bằng điện thoại để lấy liên kết mời rồi gửi đi. Hoặc chỉ cần chia sẻ mã phòng.';
 
   @override
   String get watchPartyStartsTogether =>
-      'Play waits for everyone\'s player, 10 seconds at most, then counts down 3, 2, 1.';
+      'Quá trình phát sẽ chờ trình phát của mọi người, tối đa 10 giây, rồi đếm ngược 3, 2, 1.';
 
   @override
-  String get watchPartyStatusInSync => 'In sync';
+  String get watchPartyStatusInSync => 'Đã đồng bộ';
 
   @override
-  String get watchPartyStatusCatchingUp => 'Catching up';
+  String get watchPartyStatusCatchingUp => 'Đang bắt kịp';
 
   @override
-  String get watchPartyStatusBuffering => 'Buffering';
+  String get watchPartyStatusBuffering => 'Đang tải bộ đệm';
 
   @override
-  String get watchPartyStatusNotWatching => 'Not watching';
+  String get watchPartyStatusNotWatching => 'Không xem';
 
   @override
-  String get watchPartyStatusReady => 'Ready';
+  String get watchPartyStatusReady => 'Sẵn sàng';
 
   @override
-  String get watchPartyStatusJoining => 'Joining';
+  String get watchPartyStatusJoining => 'Đang tham gia';
 
   @override
-  String get watchPartyHost => 'Host';
+  String get watchPartyHost => 'Chủ phòng';
 
   @override
   String watchPartyWaitingFor(String name) {
-    return 'Waiting for $name\'s player';
+    return 'Đang chờ trình phát của $name';
   }
 
   @override
@@ -14504,89 +14528,89 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Waiting for $count players',
-      one: 'Waiting for $count player',
+      other: 'Đang chờ $count trình phát',
     );
     return '$_temp0';
   }
 
   @override
   String watchPartyStartingAnyway(int seconds) {
-    return 'Starting anyway in $seconds s';
+    return 'Vẫn bắt đầu sau $seconds giây';
   }
 
   @override
-  String get watchPartyStartingTogether => 'Starting together';
+  String get watchPartyStartingTogether => 'Bắt đầu cùng nhau';
 
   @override
   String watchPartyToastPaused(String name) {
-    return '$name paused';
+    return '$name đã tạm dừng';
   }
 
   @override
   String watchPartyToastResumed(String name) {
-    return '$name resumed';
+    return '$name đã tiếp tục';
   }
 
   @override
   String watchPartyToastSkipped(String name, String time) {
-    return '$name skipped to $time';
+    return '$name đã tua đến $time';
   }
 
   @override
   String watchPartyToastJoined(String name) {
-    return '$name joined';
+    return '$name đã tham gia';
   }
 
   @override
   String watchPartyToastLeft(String name) {
-    return '$name left';
+    return '$name đã rời phòng';
   }
 
   @override
   String watchPartyToastSwitched(String name, String title) {
-    return '$name switched to $title';
+    return '$name đã chuyển sang $title';
   }
 
   @override
-  String get watchPartyToastYouAreHost => 'You\'re the host now';
+  String get watchPartyToastYouAreHost => 'Bạn hiện là chủ phòng';
 
   @override
   String watchPartyToastNewHost(String name) {
-    return '$name is the host now';
+    return '$name hiện là chủ phòng';
   }
 
   @override
   String get watchPartyToastEveryoneControls =>
-      'Everyone can control playback now';
+      'Mọi người hiện có thể điều khiển phát lại';
 
   @override
   String get watchPartyToastHostControls =>
-      'Only the host controls playback now';
+      'Hiện tại chỉ chủ phòng điều khiển phát lại';
 
   @override
   String get watchPartyOnlyHostControls =>
-      'Only the host can control playback.';
+      'Chỉ chủ phòng mới có thể điều khiển phát lại.';
 
   @override
-  String get watchPartyToastReconnecting => 'Reconnecting to the party...';
+  String get watchPartyToastReconnecting =>
+      'Đang kết nối lại với phòng xem chung...';
 
   @override
-  String get watchPartyToastReconnected => 'Back in the party';
+  String get watchPartyToastReconnected => 'Đã quay lại phòng';
 
   @override
   String watchPartyToastEnded(String name) {
-    return '$name ended the party';
+    return '$name đã kết thúc buổi xem chung';
   }
 
   @override
-  String get watchPartyChat => 'Chat';
+  String get watchPartyChat => 'Trò chuyện';
 
   @override
-  String get watchPartySendToParty => 'Send to the party';
+  String get watchPartySendToParty => 'Nhắn cho cả phòng';
 
   @override
-  String get watchPartyBackToClose => 'Back to close';
+  String get watchPartyBackToClose => 'Quay lại để đóng';
 
   @override
   String get watchPartyType => 'Kiểu';
@@ -14595,65 +14619,66 @@ class AppLocalizationsVi extends AppLocalizations {
   String get watchPartyReplyHaha => 'Haha';
 
   @override
-  String get watchPartyReplyNoWay => 'No way';
+  String get watchPartyReplyNoWay => 'Không đời nào';
 
   @override
-  String get watchPartyReplyPausePlease => 'Pause please';
+  String get watchPartyReplyPausePlease => 'Tạm dừng chút nhé';
 
   @override
-  String get watchPartyReplyBrb => 'Brb';
+  String get watchPartyReplyBrb => 'Quay lại ngay';
 
   @override
-  String get watchPartyReplyAgain => 'Again!';
+  String get watchPartyReplyAgain => 'Lại nào!';
 
   @override
-  String get watchPartyReactionLove => 'Love';
+  String get watchPartyReactionLove => 'Yêu thích';
 
   @override
   String get watchPartyReactionHaha => 'Haha';
 
   @override
-  String get watchPartyReactionWow => 'Wow';
+  String get watchPartyReactionWow => 'Ngạc nhiên';
 
   @override
-  String get watchPartyReactionSad => 'Sad';
+  String get watchPartyReactionSad => 'Buồn';
 
   @override
-  String get watchPartyReactionFire => 'Fire';
+  String get watchPartyReactionFire => 'Bùng cháy';
 
   @override
-  String get watchPartyReactionPopcorn => 'Popcorn';
+  String get watchPartyReactionPopcorn => 'Bỏng ngô';
 
   @override
-  String get watchPartyMakeHost => 'Make host';
+  String get watchPartyMakeHost => 'Đặt làm chủ phòng';
 
   @override
-  String get watchPartyEveryoneControls => 'Everyone can control playback';
+  String get watchPartyEveryoneControls =>
+      'Mọi người đều có thể điều khiển phát lại';
 
   @override
   String get watchPartyEveryoneControlsHint =>
-      'Anyone can play, pause and skip';
+      'Ai cũng có thể phát, tạm dừng và bỏ qua';
 
   @override
-  String get watchPartyRoomPin => 'Room PIN';
+  String get watchPartyRoomPin => 'Mã PIN phòng';
 
   @override
-  String get watchPartyRoomPinHint => 'Ask for a PIN before anyone joins';
+  String get watchPartyRoomPinHint => 'Yêu cầu nhập PIN trước khi tham gia';
 
   @override
-  String get watchPartyPinDigits => '4 to 8 digits';
+  String get watchPartyPinDigits => '4 đến 8 chữ số';
 
   @override
-  String get watchPartyLeave => 'Leave';
+  String get watchPartyLeave => 'Rời phòng';
 
   @override
   String watchPartyLeaveHandsOver(String name) {
-    return 'Leave · $name hosts';
+    return 'Rời đi · $name làm chủ phòng';
   }
 
   @override
   String watchPartyStartedBy(String name) {
-    return '$name started a watch party';
+    return '$name đã mở phòng xem chung';
   }
 
   @override
@@ -14661,18 +14686,18 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$title · $count in the lobby',
-      one: '$title · $count in the lobby',
+      other: '$title · $count người trong phòng chờ',
     );
     return '$_temp0';
   }
 
   @override
-  String get watchPartyFirstOnHome => 'It\'s first in Watch Parties on Home';
+  String get watchPartyFirstOnHome =>
+      'Xuất hiện đầu tiên trong Xem chung trên Trang chủ';
 
   @override
   String watchPartyAddServerQuestion(String address) {
-    return 'This invite is for a server you have not added yet, $address. Add it and sign in to join.';
+    return 'Lời mời này dành cho máy chủ bạn chưa thêm: $address. Hãy thêm máy chủ và đăng nhập để tham gia.';
   }
 
   @override
@@ -14682,37 +14707,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get openInBrowser => 'Mở trong trình duyệt';
 
   @override
-  String get achievementBadges => 'Achievement Badges';
+  String get achievementBadges => 'Huy hiệu thành tích';
 
   @override
   String get achievementBadgesSubtitle =>
-      'Badges, ranks and quests earned from what you watch';
+      'Huy hiệu, hạng và nhiệm vụ đạt được từ nội dung bạn xem';
 
   @override
-  String get achievementsBadges => 'Badges';
+  String get achievementsBadges => 'Huy hiệu';
 
   @override
   String achievementsBadgeCount(int unlocked, int total) {
-    return '$unlocked of $total badges';
+    return '$unlocked/$total huy hiệu';
   }
 
   @override
-  String get achievementsUnlockToasts => 'Unlock Notifications';
+  String get achievementsUnlockToasts => 'Thông báo mở khóa huy hiệu';
 
   @override
   String get achievementsUnlockToastsSubtitle =>
-      'Show a notification when you unlock a badge';
+      'Hiển thị thông báo khi bạn mở khóa huy hiệu';
 
   @override
-  String get achievementsUnlockedNotification => 'Achievement unlocked';
+  String get achievementsUnlockedNotification => 'Đã mở khóa thành tựu';
 
   @override
   String achievementsUnlockedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements unlocked',
-      one: '$count achievement unlocked',
+      other: 'Đã mở khóa $count thành tựu',
     );
     return '$_temp0';
   }
@@ -14723,83 +14747,83 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get achievementsQuests => 'Quests';
+  String get achievementsQuests => 'Nhiệm vụ';
 
   @override
   String achievementsQuestCount(int count) {
-    return '$count completed';
+    return '$count nhiệm vụ đã hoàn thành';
   }
 
   @override
-  String get achievementsLeaderboard => 'Leaderboard';
+  String get achievementsLeaderboard => 'Bảng xếp hạng';
 
   @override
   String get achievementsLeaderboardSubtitle =>
-      'How you compare with other users on this server';
+      'So sánh thành tích của bạn với người dùng khác trên máy chủ này';
 
   @override
-  String get achievementsRecap => 'Recap';
+  String get achievementsRecap => 'Tóm tắt';
 
   @override
-  String get achievementsRecapSubtitle => 'What you watched recently';
+  String get achievementsRecapSubtitle => 'Những gì bạn đã xem gần đây';
 
   @override
-  String get achievementsLibraryCompletion => 'Library completion';
+  String get achievementsLibraryCompletion => 'Tiến độ hoàn thành thư viện';
 
   @override
   String achievementsLibraryCount(int count) {
-    return '$count libraries';
+    return '$count thư viện';
   }
 
   @override
   String achievementsScore(int score) {
-    return '$score points';
+    return '$score điểm';
   }
 
   @override
-  String get achievementsScoreLabel => 'Score';
+  String get achievementsScoreLabel => 'Điểm';
 
   @override
-  String get achievementsTopRank => 'Top rank reached';
+  String get achievementsTopRank => 'Đã đạt hạng cao nhất';
 
   @override
   String achievementsPointsToNextRank(int points, String tier) {
-    return '$points points to $tier';
+    return 'Còn $points điểm để đạt $tier';
   }
 
   @override
   String achievementsCurrentStreak(int days) {
-    return '$days day streak';
+    return 'Chuỗi $days ngày';
   }
 
   @override
   String achievementsBestStreak(int days) {
-    return 'Best: $days days';
+    return 'Kỷ lục: $days ngày';
   }
 
   @override
-  String get achievementsShowcase => 'Showcase';
+  String get achievementsShowcase => 'Trưng bày';
 
   @override
-  String get achievementsUnlocked => 'Unlocked';
+  String get achievementsUnlocked => 'Đã mở khóa';
 
   @override
-  String get achievementsLocked => 'Locked';
+  String get achievementsLocked => 'Đã khóa';
 
   @override
-  String get achievementsNothingHere => 'Nothing here yet.';
+  String get achievementsNothingHere => 'Chưa có gì ở đây.';
 
   @override
-  String get achievementsHiddenBadge => 'Hidden achievement';
+  String get achievementsHiddenBadge => 'Thành tựu ẩn';
 
   @override
   String achievementsUnlockedOn(String date) {
-    return 'Unlocked $date';
+    return 'Đã mở khóa $date';
   }
 
   @override
   String achievementsPoints(int points) {
-    return '$points pts';
+    return '$points điểm';
   }
 
   @override
@@ -14814,200 +14838,201 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get achievementsRerollDaily => 'Reroll daily quests';
+  String get achievementsRerollDaily => 'Đổi lại nhiệm vụ hằng ngày';
 
   @override
-  String get achievementsRerollWeekly => 'Reroll weekly quests';
+  String get achievementsRerollWeekly => 'Đổi lại nhiệm vụ hằng tuần';
 
   @override
-  String get achievementsRerollOffer => 'Swap this set for a different one';
+  String get achievementsRerollOffer => 'Đổi bộ này sang bộ khác';
 
   @override
   String get achievementsRerollSpentDaily =>
-      'Used today, comes back at midnight UTC';
+      'Đã dùng hôm nay, có lại lúc nửa đêm UTC';
 
   @override
   String get achievementsRerollSpentWeekly =>
-      'Used this week, comes back Monday UTC';
+      'Đã dùng tuần này, có lại vào thứ Hai UTC';
 
   @override
-  String get achievementsRerollConfirm => 'Reroll these quests?';
+  String get achievementsRerollConfirm => 'Đổi lại các nhiệm vụ này?';
 
   @override
   String get achievementsRerollConfirmBody =>
-      'You get one daily and one weekly reroll, and this spends it.';
+      'Bạn có một lượt đổi nhiệm vụ mỗi ngày và một lượt mỗi tuần, thao tác này sẽ dùng một lượt.';
 
   @override
-  String get achievementsRerollFailed => 'Could not reroll those quests.';
+  String get achievementsRerollFailed => 'Không thể đổi lại các nhiệm vụ này.';
 
   @override
-  String get achievementsSuggested => 'Suggested items to watch';
+  String get achievementsSuggested => 'Nội dung gợi ý nên xem';
 
   @override
-  String get achievementsNoSuggestions => 'Nothing to suggest for this badge.';
+  String get achievementsNoSuggestions =>
+      'Không có gợi ý nào cho huy hiệu này.';
 
   @override
-  String get achievementsProgressLabel => 'Progress';
+  String get achievementsProgressLabel => 'Tiến độ';
 
   @override
-  String get achievementsLoadout => 'Loadout';
+  String get achievementsLoadout => 'Trang bị';
 
   @override
   String get achievementsLoadoutSubtitle =>
-      'Score to spend and the boosts you hold';
+      'Điểm có thể dùng và các vật phẩm tăng lực bạn đang có';
 
   @override
   String get achievementsAppearance => 'Giao diện';
 
   @override
   String get achievementsAppearanceSubtitle =>
-      'The avatar and title on your profile';
+      'Ảnh đại diện và danh hiệu trên hồ sơ của bạn';
 
   @override
-  String get achievementsAvatars => 'Avatars';
+  String get achievementsAvatars => 'Ảnh đại diện';
 
   @override
   String get achievementsTitles => 'Tựa đề';
 
   @override
-  String get achievementsEquipped => 'Equipped';
+  String get achievementsEquipped => 'Đang dùng';
 
   @override
-  String get achievementsOwned => 'Owned';
+  String get achievementsOwned => 'Đã sở hữu';
 
   @override
   String achievementsEarnedAt(int score) {
-    return 'Earned at $score lifetime score';
+    return 'Nhận được khi đạt $score điểm tích lũy';
   }
 
   @override
   String get achievementsAppearanceEmpty =>
-      'This server has no avatars or titles to wear.';
+      'Máy chủ này không có ảnh đại diện hoặc danh hiệu nào để sử dụng.';
 
   @override
   String get achievementsAppearanceFailed =>
-      'Could not change how the profile looks.';
+      'Không thể thay đổi giao diện hồ sơ.';
 
   @override
-  String get achievementsPowerUps => 'Power-ups';
+  String get achievementsPowerUps => 'Vật phẩm tăng cường';
 
   @override
-  String get achievementsStats => 'Stats';
+  String get achievementsStats => 'Thống kê';
 
   @override
-  String get achievementsStatsSubtitle =>
-      'Your records and how the server is doing';
+  String get achievementsStatsSubtitle => 'Kỷ lục của bạn và tình hình máy chủ';
 
   @override
   String get achievementsStatsWatched => 'Đã xem';
 
   @override
-  String get achievementsStatsBests => 'Bests';
+  String get achievementsStatsBests => 'Kỷ lục';
 
   @override
-  String get achievementsStatsHabits => 'Habits';
+  String get achievementsStatsHabits => 'Thói quen';
 
   @override
-  String get achievementsStatsVariety => 'Variety';
+  String get achievementsStatsVariety => 'Đa dạng';
 
   @override
-  String get achievementsStatsServer => 'This server';
+  String get achievementsStatsServer => 'Máy chủ này';
 
   @override
-  String get achievementsStatsClock => 'When you watch';
+  String get achievementsStatsClock => 'Thời điểm bạn xem';
 
   @override
-  String get achievementsStatItems => 'Items watched';
+  String get achievementsStatItems => 'Số mục đã xem';
 
   @override
-  String get achievementsStatMovies => 'Films watched';
+  String get achievementsStatMovies => 'Phim đã xem';
 
   @override
-  String get achievementsStatSeries => 'Series finished';
+  String get achievementsStatSeries => 'Phim bộ đã xem hết';
 
   @override
-  String get achievementsStatHours => 'Hours watched';
+  String get achievementsStatHours => 'Số giờ đã xem';
 
   @override
-  String get achievementsStatDays => 'Days watched';
+  String get achievementsStatDays => 'Số ngày đã xem';
 
   @override
-  String get achievementsStatRewatches => 'Rewatches';
+  String get achievementsStatRewatches => 'Lượt xem lại';
 
   @override
-  String get achievementsStatBestWatchStreak => 'Best watch streak';
+  String get achievementsStatBestWatchStreak => 'Chuỗi xem dài nhất';
 
   @override
-  String get achievementsStatBestLoginStreak => 'Best login streak';
+  String get achievementsStatBestLoginStreak => 'Chuỗi đăng nhập dài nhất';
 
   @override
-  String get achievementsStatMostEpisodes => 'Most episodes in a day';
+  String get achievementsStatMostEpisodes => 'Nhiều tập nhất trong ngày';
 
   @override
-  String get achievementsStatMostMovies => 'Most films in a day';
+  String get achievementsStatMostMovies => 'Nhiều phim nhất trong ngày';
 
   @override
-  String get achievementsStatLongestItem => 'Longest single item';
+  String get achievementsStatLongestItem => 'Mục đơn dài nhất';
 
   @override
-  String get achievementsStatBestCombo => 'Best combo';
+  String get achievementsStatBestCombo => 'Combo tốt nhất';
 
   @override
-  String get achievementsStatLateNight => 'Late night sessions';
+  String get achievementsStatLateNight => 'Phiên xem đêm khuya';
 
   @override
-  String get achievementsStatEarlyMorning => 'Early morning sessions';
+  String get achievementsStatEarlyMorning => 'Phiên xem sáng sớm';
 
   @override
-  String get achievementsStatWeekend => 'Weekend sessions';
+  String get achievementsStatWeekend => 'Phiên xem cuối tuần';
 
   @override
-  String get achievementsStatDaysSignedIn => 'Days signed in';
+  String get achievementsStatDaysSignedIn => 'Số ngày đăng nhập';
 
   @override
-  String get achievementsStatLibraries => 'Libraries visited';
+  String get achievementsStatLibraries => 'Thư viện đã truy cập';
 
   @override
-  String get achievementsStatGenres => 'Genres watched';
+  String get achievementsStatGenres => 'Thể loại đã xem';
 
   @override
-  String get achievementsStatDecades => 'Decades watched';
+  String get achievementsStatDecades => 'Thập kỷ đã xem';
 
   @override
-  String get achievementsStatCountries => 'Countries watched';
+  String get achievementsStatCountries => 'Quốc gia đã xem';
 
   @override
-  String get achievementsStatLanguages => 'Languages watched';
+  String get achievementsStatLanguages => 'Ngôn ngữ đã xem';
 
   @override
   String get achievementsStatUsers => 'Người dùng';
 
   @override
-  String get achievementsStatBadgesUnlocked => 'Badges unlocked';
+  String get achievementsStatBadgesUnlocked => 'Huy hiệu đã mở khóa';
 
   @override
-  String get achievementsStatScoreEarned => 'Score earned';
+  String get achievementsStatScoreEarned => 'Điểm đạt được';
 
   @override
-  String get achievementsStatCommonBadge => 'Most common badge';
+  String get achievementsStatCommonBadge => 'Huy hiệu phổ biến nhất';
 
   @override
   String get achievementsActivity => 'Hoạt động';
 
   @override
   String get achievementsActivitySubtitle =>
-      'What the server has unlocked lately';
+      'Hoạt động mở khóa gần đây trên máy chủ';
 
   @override
   String achievementsActivityUnlocked(String user, String badge) {
-    return '$user unlocked $badge';
+    return '$user đã mở khóa $badge';
   }
 
   @override
-  String get achievementsShop => 'Shop';
+  String get achievementsShop => 'Cửa hàng';
 
   @override
-  String get achievementsShopSubtitle => 'Spend score on more boosts';
+  String get achievementsShopSubtitle =>
+      'Dùng điểm mua thêm vật phẩm tăng cường';
 
   @override
   String achievementsShopPack(String name, int count) {
@@ -15015,380 +15040,381 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get achievementsShopEmpty => 'Nothing for sale right now.';
+  String get achievementsShopEmpty => 'Hiện không có mục nào đang bán.';
 
   @override
-  String get achievementsBuyConfirm => 'Buy this?';
+  String get achievementsBuyConfirm => 'Mua mục này?';
 
   @override
   String get achievementsBuyConfirmBody =>
-      'It comes straight out of your score bank.';
+      'Điểm sẽ được trừ trực tiếp từ quỹ điểm của bạn.';
 
   @override
-  String get achievementsBuyFailed => 'Could not buy that.';
+  String get achievementsBuyFailed => 'Không thể mua mục này.';
 
   @override
-  String get achievementsScoreBank => 'Score bank';
+  String get achievementsScoreBank => 'Kho điểm';
 
   @override
-  String get achievementsBoost => 'XP Boost';
+  String get achievementsBoost => 'Tăng cường XP';
 
   @override
   String get achievementsBoostBody =>
-      'Doubles score for an hour. Using it again restarts the hour.';
+      'Nhân đôi điểm trong một giờ. Dùng lại sẽ tính lại một giờ từ đầu.';
 
   @override
-  String get achievementsDoubleCredit => 'Double Credit';
+  String get achievementsDoubleCredit => 'Tính gấp đôi';
 
   @override
   String get achievementsDoubleCreditBody =>
-      'The next thing you finish counts twice towards badges.';
+      'Nội dung tiếp theo bạn xem xong sẽ được tính gấp đôi vào huy hiệu.';
 
   @override
-  String get achievementsStreakFreeze => 'Streak Freeze';
+  String get achievementsStreakFreeze => 'Đóng băng chuỗi';
 
   @override
   String get achievementsStreakFreezeBody =>
-      'Covers one missed day. Only one can be banked.';
+      'Bù một ngày bị lỡ. Chỉ tích trữ được một lượt.';
 
   @override
   String achievementsPowerUpHeld(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count held',
-      one: '1 held',
-      zero: 'None held',
+      other: 'Đang có $count',
+      one: 'Đang có 1',
+      zero: 'Chưa có',
     );
     return '$_temp0';
   }
 
   @override
-  String get achievementsPowerUpActive => 'Running now';
+  String get achievementsPowerUpActive => 'Đang có hiệu lực';
 
   @override
-  String get achievementsUsePowerUp => 'Use this power-up?';
+  String get achievementsUsePowerUp => 'Dùng vật phẩm bổ trợ này?';
 
   @override
   String get achievementsUsePowerUpBody =>
-      'It\'s spent as soon as you confirm.';
+      'Sẽ được sử dụng ngay khi bạn xác nhận.';
 
   @override
-  String get achievementsPowerUpFailed => 'Could not use that power-up.';
+  String get achievementsPowerUpFailed =>
+      'Không thể dùng vật phẩm tăng sức mạnh này.';
 
   @override
-  String get achievementsHours => 'Hours';
+  String get achievementsHours => 'Số giờ';
 
   @override
-  String get achievementsStreak => 'Streak';
+  String get achievementsStreak => 'Chuỗi';
 
   @override
-  String get achievementsPeriodWeek => 'Week';
+  String get achievementsPeriodWeek => 'Tuần';
 
   @override
-  String get achievementsPeriodMonth => 'Month';
+  String get achievementsPeriodMonth => 'Tháng';
 
   @override
-  String get achievementsPeriodYear => 'Year';
+  String get achievementsPeriodYear => 'Năm';
 
   @override
   String achievementsDaysWatched(int count) {
-    return '$count days watched';
+    return '$count ngày đã xem';
   }
 
   @override
   String achievementsBadgesEarned(int count) {
-    return '$count badges earned';
+    return 'Đã đạt $count huy hiệu';
   }
 
   @override
-  String get achievementsTopDirectors => 'Top directors';
+  String get achievementsTopDirectors => 'Đạo diễn xem nhiều nhất';
 
   @override
-  String get achievementsTopActors => 'Top actors';
+  String get achievementsTopActors => 'Diễn viên xem nhiều nhất';
 
   @override
-  String get achievementsLoadFailed => 'Could not load your achievements.';
+  String get achievementsLoadFailed => 'Không thể tải thành tích của bạn.';
 
   @override
-  String get friends => 'Friends';
+  String get friends => 'Bạn bè';
 
   @override
   String get friendsSubtitle =>
-      'See who\'s online and chat with people on this server';
+      'Xem ai đang trực tuyến và trò chuyện với mọi người trên máy chủ này';
 
   @override
-  String get friendsShowButton => 'Show Friends Button';
+  String get friendsShowButton => 'Hiển thị nút Bạn bè';
 
   @override
   String get friendsShowButtonSubtitle =>
-      'Friends and chat from the Achievement Badges plugin';
+      'Bạn bè và trò chuyện từ plugin Achievement Badges';
 
   @override
-  String get friendsMessages => 'Messages';
+  String get friendsMessages => 'Tin nhắn';
 
   @override
   String friendsUnreadCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unread messages',
-      one: '1 unread message',
-      zero: 'No unread messages',
+      other: '$count tin nhắn chưa đọc',
+      one: '1 tin nhắn chưa đọc',
+      zero: 'Không có tin nhắn chưa đọc',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsRequests => 'Friend requests';
+  String get friendsRequests => 'Lời mời kết bạn';
 
   @override
   String friendsRequestCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count waiting for you',
-      one: '1 waiting for you',
-      zero: 'Nothing waiting',
+      other: '$count lời mời đang chờ',
+      one: '1 lời mời đang chờ',
+      zero: 'Không có lời mời nào',
     );
     return '$_temp0';
   }
 
   @override
-  String get friendsAdd => 'Add friends';
+  String get friendsAdd => 'Thêm bạn bè';
 
   @override
-  String get friendsAddSubtitle => 'Find people on this server';
+  String get friendsAddSubtitle => 'Tìm người dùng trên máy chủ này';
 
   @override
-  String get friendsPrivacy => 'Privacy';
+  String get friendsPrivacy => 'Quyền riêng tư';
 
   @override
-  String get friendsPrivacySubtitle => 'What your friends can see';
+  String get friendsPrivacySubtitle => 'Những gì bạn bè có thể xem';
 
   @override
-  String get friendsOnline => 'Online';
+  String get friendsOnline => 'Trực tuyến';
 
   @override
-  String get friendsOffline => 'Offline';
+  String get friendsOffline => 'Ngoại tuyến';
 
   @override
   String get friendsNone =>
-      'No friends yet. Add people from this server to see them here.';
+      'Chưa có bạn bè. Thêm người từ máy chủ này để hiển thị tại đây.';
 
   @override
   String friendsWatching(String title) {
-    return 'Watching $title';
+    return 'Đang xem $title';
   }
 
   @override
   String friendsLastWatched(String title) {
-    return 'Last watched $title';
+    return 'Xem gần nhất: $title';
   }
 
   @override
   String friendsLastSeen(String time) {
-    return 'Last seen $time';
+    return 'Hoạt động lần cuối $time';
   }
 
   @override
   String get friendsLoadFailed =>
-      'Could not load this. Check your connection and try again.';
+      'Không thể tải nội dung này. Kiểm tra kết nối và thử lại.';
 
   @override
-  String get friendsActionFailed => 'That didn\'t work. Try again in a moment.';
+  String get friendsActionFailed =>
+      'Thao tác không thành công. Hãy thử lại sau giây lát.';
 
   @override
-  String get friendsIncoming => 'Waiting for you';
+  String get friendsIncoming => 'Đang chờ bạn';
 
   @override
-  String get friendsOutgoing => 'Sent by you';
+  String get friendsOutgoing => 'Bạn đã gửi';
 
   @override
-  String get friendsNoRequests => 'No friend requests.';
+  String get friendsNoRequests => 'Không có lời mời kết bạn nào.';
 
   @override
-  String get friendsAccept => 'Accept';
+  String get friendsAccept => 'Chấp nhận';
 
   @override
   String get friendsDecline => 'Sự suy sụp';
 
   @override
-  String get friendsCancelRequest => 'Cancel request';
+  String get friendsCancelRequest => 'Hủy yêu cầu';
 
   @override
   String friendsRequestFrom(String name) {
-    return '$name wants to be friends';
+    return '$name muốn kết bạn';
   }
 
   @override
   String friendsCancelRequestBody(String name) {
-    return 'Take back the request you sent to $name?';
+    return 'Thu hồi lời mời kết bạn đã gửi cho $name?';
   }
 
   @override
-  String get friendsSearchHint => 'Search people';
+  String get friendsSearchHint => 'Tìm kiếm diễn viên & ê-kíp';
 
   @override
-  String get friendsNoMatches => 'No one matches that name.';
+  String get friendsNoMatches => 'Không tìm thấy ai khớp với tên đó.';
 
   @override
   String friendsRequestSent(String name) {
-    return 'Request sent to $name';
+    return 'Đã gửi lời mời đến $name';
   }
 
   @override
-  String get friendsSendRequest => 'Add as friend';
+  String get friendsSendRequest => 'Kết bạn';
 
   @override
-  String get friendsSendMessage => 'Send message';
+  String get friendsSendMessage => 'Gửi tin nhắn';
 
   @override
   String friendsOpenItem(String title) {
-    return 'Open $title';
+    return 'Mở $title';
   }
 
   @override
-  String get friendsRemove => 'Remove friend';
+  String get friendsRemove => 'Hủy kết bạn';
 
   @override
   String friendsRemoveBody(String name) {
-    return 'Remove $name from your friends? You can add them again later.';
+    return 'Hủy kết bạn với $name? Bạn có thể kết bạn lại sau.';
   }
 
   @override
-  String get friendsBlock => 'Block';
+  String get friendsBlock => 'Chặn';
 
   @override
-  String get friendsUnblock => 'Unblock';
+  String get friendsUnblock => 'Bỏ chặn';
 
   @override
   String friendsBlockBody(String name) {
-    return 'Block $name? Neither of you will be able to message the other directly. Group chats you share stay open.';
+    return 'Chặn $name? Hai bạn sẽ không thể nhắn tin trực tiếp cho nhau. Các nhóm trò chuyện chung vẫn hoạt động.';
   }
 
   @override
   String friendsUnblockBody(String name) {
-    return 'Unblock $name?';
+    return 'Bỏ chặn $name?';
   }
 
   @override
-  String get friendsBlocked => 'Blocked users';
+  String get friendsBlocked => 'Người dùng đã chặn';
 
   @override
   String friendsProfileHidden(String name) {
-    return '$name keeps their profile private.';
+    return '$name giữ hồ sơ ở chế độ riêng tư.';
   }
 
   @override
-  String get friendsAppearOffline => 'Appear Offline';
+  String get friendsAppearOffline => 'Hiển thị ngoại tuyến';
 
   @override
-  String get friendsAppearOfflineSubtitle =>
-      'Friends always see you as offline';
+  String get friendsAppearOfflineSubtitle => 'Bạn bè luôn thấy bạn ngoại tuyến';
 
   @override
-  String get friendsHideNowPlaying => 'Hide What I\'m Watching';
+  String get friendsHideNowPlaying => 'Ẩn nội dung đang xem';
 
   @override
   String get friendsHideNowPlayingSubtitle =>
-      'Friends still see you online, but not what\'s playing';
+      'Bạn bè vẫn thấy bạn trực tuyến nhưng không thấy nội dung đang phát';
 
   @override
-  String get friendsHideLastWatched => 'Hide My Last Watched';
+  String get friendsHideLastWatched => 'Ẩn nội dung xem gần nhất';
 
   @override
   String get friendsHideLastWatchedSubtitle =>
-      'Friends won\'t see what you watched last while you\'re offline';
+      'Bạn bè sẽ không thấy nội dung bạn xem gần nhất khi ngoại tuyến';
 
   @override
-  String get friendsMessageNotifications => 'Message Notifications';
+  String get friendsMessageNotifications => 'Thông báo tin nhắn';
 
   @override
   String get friendsMessageNotificationsSubtitle =>
-      'Show a banner when a friend messages you';
+      'Hiển thị biểu ngữ khi bạn bè nhắn tin cho bạn';
 
   @override
-  String get friendsMuteDuringPlayback => 'Mute During Playback';
+  String get friendsMuteDuringPlayback => 'Tắt thông báo khi đang phát';
 
   @override
   String get friendsMuteDuringPlaybackSubtitle =>
-      'No message banners while a video or game is playing';
+      'Không hiển thị biểu ngữ tin nhắn khi đang phát video hoặc chơi trò chơi';
 
   @override
-  String get friendsSaveFailed => 'Could not save your settings.';
+  String get friendsSaveFailed => 'Không thể lưu cài đặt của bạn.';
 
   @override
-  String get chatNew => 'New message';
+  String get chatNew => 'Tin nhắn mới';
 
   @override
-  String get chatNewSubtitle => 'Start a chat with a friend';
+  String get chatNewSubtitle => 'Bắt đầu trò chuyện với bạn bè';
 
   @override
-  String get chatNewGroup => 'New group';
+  String get chatNewGroup => 'Nhóm mới';
 
   @override
-  String get chatNewGroupSubtitle => 'Chat with several friends at once';
+  String get chatNewGroupSubtitle => 'Trò chuyện cùng lúc với nhiều bạn bè';
 
   @override
-  String get chatNone => 'No messages yet.';
+  String get chatNone => 'Chưa có tin nhắn nào.';
 
   @override
-  String get chatYou => 'You';
+  String get chatYou => 'Bạn';
 
   @override
   String chatYouSaid(String text) {
-    return 'You: $text';
+    return 'Bạn: $text';
   }
 
   @override
-  String get chatPhoto => 'Photo';
+  String get chatPhoto => 'Ảnh';
 
   @override
   String get chatEmoji => 'Emoji';
 
   @override
-  String get chatEmojiSearch => 'Search emoji';
+  String get chatEmojiSearch => 'Tìm emoji';
 
   @override
-  String get chatNoRecentEmoji => 'No recent emoji';
+  String get chatNoRecentEmoji => 'Chưa có emoji gần đây';
 
   @override
-  String get chatViewPhoto => 'View photo';
+  String get chatViewPhoto => 'Xem ảnh';
 
   @override
-  String get chatHint => 'Write a message';
+  String get chatHint => 'Viết tin nhắn';
 
   @override
-  String get chatAttach => 'Send a photo';
+  String get chatAttach => 'Gửi ảnh';
 
   @override
-  String get chatEdited => 'edited';
+  String get chatEdited => 'đã chỉnh sửa';
 
   @override
-  String get chatSeen => 'Seen';
+  String get chatSeen => 'Đã xem';
 
   @override
-  String get chatSent => 'Sent';
+  String get chatSent => 'Đã gửi';
 
   @override
-  String get chatEditing => 'Editing message';
+  String get chatEditing => 'Đang chỉnh sửa tin nhắn';
 
   @override
-  String get chatMessageOptions => 'Message options';
+  String get chatMessageOptions => 'Tùy chọn tin nhắn';
 
   @override
-  String get chatDeleteBody => 'Delete this message for everyone?';
+  String get chatDeleteBody => 'Xóa tin nhắn này đối với mọi người?';
 
   @override
-  String get chatClear => 'Clear conversation';
+  String get chatClear => 'Xóa cuộc trò chuyện';
 
   @override
   String get chatClearBody =>
-      'Delete every message in this chat for everyone in it?';
+      'Xóa mọi tin nhắn trong cuộc trò chuyện này đối với mọi người?';
 
   @override
-  String get chatGroupInfo => 'Group info';
+  String get chatGroupInfo => 'Thông tin nhóm';
 
   @override
   String get chatGroupName => 'Tên nhóm';
@@ -15398,57 +15424,57 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count thành viên',
+      one: '1 thành viên',
     );
     return '$_temp0';
   }
 
   @override
-  String get chatOwner => 'Owner';
+  String get chatOwner => 'Chủ nhóm';
 
   @override
   String get chatAdmin => 'Quản trị viên';
 
   @override
-  String get chatMakeAdmin => 'Make admin';
+  String get chatMakeAdmin => 'Đặt làm quản trị viên';
 
   @override
-  String get chatRemoveAdmin => 'Remove admin';
+  String get chatRemoveAdmin => 'Gỡ quyền quản trị';
 
   @override
-  String get chatRemoveMember => 'Remove from group';
+  String get chatRemoveMember => 'Xóa khỏi nhóm';
 
   @override
-  String get chatAddMember => 'Add people';
+  String get chatAddMember => 'Thêm người';
 
   @override
-  String get chatNobodyToAdd => 'No one left to add.';
+  String get chatNobodyToAdd => 'Không còn ai để thêm.';
 
   @override
   String get chatLeave => 'Rời khỏi nhóm';
 
   @override
   String get chatLeaveBody =>
-      'Leave this group? Someone will have to add you back to rejoin.';
+      'Rời khỏi nhóm này? Để tham gia lại, bạn sẽ cần người khác thêm vào.';
 
   @override
   String get chatCreate => 'Tạo nhóm';
 
   @override
-  String get chatPickMembers => 'Pick at least two friends';
+  String get chatPickMembers => 'Chọn ít nhất hai người bạn';
 
   @override
   String chatNewMessageFrom(String name) {
-    return 'New message from $name';
+    return 'Tin nhắn mới từ $name';
   }
 
   @override
-  String get chatImageTooLarge => 'That image is over 8 MB.';
+  String get chatImageTooLarge => 'Ảnh này lớn hơn 8 MB.';
 
   @override
   String get chatImageUnsupported =>
-      'Only PNG, JPEG, GIF and WebP images can be sent.';
+      'Chỉ có thể gửi ảnh PNG, JPEG, GIF và WebP.';
 
   @override
   String get embeddedBrowserNotAvailable =>
@@ -15533,17 +15559,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get analyticsNoLibrariesAvailable => 'Không có thư viện có sẵn.';
 
   @override
-  String get analyticsLibraryShare => 'Share of items by library';
+  String get analyticsLibraryShare => 'Tỷ lệ nội dung theo thư viện';
 
   @override
-  String get analyticsTopRating => 'Most common rating';
+  String get analyticsTopRating => 'Đánh giá phổ biến nhất';
 
   @override
-  String get analyticsTypicalRuntime => 'Typical runtime';
+  String get analyticsTypicalRuntime => 'Thời lượng điển hình';
 
   @override
   String analyticsShareOfItems(String percent) {
-    return '$percent% of items';
+    return '$percent% nội dung';
   }
 
   @override
@@ -15829,7 +15855,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get audiobookFocusedTimeline => 'Dòng thời gian thu hẹp';
 
   @override
-  String get audiobookFullTimeline => 'Full Timeline';
+  String get audiobookFullTimeline => 'Toàn bộ dòng thời gian';
 
   @override
   String get audiobookExportBookmarks => 'Xuất dấu trang';
@@ -16015,7 +16041,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String dateCreatedFormat(Object date) {
-    return 'Date Added: $date';
+    return 'Ngày thêm: $date';
   }
 
   @override
@@ -16094,42 +16120,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String transcodeAudioCodecWithCodec(String codec) {
-    return 'Audio codec ($codec) is not supported directly.';
+    return 'Bộ giải mã âm thanh ($codec) không được hỗ trợ trực tiếp.';
   }
 
   @override
   String transcodeAudioCodecHintPassthrough(String codec) {
-    return 'Tip: If your audio receiver or soundbar supports $codec, enable Audio Passthrough in Audio settings.';
+    return 'Mẹo: Nếu bộ thu âm thanh hoặc loa thanh của bạn hỗ trợ $codec, hãy bật Truyền qua âm thanh trong cài đặt Âm thanh.';
   }
 
   @override
   String transcodeAudioChannelsExceeded(int channels) {
-    return 'Audio channel count (${channels}ch) exceeds the player limit.';
+    return 'Số kênh âm thanh (${channels}ch) vượt quá giới hạn của trình phát.';
   }
 
   @override
   String get transcodeAudioChannelsHint =>
-      'Tip: Adjust \'Max Audio Channels\' or multichannel downmixing in Audio settings.';
+      'Mẹo: Điều chỉnh \'Số kênh âm thanh tối đa\' hoặc trộn giảm đa kênh trong cài đặt Âm thanh.';
 
   @override
   String get transcodeSubtitleBurnInAssDisabled =>
-      'ASS/SSA subtitles require transcoding because direct play is turned off.';
+      'Phụ đề ASS/SSA cần chuyển mã vì tính năng phát trực tiếp đang tắt.';
 
   @override
   String get transcodeSubtitleBurnInAssHint =>
-      'Tip: Enable \'ASS/SSA Direct Play\' in Playback settings to play directly without transcoding.';
+      'Mẹo: Bật \'Phát trực tiếp ASS/SSA\' trong cài đặt Phát lại để phát trực tiếp mà không cần chuyển mã.';
 
   @override
   String get transcodeSubtitleBurnInPgsDisabled =>
-      'PGS subtitles require transcoding because direct play is turned off.';
+      'Phụ đề PGS cần chuyển mã vì chế độ phát trực tiếp đang tắt.';
 
   @override
   String get transcodeSubtitleBurnInPgsHint =>
-      'Tip: Enable \'PGS Direct Play\' in Playback settings to play directly without transcoding.';
+      'Mẹo: Bật \'Phát trực tiếp PGS\' trong cài đặt Phát lại để phát trực tiếp mà không cần chuyển mã.';
 
   @override
   String transcodeSubtitleNotSupportedWithCodec(String codec) {
-    return 'Subtitle format ($codec) is not supported directly and must be burned in.';
+    return 'Định dạng phụ đề ($codec) không được hỗ trợ trực tiếp và phải ghép cứng vào video.';
   }
 
   @override
@@ -16137,7 +16163,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the configured streaming limit ($maxBitrate).';
+    return 'Tốc độ bit của tệp ($fileBitrate) vượt quá giới hạn phát trực tuyến đã cấu hình ($maxBitrate).';
   }
 
   @override
@@ -16145,75 +16171,75 @@ class AppLocalizationsVi extends AppLocalizations {
     String fileBitrate,
     String maxBitrate,
   ) {
-    return 'File bitrate ($fileBitrate) exceeds the streaming limit set on the server ($maxBitrate).';
+    return 'Tốc độ bit của tệp ($fileBitrate) vượt quá giới hạn phát trực tuyến trên máy chủ ($maxBitrate).';
   }
 
   @override
   String get transcodeBitrateHint =>
-      'Tip: Increase \'Max Streaming Bitrate\' in Playback settings to allow direct streaming.';
+      'Mẹo: Tăng \'Tốc độ bit phát trực tuyến tối đa\' trong cài đặt Phát lại để cho phép truyền phát trực tiếp.';
 
   @override
   String get transcodeResolutionHint =>
-      'Tip: Increase \'Maximum Resolution\' in Playback settings to allow direct streaming.';
+      'Mẹo: Tăng \'Độ phân giải tối đa\' trong cài đặt Phát lại để cho phép truyền phát trực tiếp.';
 
   @override
   String get transcodeVideoRangeNotSupported =>
-      'Video dynamic range (e.g. Dolby Vision / HDR) is not supported by this display.';
+      'Màn hình này không hỗ trợ dải tương phản động của video (như Dolby Vision / HDR).';
 
   @override
   String get transcodeDolbyVisionProfile7ElDisabled =>
-      'Dolby Vision Profile 7 enhancement layer direct play is disabled.';
+      'Đã tắt phát trực tiếp lớp nâng cao Dolby Vision Profile 7.';
 
   @override
   String get transcodeDolbyVisionProfile7ElHint =>
-      'Tip: Enable \'Dolby Vision Profile 7 Direct Play\' in Playback settings if your display supports it.';
+      'Mẹo: Bật \'Phát trực tiếp Dolby Vision Profile 7\' trong cài đặt Phát lại nếu màn hình của bạn hỗ trợ.';
 
   @override
   String get transcodeDolbyVisionFallbackPreferenceTranscode =>
-      'Transcoding is preferred for Dolby Vision fallback per user settings.';
+      'Theo cài đặt người dùng, chuyển mã được ưu tiên làm phương án dự phòng cho Dolby Vision.';
 
   @override
   String get transcodeDolbyVisionFallbackHint =>
-      'Tip: Set \'Dolby Vision Fallback\' to \'Play as HDR10\' in Playback settings to avoid transcoding.';
+      'Mẹo: Đặt \'Dự phòng Dolby Vision\' thành \'Phát dưới dạng HDR10\' trong cài đặt Phát lại để tránh chuyển mã.';
 
   @override
   String get transcodeDisplayReportsNoHdr =>
-      'Connected display does not report support for HDR or Dolby Vision.';
+      'Màn hình được kết nối không báo cáo hỗ trợ HDR hoặc Dolby Vision.';
 
   @override
   String get transcodeDisplayLacksHdr10ForFallback =>
-      'Connected display lacks HDR10 support needed for Dolby Vision fallback.';
+      'Màn hình được kết nối không hỗ trợ HDR10 cần thiết cho phương án dự phòng Dolby Vision.';
 
   @override
   String get transcodeAudioSampleRateNotSupported =>
-      'Audio sample rate is not supported.';
+      'Không hỗ trợ tần số lấy mẫu âm thanh.';
 
   @override
   String get transcodeAudioBitDepthNotSupported =>
-      'Audio bit depth is not supported.';
+      'Không hỗ trợ độ sâu bit của âm thanh.';
 
   @override
   String get transcodeRefFramesNotSupported =>
-      'Video reference frames exceed player limits.';
+      'Số khung hình tham chiếu của video vượt quá giới hạn của trình phát.';
 
   @override
   String get transcodeAnamorphicVideoNotSupported =>
-      'Anamorphic video is not supported.';
+      'Không hỗ trợ video anamorphic.';
 
   @override
   String get transcodeInterlacedVideoNotSupported =>
-      'Interlaced video is not supported.';
+      'Không hỗ trợ video quét xen kẽ.';
 
   @override
   String get transcodeSecondaryAudioNotSupported =>
-      'Secondary audio stream requires transcoding.';
+      'Luồng âm thanh phụ cần chuyển mã.';
 
   @override
   String get transcodeDirectPlayError =>
-      'Direct play is not supported for this media format.';
+      'Định dạng nội dung này không hỗ trợ phát trực tiếp.';
 
   @override
-  String get sortServerOrder => 'Server Order';
+  String get sortServerOrder => 'Thứ tự máy chủ';
 
   @override
   String get sortAlphabetical => 'Theo bảng chữ cái';
@@ -16229,7 +16255,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String sortCurrent(String option) {
-    return 'Sort: $option';
+    return 'Sắp xếp: $option';
   }
 
   @override
@@ -16237,12 +16263,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String playlistSortPill(String sort) {
-    return 'Sort: $sort';
+    return 'Sắp xếp: $sort';
   }
 
   @override
   String playlistFilterPill(String filter) {
-    return 'Filter: $filter';
+    return 'Lọc: $filter';
   }
 
   @override
@@ -16335,46 +16361,46 @@ class AppLocalizationsVi extends AppLocalizations {
       'Phim tiếng Anh được đánh giá cao nhất trên IMDb';
 
   @override
-  String get addToWatchlist => 'Add to Watchlist';
+  String get addToWatchlist => 'Thêm vào danh sách theo dõi';
 
   @override
-  String get removeFromWatchlist => 'Remove from Watchlist';
+  String get removeFromWatchlist => 'Xóa khỏi danh sách theo dõi';
 
   @override
-  String get watchlistUpdateFailed => 'Couldn\'t update watchlist';
+  String get watchlistUpdateFailed => 'Không thể cập nhật danh sách theo dõi';
 
   @override
-  String get adminSearchParameters => 'Search Parameters';
+  String get adminSearchParameters => 'Tham số tìm kiếm';
 
   @override
-  String get adminCurrentMetadata => 'Current Metadata';
+  String get adminCurrentMetadata => 'Siêu dữ liệu hiện tại';
 
   @override
-  String get adminLabelYear => 'Year';
+  String get adminLabelYear => 'Năm';
 
   @override
-  String get adminReplaceImages => 'Replace existing images';
+  String get adminReplaceImages => 'Thay thế ảnh hiện có';
 
   @override
-  String get adminBackToSearch => 'Back to Search Criteria';
+  String get adminBackToSearch => 'Quay lại tiêu chí tìm kiếm';
 
   @override
-  String get grouping => 'Grouping';
+  String get grouping => 'Phân nhóm';
 
   @override
-  String get groupByType => 'Group by Type';
+  String get groupByType => 'Nhóm theo loại';
 
   @override
-  String get playlistTypes => 'Playlist Types';
+  String get playlistTypes => 'Loại danh sách phát';
 
   @override
   String get playlistTypeVideo => 'Băng hình';
 
   @override
-  String get playlistTypeMusicVideo => 'Music Video';
+  String get playlistTypeMusicVideo => 'Video ca nhạc';
 
   @override
-  String get playlistTypeAudio => 'Audio (Music)';
+  String get playlistTypeAudio => 'Âm thanh (nhạc)';
 
   @override
   String get playlistTypeAudiobook => 'Sách nói';
@@ -16383,154 +16409,154 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playlistTypeBook => 'Sách';
 
   @override
-  String get playlistTypePhoto => 'Photo';
+  String get playlistTypePhoto => 'Ảnh';
 
   @override
-  String get playlistTypeMixed => 'Mixed';
+  String get playlistTypeMixed => 'Hỗn hợp';
 
   @override
-  String get videoPlaylistsSection => 'Video Playlists';
+  String get videoPlaylistsSection => 'Danh sách phát video';
 
   @override
-  String get musicVideoPlaylistsSection => 'Music Video Playlists';
+  String get musicVideoPlaylistsSection => 'Danh sách phát video nhạc';
 
   @override
   String get audioPlaylistsSection => 'Danh sách phát âm thanh';
 
   @override
-  String get audiobookPlaylistsSection => 'Audiobook Playlists';
+  String get audiobookPlaylistsSection => 'Danh sách phát sách nói';
 
   @override
-  String get bookPlaylistsSection => 'Book Playlists';
+  String get bookPlaylistsSection => 'Danh sách phát sách';
 
   @override
-  String get photoPlaylistsSection => 'Photo Playlists';
+  String get photoPlaylistsSection => 'Danh sách phát ảnh';
 
   @override
-  String get mixedPlaylistsSection => 'Mixed Playlists';
+  String get mixedPlaylistsSection => 'Danh sách phát hỗn hợp';
 
   @override
-  String get currentTime => 'Current Time';
+  String get currentTime => 'Giờ hiện tại';
 
   @override
-  String get playbackTimeDisplay => 'Progress Bar Time';
+  String get playbackTimeDisplay => 'Thời gian trên thanh tiến trình';
 
   @override
   String get settingsPlaybackTimeDisplayDescription =>
-      'Choose which time labels appear around the playback progress bar.';
+      'Chọn các nhãn thời gian hiển thị quanh thanh tiến trình phát.';
 
   @override
-  String get playbackTimeTotal => 'Total duration';
+  String get playbackTimeTotal => 'Tổng thời lượng';
 
   @override
-  String get playbackTimeRemaining => 'Time remaining';
+  String get playbackTimeRemaining => 'Thời gian còn lại';
 
   @override
-  String get playbackTimeEndsAt => 'Ends at';
+  String get playbackTimeEndsAt => 'Kết thúc lúc';
 
   @override
-  String get playbackTimeElapsed => 'Time elapsed';
+  String get playbackTimeElapsed => 'Thời gian đã phát';
 
   @override
-  String get playbackTimeVideoSection => 'Video Player';
+  String get playbackTimeVideoSection => 'Trình phát video';
 
   @override
-  String get playbackTimeMusicSection => 'Music Player';
+  String get playbackTimeMusicSection => 'Trình phát nhạc';
 
   @override
   String get playbackTimeSlotDescription =>
-      'Choose what is shown here, or hide it.';
+      'Chọn thông tin hiển thị tại đây hoặc ẩn đi.';
 
   @override
-  String get playbackTimeAboveBarLeft => 'Above bar, left';
+  String get playbackTimeAboveBarLeft => 'Trên thanh, bên trái';
 
   @override
-  String get playbackTimeAboveBarCenter => 'Above bar, center';
+  String get playbackTimeAboveBarCenter => 'Trên thanh, ở giữa';
 
   @override
-  String get playbackTimeAboveBarRight => 'Above bar, right';
+  String get playbackTimeAboveBarRight => 'Trên thanh, bên phải';
 
   @override
-  String get playbackTimeBelowBarLeft => 'Below bar, left';
+  String get playbackTimeBelowBarLeft => 'Dưới thanh, bên trái';
 
   @override
-  String get playbackTimeBelowBarCenter => 'Below bar, center';
+  String get playbackTimeBelowBarCenter => 'Dưới thanh, ở giữa';
 
   @override
-  String get playbackTimeBelowBarRight => 'Below bar, right';
+  String get playbackTimeBelowBarRight => 'Dưới thanh, bên phải';
 
   @override
   String get settingsMusicPlaybackTimeDescription =>
-      'Choose what is shown on the right side of the music progress bar.';
+      'Chọn thông tin hiển thị ở bên phải thanh tiến trình nhạc.';
 
   @override
-  String get groupByTitle => 'Group By';
+  String get groupByTitle => 'Nhóm theo';
 
   @override
-  String get groupByDecade => 'Decade (Year)';
+  String get groupByDecade => 'Thập niên (năm)';
 
   @override
-  String get groupByParentalRating => 'Parental Rating';
+  String get groupByParentalRating => 'Phân loại độ tuổi';
 
   @override
-  String get groupByStudio => 'Studio';
+  String get groupByStudio => 'Hãng phim';
 
   @override
-  String get showAlphabeticalFilters => 'Show Alphabet';
+  String get showAlphabeticalFilters => 'Hiển thị bảng chữ cái';
 
   @override
-  String get libraryFolderView => 'Folder View';
+  String get libraryFolderView => 'Xem theo thư mục';
 
   @override
-  String get personalRatingStyle => 'Personal Rating Style';
+  String get personalRatingStyle => 'Kiểu đánh giá cá nhân';
 
   @override
-  String get personalRatingThumbs => 'Like / dislike';
+  String get personalRatingThumbs => 'Thích / không thích';
 
   @override
-  String get personalRatingStars => '5 stars';
+  String get personalRatingStars => '5 sao';
 
   @override
-  String get personalRatingNumeric => 'Numeric score out of 10';
+  String get personalRatingNumeric => 'Điểm số trên thang 10';
 
   @override
-  String get personalRatingIntervals => 'Rating Intervals';
+  String get personalRatingIntervals => 'Bước nhảy đánh giá';
 
   @override
-  String get personalRatingIntervalWhole => 'Whole (1)';
+  String get personalRatingIntervalWhole => 'Số nguyên (1)';
 
   @override
-  String get personalRatingIntervalHalf => 'Half (0.5)';
+  String get personalRatingIntervalHalf => 'Nửa điểm (0,5)';
 
   @override
-  String get personalRatingIntervalQuarter => 'Quarter (0.25)';
+  String get personalRatingIntervalQuarter => 'Một phần tư (0,25)';
 
   @override
-  String get rate => 'Rate';
+  String get rate => 'Đánh giá';
 
   @override
-  String get like => 'Like';
+  String get like => 'Thích';
 
   @override
-  String get dislike => 'Dislike';
+  String get dislike => 'Không thích';
 
   @override
-  String get personalRatingClear => 'Clear rating';
+  String get personalRatingClear => 'Xóa đánh giá';
 
   @override
-  String get personalRatingRated => 'Rated';
+  String get personalRatingRated => 'Đã đánh giá';
 
   @override
-  String get personalRatingMine => 'My Rating';
+  String get personalRatingMine => 'Đánh giá của tôi';
 
   @override
-  String get personalRatingSaveFailed => 'Could not save rating';
+  String get personalRatingSaveFailed => 'Không thể lưu đánh giá';
 
   @override
-  String get increase => 'Increase';
+  String get increase => 'Tăng';
 
   @override
-  String get decrease => 'Decrease';
+  String get decrease => 'Giảm';
 
   @override
   String personalRatingOutOfTen(String rating) {
@@ -16543,10 +16569,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get filterInProgress => 'In Progress';
+  String get filterInProgress => 'Đang xem dở';
 
   @override
-  String get filterUnreleased => 'Unreleased';
+  String get filterUnreleased => 'Chưa phát sóng';
 
   @override
   String get filterTrailers => 'Trailer';
@@ -16555,37 +16581,37 @@ class AppLocalizationsVi extends AppLocalizations {
   String get filterExtras => 'Nội dung thêm';
 
   @override
-  String get filterThemeSongs => 'Theme Songs';
+  String get filterThemeSongs => 'Nhạc chủ đề';
 
   @override
-  String get filterThemeVideos => 'Theme Videos';
+  String get filterThemeVideos => 'Video chủ đề';
 
   @override
-  String get source => 'Source';
+  String get source => 'Nguồn';
 
   @override
-  String get years => 'Years';
+  String get years => 'Năm';
 
   @override
-  String get audioLanguage => 'Audio Language';
+  String get audioLanguage => 'Ngôn ngữ âm thanh';
 
   @override
-  String get subtitleLanguage => 'Subtitle Language';
+  String get subtitleLanguage => 'Ngôn ngữ phụ đề';
 
   @override
-  String get clearFilters => 'Clear Filters';
+  String get clearFilters => 'Xóa bộ lọc';
 
   @override
-  String get seerrShortcutsRow => 'Seerr Browse';
+  String get seerrShortcutsRow => 'Duyệt Seerr';
 
   @override
-  String get seerrReleased => 'Released';
+  String get seerrReleased => 'Đã phát hành';
 
   @override
-  String get seerrMinRating => 'Minimum Rating';
+  String get seerrMinRating => 'Đánh giá tối thiểu';
 
   @override
-  String get seerrMinVotes => 'Minimum Votes';
+  String get seerrMinVotes => 'Lượt bình chọn tối thiểu';
 
   @override
   String get seerrOriginalLanguage => 'Ngôn ngữ gốc';
@@ -16594,175 +16620,223 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seerrRuntime => 'Thời gian chạy';
 
   @override
-  String get subtitleHdrSeparate => 'Separate HDR Style';
+  String get seerrStatusReturning => 'Sắp trở lại';
 
   @override
-  String get subtitleHdrSeparateSubtitle =>
-      'White is much brighter in HDR than in SDR, so a dimmer style here avoids the glare';
+  String get seerrStatusPlanned => 'Đã lên kế hoạch';
 
   @override
-  String get subtitleBold => 'Bold Text';
+  String get seerrStatusInProduction => 'Đang sản xuất';
 
   @override
-  String get subtitleStrokeWidth => 'Text Stroke Width';
+  String get seerrStatusCanceled => 'Đã hủy';
 
   @override
-  String get subtitleFont => 'Font';
+  String get seerrStatusPilot => 'Tập mở đầu';
 
   @override
-  String get subtitleFontDescription =>
-      'Fonts are downloaded from Google Fonts the first time you pick them';
-
-  @override
-  String subtitleFontDownloadFailed(String font) {
-    return 'Couldn\'t download $font';
+  String seerrReleasedDecade(int year) {
+    return '${year}s';
   }
 
   @override
-  String get subtitleShadow => 'Text Shadow';
+  String seerrReleasedBefore(int year) {
+    return 'Before $year';
+  }
 
   @override
-  String get subtitleShadowIntensity => 'Shadow Intensity';
+  String seerrMinimumValue(int value) {
+    return '$value+';
+  }
 
   @override
-  String get subtitleShadowOffset => 'Shadow Offset';
+  String seerrRuntimeUnder(String duration) {
+    return 'Under $duration';
+  }
 
   @override
-  String get subtitleShadowBlur => 'Shadow Blur';
+  String seerrRuntimeBetween(String from, String to) {
+    return '$from to $to';
+  }
 
   @override
-  String get scrollSensitivity => 'Scroll Sensitivity';
+  String seerrRuntimeOver(String duration) {
+    return 'Over $duration';
+  }
+
+  @override
+  String get subtitleHdrSeparate => 'Kiểu riêng cho HDR';
+
+  @override
+  String get subtitleHdrSeparateSubtitle =>
+      'Màu trắng trên HDR sáng hơn nhiều so với SDR, nên dùng kiểu dịu hơn ở đây sẽ tránh bị chói';
+
+  @override
+  String get subtitleBold => 'Chữ đậm';
+
+  @override
+  String get subtitleStrokeWidth => 'Độ dày viền chữ';
+
+  @override
+  String get subtitleFont => 'Phông chữ';
+
+  @override
+  String get subtitleFontDescription =>
+      'Phông chữ sẽ được tải từ Google Fonts trong lần đầu bạn chọn';
+
+  @override
+  String subtitleFontDownloadFailed(String font) {
+    return 'Không thể tải $font';
+  }
+
+  @override
+  String get subtitleShadow => 'Đổ bóng chữ';
+
+  @override
+  String get subtitleShadowIntensity => 'Độ đậm bóng';
+
+  @override
+  String get subtitleShadowOffset => 'Độ lệch bóng';
+
+  @override
+  String get subtitleShadowBlur => 'Độ mờ bóng';
+
+  @override
+  String get scrollSensitivity => 'Độ nhạy cuộn';
 
   @override
   String get scrollSensitivitySubtitle =>
-      'How far one mouse wheel notch scrolls';
+      'Khoảng cách cuộn cho mỗi nấc con lăn chuột';
 
   @override
-  String get mediaDetailsAndSpoilers => 'Media Details and Spoilers';
+  String get mediaDetailsAndSpoilers =>
+      'Chi tiết phương tiện và tiết lộ tình tiết';
 
   @override
-  String get openTrailersExternally => 'Open Trailers in External App';
+  String get openTrailersExternally => 'Mở trailer bằng ứng dụng ngoài';
 
   @override
   String get openTrailersExternallySubtitle =>
-      'Trailers open in the YouTube app or browser instead of the built-in player';
+      'Trailer sẽ mở trong ứng dụng YouTube hoặc trình duyệt thay vì trình phát tích hợp';
 
   @override
-  String get hideDetailsMediaDescription => 'Hide Media Description';
+  String get hideDetailsMediaDescription => 'Ẩn mô tả nội dung';
 
   @override
   String get hideDetailsMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Ẩn phần mô tả của phim hoặc tập.';
 
   @override
   String get toggleMediaDescriptionVisibility =>
-      'Toggle Media Description Visibility';
+      'Bật/tắt hiển thị mô tả nội dung';
 
   @override
   String get toggleMediaDescriptionVisibilityDescription =>
-      'Hide media descriptions from various detail pages.';
+      'Ẩn mô tả nội dung trên các trang chi tiết.';
 
   @override
-  String get mediaDescriptionVisibilityTitle => 'Media Description Visibility';
+  String get mediaDescriptionVisibilityTitle => 'Hiển thị mô tả nội dung';
 
   @override
-  String get hideMediaDescriptionMovie => 'Movie Pages';
+  String get hideMediaDescriptionMovie => 'Trang phim lẻ';
 
   @override
   String get hideMediaDescriptionMovieSubtitle =>
-      'Hide descriptions on movie detail pages';
+      'Ẩn mô tả trên trang chi tiết phim lẻ';
 
   @override
-  String get hideMediaDescriptionShow => 'Show Pages';
+  String get hideMediaDescriptionShow => 'Trang phim bộ';
 
   @override
   String get hideMediaDescriptionShowSubtitle =>
-      'Hide descriptions on TV show detail pages';
+      'Ẩn mô tả trên trang chi tiết phim bộ';
 
   @override
-  String get hideMediaDescriptionSeason => 'Season Pages';
+  String get hideMediaDescriptionSeason => 'Trang mùa';
 
   @override
   String get hideMediaDescriptionSeasonSubtitle =>
-      'Hide descriptions on season detail pages';
+      'Ẩn mô tả trên trang chi tiết mùa';
 
   @override
-  String get hideMediaDescriptionEpisode => 'Episode Pages';
+  String get hideMediaDescriptionEpisode => 'Trang tập';
 
   @override
   String get hideMediaDescriptionEpisodeSubtitle =>
-      'Hide descriptions on episode detail pages, season episode lists, and player drawer';
+      'Ẩn mô tả trên trang chi tiết tập, danh sách tập của mùa và ngăn trình phát';
 
   @override
-  String get hideMediaDescriptionBoxSet => 'Collection Pages';
+  String get hideMediaDescriptionBoxSet => 'Trang bộ sưu tập';
 
   @override
   String get hideMediaDescriptionBoxSetSubtitle =>
-      'Hide descriptions on collection and box set pages';
+      'Ẩn mô tả trên trang bộ sưu tập và hộp phim';
 
   @override
-  String get detailUseSeriesThumbnails => 'Use Series Thumbnails';
+  String get detailUseSeriesThumbnails => 'Dùng hình thu nhỏ của phim bộ';
 
   @override
   String get detailUseSeriesThumbnailsSubtitle =>
-      'Replace all thumbnails on Classic details page with series thumbnail';
+      'Thay thế toàn bộ hình thu nhỏ trên trang chi tiết Cổ điển bằng hình thu nhỏ của phim bộ';
 
   @override
-  String get minimalistEpisodeDetails => 'Minimalist Episode Details';
+  String get minimalistEpisodeDetails => 'Chi tiết tập kiểu Tối giản';
 
   @override
   String get minimalistEpisodeDetailsSubtitle =>
-      'Show each episode\'s description, runtime and progress on Minimalist\'s episode cards.';
+      'Hiển thị mô tả, thời lượng và tiến độ trên từng thẻ tập ở kiểu Tối giản.';
 
   @override
-  String get hideHomeMediaDescription => 'Hide Media Description';
+  String get hideHomeMediaDescription => 'Ẩn mô tả nội dung';
 
   @override
   String get hideHomeMediaDescriptionSubtitle =>
-      'Hide the movie or episode descriptive text.';
+      'Ẩn phần mô tả của phim hoặc tập.';
 
   @override
-  String get hideHomeWatchProgress => 'Hide Watch Progress';
+  String get hideHomeWatchProgress => 'Ẩn tiến trình xem';
 
   @override
   String get hideHomeWatchProgressSubtitle =>
-      'Hide the progress bar on posters you\'ve started watching.';
+      'Ẩn thanh tiến trình trên áp phích nội dung bạn đã bắt đầu xem.';
 
   @override
-  String get hideHomeUnwatchedCount => 'Hide Unwatched Count';
+  String get hideHomeUnwatchedCount => 'Ẩn số lượng chưa xem';
 
   @override
   String get hideHomeUnwatchedCountSubtitle =>
-      'Hide the badge showing how many episodes are left to watch.';
+      'Ẩn huy hiệu hiển thị số tập chưa xem còn lại.';
 
   @override
-  String get continueWatchingAndNextUpHeader => 'Continue Watching and Next Up';
+  String get continueWatchingAndNextUpHeader => 'Tiếp tục xem và Tiếp theo';
 
   @override
-  String get setupSkip => 'Skip setup';
+  String get setupSkip => 'Bỏ qua thiết lập';
 
   @override
-  String get setupNavbarQuestion => 'Where should navigation go?';
+  String get setupNavbarQuestion => 'Đặt thanh điều hướng ở đâu?';
 
   @override
   String get setupMediaBarQuestion =>
-      'How should the top of your Home screen look?';
+      'Bạn muốn phần đầu Trang chủ hiển thị như thế nào?';
 
   @override
-  String get setupHomeRowsQuestion => 'How should your rows look?';
+  String get setupHomeRowsQuestion =>
+      'Bạn muốn các hàng nội dung hiển thị như thế nào?';
 
   @override
   String get setupDetailQuestion =>
-      'How should a movie or show look when you open it?';
+      'Bạn muốn giao diện phim lẻ hoặc phim bộ hiển thị thế nào khi mở?';
 
   @override
-  String get setupTourQuestion => 'You\'re set. Here\'s what else is in here.';
+  String get setupTourQuestion =>
+      'Mọi thứ đã sẵn sàng. Đây là những tính năng khác bạn có thể khám phá.';
 
   @override
-  String get setupPlaybackLanguages => 'Playback languages';
+  String get setupPlaybackLanguages => 'Ngôn ngữ phát lại';
 
   @override
-  String get setupOptional => 'Optional';
+  String get setupOptional => 'Tùy chọn';
 
   @override
   String get setupStyleClassic => 'Cổ điển';
@@ -16771,154 +16845,155 @@ class AppLocalizationsVi extends AppLocalizations {
   String get setupStyleModern => 'Hiện đại';
 
   @override
-  String get setupRowsClassicHint => 'Compact. More rows on screen at once.';
+  String get setupRowsClassicHint =>
+      'Nhỏ gọn. Hiển thị nhiều hàng hơn cùng lúc trên màn hình.';
 
   @override
-  String get setupRowsModernHint => 'Larger cards with titles underneath.';
+  String get setupRowsModernHint => 'Thẻ lớn hơn với tiêu đề bên dưới.';
 
   @override
   String get setupRowsCarouselHint =>
-      'Posters with a large details panel underneath.';
+      'Áp phích kèm bảng thông tin chi tiết lớn bên dưới.';
 
   @override
-  String get setupDetailClassicHint => 'Everything centred in one stack.';
+  String get setupDetailClassicHint => 'Mọi nội dung căn giữa trong một cột.';
 
   @override
   String get setupDetailModernHint =>
-      'Cinematic, with tabs for cast and extras.';
+      'Phong cách điện ảnh, với các tab diễn viên và nội dung bổ sung.';
 
   @override
-  String get setupStyleSpotlight => 'Spotlight';
+  String get setupStyleSpotlight => 'Tiêu điểm';
 
   @override
   String get setupDetailSpotlightHint =>
-      'Hero-first, with pop-up cards for cast and extras.';
+      'Ưu tiên hình ảnh nổi bật, kèm thẻ bật lên cho diễn viên và nội dung bổ sung.';
 
   @override
   String get setupStyleNouveau => 'Nouveau';
 
   @override
   String get setupDetailNouveauHint =>
-      'Full-screen, with sections stacked instead of tabs.';
+      'Toàn màn hình, các mục xếp chồng thay vì dùng tab.';
 
   @override
-  String get setupStyleMinimalist => 'Minimalist';
+  String get setupStyleMinimalist => 'Tối giản';
 
   @override
   String get setupDetailMinimalistHint =>
-      'Artwork, one play button and the episodes.';
+      'Hình ảnh, một nút phát và danh sách tập.';
 
   @override
-  String get setupStyleStage => 'Stage';
+  String get setupStyleStage => 'Sân khấu';
 
   @override
   String get setupDetailStageHint =>
-      'The poster up front, with play under it and the details beside it.';
+      'Áp phích ở phía trước, nút phát bên dưới và thông tin chi tiết ở bên cạnh.';
 
   @override
   String get setupStylePremiere => 'Buổi ra mắt';
 
   @override
   String get setupDetailPremiereHint =>
-      'The title centered over a full screen backdrop, with everything else down the page.';
+      'Tiêu đề nằm giữa trên ảnh nền toàn màn hình, mọi thông tin còn lại ở bên dưới.';
 
   @override
-  String get setupStyleQuickLook => 'Quick Look';
+  String get setupStyleQuickLook => 'Xem nhanh';
 
   @override
   String get setupDetailQuickLookHint =>
-      'A drawer over the screen you were on, with play and the basics, and the full page a press away.';
+      'Bảng trượt hiển thị trên màn hình bạn đang xem, gồm nút phát và các thông tin cơ bản, chỉ cần nhấn một lần để mở trang đầy đủ.';
 
   @override
-  String get setupStyleFrost => 'Frost';
+  String get setupStyleFrost => 'Kính mờ';
 
   @override
   String get setupDetailFrostHint =>
-      'The title in a glass window over its blurred art, with tabs under the buttons.';
+      'Tiêu đề nằm trong khung kính trên ảnh làm mờ, các tab nằm bên dưới các nút.';
 
   @override
   String get setupStyleMarquee => 'Marquee';
 
   @override
   String get setupDetailMarqueeHint =>
-      'Lit tabs over the title, a ticket to play, and each part of the page behind its own tab.';
+      'Các tab phát sáng phía trên tựa đề, nút Phát hình tấm vé và từng phần của trang nằm trong tab riêng.';
 
   @override
-  String get marqueeNowShowing => 'Now showing';
+  String get marqueeNowShowing => 'Đang chiếu';
 
   @override
-  String get marqueeDirectorsWriters => 'Directors and writers';
+  String get marqueeDirectorsWriters => 'Đạo diễn và biên kịch';
 
   @override
-  String get marqueePartOf => 'Part of';
+  String get marqueePartOf => 'Thuộc bộ sưu tập';
 
   @override
   String marqueeEpisodeNumber(int episode) {
-    return 'E$episode';
+    return 'T$episode';
   }
 
   @override
   String marqueeEpisodeRange(int first, int last) {
-    return 'E$first-$last';
+    return 'Tập $first-$last';
   }
 
   @override
-  String get marqueeDirectPlayYes => 'Direct Play on this device';
+  String get marqueeDirectPlayYes => 'Phát trực tiếp trên thiết bị này';
 
   @override
-  String get marqueeEpisodeDetails => 'Episode details';
+  String get marqueeEpisodeDetails => 'Chi tiết tập';
 
   @override
-  String get marqueeOpenSeason => 'Open season';
+  String get marqueeOpenSeason => 'Mở mùa';
 
   @override
-  String get marqueeNowReading => 'Now reading';
+  String get marqueeNowReading => 'Đang đọc';
 
   @override
   String marqueeSeriesBook(String series, int number) {
-    return '$series, book $number';
+    return '$series, quyển $number';
   }
 
   @override
   String marqueeChapterOf(int number, int count) {
-    return 'Chapter $number of $count';
+    return 'Chương $number/$count';
   }
 
   @override
-  String get marqueePerson => 'Person';
+  String get marqueePerson => 'Nghệ sĩ';
 
   @override
   String marqueeInTitles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'In $count titles',
-      one: 'In 1 title',
+      other: 'Có trong $count tựa phim',
+      one: 'Có trong 1 tựa phim',
     );
     return '$_temp0';
   }
 
   @override
-  String get marqueeComingSoon => 'Coming soon';
+  String get marqueeComingSoon => 'Sắp ra mắt';
 
   @override
-  String get marqueeNotInLibrary => 'Not in your library';
+  String get marqueeNotInLibrary => 'Chưa có trong thư viện của bạn';
 
   @override
   String marqueeRequestedOn(String date) {
-    return 'Requested $date';
+    return 'Đã yêu cầu $date';
   }
 
   @override
-  String get marqueeArtist => 'Artist';
+  String get marqueeArtist => 'Nghệ sĩ';
 
   @override
   String marqueeItemCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count mục',
+      one: '1 mục',
     );
     return '$_temp0';
   }
@@ -16928,404 +17003,410 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count films',
-      one: '1 film',
+      other: '$count phim',
+      one: '1 phim',
     );
     return '$_temp0';
   }
 
   @override
   String marqueeFilmOf(int position, int count) {
-    return '$position of $count';
+    return '$position/$count';
   }
 
   @override
   String marqueeInLibrary(int count) {
-    return '$count in your library';
+    return '$count mục trong thư viện của bạn';
   }
 
   @override
-  String get marqueeDirectPlayNo => 'Transcodes on this device';
+  String get marqueeDirectPlayNo => 'Chuyển mã trên thiết bị này';
 
   @override
-  String get setupNavbarStyleQuestion => 'How should the bottom bar look?';
+  String get setupNavbarStyleQuestion =>
+      'Bạn muốn thanh dưới cùng trông như thế nào?';
 
   @override
-  String get setupTopNavbarStyleQuestion => 'How should the top bar look?';
+  String get setupTopNavbarStyleQuestion =>
+      'Bạn muốn thanh trên cùng hiển thị như thế nào?';
 
   @override
-  String get setupSidebarStyleQuestion => 'How should the sidebar look?';
+  String get setupSidebarStyleQuestion =>
+      'Bạn muốn thanh bên hiển thị như thế nào?';
 
   @override
   String get setupNavbarStyleDockHint =>
-      'A floating pill with labels under every tab.';
+      'Thanh nổi dạng viên thuốc với nhãn dưới mỗi tab.';
 
   @override
   String get setupNavbarStyleSplitHint =>
-      'Search gets its own button, and the bar shrinks while you scroll.';
+      'Tìm kiếm có nút riêng và thanh sẽ thu gọn khi bạn cuộn.';
 
   @override
   String get setupNavbarStyleStripHint =>
-      'A full-width bar along the bottom edge.';
+      'Thanh trải rộng hết chiều ngang dọc theo cạnh dưới.';
 
   @override
-  String get setupPickALook => 'Pick a look';
+  String get setupPickALook => 'Chọn chủ đề';
 
   @override
-  String get setupTourMoreHeader => 'There is more waiting in Settings';
+  String get setupTourMoreHeader => 'Còn nhiều tính năng khác trong Cài đặt';
 
   @override
-  String get setupTourBulletRequests => 'Seerr requests';
+  String get setupTourBulletRequests => 'Yêu cầu Seerr';
 
   @override
-  String get setupTourBulletThemes => 'Custom themes';
+  String get setupTourBulletThemes => 'Chủ đề tùy chỉnh';
 
   @override
-  String get setupTourBulletDownloads => 'Offline downloads';
+  String get setupTourBulletDownloads => 'Tải xuống ngoại tuyến';
 
   @override
-  String get setupTourBulletMore => 'And plenty more';
+  String get setupTourBulletMore => 'Và nhiều tùy chọn khác';
 
   @override
   String setupStepOf(int current, int total) {
-    return 'Step $current of $total';
+    return 'Bước $current/$total';
   }
 
   @override
-  String get setupCurrent => 'Current';
+  String get setupCurrent => 'Hiện tại';
 
   @override
-  String get setupMoonbaseTitle => 'Add Moonbase to your server';
+  String get setupMoonbaseTitle => 'Thêm Moonbase vào máy chủ của bạn';
 
   @override
   String get setupMoonbaseHint =>
-      'A free server plugin that unlocks more of Moonfin';
+      'Plugin máy chủ miễn phí mở khóa thêm nhiều tính năng cho Moonfin';
 
   @override
   String get setupMoonbaseIntro =>
-      'Moonbase is free and runs on your server. With it, Moonfin gets:';
+      'Moonbase miễn phí và chạy trên máy chủ của bạn. Với Moonbase, Moonfin sẽ có:';
 
   @override
   String get setupMoonbaseAskAdmin =>
-      'Only a server admin can install it. Send them this link.';
+      'Chỉ quản trị viên máy chủ mới có thể cài đặt. Hãy gửi cho họ liên kết này.';
 
   @override
   String get setupMoonbaseManualSteps =>
-      'It takes a few steps on your server to install. They\'re all at this link.';
+      'Cần thực hiện vài bước trên máy chủ để cài đặt. Tất cả hướng dẫn đều có tại liên kết này.';
 
   @override
-  String get setupMoonbaseInstalling => 'Installing Moonbase...';
+  String get setupMoonbaseInstalling => 'Đang cài đặt Moonbase...';
 
   @override
   String get setupMoonbaseInstalled =>
-      'Moonbase is installed. It turns on when the server restarts, which stops anything playing right now.';
+      'Đã cài đặt Moonbase. Plugin sẽ hoạt động khi máy chủ khởi động lại, thao tác này sẽ dừng mọi nội dung đang phát hiện tại.';
 
   @override
   String get setupMoonbaseRestarting =>
-      'The server is restarting. Moonbase turns on once it\'s back.';
+      'Máy chủ đang khởi động lại. Moonbase sẽ bật khi máy chủ hoạt động trở lại.';
 
   @override
-  String get moonbaseFeatureSync => 'Settings synced across your devices';
+  String get moonbaseFeatureSync => 'Cài đặt được đồng bộ trên mọi thiết bị';
 
   @override
-  String get moonbaseFeatureRatings => 'Extra ratings and TMDB reviews';
+  String get moonbaseFeatureRatings => 'Đánh giá bổ sung và nhận xét từ TMDB';
 
   @override
-  String get moonbaseFeatureRows => 'Custom rows from your favorite lists';
+  String get moonbaseFeatureRows =>
+      'Hàng tùy chỉnh từ danh sách yêu thích của bạn';
 
   @override
-  String get moonbaseFeatureGames => 'Retro games with synced saves';
+  String get moonbaseFeatureGames => 'Trò chơi cổ điển có đồng bộ bản lưu';
 
   @override
-  String get moonbaseFeatureCalendar => 'A calendar of what\'s coming up';
+  String get moonbaseFeatureCalendar => 'Lịch các tập và phim sắp ra mắt';
 
   @override
-  String get moonbaseFeatureCollections => 'Your own order for each collection';
+  String get moonbaseFeatureCollections =>
+      'Tùy chỉnh thứ tự riêng cho từng bộ sưu tập';
 
   @override
-  String get moonbaseFeatureMessages => 'Messages from your server admin';
+  String get moonbaseFeatureMessages => 'Tin nhắn từ quản trị viên máy chủ';
 
   @override
   String setupMoonbaseInstallFailed(String error) {
-    return 'Moonbase couldn\'t be installed. $error';
+    return 'Không thể cài đặt Moonbase. $error';
   }
 
   @override
   String get setupTvHint =>
-      'Up and down to preview · OK to choose · Back twice to skip';
+      'Lên và xuống để xem trước · OK để chọn · Nhấn Quay lại 2 lần để bỏ qua';
 
   @override
-  String get setupNavbarTopHint => 'Tabs across the top of the screen.';
+  String get setupNavbarTopHint => 'Các tab ở cạnh trên màn hình.';
 
   @override
-  String get setupNavbarLeftHint => 'A slim rail of icons down the left side.';
+  String get setupNavbarLeftHint =>
+      'Thanh biểu tượng mảnh dọc theo cạnh trái màn hình.';
 
   @override
   String get setupNavbarBottomHint =>
-      'Tabs along the bottom edge, in easy reach of your thumb.';
+      'Các tab nằm dọc theo cạnh dưới, dễ dàng chạm tới bằng ngón tay cái.';
 
   @override
   String get setupMediaBarMoonfinHint =>
-      'Large artwork with the title, details and overview laid over it.';
+      'Hình ảnh cỡ lớn có tiêu đề, chi tiết và tóm tắt phủ lên trên.';
 
   @override
-  String get setupMediaBarMakdHint => 'Large artwork led by a big title logo.';
+  String get setupMediaBarMakdHint =>
+      'Hình ảnh cỡ lớn lấy logo tiêu đề làm điểm nhấn.';
 
   @override
   String get setupMediaBarBookshelfHint =>
-      'Titles shelved as book spines, with the featured one face out.';
+      'Các nội dung xếp như gáy sách trên kệ, riêng mục nổi bật quay mặt ra ngoài.';
 
   @override
   String get setupMediaBarGalleryHint =>
-      'The featured title opened up, with the next few lined up beside it.';
+      'Nội dung nổi bật được mở rộng, bên cạnh là các nội dung tiếp theo xếp thành hàng.';
 
   @override
   String get setupMediaBarBannerHint =>
-      'A shorter banner above your rows, so more of them fit on screen.';
+      'Biểu ngữ gọn hơn phía trên các hàng nội dung, giúp hiển thị được nhiều hàng hơn trên màn hình.';
 
   @override
   String get setupMediaBarAyaHint =>
-      'Artwork first in a framed panel, with your rows right underneath.';
+      'Hình ảnh nổi bật trong khung riêng, các hàng nội dung nằm ngay bên dưới.';
 
   @override
   String get setupMediaBarOffHint =>
-      'No featured area. Home opens straight onto your rows.';
+      'Không có khu vực nổi bật. Trang chủ sẽ mở thẳng vào các hàng nội dung của bạn.';
 
   @override
-  String get runSetupAgain => 'Run setup again';
+  String get runSetupAgain => 'Chạy lại thiết lập';
 
   @override
-  String get serverMessages => 'Messages';
+  String get serverMessages => 'Tin nhắn';
 
   @override
-  String get serverMessagesEmpty => 'No messages from your server yet';
+  String get serverMessagesEmpty => 'Chưa có tin nhắn nào từ máy chủ của bạn';
 
   @override
-  String get serverMessagesMarkAllRead => 'Mark all as read';
+  String get serverMessagesMarkAllRead => 'Đánh dấu tất cả đã đọc';
 
   @override
-  String get serverMessagesShowButton => 'Show Messages Button';
+  String get serverMessagesShowButton => 'Hiển thị nút Tin nhắn';
 
   @override
   String get serverMessagesShowButtonSubtitle =>
-      'Adds a button to the menu for messages sent by your server admin';
+      'Thêm nút vào menu cho các tin nhắn do quản trị viên máy chủ gửi';
 
   @override
-  String get showBookDiscoverTab => 'Show Book Library Discovery';
+  String get showBookDiscoverTab => 'Hiển thị mục Khám phá trong thư viện sách';
 
   @override
   String get showBookDiscoverTabDescription =>
-      'Browse titles from Open Library and LibriVox in your book and audiobook libraries';
+      'Duyệt các đầu sách từ Open Library và LibriVox trong thư viện sách và sách nói của bạn';
 
   @override
-  String get bookFoldersAsSeries => 'Treat book folders as series';
+  String get bookFoldersAsSeries => 'Coi thư mục sách là một bộ sách';
 
   @override
   String get bookFoldersAsSeriesDescription =>
-      'Treat folders containing books as series instead of relying on the individual books\' metadata';
+      'Coi thư mục chứa sách là một bộ sách thay vì dựa vào siêu dữ liệu của từng cuốn';
 
   @override
-  String get autoDownloadNewEpisodes => 'Auto-download new episodes';
+  String get autoDownloadNewEpisodes => 'Tự động tải tập mới';
 
   @override
-  String get autoDownloadStop => 'Stop auto-download';
+  String get autoDownloadStop => 'Dừng tự động tải';
 
   @override
   String autoDownloadKeepUnwatchedSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads new episodes, up to $count unwatched at a time',
-      one: 'Downloads new episodes, up to 1 unwatched at a time',
-      zero: 'Downloads every new episode',
+      other: 'Tải xuống tập mới, giữ tối đa $count tập chưa xem',
+      one: 'Tải xuống tập mới, giữ tối đa 1 tập chưa xem',
+      zero: 'Tải xuống mọi tập mới',
     );
     return '$_temp0';
   }
 
   @override
   String autoDownloadStopSubtitle(String quality) {
-    return 'On • $quality';
+    return 'Đang bật • $quality';
   }
 
   @override
   String get autoDownloadTranscodedForegroundNote =>
-      'Transcoded qualities only download while Moonfin is open. Original quality also downloads in the background.';
+      'Chất lượng chuyển mã chỉ tải khi Moonfin đang mở. Chất lượng gốc có thể tải cả ở chế độ nền.';
 
   @override
   String get autoDownloadTranscodedRunningNote =>
-      'Transcoded downloads can\'t resume after an interruption and start over from the beginning. Original quality can resume.';
+      'Tệp tải chuyển mã không thể tiếp tục khi bị gián đoạn và sẽ phải tải lại từ đầu. Chất lượng gốc có thể tiếp tục tải.';
 
   @override
-  String get autoDownloadForegroundOnly =>
-      'Downloads only while Moonfin is open';
+  String get autoDownloadForegroundOnly => 'Chỉ tải khi Moonfin đang mở';
 
   @override
-  String get autoDownloadQualityTitle => 'Auto-download quality';
+  String get autoDownloadQualityTitle => 'Chất lượng tự động tải';
 
   @override
   String autoDownloadEnabledFor(String title) {
-    return 'Auto-download enabled for $title';
+    return 'Đã bật tự động tải cho $title';
   }
 
   @override
   String autoDownloadStoppedFor(String title) {
-    return 'Auto-download stopped for $title';
+    return 'Đã dừng tự động tải cho $title';
   }
 
   @override
-  String get smartDownloadsSection => 'Smart downloads';
+  String get smartDownloadsSection => 'Tải xuống thông minh';
 
   @override
-  String get smartDownloadsEnable => 'Download Next Episodes';
+  String get smartDownloadsEnable => 'Tải các tập tiếp theo';
 
   @override
   String get smartDownloadsEnableDescription =>
-      'When you finish an episode on any device, Moonfin downloads the next ones. Episodes it downloads are deleted once watched.';
+      'Khi bạn xem xong một tập trên bất kỳ thiết bị nào, Moonfin sẽ tải các tập tiếp theo. Các tập do tính năng này tải sẽ được xóa sau khi xem xong.';
 
   @override
-  String get smartDownloadsKeepReady => 'Episodes to Keep Downloaded';
+  String get smartDownloadsKeepReady => 'Số tập đã tải cần giữ lại';
 
   @override
   String smartDownloadsKeepReadySubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Keeps the next $count episodes downloaded',
-      one: 'Keeps the next episode downloaded',
+      other: 'Luôn tải sẵn $count tập tiếp theo',
+      one: 'Luôn tải sẵn tập tiếp theo',
     );
     return '$_temp0';
   }
 
   @override
   String get smartDownloadsKeepReadyLowered =>
-      'Episodes already downloaded stay on your device. The new number applies to future downloads.';
+      'Các tập đã tải vẫn được giữ trên thiết bị. Con số mới sẽ áp dụng cho những lần tải tiếp theo.';
 
   @override
-  String get autoDownloadSection => 'Automatic downloads';
+  String get autoDownloadSection => 'Tải xuống tự động';
 
   @override
-  String get autoDownloadEnable => 'Enable Automatic Downloads';
+  String get autoDownloadEnable => 'Bật tải xuống tự động';
 
   @override
   String get autoDownloadEnableSubtitle =>
-      'Downloads new episodes of the series you follow. Existing episodes can still be downloaded manually.';
+      'Tự động tải các tập mới của phim bộ bạn đang theo dõi. Bạn vẫn có thể tải thủ công các tập đã có.';
 
   @override
-  String get autoDownloadKeepUnwatched => 'Keep Unwatched Episodes';
+  String get autoDownloadKeepUnwatched => 'Số tập chưa xem giữ lại';
 
   @override
   String get autoDownloadKeepAll => 'Tất cả';
 
   @override
-  String get autoDownloadDelete => 'Delete Downloaded Episodes';
+  String get autoDownloadDelete => 'Xóa tập đã tải';
 
   @override
   String get autoDownloadDeleteFollowedSubtitle =>
-      'When to remove episodes downloaded for series you follow, after you watch them';
+      'Thời điểm xóa các tập đã tải của phim bộ bạn theo dõi sau khi xem xong';
 
   @override
-  String get removeWatchedDownloads => 'Remove Watched Downloads';
+  String get removeWatchedDownloads => 'Xóa bản tải đã xem';
 
   @override
   String get removeWatchedDownloadsSubtitle =>
-      'When to remove episodes and movies you downloaded yourself. Only those you watch after turning this on are removed';
+      'Thời điểm xóa phim lẻ và tập phim bạn tự tải. Chỉ áp dụng cho nội dung bạn xem sau khi bật tùy chọn này';
 
   @override
-  String get removeWatchedAsk => 'Ask me';
+  String get removeWatchedAsk => 'Hỏi tôi';
 
   @override
-  String get deleteFinishedDownloadTitle => 'Delete this download?';
+  String get deleteFinishedDownloadTitle => 'Xóa bản tải này?';
 
   @override
   String deleteFinishedDownloadMessage(String title) {
-    return 'You finished $title. Delete its download to free up space, or keep it and stop asking.';
+    return 'Bạn đã xem xong $title. Xóa bản tải để giải phóng dung lượng, hoặc giữ lại và không hỏi nữa.';
   }
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'Để sau';
 
   @override
-  String get keepDownloaded => 'Keep Downloaded';
+  String get keepDownloaded => 'Giữ lại bản tải';
 
   @override
   String get keepDownloadedSubtitle =>
-      'Never remove this automatically after watching';
+      'Không bao giờ tự động xóa mục này sau khi xem';
 
   @override
   String get autoDownloadDeleteNever => 'Không bao giờ';
 
   @override
-  String get autoDownloadDeleteImmediately => 'Right after watching';
+  String get autoDownloadDeleteImmediately => 'Ngay sau khi xem';
 
   @override
-  String get autoDownloadDeleteAfterDay => '1 day after watching';
+  String get autoDownloadDeleteAfterDay => '1 ngày sau khi xem';
 
   @override
-  String get autoDownloadDeleteAfterWeek => '1 week after watching';
+  String get autoDownloadDeleteAfterWeek => '1 tuần sau khi xem';
 
   @override
-  String get autoDownloadBackgroundRefresh => 'Check in the Background';
+  String get autoDownloadBackgroundRefresh => 'Kiểm tra ở chế độ nền';
 
   @override
   String get autoDownloadBackgroundRefreshSubtitle =>
-      'Allow the system to check for new episodes periodically while Moonfin is closed';
+      'Cho phép hệ thống định kỳ kiểm tra tập mới khi Moonfin đã đóng';
 
   @override
   String get autoDownloadBackgroundRefreshDenied =>
-      'Background App Refresh is disabled for Moonfin. Enable it in iOS Settings.';
+      'Làm mới ứng dụng trong nền đã bị tắt cho Moonfin. Hãy bật lại trong Cài đặt iOS.';
 
   @override
   String get autoDownloadBackgroundRestrictedAndroid =>
-      'Background usage is restricted for Moonfin in Android Settings.';
+      'Quyền hoạt động trong nền của Moonfin bị hạn chế trong Cài đặt Android.';
 
   @override
-  String get autoDownloadCheckNow => 'Check Now';
+  String get autoDownloadCheckNow => 'Kiểm tra ngay';
 
   @override
-  String get autoDownloadChecking => 'Checking...';
+  String get autoDownloadChecking => 'Đang kiểm tra...';
 
   @override
-  String get autoDownloadNeverChecked => 'Not checked yet';
+  String get autoDownloadNeverChecked => 'Chưa kiểm tra';
 
   @override
   String autoDownloadLastCheck(String when, int queued) {
     String _temp0 = intl.Intl.pluralLogic(
       queued,
       locale: localeName,
-      other: '$queued episodes queued',
-      one: '1 episode queued',
-      zero: 'nothing new',
+      other: 'đã thêm $queued tập vào hàng chờ',
+      one: 'đã thêm 1 tập vào hàng chờ',
+      zero: 'không có tập mới',
     );
-    return 'Last check $when: $_temp0';
+    return 'Kiểm tra lần cuối $when: $_temp0';
   }
 
   @override
   String autoDownloadLastCheckFailed(String when, String error) {
-    return 'Last check $when failed: $error';
+    return 'Lần kiểm tra gần nhất ($when) thất bại: $error';
   }
 
   @override
-  String get autoDownloadFollowedSeries => 'Followed series';
+  String get autoDownloadFollowedSeries => 'Phim bộ đang theo dõi';
 
   @override
   String get autoDownloadNoSubscriptions =>
-      'Open a series and choose \"Auto-download new episodes\" from its download menu';
+      'Mở một phim bộ và chọn \"Tự động tải tập mới\" trong menu tải xuống';
 
   @override
-  String get autoDownloadRemove => 'Stop following';
+  String get autoDownloadRemove => 'Bỏ theo dõi';
 
   @override
-  String get autoDownloadStorageFull => 'Not enough storage';
+  String get autoDownloadStorageFull => 'Không đủ dung lượng';
 
   @override
-  String get autoDownloadWaitingForWifi => 'Waiting for WiFi';
+  String get autoDownloadWaitingForWifi => 'Đang chờ Wi-Fi';
 
   @override
   String get downloadNotificationRunning => 'Đang tải xuống';
 
   @override
   String downloadNotificationRunningBatch(int done, int total) {
-    return 'Downloading ($done/$total)';
+    return 'Đang tải ($done/$total)';
   }
 
   @override
@@ -17352,15 +17433,15 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Downloads complete',
-      one: 'Download complete',
+      other: 'Hoàn tất tải xuống',
+      one: 'Hoàn tất tải xuống',
     );
     return '$_temp0';
   }
 
   @override
   String downloadNotificationSaved(String name) {
-    return '$name saved for offline';
+    return 'Đã lưu $name để xem ngoại tuyến';
   }
 
   @override
@@ -17368,8 +17449,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items saved for offline',
-      one: '1 item saved for offline',
+      other: 'Đã lưu $count mục ngoại tuyến',
+      one: 'Đã lưu 1 mục ngoại tuyến',
     );
     return '$_temp0';
   }
@@ -17379,14 +17460,14 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes',
-      one: '1 episode',
+      other: '$count tập',
+      one: '1 tập',
     );
     return '$series: $_temp0';
   }
 
   @override
-  String get downloadNotificationFailedTitle => 'Download failed';
+  String get downloadNotificationFailedTitle => 'Tải xuống thất bại';
 
   @override
   String downloadNotificationFailedBody(String name, String error) {
@@ -17394,402 +17475,403 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get serverMessagesNotificationTitle => 'Remote message';
+  String get serverMessagesNotificationTitle => 'Tin nhắn từ xa';
 
   @override
-  String get serverMessagesNotificationReceived => 'Message received';
+  String get serverMessagesNotificationReceived => 'Đã nhận tin nhắn';
 
   @override
   String get downloadStorageLimitReached =>
-      'Storage limit reached. Free up space or increase the limit.';
+      'Đã đạt giới hạn dung lượng. Hãy giải phóng bộ nhớ hoặc tăng giới hạn.';
 
   @override
   String downloadNotEnoughStorage(String needed, String free) {
-    return 'Not enough storage: $needed needed, $free free';
+    return 'Không đủ dung lượng: cần $needed, còn trống $free';
   }
 
   @override
   String get autoDownloadStorageFullTitle =>
-      'Not enough storage for new episodes';
+      'Không đủ dung lượng cho các tập mới';
 
   @override
   String autoDownloadStorageFullBody(int count, String name, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count episodes are waiting for space.',
-      one: '$name needs $size.',
+      other: '$count tập đang chờ dung lượng trống.',
+      one: '$name cần $size.',
     );
-    return '$_temp0 Free up space or raise the download limit.';
+    return '$_temp0 Giải phóng dung lượng hoặc tăng giới hạn tải xuống.';
   }
 
   @override
-  String get pageTransitions => 'Page Transitions';
+  String get pageTransitions => 'Hiệu ứng chuyển trang';
 
   @override
   String get pageTransitionsSubtitle =>
-      'Adjusts fade time when navigating between pages';
+      'Điều chỉnh thời gian mờ dần khi chuyển giữa các trang';
 
   @override
-  String get navigationSpeed => 'Navigation Speed';
+  String get navigationSpeed => 'Tốc độ điều hướng';
 
   @override
   String get navigationSpeedSubtitle =>
-      'Adjusts how quickly the focus indicator moves between items and rows';
+      'Điều chỉnh tốc độ di chuyển của khung chọn giữa các mục và hàng';
 
   @override
-  String get modernCardsTransitionSpeed => 'Modern Cards Transition Speed';
+  String get modernCardsTransitionSpeed => 'Tốc độ chuyển động thẻ hiện đại';
 
   @override
   String get modernCardsTransitionSpeedSubtitle =>
-      'Adjusts animation speed when expanding focused modern cards';
+      'Điều chỉnh tốc độ hoạt ảnh khi mở rộng thẻ hiện đại đang được chọn';
 
   @override
-  String get animationSpeedExtraSlow => 'Extra Slow';
+  String get animationSpeedExtraSlow => 'Rất chậm';
 
   @override
-  String get animationSpeedSlow => 'Slow';
+  String get animationSpeedSlow => 'Chậm';
 
   @override
   String get animationSpeedMedium => 'Trung bình';
 
   @override
-  String get animationSpeedFast => 'Fast';
+  String get animationSpeedFast => 'Nhanh';
 
   @override
   String get animationSpeedOff => 'Tắt';
 
   @override
-  String get pageTransitionFadeNone => 'No Fade';
+  String get pageTransitionFadeNone => 'Không mờ dần';
 
   @override
-  String get pageTransitionFadeShort => 'Short Fade';
+  String get pageTransitionFadeShort => 'Mờ dần nhanh';
 
   @override
-  String get pageTransitionFadeMedium => 'Medium Fade';
+  String get pageTransitionFadeMedium => 'Mờ dần trung bình';
 
   @override
-  String get pageTransitionFadeLong => 'Long Fade';
+  String get pageTransitionFadeLong => 'Mờ dần chậm';
 
   @override
-  String get siriRemoteSwipeSensitivity => 'Touchpad Swipe Sensitivity';
+  String get siriRemoteSwipeSensitivity => 'Độ nhạy vuốt bàn di chuột';
 
   @override
   String get siriRemoteSwipeSensitivityDescription =>
-      'How far focus moves for each swipe on the Siri Remote touchpad';
+      'Khoảng cách khung chọn di chuyển sau mỗi lần vuốt trên bàn di chuột Siri Remote';
 
   @override
-  String get appleTvHomeScreen => 'Apple TV home screen';
+  String get appleTvHomeScreen => 'Màn hình chính Apple TV';
 
   @override
   String get topShelf => 'Top Shelf';
 
   @override
   String get topShelfDescription =>
-      'What the Apple TV home screen shows above the Moonfin icon when it is selected. This setting stays on this device.';
+      'Nội dung màn hình chính Apple TV hiển thị phía trên biểu tượng Moonfin khi được chọn. Cài đặt này chỉ lưu trên thiết bị này.';
 
   @override
-  String get topShelfLatestMedia => 'Latest media';
+  String get topShelfLatestMedia => 'Nội dung mới nhất';
 
   @override
-  String get topShelfAppBanner => 'Moonfin banner';
+  String get topShelfAppBanner => 'Biểu ngữ Moonfin';
 
   @override
   String get keepVideoClearOfDynamicIsland =>
-      'Keep Video Clear of the Dynamic Island';
+      'Giữ video không bị Dynamic Island che';
 
   @override
   String get keepVideoClearOfDynamicIslandDescription =>
-      'In landscape the camera housing covers one edge of the screen. This holds the picture back from it, which only changes anything for video wide enough to reach that far.';
+      'Ở chế độ ngang, cụm camera sẽ che một cạnh màn hình. Tùy chọn này giữ hình ảnh lùi khỏi khu vực đó và chỉ ảnh hưởng đến các video đủ rộng để chạm tới cạnh này.';
 
   @override
-  String get bottomNavbarStyle => 'Bottom Bar Style';
+  String get bottomNavbarStyle => 'Kiểu thanh dưới cùng';
 
   @override
-  String get bottomNavbarStyleDock => 'Dock';
+  String get bottomNavbarStyleDock => 'Thanh nổi';
 
   @override
-  String get bottomNavbarStyleSplit => 'Split';
+  String get bottomNavbarStyleSplit => 'Tách rời';
 
   @override
-  String get bottomNavbarStyleStrip => 'Strip';
+  String get bottomNavbarStyleStrip => 'Dải ngang';
 
   @override
-  String get bottomNavbarTabs => 'Bottom Bar Tabs';
+  String get bottomNavbarTabs => 'Tab trên thanh dưới cùng';
 
   @override
   String get bottomNavbarTabsDescription =>
-      'Pin up to 3 tabs between Home and You. Everything else is in the bottom navbar hub.';
+      'Ghim tối đa 3 tab giữa Trang chủ và Bạn. Mọi mục khác nằm trong menu thanh dưới cùng.';
 
   @override
   String get bottomNavbarTabsAutomatic => 'Tự động';
 
   @override
-  String get bottomNavbarTabsPinned => 'Pinned';
+  String get bottomNavbarTabsPinned => 'Đã ghim';
 
   @override
   String get bottomNavbarTabsAvailable => 'Có sẵn';
 
   @override
-  String get bottomNavbarTabsReset => 'Reset to Automatic';
+  String get bottomNavbarTabsReset => 'Đặt lại về tự động';
 
   @override
   String get bottomNavbarTabsLimit =>
-      'You can pin up to 3 tabs. Remove one to pin another.';
+      'Bạn có thể ghim tối đa 3 tab. Hãy bỏ ghim một tab để ghim tab khác.';
 
   @override
-  String get bottomNavbarTabTurnedOff => 'Turned off under Buttons';
+  String get bottomNavbarTabTurnedOff => 'Đã tắt trong mục Nút';
 
   @override
   String get bottomNavbarSplitSearchNote =>
-      'In the Split style, Search always has its own button.';
+      'Ở kiểu Tách rời, Tìm kiếm luôn có nút riêng.';
 
   @override
   String get bottomNavbarButtonsNote =>
-      'These decide what shows in the bottom navbar hub and which tabs you can pin to the bottom bar. Tabs already on the bar aren\'t listed here.';
+      'Các mục này quyết định nội dung hiển thị trong menu thanh dưới cùng và các tab bạn có thể ghim vào thanh dưới cùng. Các tab đã có trên thanh sẽ không hiển thị ở đây.';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'Bạn';
 
   @override
-  String get cinemaSkipPrerolls => 'Cinema Mode Skip Button';
+  String get cinemaSkipPrerolls => 'Nút bỏ qua Cinema Mode';
 
   @override
   String get cinemaSkipPrerollsDescription =>
-      'Show a Skip button during Cinema Mode trailers, commercials, and other pre-rolls.';
+      'Hiển thị nút Bỏ qua trong khi phát trailer, quảng cáo và các đoạn mở đầu khác của Chế độ rạp chiếu.';
 
   @override
-  String get detailsPage => 'Details Page';
+  String get detailsPage => 'Trang chi tiết';
 
   @override
-  String get storageAndDownloads => 'Storage & Downloads';
+  String get storageAndDownloads => 'Dung lượng & tải xuống';
 
   @override
   String get integrations => 'Tích hợp';
 
   @override
-  String get settingsSync => 'Settings Sync';
+  String get settingsSync => 'Đồng bộ cài đặt';
 
   @override
   String get settingsSyncSubtitle =>
-      'Moonbase plugin sync and customization profiles';
+      'Đồng bộ plugin Moonbase và hồ sơ tùy chỉnh';
 
   @override
-  String get navigationBar => 'Navigation Bar';
+  String get navigationBar => 'Thanh điều hướng';
 
   @override
-  String get homeRows => 'Rows';
+  String get homeRows => 'Hàng';
 
   @override
-  String get arrangeRows => 'Arrange Rows';
+  String get arrangeRows => 'Sắp xếp hàng';
 
   @override
   String get arrangeRowsSubtitle =>
-      'Turn rows on and off and move them with Left and Right';
+      'Bật hoặc tắt các hàng và di chuyển bằng nút Trái và Phải';
 
   @override
-  String get homeRowsSubtitle => 'Turn rows on or off and change their order';
+  String get homeRowsSubtitle =>
+      'Bật hoặc tắt các hàng và thay đổi thứ tự hiển thị';
 
   @override
-  String get rowOptions => 'Row Options';
+  String get rowOptions => 'Tùy chọn hàng';
 
   @override
-  String get rowOptionsSubtitle => 'Sorting and content for each row';
+  String get rowOptionsSubtitle => 'Sắp xếp và nội dung cho từng hàng';
 
   @override
-  String get imageTypePerRow => 'Image Type per Row';
+  String get imageTypePerRow => 'Loại hình ảnh cho từng hàng';
 
   @override
-  String get externalSources => 'External Sources';
+  String get externalSources => 'Nguồn bên ngoài';
 
   @override
-  String get qualityAndDecoding => 'Quality & Decoding';
+  String get qualityAndDecoding => 'Chất lượng & giải mã';
 
   @override
   String get qualityAndDecodingSubtitle =>
-      'Bitrate, resolution, decoding, HDR, and Dolby Vision';
+      'Tốc độ bit, độ phân giải, giải mã, HDR và Dolby Vision';
 
   @override
-  String get skippingAndAutoplay => 'Skipping & Autoplay';
+  String get skippingAndAutoplay => 'Bỏ qua & tự động phát';
 
   @override
-  String get advancedPlayback => 'Advanced Playback';
+  String get advancedPlayback => 'Phát nâng cao';
 
   @override
   String get advancedPlaybackSubtitle =>
-      'Player routing, external players, and mpv';
+      'Điều hướng trình phát, trình phát ngoài và mpv';
 
   @override
-  String get advancedPlaybackOpenInExternalPlayer => 'Open in External Player';
+  String get advancedPlaybackOpenInExternalPlayer => 'Mở bằng trình phát ngoài';
 
   @override
   String get advancedPlaybackTranscodeHigh =>
-      'Transcode Stream: High Quality (1080p)';
+      'Chuyển mã luồng phát: chất lượng cao (1080p)';
 
   @override
   String get advancedPlaybackTranscodeMedium =>
-      'Transcode Stream: Medium Quality (720p)';
+      'Chuyển mã luồng phát: chất lượng trung bình (720p)';
 
   @override
   String get advancedPlaybackTranscodeLow =>
-      'Transcode Stream: Low Quality (480p)';
+      'Chuyển mã luồng phát: chất lượng thấp (480p)';
 
   @override
   String get settingsAccountSubtitle =>
-      'Sign-in, PIN code, Kids Mode, parental controls, and settings sync';
+      'Đăng nhập, mã PIN, chế độ trẻ em, kiểm soát của phụ huynh và đồng bộ cài đặt';
 
   @override
   String get settingsGeneralSubtitle =>
-      'Language, clock, input, and performance';
+      'Ngôn ngữ, đồng hồ, nhập liệu và hiệu năng';
 
   @override
   String get settingsAppearanceSubtitle =>
-      'Navigation, home screen, libraries, details page, and themes';
+      'Điều hướng, màn hình chính, thư viện, trang chi tiết và chủ đề';
 
   @override
   String get settingsHomeScreenSubtitle =>
-      'Rows, media bar, looks, and external sources';
+      'Hàng, thanh nội dung, giao diện và nguồn bên ngoài';
 
   @override
   String get settingsLibrariesEntrySubtitle =>
-      'Library visibility, order, and library pages';
+      'Hiển thị thư viện, thứ tự và các trang thư viện';
 
   @override
   String get settingsDetailsPageSubtitle =>
-      'Layout, buttons, sections, ratings, and theme music';
+      'Bố cục, nút bấm, các mục, đánh giá và nhạc chủ đề';
 
   @override
   String get settingsPlaybackSubtitle =>
-      'Player, quality, audio, subtitles, skipping, and watch parties';
+      'Trình phát, chất lượng, âm thanh, phụ đề, bỏ qua đoạn và xem chung';
 
   @override
   String get settingsStorageSubtitle =>
-      'Downloads, storage location, and the image cache';
+      'Tải xuống, vị trí lưu trữ và bộ nhớ đệm hình ảnh';
 
   @override
-  String get settingsServicesSubtitle => 'Seerr and Achievement Badges';
+  String get settingsServicesSubtitle => 'Seerr và huy hiệu thành tích';
 
   @override
-  String get settingsSignInSection => 'Sign-in';
+  String get settingsSignInSection => 'Đăng nhập';
 
   @override
-  String get settingsFamilySection => 'Family';
+  String get settingsFamilySection => 'Gia đình';
 
   @override
-  String get settingsServersSection => 'Servers';
+  String get settingsServersSection => 'Máy chủ';
 
   @override
-  String get settingsLanguageSection => 'Language';
+  String get settingsLanguageSection => 'Ngôn ngữ';
 
   @override
-  String get settingsInputSection => 'Input';
+  String get settingsInputSection => 'Nhập liệu';
 
   @override
-  String get settingsMotionSection => 'Motion';
+  String get settingsMotionSection => 'Chuyển động';
 
   @override
-  String get settingsContentsSection => 'Contents';
+  String get settingsContentsSection => 'Nội dung';
 
   @override
-  String get settingsLooksSection => 'Looks';
+  String get settingsLooksSection => 'Kiểu hiển thị';
 
   @override
-  String get settingsAudioAndSubtitlesSection => 'Audio & Subtitles';
+  String get settingsAudioAndSubtitlesSection => 'Âm thanh & phụ đề';
 
   @override
-  String get settingsSkippingAndQueueSection => 'Skipping & Queue';
+  String get settingsSkippingAndQueueSection => 'Bỏ qua & hàng chờ';
 
   @override
-  String get settingsWatchTogetherSection => 'Watch Parties';
+  String get settingsWatchTogetherSection => 'Đã bật SyncPlay';
 
   @override
   String get settingsAdvancedSection => 'Trình độ cao';
 
   @override
-  String get settingsDecodingAndRenderingSection => 'Decoding & Rendering';
+  String get settingsDecodingAndRenderingSection => 'Giải mã & kết xuất';
 
   @override
-  String get settingsAudioStreamSection => 'Audio Stream';
+  String get settingsAudioStreamSection => 'Luồng âm thanh';
 
   @override
-  String get settingsAudioOutputSection => 'Audio Output';
+  String get settingsAudioOutputSection => 'Đầu ra âm thanh';
 
   @override
-  String get settingsPassthroughSettingsSection => 'Passthrough Settings';
+  String get settingsPassthroughSettingsSection => 'Cài đặt truyền qua';
 
   @override
-  String get settingsSeerrHomePageRowsSection => 'Seerr Home Page Rows';
+  String get settingsSeerrHomePageRowsSection => 'Hàng Seerr trên trang chủ';
 
   @override
-  String get settingsSavedCustomHomeRowsSection => 'Saved Custom Home Rows';
+  String get settingsSavedCustomHomeRowsSection =>
+      'Hàng tùy chỉnh đã lưu trên trang chủ';
 
   @override
-  String get settingsRewatchSection => 'Rewatch';
+  String get settingsRewatchSection => 'Xem lại';
 
   @override
-  String get favoritesSwitchViewSection => 'Switch View';
+  String get favoritesSwitchViewSection => 'Chuyển chế độ xem';
 
   @override
   String get playerSettingsSubtitle =>
-      'Controls, seeking, player buttons, and trick play';
+      'Điều khiển, tua, nút phát và xem trước khi tua';
 
   @override
-  String get siloPasswordChangeTitle => 'Choose a new password';
+  String get siloPasswordChangeTitle => 'Chọn mật khẩu mới';
 
   @override
   String get siloPasswordChangeMessage =>
-      'This account has a temporary password. Choose a new one to finish signing in.';
+      'Tài khoản này đang dùng mật khẩu tạm thời. Hãy chọn mật khẩu mới để hoàn tất đăng nhập.';
 
   @override
-  String get siloPasswordChangeNew => 'New password';
+  String get siloPasswordChangeNew => 'Mật khẩu mới';
 
   @override
-  String get siloPasswordChangeConfirm => 'Confirm new password';
+  String get siloPasswordChangeConfirm => 'Xác nhận mật khẩu mới';
 
   @override
-  String get siloPasswordChangeSubmit => 'Change password';
+  String get siloPasswordChangeSubmit => 'Đổi mật khẩu';
 
   @override
   String siloPasswordChangeTooShort(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Use at least $count characters',
-      one: 'Use at least 1 character',
+      other: 'Dùng ít nhất $count ký tự',
+      one: 'Dùng ít nhất 1 ký tự',
     );
     return '$_temp0';
   }
 
   @override
-  String get siloPasswordChangeTooLong => 'That password is too long';
+  String get siloPasswordChangeTooLong => 'Mật khẩu này quá dài';
 
   @override
-  String get siloPasswordChangeMismatch => 'The passwords don\'t match';
+  String get siloPasswordChangeMismatch => 'Mật khẩu không khớp';
 
   @override
   String get siloPasswordChangeSameAsTemporary =>
-      'Choose a password different from the temporary one';
+      'Chọn mật khẩu khác với mật khẩu tạm thời';
 
   @override
-  String get siloPasswordChangeFailed =>
-      'Couldn\'t change the password. Try again.';
+  String get siloPasswordChangeFailed => 'Không thể đổi mật khẩu. Hãy thử lại.';
 
   @override
   String get siloPasswordChangeUnavailable =>
-      'This account has a temporary password, and this server doesn\'t allow changing it here. Change it in Silo\'s web app, then sign in again.';
+      'Tài khoản này đang dùng mật khẩu tạm thời, và máy chủ này không cho phép đổi mật khẩu tại đây. Hãy đổi mật khẩu trong ứng dụng web của Silo, rồi đăng nhập lại.';
 
   @override
   String get siloPasswordChangedSignInAgain =>
-      'Your password was changed. Sign in with the new password.';
+      'Đã đổi mật khẩu của bạn. Hãy đăng nhập bằng mật khẩu mới.';
 
   @override
-  String get siloServerRowSubtitle => 'From your server';
+  String get siloServerRowSubtitle => 'Từ máy chủ của bạn';
 
   @override
   String get playlistSortReleaseDate => 'Ngày phát hành';
 
   @override
-  String get playlistSortCriticRating => 'Critic Rating';
+  String get playlistSortCriticRating => 'Đánh giá giới phê bình';
 
   @override
   String get playlistSortRuntime => 'Thời gian chạy';
@@ -17798,157 +17880,158 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playlistSortLastPlayed => 'Chơi lần cuối';
 
   @override
-  String get playlistSortPlayCount => 'Play Count';
+  String get playlistSortPlayCount => 'Lượt phát';
 
   @override
-  String get playlistSortRandom => 'Random';
+  String get playlistSortRandom => 'Ngẫu nhiên';
 
   @override
   String playlistFilterActiveCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
-      one: '1 active',
+      other: '$count bộ lọc đang bật',
+      one: '1 bộ lọc đang bật',
     );
     return '$_temp0';
   }
 
   @override
-  String get playlistNoMatchingTracks => 'No tracks match the active filters';
+  String get playlistNoMatchingTracks =>
+      'Không có bản nhạc nào khớp với bộ lọc đang hoạt động';
 
   @override
-  String get librarySortPlaylistOrder => 'Playlist Order';
+  String get librarySortPlaylistOrder => 'Thứ tự danh sách phát';
 
   @override
-  String get librarySortDateAdded => 'Date Added';
+  String get librarySortDateAdded => 'Ngày thêm';
 
   @override
-  String get librarySortDateEpisodeAdded => 'Date Episode Added';
+  String get librarySortDateEpisodeAdded => 'Ngày thêm tập mới';
 
   @override
-  String get librarySortParentalRating => 'Parental Rating';
+  String get librarySortParentalRating => 'Phân loại độ tuổi';
 
   @override
-  String get librarySortMyRating => 'My Rating';
+  String get librarySortMyRating => 'Đánh giá của tôi';
 
   @override
-  String get librarySortAlbumArtist => 'Album Artist';
+  String get librarySortAlbumArtist => 'Nghệ sĩ album';
 
   @override
   String get librarySortAlbum => 'Album';
 
   @override
-  String get librarySortArtist => 'Artist';
+  String get librarySortArtist => 'Nghệ sĩ';
 
   @override
-  String get librarySortTrackNumber => 'Track Number';
+  String get librarySortTrackNumber => 'Số thứ tự bản nhạc';
 
   @override
   String get librarySortGenre => 'thể loại';
 
   @override
-  String get librarySortFoldersFirst => 'Folders First';
+  String get librarySortFoldersFirst => 'Ưu tiên thư mục';
 
   @override
-  String get librarySortLength => 'Length';
+  String get librarySortLength => 'Thời lượng';
 
   @override
-  String get homeScreenBackdrop => 'Home Screen Backdrop';
+  String get homeScreenBackdrop => 'Ảnh nền trang chủ';
 
   @override
-  String get homeScreenBackdropFullScreen => 'Full Screen';
+  String get homeScreenBackdropFullScreen => 'Toàn màn hình';
 
   @override
-  String get homeScreenBackdropCorner => 'Corner';
+  String get homeScreenBackdropCorner => 'Góc';
 
   @override
-  String get homeScreenBackdropTop => 'Top';
+  String get homeScreenBackdropTop => 'Phía trên';
 
   @override
-  String get detailsScreenBackdrop => 'Details Screen Backdrop';
+  String get detailsScreenBackdrop => 'Ảnh nền màn hình chi tiết';
 
   @override
-  String get shuffleBackdrops => 'Shuffle Backdrops';
+  String get shuffleBackdrops => 'Xáo trộn ảnh nền';
 
   @override
   String get shuffleBackdropsDescription =>
-      'Display backdrops in server or randomized order';
+      'Hiển thị ảnh nền theo thứ tự máy chủ hoặc ngẫu nhiên';
 
   @override
-  String get backdropDuration => 'Backdrop Duration';
+  String get backdropDuration => 'Thời lượng ảnh nền';
 
   @override
-  String get detailsBackdropSize => 'Backdrop Size';
+  String get detailsBackdropSize => 'Kích thước ảnh nền';
 
   @override
-  String get detailsBackdropFullScreen => 'Full Screen';
+  String get detailsBackdropFullScreen => 'Toàn màn hình';
 
   @override
   String get detailsBackdropFit => 'Phù hợp';
 
   @override
-  String get libraryBackdrops => 'Library Backdrops';
+  String get libraryBackdrops => 'Ảnh nền thư viện';
 
   @override
-  String get playbackInfoChannel => 'Channel';
+  String get playbackInfoChannel => 'Kênh';
 
   @override
-  String get playbackInfoProgram => 'Program';
+  String get playbackInfoProgram => 'Chương trình';
 
   @override
-  String get playbackInfoWhy => 'Why';
+  String get playbackInfoWhy => 'Lý do';
 
   @override
   String get playbackInfoServerCompatibilityCheck =>
-      'Server compatibility check';
+      'Kiểm tra tương thích máy chủ';
 
   @override
-  String get playbackInfoBitrateUnavailable => 'Bitrate unavailable';
+  String get playbackInfoBitrateUnavailable => 'Tốc độ bit không khả dụng';
 
   @override
-  String get playbackInfoQualityLimit => 'Quality Limit';
+  String get playbackInfoQualityLimit => 'Giới hạn chất lượng';
 
   @override
-  String get playbackInfoFrameRate => 'Frame Rate';
+  String get playbackInfoFrameRate => 'Tốc độ khung hình';
 
   @override
-  String get playbackInfoDelivery => 'Delivery';
+  String get playbackInfoDelivery => 'Phương thức';
 
   @override
-  String get playbackInfoFile => 'File';
+  String get playbackInfoFile => 'Tệp';
 
   @override
-  String get playbackInfoTechnical => 'Technical';
+  String get playbackInfoTechnical => 'Kỹ thuật';
 
   @override
-  String get playbackInfoDevice => 'Device';
+  String get playbackInfoDevice => 'Thiết bị';
 
   @override
-  String get playbackInfoAudioRoute => 'Audio Route';
+  String get playbackInfoAudioRoute => 'Đầu ra âm thanh';
 
   @override
-  String get playbackInfoSurround51 => '5.1 surround';
+  String get playbackInfoSurround51 => 'Âm thanh vòm 5.1';
 
   @override
-  String get playbackInfoSurround71 => '7.1 surround';
+  String get playbackInfoSurround71 => 'Âm thanh vòm 7.1';
 
   @override
   String playbackInfoChannelCount(int count) {
-    return '$count channels';
+    return '$count kênh';
   }
 
   @override
-  String get playbackInfoBurnedIn => 'Burned in by the server';
+  String get playbackInfoBurnedIn => 'Do máy chủ gắn cứng';
 
   @override
   String playbackInfoOriginal(String value, String original) {
-    return '$value (original $original)';
+    return '$value (gốc $original)';
   }
 
   @override
   String playbackInfoConvertedFrom(String value, String source) {
-    return '$value (converted from $source)';
+    return '$value (chuyển đổi từ $source)';
   }
 
   @override
@@ -17957,19 +18040,19 @@ class AppLocalizationsVi extends AppLocalizations {
     String size,
     String source,
   ) {
-    return '$name ($size, converted from $source)';
+    return '$name ($size, chuyển đổi từ $source)';
   }
 
   @override
-  String get playbackInfoNoteDirectPlay => 'Playing the original file as is.';
+  String get playbackInfoNoteDirectPlay => 'Đang phát tệp gốc nguyên bản.';
 
   @override
   String get playbackInfoNoteDirectStream =>
-      'The server is repackaging the file without converting it.';
+      'Máy chủ đang đóng gói lại tệp mà không chuyển đổi.';
 
   @override
   String get playbackInfoNoteLiveRelay =>
-      'The server is relaying the channel without converting it.';
+      'Máy chủ đang chuyển tiếp kênh mà không chuyển đổi.';
 
   @override
   String playbackInfoFrameRateFrom(String rate, String source) {
@@ -17977,31 +18060,31 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateSourceHeader => 'stream header';
+  String get playbackInfoRateSourceHeader => 'tiêu đề luồng';
 
   @override
-  String get playbackInfoRateSourceMeasured => 'measured';
+  String get playbackInfoRateSourceMeasured => 'đo thực tế';
 
   @override
-  String get playbackInfoRateSourceServer => 'server';
+  String get playbackInfoRateSourceServer => 'máy chủ';
 
   @override
-  String get playbackInfoServerFrameRate => 'Server Frame Rate';
+  String get playbackInfoServerFrameRate => 'Tốc độ khung hình máy chủ';
 
   @override
-  String get playbackInfoScan => 'Scan';
+  String get playbackInfoScan => 'Kiểu quét';
 
   @override
-  String get playbackInfoProgressive => 'Progressive';
+  String get playbackInfoProgressive => 'Quét liên tục';
 
   @override
-  String get playbackInfoInterlaced => 'Interlaced';
+  String get playbackInfoInterlaced => 'Quét xen kẽ';
 
   @override
-  String get playbackInfoRepeatedFields => 'Telecined (repeated fields)';
+  String get playbackInfoRepeatedFields => 'Telecine (lặp trường quét)';
 
   @override
-  String get playbackInfoHdmiOutput => 'HDMI Output';
+  String get playbackInfoHdmiOutput => 'Đầu ra HDMI';
 
   @override
   String playbackInfoDisplayMode(String width, String height, String rate) {
@@ -18009,242 +18092,242 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get playbackInfoRateCorrections => 'Rate Corrections';
+  String get playbackInfoRateCorrections => 'Số lần chỉnh tần số';
 
   @override
-  String get playbackInfoAudioOutput => 'Output';
+  String get playbackInfoAudioOutput => 'Đầu ra';
 
   @override
   String playbackInfoPassthroughOf(String codec) {
-    return 'Passthrough ($codec)';
+    return 'Truyền qua ($codec)';
   }
 
   @override
   String playbackInfoDecodedTo(String channels) {
-    return 'Decoded ($channels)';
+    return 'Đã giải mã ($channels)';
   }
 
   @override
   String get playbackInfoNoteTranscodeVideo =>
-      'The server is converting the video so this device can play it.';
+      'Máy chủ đang chuyển đổi video để thiết bị này có thể phát.';
 
   @override
   String get playbackInfoNoteTranscodeAudio =>
-      'The server is converting the audio so this device can play it.';
+      'Máy chủ đang chuyển đổi âm thanh để thiết bị này có thể phát.';
 
   @override
   String get playbackInfoNoteTranscodeBoth =>
-      'The server is converting the video and audio so this device can play it.';
+      'Máy chủ đang chuyển đổi video và âm thanh để thiết bị này có thể phát.';
 
   @override
   String get playbackInfoNoteTranscodeUnknown =>
-      'The server is converting this file so this device can play it.';
+      'Máy chủ đang chuyển đổi tệp này để thiết bị này có thể phát.';
 
   @override
   String get playbackInfoNoteTranscodeVideoBitrate =>
-      'The server is converting the video to stay under the streaming limit.';
+      'Máy chủ đang chuyển đổi video để không vượt quá giới hạn phát trực tuyến.';
 
   @override
   String get playbackInfoNoteTranscodeAudioBitrate =>
-      'The server is converting the audio to stay under the streaming limit.';
+      'Máy chủ đang chuyển đổi âm thanh để không vượt quá giới hạn phát trực tuyến.';
 
   @override
   String get playbackInfoNoteTranscodeBothBitrate =>
-      'The server is converting the video and audio to stay under the streaming limit.';
+      'Máy chủ đang chuyển đổi video và âm thanh để không vượt quá giới hạn phát trực tuyến.';
 
   @override
   String get playbackInfoNoteTranscodeUnknownBitrate =>
-      'The server is converting this file to stay under the streaming limit.';
+      'Máy chủ đang chuyển đổi tệp này để không vượt quá giới hạn phát trực tuyến.';
 
   @override
-  String get playbackInfoNoteOffline => 'Playing a downloaded copy.';
+  String get playbackInfoNoteOffline => 'Đang phát bản tải xuống.';
 
   @override
-  String get playbackInfoWhyForced => 'Transcoding is forced in settings';
+  String get playbackInfoWhyForced => 'Cài đặt đang bắt buộc chuyển mã';
 
   @override
   String get playbackInfoWhyBitrate =>
-      'The bitrate is above the streaming limit';
+      'Tốc độ bit vượt quá giới hạn truyền phát';
 
   @override
   String get playbackInfoWhyContainer =>
-      'This device can\'t play this file type';
+      'Thiết bị này không thể phát loại tệp này';
 
   @override
   String get playbackInfoWhyVideo =>
-      'This device can\'t play this video format';
+      'Thiết bị này không thể phát định dạng video này';
 
   @override
-  String get playbackInfoWhyHdr => 'This device can\'t display this HDR format';
+  String get playbackInfoWhyHdr =>
+      'Thiết bị này không thể hiển thị định dạng HDR này';
 
   @override
   String get playbackInfoWhyAudio =>
-      'This device can\'t play this audio format';
+      'Thiết bị này không thể phát định dạng âm thanh này';
 
   @override
-  String get playbackInfoWhySubtitles =>
-      'Subtitles are being burned into the video';
+  String get playbackInfoWhySubtitles => 'Phụ đề đang được gắn cứng vào video';
 
   @override
-  String get playbackInfoWhyOther => 'The file couldn\'t be played directly';
+  String get playbackInfoWhyOther => 'Không thể phát trực tiếp tệp này';
 
   @override
   String playbackInfoWhyBitrateLimit(String bitrate, String limit) {
-    return '$bitrate is above the $limit streaming limit';
+    return '$bitrate vượt quá giới hạn truyền phát $limit';
   }
 
   @override
   String playbackInfoWhyContainerName(String container) {
-    return 'This device can\'t open $container files';
+    return 'Thiết bị này không thể mở tệp $container';
   }
 
   @override
   String playbackInfoWhyVideoCodec(String codec) {
-    return 'This device can\'t play $codec video';
+    return 'Thiết bị này không thể phát video $codec';
   }
 
   @override
   String playbackInfoWhyVideoProfileUnknown(String codec) {
-    return 'The server couldn\'t verify this stream\'s $codec profile.';
+    return 'Máy chủ không thể xác minh cấu hình $codec của luồng này.';
   }
 
   @override
   String playbackInfoWhyVideoProfile(String codec, String profile) {
-    return 'This device can\'t play $codec $profile video';
+    return 'Thiết bị này không thể phát video $codec $profile';
   }
 
   @override
   String playbackInfoWhyVideoLevel(String codec, String level) {
-    return 'This device can\'t play $codec level $level video';
+    return 'Thiết bị này không thể phát video $codec mức $level';
   }
 
   @override
   String playbackInfoWhyVideoBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit video';
+    return 'Thiết bị này không thể phát video $bits-bit';
   }
 
   @override
   String playbackInfoWhyVideoResolution(String resolution) {
-    return 'This device can\'t play $resolution video';
+    return 'Thiết bị này không thể phát video $resolution';
   }
 
   @override
   String playbackInfoWhyVideoFrameRate(String fps) {
-    return 'This device can\'t play $fps fps video';
+    return 'Thiết bị này không thể phát video $fps fps';
   }
 
   @override
   String get playbackInfoWhyInterlaced =>
-      'This device can\'t play interlaced video';
+      'Thiết bị này không thể phát video xen kẽ';
 
   @override
   String get playbackInfoWhyAnamorphic =>
-      'This device can\'t play anamorphic video';
+      'Thiết bị này không thể phát video anamorphic';
 
   @override
   String playbackInfoWhyHdrName(String range) {
-    return 'This device can\'t display $range';
+    return 'Thiết bị này không thể hiển thị $range';
   }
 
   @override
   String playbackInfoWhyAudioCodec(String format) {
-    return 'This device can\'t play $format audio';
+    return 'Thiết bị này không thể phát âm thanh $format';
   }
 
   @override
   String playbackInfoWhyAudioProfile(String fullFormat) {
-    return 'This device can\'t play $fullFormat';
+    return 'Thiết bị này không thể phát $fullFormat';
   }
 
   @override
   String playbackInfoWhyAudioChannels(String channels) {
-    return 'This device can\'t play $channels audio';
+    return 'Thiết bị này không thể phát âm thanh $channels';
   }
 
   @override
   String playbackInfoWhyAudioSampleRate(String rate) {
-    return 'This device can\'t play $rate kHz audio';
+    return 'Thiết bị này không thể phát âm thanh $rate kHz';
   }
 
   @override
   String playbackInfoWhyAudioBitDepth(int bits) {
-    return 'This device can\'t play $bits-bit audio';
+    return 'Thiết bị này không thể phát âm thanh $bits-bit';
   }
 
   @override
   String get playbackInfoWhyAudioExternal =>
-      'The audio track is in a separate file';
+      'Âm thanh nằm trong tệp riêng biệt';
 
   @override
   String get playbackInfoWhySecondaryAudio =>
-      'This device can only play the first audio track';
+      'Thiết bị này chỉ phát được luồng âm thanh đầu tiên';
 
   @override
   String playbackInfoWhySubtitleFormat(String format) {
-    return '$format subtitles are being burned into the video';
+    return 'Phụ đề $format đang được ghi cứng vào video';
   }
 
   @override
-  String get playbackInfoDroppedFrames => 'Dropped Frames';
+  String get playbackInfoDroppedFrames => 'Khung hình bị rớt';
 
   @override
-  String get playFromServer => 'Play from Server';
+  String get playFromServer => 'Phát từ máy chủ';
 
   @override
-  String get settingsApplePlayerUi => 'Video player';
+  String get settingsApplePlayerUi => 'Trình phát video';
 
   @override
-  String get settingsApplePlayerUiStandard => 'Standard';
+  String get settingsApplePlayerUiStandard => 'Tiêu chuẩn';
 
   @override
-  String get settingsApplePlayerUiNative => 'Native Apple style';
+  String get settingsApplePlayerUiNative => 'Kiểu gốc của Apple';
 
   @override
-  String get playerTransportPosition => 'Play buttons';
+  String get playerTransportPosition => 'Nút phát';
 
   @override
   String get playerTransportPositionDescription =>
-      'Show play, skip and seek in the middle of the video or docked in the bottom bar';
+      'Hiện nút phát, bỏ qua và tua ở giữa video hoặc gắn trên thanh dưới cùng';
 
   @override
-  String get playerTransportOnScreen => 'On screen';
+  String get playerTransportOnScreen => 'Trên màn hình';
 
   @override
-  String get playerTransportDocked => 'Docked';
+  String get playerTransportDocked => 'Gắn cạnh dưới';
 
   @override
-  String get incompleteRecording => 'Incomplete';
+  String get incompleteRecording => 'Chưa đầy đủ';
 
   @override
   String incompleteRecordingMinutes(int recorded, int expected) {
-    return '$recorded of $expected min';
+    return '$recorded/$expected phút';
   }
 
   @override
   String completeShowingScheduled(String dateTime) {
-    return 'Complete showing scheduled $dateTime';
+    return 'Đã lên lịch phát đầy đủ vào $dateTime';
   }
 
   @override
   String completeCopyRecorded(String dateTime) {
-    return 'Complete copy recorded $dateTime';
+    return 'Đã ghi bản đầy đủ vào $dateTime';
   }
 
   @override
-  String get noCompleteShowingFound => 'No complete showing found';
+  String get noCompleteShowingFound => 'Không tìm thấy lần phát sóng đầy đủ';
 
   @override
-  String get keepAsComplete => 'Keep as Complete';
+  String get keepAsComplete => 'Giữ là bản đầy đủ';
 
   @override
-  String get keptAsComplete => 'Marked as complete';
+  String get keptAsComplete => 'Đã đánh dấu hoàn tất';
 
   @override
-  String get unableToKeepAsComplete => 'Unable to mark as complete';
+  String get unableToKeepAsComplete => 'Không thể đánh dấu hoàn tất';
 
   @override
   String recordPromptTitle(String name) {
-    return 'Record $name';
+    return 'Ghi hình $name';
   }
 
   @override
@@ -18253,175 +18336,174 @@ class AppLocalizationsVi extends AppLocalizations {
       minutes,
       locale: localeName,
       other:
-          'This showing started $minutes minutes ago, so the recording will miss the start.',
-      one: 'This showing started 1 minute ago, so the recording will miss the start.',
+          'Chương trình này đã bắt đầu cách đây $minutes phút nên bản ghi sẽ thiếu phần đầu.',
+      one: 'Chương trình này đã bắt đầu cách đây 1 phút nên bản ghi sẽ thiếu phần đầu.',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptAlsoRecordLater =>
-      'Also record the future showing to get a complete recording?';
+      'Ghi hình cả lần phát sóng sau để có bản ghi đầy đủ?';
 
   @override
   String get recordPromptSearchLater =>
-      'Also record a future showing automatically once one is found, to get a complete recording?';
+      'Tự động ghi hình thêm một lần phát sóng sắp tới ngay khi tìm thấy để có bản ghi đầy đủ?';
 
   @override
   String get recordPromptNow => 'Hiện nay';
 
   @override
-  String get recordPromptLater => 'Future showing';
+  String get recordPromptLater => 'Lần phát sóng sắp tới';
 
   @override
   String recordPromptAired(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes min already aired',
-      one: '1 min already aired',
+      other: 'Đã phát $minutes phút',
+      one: 'Đã phát 1 phút',
     );
     return '$_temp0';
   }
 
   @override
   String get recordPromptUncertainMatch =>
-      'Matched by title and description only. Check it\'s the same program.';
+      'Chỉ khớp theo tiêu đề và mô tả. Hãy kiểm tra xem có đúng cùng một chương trình không.';
 
   @override
   String get recordPromptDescriptionsDiffer =>
-      'The descriptions differ, so this may be a different program.';
+      'Nội dung mô tả khác nhau nên đây có thể là một chương trình khác.';
 
   @override
   String recordPromptSameEpisode(int season, int episode) {
-    return 'Same episode (S$season:E$episode)';
+    return 'Cùng tập (Mùa $season, Tập $episode)';
   }
 
   @override
-  String get recordPromptAlreadyScheduled => 'Already set to record';
+  String get recordPromptAlreadyScheduled => 'Đã lên lịch ghi hình';
 
   @override
-  String get recordPromptTomorrow => 'Tomorrow';
+  String get recordPromptTomorrow => 'Ngày mai';
 
   @override
-  String get recordNowOnly => 'Record Now Only';
+  String get recordNowOnly => 'Chỉ ghi hình lần đang phát';
 
   @override
   String recordNowAnd(String when) {
-    return 'Record Now and $when';
+    return 'Ghi hình lần đang phát và $when';
   }
 
   @override
-  String get recordNowAndLater => 'Record Now and Future Showing';
+  String get recordNowAndLater => 'Ghi hình lần đang phát và lần phát sau';
 
   @override
   String recordOnlyLater(String when) {
-    return 'Record $when Only';
+    return 'Chỉ ghi hình $when';
   }
 
   @override
-  String get recordLaterShowingOnly => 'Record Future Showing Only';
+  String get recordLaterShowingOnly => 'Chỉ ghi hình lần phát sau';
 
   @override
   String get laterShowingOnlyRequested =>
-      'The future showing will be recorded.';
+      'Buổi phát sóng sau sẽ được ghi hình.';
 
   @override
   String get unableToRequestLaterShowingOnly =>
-      'Couldn\'t request the future showing, so nothing will be recorded.';
+      'Không thể yêu cầu lần phát sóng sắp tới nên sẽ không ghi hình.';
 
   @override
   String get laterShowingRequested =>
-      'Recording started. A future showing will be recorded too.';
+      'Đã bắt đầu ghi hình. Lần phát sau cũng sẽ được ghi hình.';
 
   @override
   String get unableToRequestLaterShowing =>
-      'Recording started, but couldn\'t request a future showing.';
+      'Đã bắt đầu ghi hình, nhưng không thể yêu cầu ghi lần phát sau.';
 
   @override
-  String get siloCodeSignIn => 'Sign in with a code';
+  String get siloCodeSignIn => 'Đăng nhập bằng mã';
 
   @override
   String siloCodeSignInInstruction(String address) {
-    return 'Scan the QR code with your phone, or go to $address on any signed-in device and enter this code:';
+    return 'Quét mã QR bằng điện thoại, hoặc truy cập $address trên thiết bị đã đăng nhập bất kỳ và nhập mã này:';
   }
 
   @override
   String get siloCodeSignInInstructionNoLink =>
-      'Enter this code in Silo on a device where you\'re signed in:';
+      'Nhập mã này vào Silo trên thiết bị bạn đã đăng nhập:';
 
   @override
   String get siloCodeSignInOpened =>
-      'Code found. Approve the sign-in on your other device.';
+      'Đã tìm thấy mã. Hãy duyệt đăng nhập trên thiết bị kia.';
 
   @override
-  String get siloCodeSignInDenied => 'This sign-in was declined.';
+  String get siloCodeSignInDenied => 'Yêu cầu đăng nhập này đã bị từ chối.';
 
   @override
-  String get siloCodeSignInNewCode => 'Get a new code';
+  String get siloCodeSignInNewCode => 'Lấy mã mới';
 
   @override
   String get siloCodeSignInOff =>
-      'Signing in with a code is turned off on this server.';
+      'Tính năng đăng nhập bằng mã đã tắt trên máy chủ này.';
 
   @override
   String get siloCodeSignInPasswordChangeRequired =>
-      'This account has a temporary password. Sign in with the password once to replace it.';
+      'Tài khoản này đang dùng mật khẩu tạm thời. Hãy đăng nhập bằng mật khẩu một lần để thay đổi.';
 
   @override
-  String get siloApproveSignIn => 'Approve a sign-in';
+  String get siloApproveSignIn => 'Duyệt đăng nhập';
 
   @override
-  String get siloApproveSignInHint => 'Code shown on the other device';
+  String get siloApproveSignInHint => 'Mã hiển thị trên thiết bị kia';
 
   @override
   String get siloApproveSignInApprove => 'Chấp thuận';
 
   @override
-  String get siloApproveSignInDone =>
-      'Approved. The other device is signing in.';
+  String get siloApproveSignInDone => 'Đã duyệt. Thiết bị kia đang đăng nhập.';
 
   @override
   String get siloApproveSignInNoRequest =>
-      'No sign-in is waiting with that code. Check it, or get a new code on the other device.';
+      'Không có lượt đăng nhập nào đang chờ với mã đó. Hãy kiểm tra lại hoặc lấy mã mới trên thiết bị kia.';
 
   @override
-  String get siloNativeOfferTitle => 'Connect to Silo directly?';
+  String get siloNativeOfferTitle => 'Kết nối trực tiếp với Silo?';
 
   @override
   String siloNativeOfferMessage(String serverName, String address) {
-    return 'This address is the Jellyfin-compatible service of $serverName. Moonfin can connect to Silo directly at $address, with Silo\'s own features.';
+    return 'Địa chỉ này là dịch vụ tương thích Jellyfin của $serverName. Moonfin có thể kết nối trực tiếp với Silo tại $address để dùng đầy đủ tính năng riêng của Silo.';
   }
 
   @override
-  String get siloNativeOfferUse => 'Use Silo';
+  String get siloNativeOfferUse => 'Dùng Silo';
 
   @override
-  String get siloNativeOfferKeep => 'Keep Jellyfin';
+  String get siloNativeOfferKeep => 'Giữ Jellyfin';
 
   @override
   String get siloAppUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin. Update Moonfin to use it.';
+      'Máy chủ Silo này cần phiên bản Moonfin mới hơn. Hãy cập nhật Moonfin để sử dụng.';
 
   @override
   String get siloServerUpdateRequired =>
-      'This Silo server is too old for this version of Moonfin. Update Silo to use it.';
+      'Máy chủ Silo này quá cũ so với phiên bản Moonfin hiện tại. Hãy cập nhật Silo để sử dụng.';
 
   @override
-  String get siloTooManyAttempts => 'Too many attempts. Try again later.';
+  String get siloTooManyAttempts => 'Quá nhiều lần thử. Hãy thử lại sau.';
 
   @override
   String siloTooManyAttemptsWait(String wait) {
-    return 'Too many attempts. Try again in $wait.';
+    return 'Nhập sai quá nhiều lần. Thử lại sau $wait.';
   }
 
   @override
   String get siloServerBusy =>
-      'The server is busy or still starting. Try again later.';
+      'Máy chủ đang bận hoặc đang khởi động. Hãy thử lại sau.';
 
   @override
   String siloServerBusyWait(String wait) {
-    return 'The server is busy or still starting. Try again in $wait.';
+    return 'Máy chủ đang bận hoặc đang khởi động. Hãy thử lại sau $wait.';
   }
 
   @override
@@ -18429,8 +18511,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seconds',
-      one: '1 second',
+      other: '$count giây',
+      one: '1 giây',
     );
     return '$_temp0';
   }
@@ -18440,62 +18522,62 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
+      other: '$count phút',
+      one: '1 phút',
     );
     return '$_temp0';
   }
 
   @override
   String get siloPlaybackUnavailable =>
-      'Playback isn\'t available on this Silo server.';
+      'Tính năng phát không khả dụng trên máy chủ Silo này.';
 
   @override
   String get siloPlaybackUpdateRequired =>
-      'This Silo server needs a newer version of Moonfin to play.';
+      'Máy chủ Silo này cần phiên bản Moonfin mới hơn để phát.';
 
   @override
   String get siloPlaybackEndedOnServer =>
-      'Playback was ended on the Silo server.';
+      'Phiên phát đã bị kết thúc trên máy chủ Silo.';
 
   @override
   String get siloPlaybackStoppedOnServer =>
-      'Playback was stopped on the Silo server.';
+      'Quá trình phát đã bị dừng trên máy chủ Silo.';
 
   @override
   String siloPinTitle(String name) {
-    return 'PIN for $name';
+    return 'Mã PIN cho $name';
   }
 
   @override
-  String get siloPinHint => 'PIN';
+  String get siloPinHint => 'Mã PIN';
 
   @override
-  String get siloPinUnlock => 'Unlock';
+  String get siloPinUnlock => 'Mở khóa';
 
   @override
-  String get siloPinRemember => 'Remember PIN on this device';
+  String get siloPinRemember => 'Ghi nhớ mã PIN trên thiết bị này';
 
   @override
-  String get siloPinWrong => 'That PIN isn\'t right.';
+  String get siloPinWrong => 'Mã PIN không đúng.';
 
   @override
-  String get siloPinLocked => 'Too many wrong PINs. Try again later.';
+  String get siloPinLocked => 'Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau.';
 
   @override
   String siloPinLockedWait(String wait) {
-    return 'Too many wrong PINs. Try again in $wait.';
+    return 'Nhập sai mã PIN quá nhiều lần. Hãy thử lại sau $wait.';
   }
 
   @override
-  String get siloPinFailed => 'The PIN couldn\'t be checked. Try again.';
+  String get siloPinFailed => 'Không thể kiểm tra mã PIN. Hãy thử lại.';
 
   @override
   String trailerCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trailers',
+      other: '$count trailer',
       one: '1 trailer',
     );
     return '$_temp0';
@@ -18507,133 +18589,133 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get subtitled => 'Subtitled';
+  String get subtitled => 'Có phụ đề';
 
   @override
-  String get rommAccount => 'RomM account';
+  String get rommAccount => 'Tài khoản RomM';
 
   @override
   String get rommAccountIntro =>
-      'Link your RomM account to play from your own RomM library and keep your saves in RomM.';
+      'Liên kết tài khoản RomM để chơi game từ thư viện RomM của bạn và lưu tiến trình trên RomM.';
 
   @override
-  String get rommLinkAccount => 'Link RomM account';
+  String get rommLinkAccount => 'Liên kết tài khoản RomM';
 
   @override
   String get rommLinkInstructions =>
-      'Sign in to RomM and enter this code to link your account.';
+      'Đăng nhập vào RomM và nhập mã này để liên kết tài khoản của bạn.';
 
   @override
   String rommLinkScanOrVisit(String url) {
-    return 'Scan the QR code with your phone, or go to $url';
+    return 'Quét mã QR bằng điện thoại, hoặc truy cập $url';
   }
 
   @override
-  String get rommOpen => 'Open RomM';
+  String get rommOpen => 'Mở RomM';
 
   @override
-  String get rommWaitingForApproval =>
-      'Waiting for you to approve the code in RomM...';
+  String get rommWaitingForApproval => 'Đang chờ bạn duyệt mã trong RomM...';
 
   @override
   String rommLinkedAs(String username) {
-    return 'Linked as $username';
+    return 'Đã liên kết với $username';
   }
 
   @override
-  String get rommLinked => 'Your RomM account is linked.';
+  String get rommLinked => 'Đã liên kết tài khoản RomM của bạn.';
 
   @override
   String get rommUnlinkNote =>
-      'Unlinking stops Moonfin from using your RomM key. The key stays in RomM until you remove it from your API tokens there.';
+      'Việc hủy liên kết sẽ ngăn Moonfin dùng khóa RomM của bạn. Khóa vẫn còn trong RomM cho đến khi bạn xóa khỏi mục token API tại đó.';
 
   @override
-  String get rommUnlink => 'Unlink';
+  String get rommUnlink => 'Hủy liên kết';
 
   @override
   String get rommLinkExpired =>
-      'The code expired before it was approved. Link again to get a new one.';
+      'Mã đã hết hạn trước khi được duyệt. Hãy liên kết lại để lấy mã mới.';
 
   @override
-  String get rommLinkDenied => 'The link was turned down in RomM.';
+  String get rommLinkDenied => 'Yêu cầu liên kết đã bị từ chối trong RomM.';
 
   @override
   String get rommUnreachable =>
-      'Moonfin couldn\'t reach RomM. Try again in a moment.';
+      'Moonfin không thể kết nối với RomM. Hãy thử lại sau giây lát.';
 
   @override
-  String get rommNotAvailable => 'This server has no RomM library.';
+  String get rommNotAvailable => 'Máy chủ này không có thư viện RomM.';
 
   @override
-  String get rommAccountLoadFailed => 'Couldn\'t load your RomM account.';
+  String get rommAccountLoadFailed => 'Không thể tải tài khoản RomM của bạn.';
 
   @override
-  String get reviews => 'Reviews';
+  String get reviews => 'Bài đánh giá';
 
   @override
-  String get detailSectionReviews => 'Reviews';
+  String get detailSectionReviews => 'Bài đánh giá';
 
   @override
   String spotlightReviewsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count bài đánh giá',
+      one: '1 bài đánh giá',
     );
     return '$_temp0';
   }
 
   @override
-  String get readOnTmdb => 'Read on TMDB';
+  String get readOnTmdb => 'Đọc trên TMDB';
 
   @override
   String get addServerButtonSubtitle =>
-      'By address, or with a Plex or Emby Connect account';
+      'Theo địa chỉ, hoặc bằng tài khoản Plex hay Emby Connect';
 
   @override
-  String get addServerChooseHow => 'Choose how you\'d like to connect.';
+  String get addServerChooseHow => 'Chọn cách bạn muốn kết nối.';
 
   @override
   String get addServerAddressChoice =>
-      'Jellyfin, Emby or Silo on your network or online';
+      'Jellyfin, Emby hoặc Silo trong mạng của bạn hoặc trực tuyến';
 
   @override
-  String get addServerPlexChoice => 'Use your Plex account to find its servers';
+  String get addServerPlexChoice =>
+      'Dùng tài khoản Plex của bạn để tìm máy chủ';
 
   @override
   String get addServerAddressHelp =>
-      'The same address you\'d open in a browser, including the port.';
+      'Cùng địa chỉ bạn mở trên trình duyệt, bao gồm cả cổng.';
 
   @override
   String get addServerDetectNote =>
-      'Works with Jellyfin, Emby and Silo. A Plex address opens the Plex sign-in.';
+      'Tương thích với Jellyfin, Emby và Silo. Địa chỉ Plex sẽ mở trang đăng nhập Plex.';
 
   @override
   String addServerChecking(String address) {
-    return 'Checking $address';
+    return 'Đang kiểm tra $address';
   }
 
   @override
   String get addServerUnreachableDetail =>
-      'Check the address and port, and that the server is running.';
+      'Kiểm tra địa chỉ, cổng và đảm bảo máy chủ đang chạy.';
 
   @override
-  String get addServerFound => 'Server found';
+  String get addServerFound => 'Đã tìm thấy máy chủ';
 
   @override
-  String get addServerFoundNote => 'Continue to choose who\'s signing in.';
+  String get addServerFoundNote => 'Tiếp tục để chọn người đăng nhập.';
 
   @override
-  String get addServerUseDifferentAddress => 'Use a different address';
+  String get addServerUseDifferentAddress => 'Dùng địa chỉ khác';
 
   @override
   String musicArtistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count artists',
-      one: '1 artist',
+      other: '$count nghệ sĩ',
+      one: '1 nghệ sĩ',
     );
     return '$_temp0';
   }
@@ -18643,8 +18725,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count songs',
-      one: '1 song',
+      other: '$count bài hát',
+      one: '1 bài hát',
     );
     return '$_temp0';
   }
@@ -18654,8 +18736,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
+      other: '$count danh sách phát',
+      one: '1 danh sách phát',
     );
     return '$_temp0';
   }
@@ -18665,70 +18747,70 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count plays',
-      one: '1 play',
+      other: '$count lượt phát',
+      one: '1 lượt phát',
     );
     return '$_temp0';
   }
 
   @override
-  String get allArtists => 'All Artists';
+  String get allArtists => 'Tất cả nghệ sĩ';
 
   @override
-  String get libraryZToA => 'Z to A';
+  String get libraryZToA => 'Z đến A';
 
   @override
-  String get musicSortYear => 'Year';
+  String get musicSortYear => 'Năm';
 
   @override
-  String get musicFilter => 'Filter';
+  String get musicFilter => 'Lọc';
 
   @override
-  String get musicGenreFilterTitle => 'Filter by Genre';
+  String get musicGenreFilterTitle => 'Lọc theo thể loại';
 
   @override
-  String get openAlbum => 'Open Album';
+  String get openAlbum => 'Mở album';
 
   @override
-  String get openPlaylist => 'Open Playlist';
+  String get openPlaylist => 'Mở danh sách phát';
 
   @override
-  String get allSongsAToZ => 'All Songs A to Z';
+  String get allSongsAToZ => 'Tất cả bài hát từ A đến Z';
 
   @override
   String get musicMix => 'Mix';
 
   @override
-  String get musicMixEverything => 'Everything';
+  String get musicMixEverything => 'Tất cả';
 
   @override
-  String get musicMixEverythingSubtitle => '300 songs at random';
+  String get musicMixEverythingSubtitle => '300 bài hát ngẫu nhiên';
 
   @override
-  String get mostPlayed => 'Most Played';
+  String get mostPlayed => 'Nghe nhiều nhất';
 
   @override
-  String get musicMixMostPlayedSubtitle => 'Your top 100';
+  String get musicMixMostPlayedSubtitle => 'Top 100 của bạn';
 
   @override
-  String get musicMixFreshArrivals => 'Fresh Arrivals';
+  String get musicMixFreshArrivals => 'Mới cập bến';
 
   @override
-  String get musicMixFreshArrivalsSubtitle => 'The newest 100 songs';
+  String get musicMixFreshArrivalsSubtitle => '100 bài hát mới nhất';
 
   @override
-  String get musicMixRediscover => 'Rediscover';
+  String get musicMixRediscover => 'Khám phá lại';
 
   @override
   String get musicMixRediscoverSubtitle =>
-      'Favorites you haven\'t played lately';
+      'Nội dung yêu thích bạn chưa phát gần đây';
 
   @override
-  String get musicSortMostAlbums => 'Most Albums';
+  String get musicSortMostAlbums => 'Nhiều album nhất';
 
   @override
   String bookSeriesPosition(int index, int total) {
-    return 'Book $index of $total';
+    return 'Cuốn $index/$total';
   }
 
   @override
@@ -18736,59 +18818,65 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count favorites',
-      one: '1 favorite',
+      other: '$count mục yêu thích',
+      one: '1 mục yêu thích',
     );
     return '$_temp0';
   }
 
   @override
-  String get bookSortZToA => 'Z to A';
+  String get bookSortZToA => 'Z đến A';
 
   @override
-  String get bookSortMostTitles => 'Most Titles';
+  String get bookSortMostTitles => 'Nhiều đầu sách nhất';
 
   @override
-  String get bookSurpriseMe => 'Surprise Me';
+  String get bookSurpriseMe => 'Gợi ý bất ngờ';
 
   @override
-  String get bookShuffleAudiobooks => 'Shuffle Audiobooks';
+  String get bookShuffleAudiobooks => 'Phát ngẫu nhiên sách nói';
 
   @override
-  String get bookStartReading => 'Start Reading';
+  String get bookStartReading => 'Bắt đầu đọc';
 
   @override
-  String get bookOtherBooks => 'Other Books';
+  String get bookOtherBooks => 'Sách khác';
 
   @override
-  String get bookDiscoverSearchBooks => 'Search Open Library';
+  String get bookDiscoverSearchBooks => 'Tìm kiếm trên Open Library';
 
   @override
-  String get bookDiscoverSearchAudiobooks => 'Search LibriVox';
+  String get bookDiscoverSearchAudiobooks => 'Tìm kiếm trên LibriVox';
 
   @override
-  String get bookDiscoverFeatured => 'Featured';
+  String get bookDiscoverFeatured => 'Nổi bật';
 
   @override
-  String get bookReaderControlsAutoHide => 'Controls hide automatically';
+  String get bookReaderControlsAutoHide => 'Tự động ẩn điều khiển';
 
   @override
-  String get bookReaderControlsStayVisible => 'Controls stay visible';
+  String get bookReaderControlsStayVisible => 'Luôn hiện điều khiển';
 
   @override
-  String get settingsLivePreview => 'Live preview';
+  String get settingsLivePreview => 'Xem trước trực tiếp';
+
+  @override
+  String get settingsHide => 'Hide settings';
+
+  @override
+  String get settingsShow => 'Show settings';
 
   @override
   String settingsPreviewShowsOn(String screen) {
-    return 'Shows on the $screen preview';
+    return 'Hiển thị trên bản xem trước $screen';
   }
 
   @override
-  String get settingsPreviewNotShown => 'Not shown in the preview';
+  String get settingsPreviewNotShown => 'Không hiển thị trong bản xem trước';
 
   @override
   String settingsPreviewAudioRowsOffInHomeRows(String group, String disabled) {
-    return 'Albums, Artists and Audio Playlists are all turned off. To show one, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Album, Nghệ sĩ và Danh sách phát âm thanh đều đang tắt. Để hiển thị, hãy vào mục Hàng, mở $group trong $disabled rồi bật lên.';
   }
 
   @override
@@ -18797,7 +18885,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see Albums, Artists or Audio Playlists on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn one on.';
+    return 'Để hiển thị Album, Nghệ sĩ hoặc Danh sách phát âm thanh trên Trang chủ, trước tiên hãy bật $setting. Sau đó vào mục Hàng, mở $group trong $disabled rồi bật một mục lên.';
   }
 
   @override
@@ -18805,7 +18893,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'The Collections row is turned off. To show it, go to Rows, open $group under $disabled, and turn it on.';
+    return 'Hàng Bộ sưu tập đang tắt. Để hiển thị, hãy vào Hàng, mở $group trong mục $disabled rồi bật lên.';
   }
 
   @override
@@ -18814,300 +18902,300 @@ class AppLocalizationsVi extends AppLocalizations {
     String group,
     String disabled,
   ) {
-    return 'To see the Collections row on Home, first turn on $setting. Then go to Rows, open $group under $disabled, and turn it on.';
+    return 'Để hiển thị hàng Bộ sưu tập trên Trang chủ, trước tiên hãy bật $setting. Sau đó vào Hàng, mở $group trong mục $disabled rồi bật lên.';
   }
 
   @override
   String get settingsPreviewRowsOffInKidsMode =>
-      'Kids Mode keeps these rows off Home, so these settings don\'t change it.';
+      'Chế độ trẻ em ẩn các hàng này khỏi Trang chủ nên các cài đặt này không có tác dụng.';
 
   @override
   String settingsPreviewNeedsRowInRows(String disabled) {
-    return 'Turn on a row in Rows, under $disabled';
+    return 'Bật một hàng trong mục Hàng, dưới mục $disabled';
   }
 
   @override
   String settingsPreviewNeedsSwitchAndRow(String setting) {
-    return 'Turn on $setting, then turn on a row in Rows';
+    return 'Bật $setting, sau đó bật một hàng trong mục Hàng';
   }
 
   @override
   String get settingsPreviewKeptOffByKidsMode =>
-      'Kids Mode keeps this off Home';
+      'Chế độ trẻ em đang ẩn mục này khỏi Trang chủ';
 
   @override
   String get settingsPreviewAudioRowsEmpty =>
-      'There\'s no music to show, so Home leaves these rows out.';
+      'Không có nhạc để hiển thị nên Trang chủ sẽ ẩn các hàng này.';
 
   @override
   String get settingsPreviewRowsEmpty =>
-      'There\'s nothing to show in these rows, so Home leaves them out.';
+      'Các hàng này chưa có nội dung để hiển thị nên Trang chủ đã ẩn đi.';
 
   @override
   String get settingsPreviewCollectionsEmpty =>
-      'There are no collections to show, so Home leaves this row out.';
+      'Không có bộ sưu tập nào để hiển thị nên Trang chủ sẽ ẩn hàng này.';
 
   @override
   String get settingsPreviewShowEpisodesNote =>
-      'This only changes rows for a single collection added in Rows. The Collections row looks the same.';
+      'Tùy chọn này chỉ thay đổi các hàng của từng bộ sưu tập riêng lẻ đã thêm trong mục Hàng. Hàng Bộ sưu tập vẫn giữ nguyên.';
 
   @override
-  String get settingsPreviewSaved => 'Saved';
+  String get settingsPreviewSaved => 'Đã lưu';
 
   @override
-  String get smartSearch => 'Smart Search';
+  String get smartSearch => 'Tìm kiếm thông minh';
 
   @override
   String smartSearchOnSeerr(String seerr) {
-    return 'Smart Search on $seerr';
+    return 'Tìm kiếm thông minh trên $seerr';
   }
 
   @override
-  String get calendar => 'Calendar';
+  String get calendar => 'Lịch';
 
   @override
-  String get showCalendarButton => 'Show Calendar Button';
+  String get showCalendarButton => 'Hiển thị nút Lịch';
 
   @override
   String get showCalendarButtonSubtitle =>
-      'Show the calendar of upcoming episodes and movies in the navigation bar';
+      'Hiển thị lịch các tập và phim sắp ra mắt trên thanh điều hướng';
 
   @override
-  String get calendarFullCalendar => 'Full calendar';
+  String get calendarFullCalendar => 'Lịch đầy đủ';
 
   @override
-  String get calendarUpcoming => 'Upcoming';
+  String get calendarUpcoming => 'Sắp phát';
 
   @override
-  String get calendarRecentlyAired => 'Recently aired';
+  String get calendarRecentlyAired => 'Mới phát sóng';
 
   @override
-  String get calendarRemindMe => 'Remind me';
+  String get calendarRemindMe => 'Nhắc tôi';
 
   @override
-  String get calendarReminderSet => 'Reminder set';
+  String get calendarReminderSet => 'Đã đặt nhắc nhở';
 
   @override
-  String get calendarReminderFailed => 'Couldn\'t save the reminder';
+  String get calendarReminderFailed => 'Không thể lưu nhắc nhở';
 
   @override
-  String get calendarReadyToWatch => 'Ready to watch';
+  String get calendarReadyToWatch => 'Sẵn sàng xem';
 
   @override
-  String get calendarComingUpThisWeek => 'Coming up this week';
+  String get calendarComingUpThisWeek => 'Sắp phát tuần này';
 
   @override
-  String get calendarNothingUpcoming => 'Nothing coming up';
+  String get calendarNothingUpcoming => 'Không có nội dung sắp phát';
 
   @override
-  String get calendarNothingRecent => 'Nothing aired recently';
+  String get calendarNothingRecent => 'Chưa có nội dung nào phát sóng gần đây';
 
   @override
-  String get calendarEmptyDay => 'Nothing on this day';
+  String get calendarEmptyDay => 'Không có nội dung vào ngày này';
 
   @override
-  String get calendarStartsIn => 'Starts in';
+  String get calendarStartsIn => 'Bắt đầu sau';
 
   @override
-  String get calendarUnitDays => 'days';
+  String get calendarUnitDays => 'ngày';
 
   @override
-  String get calendarUnitHours => 'hr';
+  String get calendarUnitHours => 'giờ';
 
   @override
-  String get calendarUnitMinutes => 'min';
+  String get calendarUnitMinutes => 'phút';
 
   @override
   String calendarDayAtTime(String day, String time) {
-    return '$day at $time';
+    return '$day lúc $time';
   }
 
   @override
-  String get calendarAllDay => 'All day';
+  String get calendarAllDay => 'Cả ngày';
 
   @override
-  String get calendarBadgeSeriesPremiere => 'Series premiere';
+  String get calendarBadgeSeriesPremiere => 'Tập mở đầu loạt phim';
 
   @override
-  String get calendarBadgeSeasonPremiere => 'New season';
+  String get calendarBadgeSeasonPremiere => 'Mùa mới';
 
   @override
-  String get calendarBadgeSeasonFinale => 'Finale';
+  String get calendarBadgeSeasonFinale => 'Tập cuối mùa';
 
   @override
-  String get calendarBadgeMidseasonFinale => 'Midseason finale';
+  String get calendarBadgeMidseasonFinale => 'Tập cuối giữa mùa';
 
   @override
-  String get calendarBadgeSeriesFinale => 'Series finale';
+  String get calendarBadgeSeriesFinale => 'Tập cuối loạt phim';
 
   @override
-  String get calendarBadgeNew => 'NEW';
+  String get calendarBadgeNew => 'MỚI';
 
   @override
-  String get calendarStatusInLibrary => 'In library';
+  String get calendarStatusInLibrary => 'Trong thư viện';
 
   @override
-  String get calendarNotMonitored => 'Not monitored';
+  String get calendarNotMonitored => 'Không theo dõi';
 
   @override
-  String get calendarMovieDetails => 'Movie details';
+  String get calendarMovieDetails => 'Chi tiết phim';
 
   @override
   String get calendarProblemAdminsOnly =>
-      'The calendar is limited to admins on this server.';
+      'Lịch trên máy chủ này chỉ dành cho quản trị viên.';
 
   @override
   String get calendarProblemNeedsSeerr =>
-      'An admin needs to sign in to Seerr in Moonfin before the calendar can load.';
+      'Quản trị viên cần đăng nhập Seerr trong Moonfin thì mới tải được lịch.';
 
   @override
   String get calendarProblemNotConfigured =>
-      'No Sonarr or Radarr server is linked yet.';
+      'Chưa liên kết máy chủ Sonarr hoặc Radarr nào.';
 
   @override
-  String get calendarProblemFailed => 'Couldn\'t load the calendar.';
+  String get calendarProblemFailed => 'Không thể tải lịch.';
 
   @override
   String get calendarSettingsSubtitle =>
-      'Style, filters and actions for the calendar';
+      'Kiểu hiển thị, bộ lọc và thao tác cho lịch';
 
   @override
   String get calendarSettingsView => 'Xem';
 
   @override
-  String get calendarSettingsStyle => 'Calendar style';
+  String get calendarSettingsStyle => 'Kiểu lịch';
 
   @override
   String get calendarSettingsStyleDescription =>
-      'What the Calendar button opens. The full month is one button away in both.';
+      'Chọn chế độ mở từ nút Lịch. Cả hai đều có thể chuyển nhanh sang lịch tháng đầy đủ.';
 
   @override
-  String get calendarSettingsStyleAgenda => 'Agenda';
+  String get calendarSettingsStyleAgenda => 'Lịch trình';
 
   @override
-  String get calendarSettingsStyleCountdown => 'Countdown';
+  String get calendarSettingsStyleCountdown => 'Đếm ngược';
 
   @override
-  String get calendarSettingsWeekStart => 'Week starts on';
+  String get calendarSettingsWeekStart => 'Ngày bắt đầu tuần';
 
   @override
-  String get calendarSettingsWhatShows => 'What shows';
+  String get calendarSettingsWhatShows => 'Nội dung hiển thị';
 
   @override
-  String get calendarSettingsScope => 'Show';
+  String get calendarSettingsScope => 'Hiển thị';
 
   @override
   String get calendarSettingsScopeDescription =>
-      'My shows keeps the series you favorited or started watching';
+      'Phim bộ của tôi chỉ giữ lại các phim bộ bạn đã yêu thích hoặc đã bắt đầu xem';
 
   @override
-  String get calendarSettingsScopeEverything => 'Everything';
+  String get calendarSettingsScopeEverything => 'Tất cả';
 
   @override
-  String get calendarSettingsScopeMyShows => 'My shows';
+  String get calendarSettingsScopeMyShows => 'Phim bộ của tôi';
 
   @override
-  String get calendarSettingsUnmonitored => 'Include unmonitored';
+  String get calendarSettingsUnmonitored => 'Bao gồm mục không theo dõi';
 
   @override
   String get calendarSettingsUnmonitoredSubtitle =>
-      'Also list episodes and movies Sonarr and Radarr aren\'t set to download';
+      'Hiển thị cả các tập và phim mà Sonarr và Radarr chưa đặt tải xuống';
 
   @override
   String get calendarSettingsSpecials => 'Khuyến mãi';
 
   @override
   String get calendarSettingsSpecialsSubtitle =>
-      'Season 0 episodes, like extras and holiday specials';
+      'Các tập mùa 0, như nội dung phụ và tập đặc biệt dịp lễ';
 
   @override
-  String get calendarSettingsBadges => 'Premiere and finale tags';
+  String get calendarSettingsBadges => 'Nhãn tập mở màn và tập kết thúc';
 
   @override
   String get calendarSettingsBadgesSubtitle =>
-      'Mark premieres, finales and new seasons';
+      'Đánh dấu tập đầu, tập cuối và mùa mới';
 
   @override
-  String get calendarSettingsColorBy => 'Color by';
+  String get calendarSettingsColorBy => 'Tô màu theo';
 
   @override
   String get calendarSettingsColorByDescription =>
-      'Type tells episodes from movies. Status shows what\'s in your library, coming up or missing.';
+      'Loại giúp phân biệt tập phim với phim lẻ. Trạng thái cho biết mục nào đã có trong thư viện, sắp phát hoặc còn thiếu.';
 
   @override
   String get calendarSettingsColorByType => 'Kiểu';
 
   @override
-  String get calendarSettingsImageType => 'Card image';
+  String get calendarSettingsImageType => 'Ảnh minh họa thẻ';
 
   @override
   String get calendarSettingsImageTypeDescription =>
-      'The artwork on the Countdown rows';
+      'Hình ảnh trên các hàng Đếm ngược';
 
   @override
-  String get calendarSettingsSpoilerSafe => 'Spoiler safe';
+  String get calendarSettingsSpoilerSafe => 'Tránh tiết lộ nội dung';
 
   @override
   String get calendarSettingsSpoilerSafeSubtitle =>
-      'Hide episode titles and stills for shows you\'re behind on';
+      'Ẩn tiêu đề và ảnh tĩnh cho các phim bộ bạn chưa xem kịp';
 
   @override
   String get calendarSettingsActions => 'hành động';
 
   @override
-  String get calendarSettingsSelectAction => 'Selecting an item';
+  String get calendarSettingsSelectAction => 'Khi chọn một mục';
 
   @override
   String get calendarSettingsSelectActionDescription =>
-      'What OK or a tap does on something that\'s already in your library';
+      'Hành động khi nhấn OK hoặc chạm vào mục đã có trong thư viện';
 
   @override
-  String get calendarSettingsSelectDetails => 'Open details';
+  String get calendarSettingsSelectDetails => 'Mở chi tiết';
 
   @override
-  String get calendarSettingsSelectPlay => 'Play when in library';
+  String get calendarSettingsSelectPlay => 'Phát khi có trong thư viện';
 
   @override
-  String get calendarSettingsRequestButton => 'Request button';
+  String get calendarSettingsRequestButton => 'Nút yêu cầu';
 
   @override
   String get calendarSettingsRequestButtonSubtitle =>
-      'Show the Seerr request button on missing movies and seasons';
+      'Hiện nút yêu cầu Seerr trên phim và mùa chưa có';
 
   @override
-  String get calendarSettingsReminders => 'Reminders';
+  String get calendarSettingsReminders => 'Lời nhắc';
 
   @override
   String get calendarSettingsRemindersSubtitle =>
-      'Show Remind me, which sends a notification when a title lands in your library';
+      'Hiện nút Nhắc tôi để gửi thông báo khi nội dung có trong thư viện của bạn';
 
   @override
-  String get calendarRowSeeAll => 'See All card';
+  String get calendarRowSeeAll => 'Thẻ Xem tất cả';
 
   @override
   String get calendarRowSeeAllSubtitle =>
-      'End the upcoming rows with a card that opens the calendar';
+      'Thêm thẻ mở lịch ở cuối các hàng sắp phát';
 
   @override
-  String get showNextAirDate => 'Next air date at the end';
+  String get showNextAirDate => 'Ngày phát sóng tập tiếp theo ở cuối tập';
 
   @override
   String get showNextAirDateSubtitle =>
-      'When the next episode isn\'t in your library yet, the end of episode card says when it airs';
+      'Khi tập tiếp theo chưa có trong thư viện, thẻ cuối tập sẽ hiển thị lịch phát sóng';
 
   @override
   String get afterHoursTitle => 'After Hours';
 
   @override
-  String get afterHoursUnlocked => 'After Hours unlocked';
+  String get afterHoursUnlocked => 'Đã mở khóa After Hours';
 
   @override
   String afterHoursPressesLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more presses',
-      one: '1 more press',
+      other: 'Còn $count lần nhấn nữa',
+      one: 'Còn 1 lần nhấn nữa',
     );
     return '$_temp0';
   }
@@ -19117,8 +19205,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more taps',
-      one: '1 more tap',
+      other: 'Còn $count lần chạm nữa',
+      one: 'Còn 1 lần chạm nữa',
     );
     return '$_temp0';
   }
@@ -19127,388 +19215,384 @@ class AppLocalizationsVi extends AppLocalizations {
   String get afterHoursPlay => 'Phát';
 
   @override
-  String get afterHoursLeaderboards => 'Leaderboards';
+  String get afterHoursLeaderboards => 'Bảng xếp hạng';
 
   @override
   String get afterHoursTop3 => 'Top 3';
 
   @override
   String afterHoursScoresFrom(String server) {
-    return 'Scores from $server';
+    return 'Điểm từ $server';
   }
 
   @override
-  String get afterHoursScoresOnDevice => 'Scores on this device';
+  String get afterHoursScoresOnDevice => 'Điểm trên thiết bị này';
 
   @override
-  String get afterHoursGameOver => 'Game over';
+  String get afterHoursGameOver => 'Trò chơi kết thúc';
 
   @override
   String afterHoursNewRank(int rank) {
-    return 'New #$rank on the board';
+    return 'Hạng #$rank mới trên bảng xếp hạng';
   }
 
   @override
-  String get afterHoursPlayAgain => 'Play again';
+  String get afterHoursPlayAgain => 'Chơi lại';
 
   @override
-  String get afterHoursBackToArcade => 'Back to the arcade';
+  String get afterHoursBackToArcade => 'Quay lại khu trò chơi';
 
   @override
   String get afterHoursArcade => 'Arcade';
 
   @override
-  String get afterHoursLandscapeNote => 'Turns to landscape while you play';
+  String get afterHoursLandscapeNote => 'Tự xoay ngang khi chơi';
 
   @override
-  String get afterHoursTouch => 'Touch';
+  String get afterHoursTouch => 'Cảm ứng';
 
   @override
-  String get afterHoursNewTag => 'NEW';
+  String get afterHoursNewTag => 'MỚI';
 
   @override
-  String get afterHoursNoScores => 'No scores yet';
+  String get afterHoursNoScores => 'Chưa có điểm nào';
 
   @override
-  String get afterHoursPerfect => 'PERFECT';
+  String get afterHoursPerfect => 'HOÀN HẢO';
 
   @override
-  String get afterHoursBoxSet => 'BOX SET';
+  String get afterHoursBoxSet => 'TRỌN BỘ';
 
   @override
   String get afterHoursBufferRun => 'Buffer Run';
 
   @override
-  String get afterHoursBufferRunGenre => 'Endless runner with a gravity flip';
+  String get afterHoursBufferRunGenre => 'Chạy vô tận với cơ chế đảo trọng lực';
 
   @override
   String get afterHoursBufferRunPitch =>
-      'The runner from the loading screen finally gets somewhere to go. Double jump and gravity flips it onto the ceiling.';
+      'Nhân vật chạy trên màn hình tải cuối cùng cũng có đường để chạy. Nhảy kép để lật ngược trọng lực lên trần nhà.';
 
   @override
   String get afterHoursBufferRunRemote =>
-      'OK jumps, again mid-air to flip sides. Down slides. On the ceiling Up and Down swap.';
+      'OK nhảy, bấm lại trên không để đảo mặt. Xuống trượt. Trên trần, Lên và Xuống đổi chỗ.';
 
   @override
   String get afterHoursBufferRunTouch =>
-      'Tap to jump, and tap again in the air to flip. Swipe toward the side you\'re running on to slide.';
+      'Chạm để nhảy, chạm tiếp trên không để đảo chiều. Vuốt về phía đang chạy để trượt.';
 
   @override
   String get afterHoursFastForward => 'Fast Forward';
 
   @override
-  String get afterHoursFastForwardGenre => 'Three-lane runner';
+  String get afterHoursFastForwardGenre => 'Chạy ba làn';
 
   @override
   String get afterHoursFastForwardPitch =>
-      'A sprint down three lobby aisles. Hop the low stuff, and remember the popcorn carts don\'t move for anyone.';
+      'Chạy nước rút qua ba lối đi sảnh rạp. Nhảy qua chướng ngại vật thấp và nhớ rằng xe bắp rang bơ chẳng nhường ai đâu.';
 
   @override
   String get afterHoursFastForwardRemote =>
-      'Up and Down change lanes. OK jumps.';
+      'Lên và Xuống để đổi làn. OK để nhảy.';
 
   @override
   String get afterHoursFastForwardTouch =>
-      'Swipe up or down to change lanes. Tap to jump.';
+      'Vuốt lên hoặc xuống để đổi làn. Chạm để nhảy.';
 
   @override
   String get afterHoursCableCrawl => 'Cable Crawl';
 
   @override
-  String get afterHoursCableCrawlGenre => 'Grid crawler';
+  String get afterHoursCableCrawlGenre => 'Luồn dây trên lưới';
 
   @override
   String get afterHoursCableCrawlPitch =>
-      'Steer an HDMI cable around the back of the TV cabinet and plug into signal. Every bar makes it longer.';
+      'Luồn dây HDMI phía sau kệ TV để cắm vào nguồn tín hiệu. Mỗi vạch sóng lại giúp dây dài thêm.';
 
   @override
   String get afterHoursCableCrawlRemote =>
-      'Arrows turn. The cable never stops.';
+      'Phím mũi tên để rẽ. Cáp không bao giờ dừng.';
 
   @override
-  String get afterHoursCableCrawlTouch => 'Swipe to turn.';
+  String get afterHoursCableCrawlTouch => 'Vuốt để rẽ.';
 
   @override
   String get afterHoursCaseStack => 'Case Stack';
 
   @override
-  String get afterHoursCaseStackGenre => 'One-button stacker';
+  String get afterHoursCaseStackGenre => 'Xếp chồng bằng một nút';
 
   @override
   String get afterHoursCaseStackPitch =>
-      'Build a shelf-high tower of Blu-ray cases, each one a title from your own library. Whatever hangs over the edge gets trimmed off, so land them dead on.';
+      'Xếp tháp hộp đĩa Blu-ray cao ngất bằng chính các tựa phim trong thư viện của bạn. Phần nào thừa ra khỏi mép sẽ bị cắt mất, nên hãy thả thật chuẩn xác.';
 
   @override
-  String get afterHoursCaseStackRemote => 'OK drops the case.';
+  String get afterHoursCaseStackRemote => 'OK để thả hộp.';
 
   @override
-  String get afterHoursCaseStackTouch => 'Tap anywhere to drop.';
+  String get afterHoursCaseStackTouch => 'Chạm bất kỳ đâu để thả.';
 
   @override
   String get afterHoursPixelPurge => 'Pixel Purge';
 
   @override
-  String get afterHoursPixelPurgeGenre => 'Paddle breaker';
+  String get afterHoursPixelPurgeGenre => 'Phá gạch bằng thanh đỡ';
 
   @override
   String get afterHoursPixelPurgePitch =>
-      'A bad encode left the picture full of blocky artifacts, and they creep down a little every second. Bounce the play button off the seek bar to clear them before they reach it.';
+      'Lỗi mã hóa khiến màn hình đầy các khối nhiễu cứ nhích xuống mỗi giây. Nảy nút phát trên thanh tua để phá sạch chúng trước khi chạm tới thanh.';
 
   @override
   String get afterHoursPixelPurgeRemote =>
-      'Left and Right slide the scrubber. The ball launches on its own.';
+      'Trái và Phải để trượt thanh tua. Bóng tự động bắn ra.';
 
   @override
-  String get afterHoursPixelPurgeTouch => 'Drag to slide the scrubber.';
+  String get afterHoursPixelPurgeTouch => 'Kéo để trượt thanh tua.';
 
   @override
-  String get afterHoursHowToPlay => 'How to play';
+  String get afterHoursHowToPlay => 'Cách chơi';
 
   @override
   String get afterHoursStart => 'Bắt đầu';
 
   @override
-  String get afterHoursBackToGame => 'Back to the game';
+  String get afterHoursBackToGame => 'Quay lại trò chơi';
 
   @override
-  String get afterHoursEnemies => 'Enemies';
+  String get afterHoursEnemies => 'Kẻ địch';
 
   @override
-  String get afterHoursObstacles => 'Obstacles';
+  String get afterHoursObstacles => 'Chướng ngại vật';
 
   @override
-  String get afterHoursPowerups => 'Powerups';
+  String get afterHoursPowerups => 'Vật phẩm tăng lực';
 
   @override
-  String get afterHoursCastShieldLine => 'A shield that takes one hit.';
+  String get afterHoursCastShieldLine => 'Tấm khiên đỡ được một cú va chạm.';
 
   @override
-  String get afterHoursCastPointsLine => '25 points a piece.';
+  String get afterHoursCastPointsLine => '25 điểm mỗi vật phẩm.';
 
   @override
-  String get afterHoursCastLagBat => 'Lag Bat';
+  String get afterHoursCastLagBat => 'Dơi giật lag';
 
   @override
   String get afterHoursCastLagBatLine =>
-      'Swoops in at head height. Slide under it.';
+      'Lao tới ngang đầu. Trượt xuống để né.';
 
   @override
-  String get afterHoursCastGremlin => 'Static Gremlin';
+  String get afterHoursCastGremlin => 'Quái nhiễu sóng';
 
   @override
   String get afterHoursCastGremlinLine =>
-      'Hops along the floor or the ceiling toward you. Jump it.';
+      'Nhảy dọc sàn hoặc trần về phía bạn. Nhảy qua nó.';
 
   @override
-  String get afterHoursCastCable => 'Cable Coil';
+  String get afterHoursCastCable => 'Cuộn cáp';
 
   @override
-  String get afterHoursCastCableLine =>
-      'Low on the floor or the ceiling. Jump it.';
+  String get afterHoursCastCableLine => 'Nằm sát sàn hoặc trần. Nhảy qua nó.';
 
   @override
-  String get afterHoursCastBanner => 'Buffering Banner';
+  String get afterHoursCastBanner => 'Biểu ngữ tải đệm';
 
   @override
   String get afterHoursCastBannerLine =>
-      'Slide under the sign. Its pole is a wall on the other side.';
+      'Trượt dưới biển. Cột biển là tường ở mặt kia.';
 
   @override
-  String get afterHoursCastSkipIntro => 'Skip Intro';
+  String get afterHoursCastSkipIntro => 'Bỏ qua giới thiệu';
 
   @override
   String get afterHoursCastSkipIntroLine =>
-      'Three seconds of dash that smashes anything.';
+      'Lướt nhanh ba giây, phá tan mọi chướng ngại.';
 
   @override
-  String get afterHoursCastPopcorn => 'Popcorn';
+  String get afterHoursCastPopcorn => 'Bỏng ngô';
 
   @override
-  String get afterHoursCastRollingReel => 'Loose Reel';
+  String get afterHoursCastRollingReel => 'Cuộn phim rời';
 
   @override
   String get afterHoursCastRollingReelLine =>
-      'Rolls down your lane faster than you run. Jump it.';
+      'Lăn cùng làn nhanh hơn bạn chạy. Hãy nhảy qua.';
 
   @override
-  String get afterHoursCastUsher => 'Usher';
+  String get afterHoursCastUsher => 'Người soát vé';
 
   @override
-  String get afterHoursCastUsherLine =>
-      'Walks toward you and changes lanes once.';
+  String get afterHoursCastUsherLine => 'Đi về phía bạn và đổi làn một lần.';
 
   @override
-  String get afterHoursCastVelvetRope => 'Velvet Rope';
+  String get afterHoursCastVelvetRope => 'Dây chắn nhung';
 
   @override
-  String get afterHoursCastVelvetRopeLine => 'Low. Jump it or change lanes.';
+  String get afterHoursCastVelvetRopeLine => 'Thấp. Nhảy qua hoặc đổi làn.';
 
   @override
-  String get afterHoursCastPopcornCart => 'Popcorn Cart';
+  String get afterHoursCastPopcornCart => 'Xe bỏng ngô';
 
   @override
-  String get afterHoursCastPopcornCartLine => 'Too tall to jump. Change lanes.';
+  String get afterHoursCastPopcornCartLine =>
+      'Quá cao để nhảy qua. Hãy đổi làn.';
 
   @override
-  String get afterHoursCastFrontRowPass => 'Front Row Pass';
+  String get afterHoursCastFrontRowPass => 'Vé hàng đầu';
 
   @override
-  String get afterHoursCastMagnet => 'Magnet';
+  String get afterHoursCastMagnet => 'Nam châm';
 
   @override
-  String get afterHoursCastMagnetLine =>
-      'Pulls in tickets from every lane for eight seconds.';
+  String get afterHoursCastMagnetLine => 'Hút vé từ mọi làn trong 8 giây.';
 
   @override
-  String get afterHoursCastTicket => 'Ticket';
+  String get afterHoursCastTicket => 'Vé';
 
   @override
-  String get afterHoursCastBug => 'Interference Bug';
+  String get afterHoursCastBug => 'Bọ nhiễu sóng';
 
   @override
-  String get afterHoursCastBugLine => 'Wanders at random.';
+  String get afterHoursCastBugLine => 'Di chuyển ngẫu nhiên.';
 
   @override
-  String get afterHoursCastTangle => 'Tangle';
+  String get afterHoursCastTangle => 'Dây rối';
 
   @override
-  String get afterHoursCastTangleLine => 'Slowly chases your plug.';
+  String get afterHoursCastTangleLine => 'Chậm rãi đuổi theo đầu cắm của bạn.';
 
   @override
   String get afterHoursCastStatic => 'Cố định';
 
   @override
   String get afterHoursCastStaticLine =>
-      'A dead cell. One appears every third signal.';
+      'Ô chết. Xuất hiện sau mỗi 3 tín hiệu.';
 
   @override
-  String get afterHoursCastBrick => 'Power Brick';
+  String get afterHoursCastBrick => 'Cục nguồn';
 
   @override
-  String get afterHoursCastBrickLine => 'A 2 by 2 block every fifth signal.';
+  String get afterHoursCastBrickLine =>
+      'Khối 2x2 xuất hiện sau mỗi 5 tín hiệu.';
 
   @override
-  String get afterHoursCastGhost => 'Ghost';
+  String get afterHoursCastGhost => 'Bóng ma';
 
   @override
   String get afterHoursCastGhostLine =>
-      'Five seconds of passing through everything but the edge.';
+      'Đi xuyên mọi thứ trừ viền trong 5 giây.';
 
   @override
-  String get afterHoursCastSnip => 'Snip';
+  String get afterHoursCastSnip => 'Cắt dây';
 
   @override
-  String get afterHoursCastSnipLine =>
-      'Cuts the cable in half for bonus points.';
+  String get afterHoursCastSnipLine => 'Cắt đôi dây để nhận điểm thưởng.';
 
   @override
-  String get afterHoursCastSignal => 'Signal';
+  String get afterHoursCastSignal => 'Tín hiệu';
 
   @override
-  String get afterHoursCastSignalLine => 'Points, and two more segments.';
+  String get afterHoursCastSignalLine => 'Cộng điểm và thêm 2 đoạn dây.';
 
   @override
-  String get afterHoursCastShelfCat => 'Shelf Cat';
+  String get afterHoursCastShelfCat => 'Mèo trên kệ';
 
   @override
   String get afterHoursCastShelfCatLine =>
-      'Bats a case as it comes in, so that one slides faster.';
+      'Gạt hộp đang vào làm nó trượt nhanh hơn.';
 
   @override
-  String get afterHoursCastBluCase => 'Blu-ray Case';
+  String get afterHoursCastBluCase => 'Hộp Blu-ray';
 
   @override
   String get afterHoursCastBluCaseLine =>
-      'A title from your library. The overhang gets trimmed off.';
+      'Một tựa phim từ thư viện. Phần dư bị cắt bỏ.';
 
   @override
-  String get afterHoursCastSteelbook => 'Steelbook';
+  String get afterHoursCastSteelbook => 'Hộp thép';
 
   @override
   String get afterHoursCastSteelbookLine =>
-      'Every tenth case. Slides much faster.';
+      'Cứ mỗi hộp thứ 10. Trượt nhanh hơn nhiều.';
 
   @override
-  String get afterHoursCastPerfect => 'Perfect Drop';
+  String get afterHoursCastPerfect => 'Thả hoàn hảo';
 
   @override
   String get afterHoursCastPerfectLine =>
-      'Land it dead on and the stack grows a little wider.';
+      'Thả khớp hoàn toàn để chồng hộp rộng thêm một chút.';
 
   @override
-  String get afterHoursCastBoxSet => 'Box Set';
+  String get afterHoursCastBoxSet => 'Bộ đĩa';
 
   @override
   String get afterHoursCastBoxSetLine =>
-      'Three perfect drops in a row grow it a lot wider.';
+      'Thả hoàn hảo 3 lần liền để mở rộng đáng kể.';
 
   @override
-  String get afterHoursCastDeadPixel => 'Dead Pixel';
+  String get afterHoursCastDeadPixel => 'Điểm ảnh chết';
 
   @override
   String get afterHoursCastDeadPixelLine =>
-      'Falls from cleared blocks. Catching it shrinks the scrubber.';
+      'Rơi ra khi phá khối. Hứng vào làm hẹp thanh tua.';
 
   @override
-  String get afterHoursCastMacroblock => 'Macroblock';
+  String get afterHoursCastMacroblock => 'Khối macro';
 
   @override
-  String get afterHoursCastMacroblockLine => 'One hit clears it.';
+  String get afterHoursCastMacroblockLine => 'Vỡ sau 1 lần trúng.';
 
   @override
-  String get afterHoursCastKeyframe => 'Keyframe';
+  String get afterHoursCastKeyframe => 'Khung hình chính';
 
   @override
-  String get afterHoursCastKeyframeLine =>
-      'Takes three hits and drops a powerup.';
+  String get afterHoursCastKeyframeLine => 'Cần 3 lần trúng và rơi vật phẩm.';
 
   @override
-  String get afterHoursCastHdrLine =>
-      'A scrubber twice as wide for eight seconds.';
+  String get afterHoursCastHdrLine => 'Thanh tua rộng gấp đôi trong 8 giây.';
 
   @override
-  String get afterHoursCastBufferNet => 'Buffer';
+  String get afterHoursCastBufferNet => 'Bộ đệm';
 
   @override
   String get afterHoursCastBufferNetLine =>
-      'A net under the scrubber that saves one miss.';
+      'Lưới dưới thanh tua cứu 1 lần trượt.';
 
   @override
   String get afterHoursBufferRunCardTouch =>
-      'Tap to jump, again mid-air to flip sides. Swipe toward your side to slide.';
+      'Chạm để nhảy, chạm tiếp trên không để đảo mặt. Vuốt về phía đang chạy để trượt.';
 
   @override
   String get afterHoursPixelPurgeCardRemote =>
-      'Left and Right slide the scrubber.';
+      'Trái và Phải để di chuyển thanh tua.';
 
   @override
-  String get remoteMediaNotificationTitle => 'Remote playback notification';
+  String get remoteMediaNotificationTitle => 'Thông báo phát từ xa';
 
   @override
   String get remoteMediaNotificationSubtitle =>
-      'Show system media controls when watching on another device';
+      'Hiện điều khiển đa phương tiện của hệ thống khi xem trên thiết bị khác';
 
   @override
-  String get remoteActivityWatching => 'Watching on Moonfin';
+  String get remoteActivityWatching => 'Đang xem trên Moonfin';
 
   @override
-  String get remoteActivityListening => 'Listening on Moonfin';
+  String get remoteActivityListening => 'Đang nghe trên Moonfin';
 
   @override
-  String get clickpadSeeking => 'Allow Clickpad Seeking';
+  String get clickpadSeeking => 'Cho phép tua bằng Clickpad';
 
   @override
   String get clickpadSeekingDescription =>
-      'When Left, Right and touchpad swipes can seek. Otherwise the first one brings up the controls.';
+      'Thời điểm có thể tua bằng nút Trái, Phải và thao tác vuốt bàn di chuột. Ngoài ra, lần thao tác đầu sẽ hiện thanh điều khiển.';
 
   @override
-  String get clickpadSeekingControlsVisible => 'When controls are showing';
+  String get clickpadSeekingControlsVisible => 'Khi thanh điều khiển đang hiện';
 
   @override
-  String get clickpadSeekingPausedOnly => 'Only while paused';
+  String get clickpadSeekingPausedOnly => 'Chỉ khi đang tạm dừng';
 
   @override
-  String get topNavbarStyle => 'Top Bar Style';
+  String get topNavbarStyle => 'Kiểu thanh trên cùng';
 
   @override
   String get topNavbarStyleClassic => 'Cổ điển';
@@ -19520,18 +19604,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get topNavbarStyleAtlas => 'Atlas';
 
   @override
-  String get topNavbarStyleClassicHint => 'The standard bar';
+  String get topNavbarStyleClassicHint => 'Thanh tiêu chuẩn';
 
   @override
   String get topNavbarStyleTablineHint =>
-      'Text tabs with an underline, no pill';
+      'Tab chữ có gạch chân, không khung nền';
 
   @override
   String get topNavbarStyleAtlasHint =>
-      'Tabs open a panel with shortcuts and artwork';
+      'Các tab mở bảng chứa lối tắt và ảnh minh họa';
 
   @override
-  String get sidebarStyle => 'Sidebar Style';
+  String get sidebarStyle => 'Kiểu thanh bên';
 
   @override
   String get sidebarStyleClassic => 'Cổ điển';
@@ -19543,212 +19627,220 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sidebarStyleMosaic => 'Mosaic';
 
   @override
-  String get sidebarStyleClassicHint => 'The standard sidebar';
+  String get sidebarStyleClassicHint => 'Thanh bên tiêu chuẩn';
 
   @override
-  String get sidebarStyleReelHint =>
-      'A wheel that turns through the destinations';
+  String get sidebarStyleReelHint => 'Vòng xoay chuyển qua các mục điều hướng';
 
   @override
-  String get sidebarStyleMosaicHint => 'A panel of tiles with library artwork';
+  String get sidebarStyleMosaicHint => 'Bảng các ô kèm ảnh bìa thư viện';
 
   @override
   String navContinueIn(String section) {
-    return 'Continue in $section';
+    return 'Tiếp tục trong $section';
   }
 
   @override
   String navFeatured(String title) {
-    return 'Featured: $title';
+    return 'Nổi bật: $title';
   }
 
   @override
-  String get navOpenMenu => 'Open menu';
+  String get navOpenMenu => 'Mở menu';
 
   @override
-  String get navReelSwipeHint => 'Swipe to turn it, tap the middle to go';
+  String get navReelSwipeHint => 'Vuốt để xoay, chạm vào giữa để chọn';
 
   @override
   String siloSectionBecauseYouEnjoy(String genres) {
-    return 'Because you enjoy $genres';
+    return 'Vì bạn thích $genres';
   }
 
   @override
-  String get siloSectionBecauseYouWatched => 'Because You Watched';
+  String get siloSectionBecauseYouWatched => 'Vì bạn đã xem';
 
   @override
   String siloSectionBecauseYouWatchedTitle(String title) {
-    return 'Because You Watched $title';
+    return 'Vì bạn đã xem $title';
   }
 
   @override
-  String get siloSectionForYou => 'For You';
+  String get siloSectionForYou => 'Dành cho bạn';
 
   @override
-  String get siloSectionHiddenGems => 'Hidden Gems';
+  String get siloSectionHiddenGems => 'Phim hay ít người biết';
 
   @override
-  String get siloSectionHighlyRatedInLibrary => 'Highly Rated in Your Library';
+  String get siloSectionHighlyRatedInLibrary =>
+      'Được đánh giá cao trong thư viện';
 
   @override
-  String get siloSectionNextInYourSeries => 'Next in Your Series';
+  String get siloSectionNextInYourSeries => 'Tiếp theo trong phim bộ của bạn';
 
   @override
-  String get siloSectionPickedFromYourHistory => 'Picked from your history';
+  String get siloSectionPickedFromYourHistory => 'Chọn lọc từ lịch sử của bạn';
 
   @override
-  String get siloSectionPopularOnServer => 'Popular on This Server';
+  String get siloSectionPopularOnServer => 'Phổ biến trên máy chủ này';
 
   @override
-  String get siloSectionProfilesLikeYouEnjoyed => 'Profiles Like You Enjoyed';
+  String get siloSectionProfilesLikeYouEnjoyed => 'Hồ sơ giống bạn cũng thích';
 
   @override
-  String get siloSectionRandomPicks => 'Random Picks';
+  String get siloSectionRandomPicks => 'Lựa chọn ngẫu nhiên';
 
   @override
-  String get siloSectionRecentlyAddedAudiobooks => 'Recently Added Audiobooks';
+  String get siloSectionRecentlyAddedAudiobooks => 'Sách nói mới thêm';
 
   @override
-  String get siloSectionRecentlyAddedEbooks => 'Recently Added Ebooks';
+  String get siloSectionRecentlyAddedEbooks => 'Sách điện tử mới thêm';
 
   @override
   String siloSectionRecentlyAddedIn(String library) {
-    return 'Recently Added in $library';
+    return 'Mới thêm trong $library';
   }
 
   @override
-  String get siloSectionRecentlyAddedManga => 'Recently Added Manga';
+  String get siloSectionRecentlyAddedManga => 'Manga mới thêm';
 
   @override
-  String get siloSectionRecentlyAddedMovies => 'Recently Added Movies';
+  String get siloSectionRecentlyAddedMovies => 'Phim lẻ mới thêm';
 
   @override
-  String get siloSectionRecentlyAddedTv => 'Recently Added TV';
+  String get siloSectionRecentlyAddedTv => 'Phim bộ mới thêm';
 
   @override
-  String get siloSectionRecentlyReleasedAudiobooks =>
-      'Recently Released Audiobooks';
+  String get siloSectionRecentlyReleasedAudiobooks => 'Sách nói mới phát hành';
 
   @override
-  String get siloSectionRecentlyReleasedEbooks => 'Recently Released Ebooks';
+  String get siloSectionRecentlyReleasedEbooks => 'Sách điện tử mới phát hành';
 
   @override
   String siloSectionRecentlyReleasedEpisodesIn(String library) {
-    return 'Recently Released Episodes in $library';
+    return 'Tập mới phát hành trong $library';
   }
 
   @override
   String siloSectionRecentlyReleasedIn(String library) {
-    return 'Recently Released in $library';
+    return 'Mới phát hành trong $library';
   }
 
   @override
-  String get siloSectionRecentlyReleasedManga => 'Recently Released Manga';
+  String get siloSectionRecentlyReleasedManga => 'Manga mới phát hành';
 
   @override
-  String get siloSectionRecentlyReleasedMovies => 'Recently Released Movies';
+  String get siloSectionRecentlyReleasedMovies => 'Phim lẻ mới phát hành';
 
   @override
-  String get siloSectionRecommendedForYou => 'Recommended for You';
+  String get siloSectionRecommendedForYou => 'Đề xuất cho bạn';
 
   @override
-  String get siloSectionReturningShows => 'Returning Shows';
+  String get siloSectionReturningShows => 'Phim bộ trở lại';
 
   @override
-  String get siloSectionSeasonalChristmasClassics => 'Christmas Classics';
+  String get siloSectionSeasonalChristmasClassics =>
+      'Phim Giáng sinh kinh điển';
 
   @override
-  String get siloSectionSeasonalChristmasComedies => 'Christmas Comedies';
+  String get siloSectionSeasonalChristmasComedies => 'Phim hài Giáng sinh';
 
   @override
-  String get siloSectionSeasonalChristmasFamily => 'Family Christmas';
+  String get siloSectionSeasonalChristmasFamily => 'Giáng sinh gia đình';
 
   @override
-  String get siloSectionSeasonalChristmasFavorites => 'Christmas Favorites';
+  String get siloSectionSeasonalChristmasFavorites =>
+      'Phim Giáng sinh yêu thích';
 
   @override
-  String get siloSectionSeasonalChristmasHallmark => 'Hallmark Christmas';
+  String get siloSectionSeasonalChristmasHallmark => 'Giáng sinh Hallmark';
 
   @override
-  String get siloSectionSeasonalChristmasRomcoms => 'Christmas Rom-Coms';
+  String get siloSectionSeasonalChristmasRomcoms =>
+      'Phim hài lãng mạn Giáng sinh';
 
   @override
-  String get siloSectionSeasonalEasterFaith => 'Easter Stories';
+  String get siloSectionSeasonalEasterFaith => 'Câu chuyện Phục sinh';
 
   @override
-  String get siloSectionSeasonalEasterFamily => 'Easter Movies';
+  String get siloSectionSeasonalEasterFamily => 'Phim Phục sinh';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNightFavorites => 'Family Favorites';
+  String get siloSectionSeasonalFamilyMovieNightFavorites =>
+      'Phim gia đình yêu thích';
 
   @override
-  String get siloSectionSeasonalFamilyMovieNight => 'Family Movie Night';
+  String get siloSectionSeasonalFamilyMovieNight => 'Đêm phim gia đình';
 
   @override
-  String get siloSectionSeasonalHalloweenAnimated => 'Animated Halloween';
+  String get siloSectionSeasonalHalloweenAnimated => 'Hoạt hình Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenFamily => 'Family Halloween';
+  String get siloSectionSeasonalHalloweenFamily => 'Halloween gia đình';
 
   @override
-  String get siloSectionSeasonalHalloweenFavorites => 'Halloween Favorites';
+  String get siloSectionSeasonalHalloweenFavorites =>
+      'Phim Halloween yêu thích';
 
   @override
-  String get siloSectionSeasonalHalloweenHorror => 'Halloween Horror';
+  String get siloSectionSeasonalHalloweenHorror => 'Kinh dị Halloween';
 
   @override
-  String get siloSectionSeasonalHalloweenTv => 'Halloween TV';
+  String get siloSectionSeasonalHalloweenTv => 'Phim bộ Halloween';
 
   @override
-  String get siloSectionSeasonalNewYearFavorites => 'New Year\'s Movies';
+  String get siloSectionSeasonalNewYearFavorites => 'Phim năm mới';
 
   @override
   String get siloSectionSeasonalSaturdayMorningCartoons =>
-      'Saturday Morning Cartoons';
+      'Hoạt hình sáng thứ Bảy';
 
   @override
   String get siloSectionSeasonalSaturdayMorningModern =>
-      'Saturday Morning Favorites';
+      'Yêu thích sáng thứ Bảy';
 
   @override
   String get siloSectionSeasonalSaturdayMorningNineties =>
-      '90s Saturday Mornings';
+      'Sáng thứ Bảy thập niên 90';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishFilm => 'Irish Film';
+  String get siloSectionSeasonalStPatricksIrishFilm => 'Phim Ireland';
 
   @override
-  String get siloSectionSeasonalStPatricksIrishTv => 'Irish TV';
+  String get siloSectionSeasonalStPatricksIrishTv => 'Truyền hình Ireland';
 
   @override
-  String get siloSectionSeasonalSummerBlockbusters => 'Summer Blockbusters';
+  String get siloSectionSeasonalSummerBlockbusters => 'Bom tấn mùa hè';
 
   @override
-  String get siloSectionSeasonalSummerClassicSummer => 'Classic Summer Movies';
+  String get siloSectionSeasonalSummerClassicSummer => 'Phim mùa hè kinh điển';
 
   @override
-  String get siloSectionSeasonalSummerNostalgia => 'Summer Nostalgia';
+  String get siloSectionSeasonalSummerNostalgia => 'Hoài niệm mùa hè';
 
   @override
-  String get siloSectionSeasonalThanksgivingFavorites => 'Thanksgiving Movies';
+  String get siloSectionSeasonalThanksgivingFavorites => 'Phim Lễ Tạ ơn';
 
   @override
-  String get siloSectionSeasonalThanksgivingFeelGood => 'Feel-Good Favorites';
+  String get siloSectionSeasonalThanksgivingFeelGood => 'Phim ấm áp yêu thích';
 
   @override
-  String get siloSectionSeasonalValentinesFavorites => 'Valentine\'s Favorites';
+  String get siloSectionSeasonalValentinesFavorites =>
+      'Yêu thích dịp Valentine';
 
   @override
-  String get siloSectionSeasonalValentinesLoveStories => 'Classic Love Stories';
+  String get siloSectionSeasonalValentinesLoveStories =>
+      'Chuyện tình kinh điển';
 
   @override
-  String get siloSectionSeasonalValentinesRomanticDramas => 'Romantic Dramas';
+  String get siloSectionSeasonalValentinesRomanticDramas =>
+      'Phim tâm lý lãng mạn';
 
   @override
-  String get siloSectionSeasonalValentinesRomcoms => 'Valentine\'s Rom-Coms';
+  String get siloSectionSeasonalValentinesRomcoms =>
+      'Phim hài lãng mạn Valentine';
 
   @override
-  String get siloSectionSeasonalPicks => 'Seasonal Picks';
+  String get siloSectionSeasonalPicks => 'Lựa chọn theo mùa';
 
   @override
   String siloSectionTopGenre(String genre) {
@@ -19756,52 +19848,54 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get siloSectionTopPicksToday => 'Top Picks Today';
+  String get siloSectionTopPicksToday => 'Lựa chọn hàng đầu hôm nay';
 
   @override
-  String get siloSectionTopRated => 'Top Rated';
+  String get siloSectionTopRated => 'Đánh giá cao nhất';
 
   @override
-  String get siloSectionTopRatedMovies => 'Top Rated Movies';
+  String get siloSectionTopRatedMovies => 'Phim lẻ đánh giá cao nhất';
 
   @override
-  String get siloSectionTopRatedTv => 'Top Rated TV';
+  String get siloSectionTopRatedTv => 'Phim bộ đánh giá cao nhất';
 
   @override
-  String get siloSectionTrendingOnServer => 'Trending on Server';
+  String get siloSectionTrendingOnServer => 'Thịnh hành trên máy chủ';
 
   @override
-  String get siloSectionTrendingThisWeek => 'Trending This Week';
+  String get siloSectionTrendingThisWeek => 'Thịnh hành tuần này';
 
   @override
-  String get recordingsScopeMine => 'Mine';
+  String get recordingsScopeMine => 'Của tôi';
 
   @override
-  String get recordingsScopeEveryone => 'Everyone';
+  String get recordingsScopeEveryone => 'Mọi người';
 
   @override
-  String get myRecordings => 'My Recordings';
+  String get myRecordings => 'Bản ghi của tôi';
 
   @override
-  String get myRecordingsEmpty => 'Recordings you schedule will show up here.';
+  String get myRecordingsEmpty =>
+      'Các bản ghi bạn lên lịch sẽ hiển thị tại đây.';
 
   @override
-  String get addToMyRecordings => 'Add to My Recordings';
+  String get addToMyRecordings => 'Thêm vào Bản ghi của tôi';
 
   @override
-  String get addedToMyRecordings => 'Added to My Recordings';
+  String get addedToMyRecordings => 'Đã thêm vào Bản ghi của tôi';
 
   @override
-  String get addSeriesToMyRecordings => 'Add Series to My Recordings';
+  String get addSeriesToMyRecordings =>
+      'Thêm loạt chương trình vào Bản ghi của tôi';
 
   @override
   String ownerRecordingOne(String name) {
-    return '$name is recording this';
+    return '$name đang ghi hình nội dung này';
   }
 
   @override
   String ownerRecordingTwo(String first, String second) {
-    return '$first and $second are recording this';
+    return '$first và $second đang ghi hình nội dung này';
   }
 
   @override
@@ -19809,19 +19903,19 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are recording this',
+      other: '$count người dùng khác đang ghi hình nội dung này',
     );
     return '$_temp0';
   }
 
   @override
   String ownerWaitingOne(String name) {
-    return '$name is also waiting for this';
+    return '$name cũng đang chờ mục này';
   }
 
   @override
   String ownerWaitingTwo(String first, String second) {
-    return '$first and $second are also waiting for this';
+    return '$first và $second cũng đang chờ mục này';
   }
 
   @override
@@ -19829,19 +19923,19 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other users are also waiting for this',
+      other: '$count người dùng khác cũng đang chờ nội dung này',
     );
     return '$_temp0';
   }
 
   @override
   String sharedCancelOne(String name) {
-    return '$name also has this in My Recordings. Cancelling stops it for everyone.';
+    return '$name cũng có mục này trong Bản ghi của tôi. Hủy sẽ dừng ghi hình cho tất cả mọi người.';
   }
 
   @override
   String sharedCancelTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Cancelling stops it for everyone.';
+    return '$first và $second cũng có mục này trong Bản ghi của tôi. Hủy sẽ dừng ghi hình cho tất cả mọi người.';
   }
 
   @override
@@ -19850,19 +19944,19 @@ class AppLocalizationsVi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Cancelling stops it for everyone.',
+          '$count người dùng khác cũng có nội dung này trong Bản ghi của tôi. Việc hủy sẽ dừng ghi hình cho tất cả mọi người.',
     );
     return '$_temp0';
   }
 
   @override
   String sharedDeleteOne(String name) {
-    return '$name also has this in My Recordings. Deleting removes it for everyone.';
+    return '$name cũng có mục này trong Bản ghi của tôi. Xóa sẽ gỡ mục này cho mọi người.';
   }
 
   @override
   String sharedDeleteTwo(String first, String second) {
-    return '$first and $second also have this in My Recordings. Deleting removes it for everyone.';
+    return '$first và $second cũng có mục này trong Bản ghi của tôi. Xóa sẽ gỡ mục này cho mọi người.';
   }
 
   @override
@@ -19871,7 +19965,7 @@ class AppLocalizationsVi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count other users also have this in My Recordings. Deleting removes it for everyone.',
+          '$count người dùng khác cũng có nội dung này trong Bản ghi của tôi. Việc xóa sẽ gỡ bỏ bản ghi cho tất cả mọi người.',
     );
     return '$_temp0';
   }
@@ -19880,199 +19974,199 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sharedKeep => 'Giữ';
 
   @override
-  String get sharedCancelForEveryone => 'Cancel for Everyone';
+  String get sharedCancelForEveryone => 'Hủy cho mọi người';
 
   @override
-  String get sharedDeleteForEveryone => 'Delete for Everyone';
+  String get sharedDeleteForEveryone => 'Xóa cho mọi người';
 
   @override
   String get sharedSeriesChange =>
-      'Other users also record this series. Changes apply to everyone.';
+      'Người dùng khác cũng ghi hình loạt chương trình này. Thay đổi sẽ áp dụng cho mọi người.';
 
   @override
-  String get sharedKeepAsIs => 'Keep As Is';
+  String get sharedKeepAsIs => 'Giữ nguyên';
 
   @override
-  String get sharedChangeForEveryone => 'Change for Everyone';
+  String get sharedChangeForEveryone => 'Thay đổi cho mọi người';
 
   @override
-  String get showOriginalTitle => 'Show Original Title';
+  String get showOriginalTitle => 'Hiển thị tên gốc';
 
   @override
   String get showOriginalTitleDetailsDescription =>
-      'Display the original title on detail pages when it differs from the localized title';
+      'Hiển thị tên gốc trên trang chi tiết khi khác với tên đã dịch';
 
   @override
   String get showOriginalTitleLibraryDescription =>
-      'Display the original title on library items when it differs from the localized title';
+      'Hiển thị tên gốc trên các mục trong thư viện khi khác với tên đã dịch';
 
   @override
   String get originalTitleModeOff => 'Tắt';
 
   @override
-  String get originalTitleModeReplace => 'Show Original Title';
+  String get originalTitleModeReplace => 'Hiển thị tên gốc';
 
   @override
-  String get originalTitleModeSubtitle => 'Show as Sub-Title';
+  String get originalTitleModeSubtitle => 'Hiển thị ở dòng phụ';
 
   @override
-  String get originalTitleModeParentheses => 'Show in Parentheses';
+  String get originalTitleModeParentheses => 'Hiển thị trong ngoặc đơn';
 
   @override
-  String get readerLayoutSingle => 'Single';
+  String get readerLayoutSingle => 'Một trang';
 
   @override
-  String get readerLayoutTwoPage => 'Two-page';
+  String get readerLayoutTwoPage => 'Hai trang';
 
   @override
-  String get readerLayoutVertical => 'Vertical';
+  String get readerLayoutVertical => 'Dọc';
 
   @override
-  String get readerRightToLeft => 'Right to left (manga)';
+  String get readerRightToLeft => 'Từ phải sang trái (manga)';
 
   @override
-  String get readerLeftToRight => 'Left to right';
+  String get readerLeftToRight => 'Từ trái sang phải';
 
   @override
-  String get readerThumbnails => 'Thumbnails';
+  String get readerThumbnails => 'Hình thu nhỏ';
 
   @override
-  String get readerHighlight => 'Highlight';
+  String get readerHighlight => 'Tô sáng';
 
   @override
-  String get readerHighlightSaved => 'Highlight saved';
+  String get readerHighlightSaved => 'Đã lưu đoạn tô sáng';
 
   @override
-  String get readerTextSelected => 'Text selected';
+  String get readerTextSelected => 'Đã chọn văn bản';
 
   @override
-  String get readerSearchInDocument => 'Search in document';
+  String get readerSearchInDocument => 'Tìm kiếm trong tài liệu';
 
   @override
-  String get readerContents => 'Contents';
+  String get readerContents => 'Nội dung';
 
   @override
-  String get readerHighlights => 'Highlights';
+  String get readerHighlights => 'Đoạn tô sáng';
 
   @override
-  String get readerNoHighlights => 'No highlights yet';
+  String get readerNoHighlights => 'Chưa có đoạn tô sáng nào';
 
   @override
-  String get readerSettings => 'Reading settings';
+  String get readerSettings => 'Cài đặt đọc';
 
   @override
   String get readerThemeOriginal => 'Nguyên bản';
 
   @override
-  String get readerThemePaper => 'Paper';
+  String get readerThemePaper => 'Giấy';
 
   @override
-  String get readerThemeQuiet => 'Quiet';
+  String get readerThemeQuiet => 'Yên tĩnh';
 
   @override
-  String get readerThemeCalm => 'Calm';
+  String get readerThemeCalm => 'Êm dịu';
 
   @override
-  String get readerThemeNight => 'Night';
+  String get readerThemeNight => 'Đêm';
 
   @override
-  String get readerFontSystem => 'System';
+  String get readerFontSystem => 'Hệ thống';
 
   @override
-  String get readerFontSerif => 'Serif';
+  String get readerFontSerif => 'Có chân';
 
   @override
-  String get readerFontSans => 'Sans';
+  String get readerFontSans => 'Không chân';
 
   @override
   String get readerFontMono => 'Mono';
 
   @override
-  String get readerJustify => 'Justify';
+  String get readerJustify => 'Căn đều hai bên';
 
   @override
-  String get readerBold => 'Bold';
+  String get readerBold => 'In đậm';
 
   @override
-  String get readerScroll => 'Scroll';
+  String get readerScroll => 'Cuộn';
 
   @override
-  String get readerInvertColors => 'Invert colors';
+  String get readerInvertColors => 'Đảo màu';
 
   @override
-  String get readerMarkRead => 'Mark read';
+  String get readerMarkRead => 'Đánh dấu đã đọc';
 
   @override
-  String get readerReload => 'Reload';
+  String get readerReload => 'Tải lại';
 
   @override
   String get readerFontBook => 'Sách';
 
   @override
-  String get readerLinkFailed => 'Couldn\'t open this link';
+  String get readerLinkFailed => 'Không thể mở liên kết này';
 
   @override
-  String get readerFitPage => 'Fit page';
+  String get readerFitPage => 'Vừa trang';
 
   @override
-  String get readerFitWidth => 'Fit width';
+  String get readerFitWidth => 'Vừa chiều rộng';
 
   @override
-  String get readerFitHeight => 'Fit height';
+  String get readerFitHeight => 'Vừa chiều cao';
 
   @override
-  String get readerZoom => 'Zoom';
+  String get readerZoom => 'Phóng to';
 
   @override
-  String get readerReadNextIssue => 'Read next issue';
+  String get readerReadNextIssue => 'Đọc số tiếp theo';
 
   @override
-  String get readerPdfWrongPassword => 'That password doesn\'t open this PDF';
+  String get readerPdfWrongPassword => 'Mật khẩu đó không mở được tệp PDF này';
 
   @override
-  String get shufflePickBadge => 'HELP ME PICK';
+  String get shufflePickBadge => 'CHỌN GIÚP TÔI';
 
   @override
   String shufflePickProgress(int current, int total) {
-    return 'Question $current of $total';
+    return 'Câu hỏi $current/$total';
   }
 
   @override
   String shufflePickProgressShort(int current, int total) {
-    return '$current of $total';
+    return '$current/$total';
   }
 
   @override
-  String get shufflePickYourAnswers => 'YOUR ANSWERS';
+  String get shufflePickYourAnswers => 'CÂU TRẢ LỜI CỦA BẠN';
 
   @override
-  String get shufflePickChange => 'Change';
+  String get shufflePickChange => 'Thay đổi';
 
   @override
   String shufflePickQuestionCaption(int number) {
-    return 'QUESTION $number';
+    return 'CÂU HỎI $number';
   }
 
   @override
-  String get shufflePickTypeTitle => 'Movie or a show?';
+  String get shufflePickTypeTitle => 'Phim lẻ hay phim bộ?';
 
   @override
-  String get shufflePickTypeSub => 'Pick one, or let it be either.';
+  String get shufflePickTypeSub => 'Chọn một loại, hoặc loại nào cũng được.';
 
   @override
-  String get shufflePickMovie => 'A movie';
+  String get shufflePickMovie => 'Phim lẻ';
 
   @override
-  String get shufflePickShow => 'A show';
+  String get shufflePickShow => 'Phim bộ';
 
   @override
-  String get shufflePickEither => 'Either';
+  String get shufflePickEither => 'Tùy ý';
 
   @override
-  String get shufflePickAnythingGoes => 'Anything goes';
+  String get shufflePickAnythingGoes => 'Phim nào cũng được';
 
   @override
-  String get shufflePickMovieOrShow => 'Movie or show';
+  String get shufflePickMovieOrShow => 'Phim lẻ hoặc phim bộ';
 
   @override
   String shufflePickMovieCount(int count) {
@@ -20083,8 +20177,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString movies',
-      one: '1 movie',
+      other: '$countString phim lẻ',
+      one: '1 phim lẻ',
     );
     return '$_temp0';
   }
@@ -20098,8 +20192,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString shows',
-      one: '1 show',
+      other: '$countString phim bộ',
+      one: '1 phim bộ',
     );
     return '$_temp0';
   }
@@ -20113,120 +20207,120 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString titles',
-      one: '1 title',
+      other: '$countString tựa phim',
+      one: '1 tựa phim',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickLibraryTitle => 'Which library?';
+  String get shufflePickLibraryTitle => 'Chọn thư viện nào?';
 
   @override
   String get shufflePickLibrarySubMovies =>
-      'Only libraries with movies are listed.';
+      'Chỉ hiển thị các thư viện có phim lẻ.';
 
   @override
   String get shufflePickLibrarySubShows =>
-      'Only libraries with shows are listed.';
+      'Chỉ hiển thị các thư viện có phim bộ.';
 
   @override
   String get shufflePickLibrarySubBoth =>
-      'Only libraries with movies or shows are listed.';
+      'Chỉ hiển thị các thư viện có phim lẻ hoặc phim bộ.';
 
   @override
-  String get shufflePickAllLibraries => 'All libraries';
+  String get shufflePickAllLibraries => 'Tất cả thư viện';
 
   @override
-  String get shufflePickGenreTitle => 'Any genre in mind?';
+  String get shufflePickGenreTitle => 'Bạn thích thể loại nào?';
 
   @override
-  String get shufflePickGenreSub => 'Pick one, or leave it open.';
+  String get shufflePickGenreSub => 'Chọn một thể loại, hoặc bỏ qua.';
 
   @override
-  String get shufflePickAnyGenre => 'Any genre';
+  String get shufflePickAnyGenre => 'Mọi thể loại';
 
   @override
-  String get shufflePickTimeTitle => 'How much time do you have?';
+  String get shufflePickTimeTitle => 'Bạn có bao nhiêu thời gian?';
 
   @override
-  String get shufflePickTimeSub => 'We\'ll only pick movies that fit.';
+  String get shufflePickTimeSub => 'Chỉ chọn phim có thời lượng phù hợp.';
 
   @override
-  String get shufflePickTimeShort => 'Under 90 minutes';
+  String get shufflePickTimeShort => 'Dưới 90 phút';
 
   @override
-  String get shufflePickTimeShortHint => 'Something quick';
+  String get shufflePickTimeShortHint => 'Xem nhanh gọn';
 
   @override
-  String get shufflePickTimeNormal => 'About 2 hours';
+  String get shufflePickTimeNormal => 'Khoảng 2 giờ';
 
   @override
-  String get shufflePickTimeNormalHint => 'A normal movie night';
+  String get shufflePickTimeNormalHint => 'Vừa một buổi xem phim';
 
   @override
-  String get shufflePickTimeLong => 'An epic';
+  String get shufflePickTimeLong => 'Phim dài';
 
   @override
-  String get shufflePickTimeLongHint => 'Long ones welcome';
+  String get shufflePickTimeLongHint => 'Càng dài càng thích';
 
   @override
-  String get shufflePickDoesntMatter => 'Doesn\'t matter';
+  String get shufflePickDoesntMatter => 'Sao cũng được';
 
   @override
-  String get shufflePickAnyLength => 'Any length';
+  String get shufflePickAnyLength => 'Thời lượng tùy ý';
 
   @override
-  String get shufflePickSeenTitle => 'Seen it before?';
+  String get shufflePickSeenTitle => 'Đã xem chưa?';
 
   @override
-  String get shufflePickSeenSub =>
-      'Stick to new ones, or go back to an old favorite.';
+  String get shufflePickSeenSub => 'Chọn phim mới hoặc xem lại phim yêu thích.';
 
   @override
-  String get shufflePickSomethingNew => 'Something new';
+  String get shufflePickSomethingNew => 'Phim mới';
 
   @override
-  String get shufflePickSomethingNewHint => 'Haven\'t watched it';
+  String get shufflePickSomethingNewHint => 'Chưa từng xem';
 
   @override
-  String get shufflePickRewatch => 'A rewatch';
+  String get shufflePickRewatch => 'Xem lại';
 
   @override
-  String get shufflePickRewatchHint => 'An old favorite';
+  String get shufflePickRewatchHint => 'Phim cũ yêu thích';
 
   @override
-  String get shufflePickSeenOrNot => 'Seen or not';
+  String get shufflePickSeenOrNot => 'Đã xem hay chưa';
 
   @override
-  String get shufflePickProgressTitle => 'Something new or keep watching?';
+  String get shufflePickProgressTitle => 'Xem phim mới hay xem tiếp?';
 
   @override
-  String get shufflePickProgressSub => 'Start a new show or pick one back up.';
+  String get shufflePickProgressSub =>
+      'Bắt đầu một phim bộ mới hoặc xem tiếp phim đang dở.';
 
   @override
-  String get shufflePickStartNew => 'Start something new';
+  String get shufflePickStartNew => 'Bắt đầu phim mới';
 
   @override
-  String get shufflePickStartNewHint => 'Shows you haven\'t started';
+  String get shufflePickStartNewHint => 'Các phim bộ bạn chưa xem';
 
   @override
-  String get shufflePickKeepWatching => 'Keep watching';
+  String get shufflePickKeepWatching => 'Xem tiếp';
 
   @override
-  String get shufflePickKeepWatchingHint => 'Pick up where you left off';
+  String get shufflePickKeepWatchingHint => 'Tiếp tục từ chỗ đang dở';
 
   @override
-  String get shufflePickNewOrStarted => 'New or started';
+  String get shufflePickNewOrStarted => 'Mới hoặc đang xem';
 
   @override
-  String get shufflePickSurprise => 'Surprise me';
+  String get shufflePickSurprise => 'Gợi ý bất ngờ';
 
   @override
-  String get shufflePickPicked => 'PICKED FOR YOU';
+  String get shufflePickPicked => 'DÀNH CHO BẠN';
 
   @override
-  String get shufflePickClosest => 'CLOSEST MATCH';
+  String get shufflePickClosest => 'GẦN KHỚP NHẤT';
 
   @override
   String shufflePickRelaxed(int count, String answers) {
@@ -20234,44 +20328,44 @@ class AppLocalizationsVi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nothing matched every answer, so this pick ignores your $answers answers.',
+          'Không có nội dung nào khớp mọi tiêu chí nên gợi ý này đã bỏ qua các câu trả lời về $answers của bạn.',
       one:
-          'Nothing matched every answer, so this pick ignores your $answers answer.',
+          'Không có nội dung nào khớp mọi tiêu chí nên gợi ý này đã bỏ qua câu trả lời về $answers của bạn.',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickRelaxSeen => 'seen it';
+  String get shufflePickRelaxSeen => 'đã xem hay chưa';
 
   @override
-  String get shufflePickRelaxProgress => 'new or started';
+  String get shufflePickRelaxProgress => 'mới hoặc đang xem';
 
   @override
-  String get shufflePickRelaxTime => 'time';
+  String get shufflePickRelaxTime => 'thời lượng';
 
   @override
-  String get shufflePickRelaxGenre => 'genre';
+  String get shufflePickRelaxGenre => 'thể loại';
 
   @override
-  String get shufflePickRelaxLibrary => 'library';
+  String get shufflePickRelaxLibrary => 'thư viện';
 
   @override
   String shufflePickAnd(String first, String second) {
-    return '$first and $second';
+    return '$first và $second';
   }
 
   @override
-  String get shufflePickMoreInfo => 'More info';
+  String get shufflePickMoreInfo => 'Thông tin thêm';
 
   @override
-  String get shufflePickNotThisOne => 'Not this one';
+  String get shufflePickNotThisOne => 'Chọn mục khác';
 
   @override
-  String get shufflePickShuffleAgain => 'Shuffle again';
+  String get shufflePickShuffleAgain => 'Chọn lại ngẫu nhiên';
 
   @override
-  String get shufflePickStartOver => 'Start over';
+  String get shufflePickStartOver => 'Bắt đầu lại';
 
   @override
   String shufflePickCount(int current, int total) {
@@ -20282,238 +20376,238 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Pick $current of $totalString matches',
-      one: 'Pick $current of 1 match',
+      other: 'Gợi ý $current/$totalString kết quả khớp',
+      one: 'Gợi ý $current/1 kết quả khớp',
     );
     return '$_temp0';
   }
 
   @override
-  String get shufflePickAlsoFits => 'ALSO FITS';
+  String get shufflePickAlsoFits => 'CŨNG PHÙ HỢP';
 
   @override
-  String get shufflePickInProgress => 'In progress';
+  String get shufflePickInProgress => 'Đang xem';
 
   @override
-  String get shufflePickNothing => 'Nothing to pick from';
+  String get shufflePickNothing => 'Không có nội dung phù hợp';
 
   @override
-  String get shufflePickLoadFailed => 'Couldn\'t load from the server.';
+  String get shufflePickLoadFailed => 'Không thể tải từ máy chủ.';
 
   @override
-  String get subtitleSyncTitle => 'Sync to audio';
+  String get subtitleSyncTitle => 'Đồng bộ với âm thanh';
 
   @override
-  String get subtitleSyncAction => 'Sync';
+  String get subtitleSyncAction => 'Đồng bộ';
 
   @override
-  String get subtitleSyncReset => 'Reset timing';
+  String get subtitleSyncReset => 'Đặt lại mốc thời gian';
 
   @override
-  String get subtitleSyncOriginalTiming => 'Original timing';
+  String get subtitleSyncOriginalTiming => 'Mốc thời gian gốc';
 
   @override
   String get subtitleSyncHint =>
-      'The server listens to the audio and moves the subtitles to match. On a long video this can take a few minutes.';
+      'Máy chủ sẽ phân tích âm thanh và điều chỉnh phụ đề cho khớp. Với video dài, quá trình này có thể mất vài phút.';
 
   @override
-  String get subtitleSyncQueued => 'Waiting for the server';
+  String get subtitleSyncQueued => 'Đang chờ máy chủ';
 
   @override
-  String get subtitleSyncAnalyzing => 'Listening to the audio';
+  String get subtitleSyncAnalyzing => 'Đang phân tích âm thanh';
 
   @override
-  String get subtitleSyncMatching => 'Matching the subtitles';
+  String get subtitleSyncMatching => 'Đang căn chỉnh phụ đề';
 
   @override
-  String get subtitleSyncAlreadySynced =>
-      'The subtitles already match the audio.';
+  String get subtitleSyncAlreadySynced => 'Phụ đề đã khớp với âm thanh.';
 
   @override
   String get subtitleSyncNoMatch =>
-      'These subtitles don\'t match the audio. They\'re probably for another release.';
+      'Phụ đề này không khớp với âm thanh. Có thể đây là phụ đề của một bản phát hành khác.';
 
   @override
   String get subtitleSyncNoAudio =>
-      'The server can\'t read this video\'s audio.';
+      'Máy chủ không thể đọc âm thanh của video này.';
 
   @override
   String get subtitleSyncUnavailable =>
-      'The server can\'t sync subtitles right now. Try again later.';
+      'Máy chủ hiện không thể đồng bộ phụ đề. Hãy thử lại sau.';
 
   @override
   String get subtitleSyncChanged =>
-      'The subtitles changed while they were being synced. Try again.';
+      'Phụ đề đã thay đổi trong lúc đồng bộ. Hãy thử lại.';
 
   @override
-  String get subtitleSyncFailed => 'The subtitles couldn\'t be synced.';
+  String get subtitleSyncFailed => 'Không thể đồng bộ phụ đề.';
 
   @override
-  String get subtitleSyncResetDone => 'Original timing restored.';
+  String get subtitleSyncResetDone => 'Đã khôi phục mốc thời gian gốc.';
 
   @override
   String get subtitleSyncError =>
-      'Couldn\'t reach the server\'s subtitle sync.';
+      'Không thể kết nối với tính năng đồng bộ phụ đề của máy chủ.';
 
   @override
-  String get subtitleSyncForbidden => 'This account can\'t sync subtitles.';
+  String get subtitleSyncForbidden => 'Tài khoản này không thể đồng bộ phụ đề.';
 
   @override
   String subtitleSyncSynced(String offset) {
-    return 'Synced ($offset)';
+    return 'Đã đồng bộ ($offset)';
   }
 
   @override
   String get subtitleSyncStillRunning =>
-      'The server is still syncing. The new timing shows the next time the subtitles load.';
+      'Máy chủ vẫn đang đồng bộ. Mốc thời gian mới sẽ hiển thị vào lần tải phụ đề tiếp theo.';
 
   @override
-  String get favoriteMoviesRow => 'Favorite Movies';
+  String get favoriteMoviesRow => 'Phim lẻ yêu thích';
 
   @override
-  String get favoriteSeriesRow => 'Favorite Series';
+  String get favoriteSeriesRow => 'Phim bộ yêu thích';
 
   @override
-  String get favoriteEpisodesRow => 'Favorite Episodes';
+  String get favoriteEpisodesRow => 'Tập phim yêu thích';
 
   @override
-  String get favoritePeopleRow => 'Favorite People';
+  String get favoritePeopleRow => 'Diễn viên & ê-kíp yêu thích';
 
   @override
-  String get favoriteArtistsRow => 'Favorite Artists';
+  String get favoriteArtistsRow => 'Nghệ sĩ yêu thích';
 
   @override
-  String get favoriteMusicVideosRow => 'Favorite Music Videos';
+  String get favoriteMusicVideosRow => 'Video âm nhạc yêu thích';
 
   @override
-  String get favoriteAlbumsRow => 'Favorite Albums';
+  String get favoriteAlbumsRow => 'Album yêu thích';
 
   @override
-  String get favoriteSongsRow => 'Favorite Songs';
+  String get favoriteSongsRow => 'Bài hát yêu thích';
 
   @override
-  String get imdbListsTitle => 'IMDb Lists';
+  String get imdbListsTitle => 'Danh sách IMDb';
 
   @override
-  String get imdbListsSubtitle => 'Sort the IMDb chart rows.';
+  String get imdbListsSubtitle => 'Sắp xếp các hàng bảng xếp hạng IMDb.';
 
   @override
-  String get tmdbListsTitle => 'TMDB Lists';
+  String get tmdbListsTitle => 'Danh sách TMDB';
 
   @override
-  String get tmdbListsSubtitle => 'Sort the TMDB chart rows.';
+  String get tmdbListsSubtitle => 'Sắp xếp các hàng bảng xếp hạng TMDB.';
 
   @override
   String get tmdbListsNeedsKey =>
-      'TMDB API key must be configured in Moonbase settings to use this feature.';
+      'Cần cấu hình khóa API TMDB trong cài đặt Moonbase để sử dụng tính năng này.';
 
   @override
-  String get seerrRowsTitle => 'Seerr Rows';
+  String get seerrRowsTitle => 'Hàng Seerr';
 
   @override
-  String get seerrRowsSubtitle => 'Configure Seerr Discovery Rows.';
+  String get seerrRowsSubtitle => 'Cấu hình các hàng khám phá Seerr.';
 
   @override
-  String get customRowsTitle => 'Custom Rows';
+  String get customRowsTitle => 'Hàng tùy chỉnh';
 
   @override
   String get customRowsSubtitle =>
-      'ADVANCED: Configure customized home rows from a variety of sources.';
+      'NÂNG CAO: Cấu hình các hàng trang chủ tùy chỉnh từ nhiều nguồn khác nhau.';
 
   @override
-  String get mediaTypeBadgesTitle => 'Media type badges';
+  String get mediaTypeBadgesTitle => 'Huy hiệu loại nội dung';
 
   @override
   String get mediaTypeBadgesSubtitle =>
-      'Show MOVIE / SERIES labels on external home-row cards';
+      'Hiển thị nhãn PHIM LẺ / PHIM BỘ trên thẻ của các hàng trang chủ bên ngoài';
 
   @override
-  String get refreshCustomRowsTitle => 'Refresh Custom Rows';
+  String get refreshCustomRowsTitle => 'Làm mới hàng tùy chỉnh';
 
   @override
   String get refreshCustomRowsSubtitle =>
-      'Force a full update of the custom row caches.';
+      'Buộc cập nhật toàn bộ bộ nhớ đệm của các hàng tùy chỉnh.';
 
   @override
-  String get refreshCustomRowsProgressTitle => 'Refreshing Custom Rows';
+  String get refreshCustomRowsProgressTitle => 'Đang làm mới hàng tùy chỉnh';
 
   @override
   String get refreshCustomRowsProgressBody =>
-      'Refreshing your custom rows and updating their caches...';
+      'Đang làm mới các hàng tùy chỉnh và cập nhật bộ nhớ đệm...';
 
   @override
-  String get refreshCustomRowsDone => 'Refreshed your custom rows.';
+  String get refreshCustomRowsDone => 'Đã làm mới các hàng tùy chỉnh.';
 
   @override
   String refreshCustomRowsFailed(String detail) {
-    return 'Failed to refresh custom rows: $detail';
+    return 'Không thể làm mới hàng tùy chỉnh: $detail';
   }
 
   @override
-  String get rewatchRowTitle => 'Rewatch';
+  String get rewatchRowTitle => 'Xem lại';
 
   @override
-  String get displayRewatchRow => 'Display Rewatch Row';
+  String get displayRewatchRow => 'Hiển thị hàng xem lại';
 
   @override
-  String get displayRewatchRowSubtitle => 'Show Rewatch row in Home Sections';
+  String get displayRewatchRowSubtitle =>
+      'Hiển thị hàng Xem lại trong các mục Trang chủ.';
 
   @override
   String get rewatchSortDescription =>
-      'Choose sorting method for completed items';
+      'Chọn cách sắp xếp cho các mục đã hoàn thành';
 
   @override
-  String get rewatchSortRecentlyWatched => 'Recently Watched';
+  String get rewatchSortRecentlyWatched => 'Đã xem gần đây';
 
   @override
-  String get rewatchSortRandom => 'Random';
+  String get rewatchSortRandom => 'Ngẫu nhiên';
 
   @override
-  String get rewatchIncludeMovies => 'Include Movies';
+  String get rewatchIncludeMovies => 'Bao gồm phim lẻ';
 
   @override
   String get rewatchIncludeMoviesSubtitle =>
-      'Show watched movies in the rewatch row';
+      'Hiển thị phim lẻ đã xem trong hàng Xem lại';
 
   @override
-  String get rewatchIncludeShows => 'Include Shows';
+  String get rewatchIncludeShows => 'Bao gồm phim bộ';
 
   @override
   String get rewatchIncludeShowsSubtitle =>
-      'Show watched TV shows in the rewatch row';
+      'Hiển thị phim bộ đã xem trong hàng Xem lại';
 
   @override
-  String get rewatchIncludeCollections => 'Include Collections';
+  String get rewatchIncludeCollections => 'Bao gồm bộ sưu tập';
 
   @override
   String get rewatchIncludeCollectionsSubtitle =>
-      'Show watched collections in the rewatch row';
+      'Hiển thị bộ sưu tập đã xem trong hàng Xem lại';
 
   @override
-  String get homeRowKindCollections => 'Collections row';
+  String get homeRowKindCollections => 'Hàng bộ sưu tập';
 
   @override
   String homeRowKindCollectionsFrom(String server) {
-    return 'Collections row from $server';
+    return 'Hàng bộ sưu tập từ $server';
   }
 
   @override
-  String get homeRowKindGenres => 'Genres row';
+  String get homeRowKindGenres => 'Hàng thể loại';
 
   @override
-  String get homeRowKindPlaylists => 'Playlists row';
+  String get homeRowKindPlaylists => 'Hàng danh sách phát';
 
   @override
-  String get homeRowKindAudio => 'Audio row';
+  String get homeRowKindAudio => 'Hàng âm thanh';
 
   @override
   String get stillWatchingPromptDescription =>
-      'Prompt to Continue Watching after X consecutive episodes.';
+      'Hỏi tiếp tục xem sau X tập liên tiếp.';
 
   @override
-  String get audioRedetectTitle => 'Re-detect & apply recommended';
+  String get audioRedetectTitle => 'Phát hiện lại & áp dụng khuyến nghị';
 
   @override
   String get audioRedetectSubtitle =>
-      'Re-run audio detection and reset to the recommended settings.';
+      'Chạy lại quá trình phát hiện âm thanh và đặt lại về cài đặt khuyến nghị.';
 }
