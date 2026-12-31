@@ -63,6 +63,57 @@ void main() {
       expect(action.label, _l10n.seerrRequestedStatus);
     });
 
+    test('a processing season counts even when Seerr omits the request', () {
+      final q = SeerrQualityStatus.of(
+        is4k: false,
+        mediaInfo: const SeerrMediaInfo(
+          status: SeerrMediaStatus.processing,
+          seasons: [
+            SeerrSeasonAvailability(
+              seasonNumber: 1,
+              status: SeerrMediaStatus.processing,
+            ),
+          ],
+        ),
+        canManageRequests: false,
+        currentUserId: null,
+      );
+      SeerrRequestAction actionFor(List<int> seasons) => seerrRequestActionFor(
+        q,
+        _l10n,
+        allowed: true,
+        isTv: true,
+        isContinuing: true,
+        hasUnrequestedSeasons:
+            seasons.any((s) => !q.unavailableOrRequestedSeasons.contains(s)),
+      );
+
+      expect(actionFor([1]).kind, SeerrRequestActionKind.requested);
+      expect(seerrCancelLabelFor(q, _l10n), isNull);
+      expect(actionFor([1, 2]).kind, SeerrRequestActionKind.request);
+      expect(actionFor([1, 2]).label, _l10n.requestMore);
+    });
+
+    test('a pending 4K movie without a request record already reads requested', () {
+      final q = _track(status: SeerrMediaStatus.pending, is4k: true);
+      final action = seerrRequestActionFor(q, _l10n, allowed: true);
+      expect(action.kind, SeerrRequestActionKind.requested);
+      expect(action.label, _l10n.requested4k);
+    });
+
+    test('a title status alone cannot tell which season is still free', () {
+      final q = _track(status: SeerrMediaStatus.processing);
+      final action = seerrRequestActionFor(
+        q,
+        _l10n,
+        allowed: true,
+        isTv: true,
+        isContinuing: true,
+        hasUnrequestedSeasons: true,
+      );
+      expect(action.kind, SeerrRequestActionKind.requested);
+    });
+
     test('a declined request does not block asking again', () {
       final q = _track(
         status: 1,

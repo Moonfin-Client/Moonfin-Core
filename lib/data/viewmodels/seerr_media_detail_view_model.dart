@@ -151,11 +151,13 @@ class SeerrQualityStatus {
       isPending ||
       isProcessing ||
       download != null ||
-      seasonAvailability.any((s) {
-        final seasonState = is4k ? s.status4k : s.status;
-        return seasonState == SeerrMediaStatus.pending ||
-            seasonState == SeerrMediaStatus.processing;
-      });
+      seasonAvailability.any(_seasonInFlight);
+
+  bool _seasonInFlight(SeerrSeasonAvailability season) {
+    final state = is4k ? season.status4k : season.status;
+    return state == SeerrMediaStatus.pending ||
+        state == SeerrMediaStatus.processing;
+  }
 
   /// Seerr's delete rule: a request manager may remove any open request, and
   /// everyone else only their own while it is still pending. Offering more
@@ -172,13 +174,16 @@ class SeerrQualityStatus {
         .toList();
   }
 
-  /// Seasons an open request already covers.
+  /// Seasons already in progress, even when Seerr omits the request itself.
   ///
   /// A completed request isn't one of them. It says the season arrived once,
   /// not that it is still there, so a season that has since been removed can
   /// be requested again.
   Set<int> get requestedSeasons {
-    final seasons = <int>{};
+    final seasons = <int>{
+      for (final s in seasonAvailability)
+        if (_seasonInFlight(s)) s.seasonNumber,
+    };
     for (final r in requests) {
       if (r.status == SeerrRequest.statusDeclined ||
           r.status == SeerrRequest.statusFailed ||

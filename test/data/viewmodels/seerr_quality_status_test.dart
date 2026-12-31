@@ -114,6 +114,23 @@ void main() {
       expect(uhd.requestedSeasons, {1});
     });
 
+    test('seasons in progress are taken only on their own quality track', () {
+      const info = SeerrMediaInfo(
+        seasons: [
+          SeerrSeasonAvailability(
+            seasonNumber: 1,
+            status: SeerrMediaStatus.pending,
+          ),
+          SeerrSeasonAvailability(
+            seasonNumber: 2,
+            status4k: SeerrMediaStatus.processing,
+          ),
+        ],
+      );
+      expect(_track(info).unavailableOrRequestedSeasons, {1});
+      expect(_track(info, is4k: true).unavailableOrRequestedSeasons, {2});
+    });
+
     test('unavailableOrRequestedSeasons includes seasons available in library',
         () {
       final info = SeerrMediaInfo(

@@ -44,21 +44,27 @@ SeerrRequestAction seerrRequestActionFor(
   bool hasUnrequestedSeasons = false,
 }) {
   final continuingFullyAvailable = isTv && isContinuing && q.isFullyAvailable;
-  final seasonsLeftToAsk = isTv && hasUnrequestedSeasons;
+  // Seerr can report a pending or processing title without returning a
+  // request. Without either the request or the seasons it covers, every
+  // season would look unrequested.
+  final hasRequest = q.hasExistingRequest || q.isPending || q.isProcessing;
+  final seasonsLeftToAsk = isTv &&
+      hasUnrequestedSeasons &&
+      (q.hasExistingRequest || q.requestedSeasons.isNotEmpty);
   final canShowRequest = allowed &&
       (!q.isFullyAvailable || continuingFullyAvailable) &&
-      (!q.hasExistingRequest ||
+      (!hasRequest ||
           q.isPartiallyAvailable ||
           continuingFullyAvailable ||
           seasonsLeftToAsk);
-  final hasOpenRequest = q.activeRequests.isNotEmpty &&
+  final hasOpenRequest = hasRequest &&
       (!q.isFullyAvailable || continuingFullyAvailable);
 
   if (canShowRequest) {
     return SeerrRequestAction(
       SeerrRequestActionKind.request,
       // Without the existing request test the first ask would read More.
-      q.isPartiallyAvailable || continuingFullyAvailable || q.hasExistingRequest
+      q.isPartiallyAvailable || continuingFullyAvailable || hasRequest
           ? (q.is4k ? l10n.requestMore4k : l10n.requestMore)
           : (q.is4k ? l10n.request4k : l10n.request),
     );
