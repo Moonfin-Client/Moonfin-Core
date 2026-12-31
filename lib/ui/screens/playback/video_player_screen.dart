@@ -467,6 +467,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   StreamSubscription<void>? _completedSub;
   StreamSubscription<void>? _staleReturnSub;
   StreamSubscription<String>? _endedByServerSub;
+  StreamSubscription<void>? _audioUnsupportedSub;
   bool _isRestoringPosition = false;
   DateTime? _suppressSeekPromptsUntil;
   bool _wasPlayingBeforeScreenLock = false;
@@ -1041,6 +1042,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         );
       }
     });
+    _audioUnsupportedSub = _manager.audioUnsupportedStream.listen((_) {
+      if (!mounted) return;
+      // The selection may have gone back to the track that plays.
+      setState(() {});
+      _showThrottledPlaybackError(
+        AppLocalizations.of(context).transcodeAudioCodecNotSupported,
+      );
+    });
     void leavePlayer(void _) {
       if (!mounted || _isStopping) return;
       unawaited(_exitPlayback());
@@ -1329,6 +1338,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _completedSub?.cancel();
     _staleReturnSub?.cancel();
     _endedByServerSub?.cancel();
+    _audioUnsupportedSub?.cancel();
     _tvBackgroundExitTimer?.cancel();
     _pausedBackgroundExit.dispose();
     FocusManager.instance.removeListener(_restoreOverlayFocus);

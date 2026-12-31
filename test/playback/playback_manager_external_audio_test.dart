@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playback_core/playback_core.dart';
 
@@ -21,6 +23,7 @@ const _aacHeldBack = <String, dynamic>{
 class _TestBackend extends Fake implements PlayerBackend {
   final List<Map<String, dynamic>> payloads = <Map<String, dynamic>>[];
   final List<int> audioTracks = <int>[];
+  final errors = StreamController<Map<String, dynamic>>.broadcast();
   Map<String, dynamic> profile = <String, dynamic>{};
 
   @override
@@ -61,7 +64,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   Stream<bool> get completedStream => const Stream<bool>.empty();
 
   @override
-  Stream<Map<String, dynamic>>? get errorStream => null;
+  Stream<Map<String, dynamic>>? get errorStream => errors.stream;
 
   @override
   bool get supportsRuntimeTrackSelection => false;
@@ -110,13 +113,16 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> waitForTracksReady() async {}
 
   @override
-  void dispose() {}
+  void dispose() => errors.close();
 }
 
 class _TestResolver extends MediaStreamResolver {
   final List<int?> requestedAudio = <int?>[];
   final List<String?> requestedSources = <String?>[];
+  final List<Map<String, dynamic>?> profiles = <Map<String, dynamic>?>[];
   int? serverDefaultAudio;
+  StreamPlayMethod playMethod = StreamPlayMethod.directPlay;
+  bool isLocalMedia = false;
 
   @override
   Future<StreamResolutionResult> resolve(
@@ -134,11 +140,13 @@ class _TestResolver extends MediaStreamResolver {
   }) async {
     requestedAudio.add(audioStreamIndex);
     requestedSources.add(mediaSourceId);
+    profiles.add(deviceProfile);
     return StreamResolutionResult(
       streamUrl: 'https://example.test/session-${requestedAudio.length}',
       mediaSourceId: 'movie',
       playSessionId: 'session-${requestedAudio.length}',
-      playMethod: StreamPlayMethod.directPlay,
+      playMethod: playMethod,
+      isLocalMedia: isLocalMedia,
       mediaStreams: _mediaStreams,
       selectedAudioStreamIndex: serverDefaultAudio,
     );
@@ -280,5 +288,193 @@ void main() {
     expect(resolver.requestedAudio.last, 0);
     expect(backend.payloads, hasLength(2));
     expect(backend.audioTracks, isNot(contains(1)));
+  });
+
+  group('a track the player turns down while it plays on', () {
+    late int notices;
+    late List<int?> saved;
+    late List<PlaybackBringupPhase> phases;
+
+    setUp(() {
+      notices = 0;
+      manager.audioUnsupportedStream.listen((_) => notices++);
+      saved = <int?>[];
+      manager.onAudioTrackChanged = (_, index) => saved.add(index);
+      phases = <PlaybackBringupPhase>[];
+      manager.bringupStateStream.listen((state) => phases.add(state.phase));
+    });
+
+    // [track] is the refused one's place in the container, where the video
+    // is 0 and the two audio tracks are 1 and 2.
+    Future<void> turnDown({int? track}) async {
+      backend.errors.add(<String, dynamic>{
+        'event': 'playerError',
+        'kind': 'unsupported_audio',
+        'recoverable': true,
+        'playsOn': true,
+        'audioContainerIndex': ?track,
+      });
+      await pumpEventQueue();
+    }
+
+    test('is asked for again without its codec, not the one playing', () async {
+      backend.profile = <String, dynamic>{
+        'DirectPlayProfiles': [
+          <String, dynamic>{'Type': 'Video', 'AudioCodec': 'aac,eac3'},
+        ],
+      };
+      await startPlayback(audioStreamIndex: 2);
+      await manager.changeAudioTrack(3);
+      expect(resolver.requestedAudio, hasLength(1));
+
+      await turnDown();
+
+      expect(resolver.requestedAudio, <int?>[2, 3]);
+      expect(
+        resolver.profiles.last!['DirectPlayProfiles'],
+        <Map<String, dynamic>>[
+          {'Type': 'Video', 'AudioCodec': 'eac3'},
+        ],
+      );
+      expect(notices, 0);
+    });
+
+    test('is said to be unsupported when the file is local', () async {
+      resolver.isLocalMedia = true;
+      await startPlayback(audioStreamIndex: 2);
+      saved.clear();
+      await turnDown();
+
+      expect(resolver.requestedAudio, hasLength(1));
+      expect(notices, 1);
+      expect(manager.audioStreamIndex, 2);
+      expect(saved, isEmpty);
+      expect(phases, isNot(contains(PlaybackBringupPhase.failed)));
+    });
+
+    test('gives the selection back to the one playing in a local '
+        'file', () async {
+      resolver.isLocalMedia = true;
+      await startPlayback(audioStreamIndex: 2);
+      await manager.changeAudioTrack(3);
+      saved.clear();
+      await turnDown();
+
+      expect(notices, 1);
+      expect(manager.audioStreamIndex, 2);
+      expect(manager.audioSelectionExplicit, isTrue);
+      expect(saved, <int?>[2]);
+    });
+
+    test('changes nothing once the viewer has gone back in a local '
+        'file', () async {
+      resolver.isLocalMedia = true;
+      await startPlayback(audioStreamIndex: 2);
+      await manager.changeAudioTrack(3);
+      await manager.changeAudioTrack(2);
+      saved.clear();
+      await turnDown(track: 2);
+
+      expect(notices, 0);
+      expect(manager.audioStreamIndex, 2);
+      expect(saved, isEmpty);
+    });
+
+    test("isn't asked for again once the viewer has gone back", () async {
+      await startPlayback(audioStreamIndex: 2);
+      await manager.changeAudioTrack(3);
+      await manager.changeAudioTrack(2);
+      await turnDown(track: 2);
+
+      expect(resolver.requestedAudio, <int?>[2]);
+      expect(notices, 0);
+      expect(manager.audioStreamIndex, 2);
+    });
+
+    test('gives the selection back when it was picked twice', () async {
+      resolver.isLocalMedia = true;
+      await startPlayback(audioStreamIndex: 2);
+      await manager.changeAudioTrack(3);
+      await manager.changeAudioTrack(3);
+      saved.clear();
+      await turnDown(track: 2);
+
+      expect(notices, 1);
+      expect(manager.audioStreamIndex, 2);
+      expect(saved, <int?>[2]);
+    });
+
+    test('saves nothing for a track the viewer never picked', () async {
+      resolver
+        ..isLocalMedia = true
+        ..serverDefaultAudio = 2;
+      await startPlayback();
+      final playing = manager.audioStreamIndex;
+      await manager.changeAudioTrack(3);
+      saved.clear();
+      await turnDown();
+
+      expect(manager.audioStreamIndex, playing);
+      expect(manager.audioSelectionExplicit, isFalse);
+      expect(saved, <int?>[null]);
+    });
+
+    test('stays selected once the server has been asked for it', () async {
+      await startPlayback(audioStreamIndex: 2);
+      await manager.changeAudioTrack(3);
+      resolver.playMethod = StreamPlayMethod.transcode;
+      await turnDown();
+      await turnDown();
+
+      expect(resolver.requestedAudio, <int?>[2, 3]);
+      expect(notices, 1);
+      expect(manager.audioStreamIndex, 3);
+    });
+
+    test('is said to be unsupported when playing offline', () async {
+      await manager.playOffline('file:///offline/movie.mkv');
+      await turnDown();
+
+      expect(resolver.requestedAudio, isEmpty);
+      expect(notices, 1);
+      expect(phases, isNot(contains(PlaybackBringupPhase.failed)));
+    });
+
+    test("is said to be unsupported once converting it hasn't "
+        'helped', () async {
+      resolver.playMethod = StreamPlayMethod.transcode;
+      await startPlayback(audioStreamIndex: 2);
+      await turnDown();
+      expect(resolver.requestedAudio, hasLength(2));
+      expect(notices, 0);
+
+      await turnDown();
+      expect(resolver.requestedAudio, hasLength(2));
+      expect(notices, 1);
+      expect(phases, isNot(contains(PlaybackBringupPhase.failed)));
+
+      // A failure after that is one of its own.
+      backend.errors.add(const <String, dynamic>{'event': 'error'});
+      await pumpEventQueue();
+      expect(phases.last, PlaybackBringupPhase.failed);
+    });
+
+    test('leaves a plain error to the one that waits for it', () async {
+      resolver.playMethod = StreamPlayMethod.transcode;
+      await startPlayback(audioStreamIndex: 2);
+      await turnDown();
+      backend.errors.add(const <String, dynamic>{
+        'event': 'playerError',
+        'kind': 'unsupported_audio',
+        'recoverable': true,
+        'audioOffloadRetryTriggered': true,
+      });
+      await pumpEventQueue();
+      await turnDown();
+
+      backend.errors.add(const <String, dynamic>{'event': 'error'});
+      await pumpEventQueue();
+      expect(phases, isNot(contains(PlaybackBringupPhase.failed)));
+    });
   });
 }

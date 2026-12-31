@@ -153,6 +153,7 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
 
   /// The stream's container: `hls` for a playlist, else a file.
   String container = 'hls';
+  StreamPlayMethod playMethod = StreamPlayMethod.directStream;
 
   /// Whether the server is unreachable: every replan and resolve throws.
   bool unreachable = false;
@@ -170,7 +171,7 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
         streamUrl: 'https://example.test/$session/plan-$plan?token=$token',
         mediaSourceId: 'source',
         playSessionId: session,
-        playMethod: StreamPlayMethod.directStream,
+        playMethod: playMethod,
         container: container,
         requestHeaders: {'Authorization': 'Bearer $token'},
       );
@@ -1151,6 +1152,25 @@ void main() {
         async.flushMicrotasks();
         expect(manager.isReconnecting, isFalse);
         expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+      });
+    });
+
+    test('after an audio track the player went on without is one of its own', () {
+      final resolver = _ExpiringResolver()
+        ..playMethod = StreamPlayMethod.transcode;
+      _withPlayback(resolver, (async, manager, backend, service) {
+        backend.errors.add({
+          'event': 'playerError',
+          'kind': 'unsupported_audio',
+          'recoverable': true,
+          'playsOn': true,
+        });
+        async.flushMicrotasks();
+        backend.errors.add({'event': 'error', 'message': 'HTTP 401'});
+        async.elapse(const Duration(seconds: 1));
+
+        expect(resolver.requests, hasLength(1));
+        expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
       });
     });
 

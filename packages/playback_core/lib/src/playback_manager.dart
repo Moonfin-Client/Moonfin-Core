@@ -244,6 +244,10 @@ class PlaybackManager implements AudioOwnable {
   int? _secondarySubtitleTextColor;
   double _secondarySubtitleOffset = defaultSecondarySubtitleOffset;
   bool _audioSelectionExplicit = false;
+
+  /// The selection from before a switch within the open stream, which goes on
+  /// playing when the player turns the switch down.
+  ({int? index, bool explicit})? _audioBeforeSwitch;
   bool _subtitleSelectionExplicit = false;
   bool _pendingItemAudioSelectionExplicit = false;
   bool _pendingItemSubtitleSelectionExplicit = false;
@@ -759,6 +763,7 @@ class PlaybackManager implements AudioOwnable {
       StreamController<PlaybackBringupState>.broadcast();
   final _sessionEndedController = StreamController<void>.broadcast();
   final _endedByServerController = StreamController<String>.broadcast();
+  final _audioUnsupportedController = StreamController<void>.broadcast();
   /// The queue item whose session the server ended on purpose, so nothing
   /// reopens it; a new start of any item clears it, except one made while
   /// that item's stop still runs.
@@ -925,6 +930,10 @@ class PlaybackManager implements AudioOwnable {
   /// administrator terminated it). Comes just before [sessionEndedStream],
   /// so the player can say why it closed.
   Stream<String> get endedByServerStream => _endedByServerController.stream;
+
+  /// The audio track can't be played and there's no other stream to ask for,
+  /// while the video plays on. A screen should say so, since no failure comes.
+  Stream<void> get audioUnsupportedStream => _audioUnsupportedController.stream;
   LiveRecoveryStatus? get liveRecoveryStatus => _liveRecoveryStatus;
   Stream<LiveRecoveryStatus?> get liveRecoveryStatusStream =>
       _liveRecoveryStatusController.stream;
@@ -2783,6 +2792,8 @@ class PlaybackManager implements AudioOwnable {
     final eventType = event['event']?.toString();
     final kind = event['kind']?.toString();
     final recoverable = event['recoverable'] == true;
+    // The player goes on without the track, so no generic error follows.
+    final playsOn = event['playsOn'] == true;
     final resolution = _currentResolution ?? _lastPlaybackResolution;
 
     // The server refused the stream's credentials, and the player holds the
@@ -2929,7 +2940,8 @@ class PlaybackManager implements AudioOwnable {
     if (eventType != 'playerError') {
       return;
     }
-    _lastPlayerErrorKind = kind;
+    if (!playsOn) _lastPlayerErrorKind = kind;
+    if (playsOn && _answersEarlierAudioPick(event)) return;
 
     // A lost connection, lapsed credentials or a stream gone after a suspend:
     // reopen it where it was. Errors before the first play go to startup.
@@ -2963,6 +2975,10 @@ class PlaybackManager implements AudioOwnable {
         resolution.isLocalMedia &&
         kind != 'video_decoder_failure' &&
         event['audioOffloadRetryTriggered'] != true) {
+      if (playsOn) {
+        _reportAudioUnsupported();
+        return;
+      }
       _suppressNextGenericBackendError = true;
       emitFailedBringupState('Playback failed.');
       return;
@@ -3103,7 +3119,7 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
 
-    _suppressNextGenericBackendError = true;
+    if (!playsOn) _suppressNextGenericBackendError = true;
 
     if (event['audioOffloadRetryTriggered'] == true) {
       return;
@@ -3130,8 +3146,48 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
 
-    // Nothing is left to try, so the plain error that follows has to show.
-    _suppressNextGenericBackendError = false;
+    if (!playsOn) {
+      // Nothing is left to try, so the plain error that follows has to show.
+      _suppressNextGenericBackendError = false;
+    } else if (!_streamRecoveryInFlight) {
+      _reportAudioUnsupported();
+    }
+  }
+
+  /// Whether [event] names the track the selection was on before the last
+  /// switch within the open stream. That one is only answered when it was
+  /// turned down itself, so the answer is late and the viewer has moved on.
+  // shortcut: when the pick after it is turned down too, a local file is left
+  // selected on the first of the two while the track from before both plays.
+  // Keep every pick that waits for its answer if that shows.
+  bool _answersEarlierAudioPick(Map<String, dynamic> event) {
+    final before = _audioBeforeSwitch?.index;
+    final refused = event['audioContainerIndex'];
+    return before != null &&
+        refused != null &&
+        refused ==
+            TrackOrdinalMapper.containerStreamIndex(
+              streamIndex: before,
+              mediaStreams: _currentMediaStreams,
+            );
+  }
+
+  void _reportAudioUnsupported() {
+    final before = _audioBeforeSwitch;
+    _audioBeforeSwitch = null;
+    if (before != null) {
+      _audioStreamIndex = before.index;
+      _audioSelectionExplicit = before.explicit;
+      final item = queueService.currentItem;
+      if (item != null) {
+        // Only the viewer's own pick was saved for the item.
+        onAudioTrackChanged?.call(
+          MediaStreamResolver.extractItemId(item),
+          before.explicit ? before.index : null,
+        );
+      }
+    }
+    _audioUnsupportedController.add(null);
   }
 
   Future<void> _autoNext({bool finished = false}) async {
@@ -4106,6 +4162,7 @@ class PlaybackManager implements AudioOwnable {
     _streamRecoveryInFlight = false;
     _suppressNextGenericBackendError = false;
     _lastPlayerErrorKind = null;
+    _audioBeforeSwitch = null;
     _waitingForMedia = true;
     _openFailed = false;
     bool mediaReady = false;
@@ -5107,6 +5164,10 @@ class PlaybackManager implements AudioOwnable {
     int streamIndex, {
     bool userInitiated = true,
   }) => _withProgressPaused(() async {
+    final before = (
+      index: _audioStreamIndex,
+      explicit: _audioSelectionExplicit,
+    );
     _audioStreamIndex = streamIndex;
     _audioSelectionExplicit = true;
 
@@ -5150,6 +5211,8 @@ class PlaybackManager implements AudioOwnable {
       // already has. The next progress report carries the new index anyway.
       final ordinal = _mpvTrackIdForStream(streamIndex, 'Audio');
       if (ordinal != null) {
+        // Picking the selected track again leaves what played before it.
+        if (before.index != streamIndex) _audioBeforeSwitch = before;
         await _backend?.setAudioTrack(ordinal);
       } else {
         await _reResolveAtCurrentPosition();
@@ -6233,6 +6296,7 @@ class PlaybackManager implements AudioOwnable {
     }
 
     _playbackStartTime = clock();
+    _audioBeforeSwitch = null;
     _waitingForMedia = true;
     _openFailed = false;
     ++_playbackSessionToken;
@@ -6461,6 +6525,7 @@ class PlaybackManager implements AudioOwnable {
     _bringupStateController.close();
     _sessionEndedController.close();
     _endedByServerController.close();
+    _audioUnsupportedController.close();
     _finishedItemStopController.close();
     _liveRecoveryStatusController.close();
     _reconnectRetry?.cancel();

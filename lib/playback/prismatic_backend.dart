@@ -913,6 +913,16 @@ class PrismaticBackend
           'message': message,
           'decoderFailureEventId': ?eventId,
         });
+      case EngineEventKind.audioUnsupported:
+        _errors.add({
+          'event': 'playerError',
+          'message':
+              "Prismatic Engine can't decode audio stream ${event.code}.",
+          'kind': 'unsupported_audio',
+          'recoverable': true,
+          'playsOn': true,
+          'audioContainerIndex': event.code,
+        });
       case EngineEventKind.outputLost:
         if (_inSurfaceView) {
           unawaited(_onSurfaceOutputLost(event.code));

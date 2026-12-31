@@ -1646,6 +1646,23 @@ void main() {
     expect(await failWith(MediaFailure.untrusted), (null, false));
   });
 
+  test('a track without a decoder is reported while playback goes on', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    final errors = <Map<String, dynamic>>[];
+    backend.errorStream!.listen(errors.add);
+    await backend.play({'url': 'https://host/x'});
+    api.queue(EngineEventKind.opened);
+    api.queue(EngineEventKind.audioUnsupported, code: 2);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(errors, hasLength(1));
+    expect(errors.single, containsPair('kind', 'unsupported_audio'));
+    expect(errors.single, containsPair('recoverable', true));
+    expect(errors.single, containsPair('playsOn', true));
+    expect(errors.single, containsPair('audioContainerIndex', 2));
+    expect(backend.isPlaying, isTrue);
+  });
+
   test('a picture the browser refuses is asked for in another format', () async {
     final backend = await makeBackend(
       controller,

@@ -150,6 +150,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   /// and without a standing listener that report reaches nobody: playback
   /// simply stops and the viewer is left on a still frame with no way back.
   StreamSubscription<PlaybackBringupState>? _liveFailureSub;
+  StreamSubscription<void>? _audioUnsupportedSub;
 
   /// Defensive reconcile alongside [_liveFailureSub]: an intermediate
   /// recovery failure the manager already drops can still race a stale
@@ -285,6 +286,17 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     });
     _captions.listen(() => setState(() {}));
     _liveFailureSub = _manager.bringupStateStream.listen(_onBringupState);
+    _audioUnsupportedSub = _manager.audioUnsupportedStream.listen((_) {
+      if (!mounted) return;
+      // The selection may have gone back to the track that plays.
+      setState(() {});
+      final message = AppLocalizations.of(
+        context,
+      ).transcodeAudioCodecNotSupported;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    });
     _failureCardReconcilePlayingSub = _state.playingStream.listen(
       (_) => _reconcileFailureCardWithPlayback(),
     );
@@ -350,6 +362,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _programRefreshTimer?.cancel();
     _backendSub?.cancel();
     _liveFailureSub?.cancel();
+    _audioUnsupportedSub?.cancel();
     _failureCardReconcilePlayingSub?.cancel();
     _failureCardReconcileBufferingSub?.cancel();
     _liveRecoveryStatusSub?.cancel();
