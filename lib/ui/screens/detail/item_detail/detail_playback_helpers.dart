@@ -132,6 +132,7 @@ Future<bool> _runWithDolbyVisionStartupFallbackPrompt(
   List<AggregatedItem> queue, {
   String? mediaSourceId,
   bool allowDolbyVisionProfile7ElDirectPlay = false,
+  bool playsProfile8BaseLayer = false,
 }) {
   var needsFallback = false;
   var hasUnsupportedProfile = false;
@@ -149,6 +150,7 @@ Future<bool> _runWithDolbyVisionStartupFallbackPrompt(
             stream,
             allowDolbyVisionProfile7ElDirectPlay:
                 allowDolbyVisionProfile7ElDirectPlay,
+            playsProfile8BaseLayer: playsProfile8BaseLayer,
           )) {
         hasUnsupportedProfile = true;
       }
@@ -435,6 +437,7 @@ Future<bool> shouldForceTranscodeForDolbyVisionQueue(
     queue,
     mediaSourceId: mediaSourceId,
     allowDolbyVisionProfile7ElDirectPlay: allowDolbyVisionProfile7ElDirectPlay,
+    playsProfile8BaseLayer: PrismaticBackend.pickedIn(prefs),
   );
   if (!dvAnalysis.needsFallback) {
     return false;

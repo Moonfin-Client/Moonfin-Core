@@ -117,9 +117,12 @@ class HdrStreamCapability {
     return DolbyVisionRequiredProfile.any;
   }
 
+  /// [playsProfile8BaseLayer] is for a player that shows the HDR10 or HLG
+  /// under profile 8 by itself when the device lists no decoder for it.
   static bool streamNeedsDolbyVisionProfileTranscode(
     Map<String, dynamic> stream, {
     bool allowDolbyVisionProfile7ElDirectPlay = false,
+    bool playsProfile8BaseLayer = false,
   }
   ) {
     final requiredProfile = requiredDolbyVisionProfile(stream);
@@ -143,9 +146,11 @@ class HdrStreamCapability {
         }
         return !PlatformDetection.supportsDoViProfile7;
       case DolbyVisionRequiredProfile.profile8:
-        return !PlatformDetection.supportsDoViProfile8;
+        return !playsProfile8BaseLayer &&
+            !PlatformDetection.supportsDoViProfile8;
       case DolbyVisionRequiredProfile.profile7Or8:
-        return !PlatformDetection.supportsDoViProfile7 &&
+        return !playsProfile8BaseLayer &&
+            !PlatformDetection.supportsDoViProfile7 &&
             !PlatformDetection.supportsDoViProfile8;
       case DolbyVisionRequiredProfile.any:
         return !PlatformDetection.supportsDoViProfile5 &&

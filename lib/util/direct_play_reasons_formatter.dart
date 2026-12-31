@@ -5,6 +5,7 @@ import '../playback/hdr_stream_capability.dart';
 import '../playback/known_defects.dart';
 import '../playback/playback_info_sections.dart'
     show formatPlaybackBitrate, transcodeTargetBitrate;
+import '../playback/prismatic_backend.dart';
 import '../preference/preference_constants.dart';
 import '../preference/user_preferences.dart';
 import 'platform_detection.dart';
@@ -67,6 +68,7 @@ String? checkClientDolbyVisionTranscodeReason(
       stream,
       allowDolbyVisionProfile7ElDirectPlay:
           allowDolbyVisionProfile7ElDirectPlay,
+      playsProfile8BaseLayer: PrismaticBackend.pickedIn(prefs),
     )) {
       return 'dolbyVisionProfileNotDirectPlayable';
     }

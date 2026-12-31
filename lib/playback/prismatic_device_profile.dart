@@ -232,7 +232,9 @@ Map<String, dynamic> prismaticHardwareDeviceProfile(
             (!onAndroid || PlatformDetection.androidSdk >= 33)) ||
         (!PlatformDetection.isMacOS && PlatformDetection.supportsDoViProfile5),
     supportsDvProfile8: !onAndroid || PlatformDetection.supportsDoViProfile8,
-    knownHevcDoviHdr10PlusBug: PlatformDetection.knownHevcDoviHdr10PlusBug,
+    // The engine takes HDR10+ out of what a Dolby Vision decoder gets, so the
+    // models that show a black picture with both play these films too.
+    applyKnownDeviceDefects: false,
     // Profile 7 is left to the viewer's setting, which counts for nothing once
     // it's listed as supported.
     allowDolbyVisionProfile7ElDirectPlay:

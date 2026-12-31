@@ -199,6 +199,7 @@ bool _hasUnsupportedDolbyVisionProfile(StreamResolutionResult resolution) {
       stream,
       allowDolbyVisionProfile7ElDirectPlay:
           allowDolbyVisionProfile7ElDirectPlay,
+      playsProfile8BaseLayer: PrismaticBackend.pickedIn(prefs),
     )) {
       return true;
     }

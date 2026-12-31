@@ -5,6 +5,7 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/di/modules/playback_module.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/direct_play_reasons_formatter.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -206,6 +207,38 @@ void main() {
         isNull,
       );
     });
+  });
+
+  test('Prismatic plays profile 8 without a decoder that lists it', () async {
+    PlatformDetection.setDisplayHdrTypes(const <String>['DOLBY_VISION']);
+    PlatformDetection.setMediaCodecCapabilities(const <String, dynamic>{
+      'supportsDvP5': true,
+      'supportsHevcHdr10': true,
+    });
+    const film = {
+      'Type': 'Video',
+      'Codec': 'hevc',
+      'VideoRangeType': 'DOVIWithHDR10Plus',
+    };
+    const resolution = StreamResolutionResult(
+      streamUrl: 'http://server/stream.mkv',
+      mediaSourceId: 'source-1',
+      playMethod: StreamPlayMethod.directPlay,
+      container: 'mkv',
+      mediaStreams: [film],
+    );
+    for (final (engine, reason) in [
+      (PlaybackEnginePreference.media3, 'dolbyVisionProfileNotDirectPlayable'),
+      (PlaybackEnginePreference.prismatic, null),
+    ]) {
+      await prefs.set(UserPreferences.playbackEnginePreference, engine);
+      expect(dolbyVisionTranscodeReason(resolution, prefs), reason);
+      expect(checkClientDolbyVisionTranscodeReason([film], prefs), reason);
+      expect(
+        dolbyVisionTranscodeReason(_embyDolbyVision('DoviProfile81'), prefs),
+        reason,
+      );
+    }
   });
 
   test('the ladder is inert away from Android TV', () {

@@ -101,4 +101,19 @@ void main() {
   ) async {
     expect(await gate(tester, itemWith(videoRangeType: 'DOVI')), isTrue);
   });
+
+  testWidgets('Prismatic plays profile 8 without a decoder that lists it', (
+    tester,
+  ) async {
+    PlatformDetection.setDisplayHdrTypes(const ['DOLBY_VISION']);
+    PlatformDetection.setMediaCodecCapabilities(const {'supportsDvP5': true});
+    final item = itemWith(videoRangeType: 'DOVIWithHDR10');
+    expect(await gate(tester, item), isTrue);
+
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.playbackEnginePreference,
+      PlaybackEnginePreference.prismatic,
+    );
+    expect(await gate(tester, item), isFalse);
+  });
 }

@@ -154,6 +154,20 @@ void main() {
     expect(recent, isNot(contains('DOVI')));
   });
 
+  test('Dolby Vision with HDR10+ plays on the models that trip over it', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    PlatformDetection.setMediaCodecCapabilities({
+      'supportsHevcHdr10': true,
+      'knownHevcDoviHdr10PlusBug': true,
+    });
+    final profile = prismaticHardwareDeviceProfile(prefs);
+    final refused = _conditions(
+      profile,
+      'hevc',
+    ).lastWhere((c) => c.$1 == 'VideoRangeType').$2;
+    expect(refused, isNot(contains('HDR10Plus')));
+  });
+
   test('in a browser every file and sound plays, but only its pictures', () {
     final chrome = prismaticBrowserDeviceProfile(prefs, browser: _Browser());
     expect(
