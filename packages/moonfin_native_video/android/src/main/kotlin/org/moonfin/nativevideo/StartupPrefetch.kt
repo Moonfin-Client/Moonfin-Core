@@ -9,6 +9,7 @@ import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.FileDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheWriter
 import androidx.media3.datasource.cache.ContentMetadata
@@ -175,6 +176,7 @@ internal object StartupPrefetch {
         return CacheDataSource.Factory()
             .setCache(cache)
             .setCacheKeyFactory { key }
+            .setCacheReadDataSourceFactory(BufferedReadDataSource.Factory(FileDataSource.Factory()))
             .setUpstreamDataSourceFactory(upstream)
             .setCacheWriteDataSinkFactory(null)
             .setFlags(CacheDataSource.FLAG_BLOCK_ON_CACHE or CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
