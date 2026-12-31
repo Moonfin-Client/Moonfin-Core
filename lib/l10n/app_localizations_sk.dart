@@ -13171,6 +13171,19 @@ class AppLocalizationsSk extends AppLocalizations {
       'Povoliť priame prehrávanie pre živé televízne vysielanie';
 
   @override
+  String get settingsLiveTvLayout => 'Live TV layout';
+
+  @override
+  String get settingsLiveTvLayoutDescription =>
+      'Choose between the classic and the modern Live TV screens';
+
+  @override
+  String get liveTvLayoutClassic => 'Classic';
+
+  @override
+  String get liveTvLayoutModern => 'Modern';
+
+  @override
   String get settingsOpenGroups => 'Otvoriť spoločné sledovanie';
 
   @override

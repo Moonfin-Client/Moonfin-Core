@@ -2524,6 +2524,19 @@ class UserPreferences extends ChangeNotifier {
       ? true
       : get(recommendationsApplyParentalRatingCap);
 
+  /// Which Live TV interface to show. Classic is the original one.
+  static final liveTvLayout = EnumPreference(
+    key: 'pref_live_tv_layout',
+    defaultValue: LiveTvLayout.classic,
+    values: LiveTvLayout.values,
+  );
+
+  /// The modern Live TV tab last used.
+  static final liveTvModernLastTab = Preference(
+    key: 'live_tv_modern_last_tab',
+    defaultValue: '',
+  );
+
   /// Default mobile view for the Live TV guide (Now/Next list vs compact grid).
   static final epgMobileView = EnumPreference(
     key: 'pref_epg_mobile_view',

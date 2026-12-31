@@ -12519,6 +12519,19 @@ class AppLocalizationsYue extends AppLocalizations {
   String get settingsLiveTvDirectSubtitle => '啟用直播電視直接播放';
 
   @override
+  String get settingsLiveTvLayout => 'Live TV layout';
+
+  @override
+  String get settingsLiveTvLayoutDescription =>
+      'Choose between the classic and the modern Live TV screens';
+
+  @override
+  String get liveTvLayoutClassic => 'Classic';
+
+  @override
+  String get liveTvLayoutModern => 'Modern';
+
+  @override
   String get settingsOpenGroups => '公開組';
 
   @override

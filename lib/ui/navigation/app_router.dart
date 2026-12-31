@@ -66,7 +66,6 @@ import '../screens/seerr/seerr_browse_screen.dart';
 import '../screens/seerr/seerr_discover_screen.dart';
 import '../screens/seerr/seerr_requests_screen.dart';
 import '../screens/livetv/live_tv_channel_player_loader.dart';
-import '../screens/livetv/live_tv_guide_screen.dart';
 import '../screens/livetv/live_tv_player_screen.dart';
 import '../../data/viewmodels/book_browse_view_model.dart' show BookScope;
 import '../../data/viewmodels/live_tv_guide_view_model.dart';
@@ -93,6 +92,12 @@ import 'destinations.dart';
 import 'focus_route_observer.dart';
 import 'route_lifecycle_observer.dart';
 import '../screens/watch_party/watch_together_route.dart';
+import '../screens/livetv/modern/live_tv_guide_entry.dart';
+import '../screens/livetv/modern/modern_live_tv_screen.dart';
+
+bool get _modernLiveTv =>
+    GetIt.instance<UserPreferences>().get(UserPreferences.liveTvLayout) ==
+    LiveTvLayout.modern;
 
 const _authRoutes = {
   Destinations.startup,
@@ -684,7 +689,9 @@ final appRouter = GoRouter(
     // Live TV
     GoRoute(
       path: Destinations.liveTv,
-      builder: (context, state) => const LiveTvScreen(),
+      builder: (context, state) => _modernLiveTv
+          ? const ModernLiveTvScreen()
+          : const LiveTvScreen(),
       routes: [
         GoRoute(
           path: 'guide',
@@ -693,7 +700,11 @@ final appRouter = GoRouter(
             final extraMap = extra is Map<String, dynamic>
                 ? extra
                 : const <String, dynamic>{};
-            return LiveTvGuideScreen(
+            // The player's own guide keeps the mini player layout.
+            if (_modernLiveTv && extraMap['miniPlayerMode'] != true) {
+              return const ModernLiveTvScreen();
+            }
+            return LiveTvGuideEntry(
               miniPlayerMode: extraMap['miniPlayerMode'] == true,
               currentChannel: extraMap['currentChannel'] as GuideChannel?,
             );
@@ -701,15 +712,30 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: 'schedule',
-          builder: (context, state) => const LiveTvScheduleScreen(),
+          builder: (context, state) => _modernLiveTv
+              ? const ModernLiveTvScreen(
+                  initialTab: ModernTab.recordings,
+                  recordingsSection: 1,
+                )
+              : const LiveTvScheduleScreen(),
         ),
         GoRoute(
           path: 'recordings',
-          builder: (context, state) => const LiveTvRecordingsScreen(),
+          builder: (context, state) => _modernLiveTv
+              ? const ModernLiveTvScreen(
+                  initialTab: ModernTab.recordings,
+                  recordingsSection: 0,
+                )
+              : const LiveTvRecordingsScreen(),
         ),
         GoRoute(
           path: 'series-recordings',
-          builder: (context, state) => const LiveTvSeriesRecordingsScreen(),
+          builder: (context, state) => _modernLiveTv
+              ? const ModernLiveTvScreen(
+                  initialTab: ModernTab.recordings,
+                  recordingsSection: 2,
+                )
+              : const LiveTvSeriesRecordingsScreen(),
         ),
         GoRoute(
           path: 'player',

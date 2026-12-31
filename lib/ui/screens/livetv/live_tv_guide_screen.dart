@@ -86,6 +86,9 @@ class LiveTvGuideBackController {
   /// True when the guide consumed the press (it reset itself); false when
   /// the host should proceed with its own close/exit handling.
   bool consumeBackPress() => _onBackPressed?.call() ?? false;
+
+  /// For a guide other than the classic one to receive the back press.
+  void attach(bool Function()? handler) => _onBackPressed = handler;
 }
 
 class LiveTvGuideScreen extends StatefulWidget {

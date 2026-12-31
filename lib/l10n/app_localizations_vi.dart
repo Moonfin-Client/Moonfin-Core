@@ -13066,6 +13066,19 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bật phát trực tiếp cho Truyền hình trực tiếp';
 
   @override
+  String get settingsLiveTvLayout => 'Live TV layout';
+
+  @override
+  String get settingsLiveTvLayoutDescription =>
+      'Choose between the classic and the modern Live TV screens';
+
+  @override
+  String get liveTvLayoutClassic => 'Classic';
+
+  @override
+  String get liveTvLayoutModern => 'Modern';
+
+  @override
   String get settingsOpenGroups => 'Nhóm mở';
 
   @override

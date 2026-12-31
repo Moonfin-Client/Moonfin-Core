@@ -13177,6 +13177,19 @@ class AppLocalizationsTe extends AppLocalizations {
       'ప్రత్యక్ష ప్రసార టీవీ కోసం నేరుగా ప్లే చేయడాన్ని ప్రారంభించండి';
 
   @override
+  String get settingsLiveTvLayout => 'Live TV layout';
+
+  @override
+  String get settingsLiveTvLayoutDescription =>
+      'Choose between the classic and the modern Live TV screens';
+
+  @override
+  String get liveTvLayoutClassic => 'Classic';
+
+  @override
+  String get liveTvLayoutModern => 'Modern';
+
+  @override
   String get settingsOpenGroups => 'గుంపులను తెరవండి';
 
   @override

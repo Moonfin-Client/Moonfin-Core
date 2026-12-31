@@ -13235,6 +13235,19 @@ class AppLocalizationsMl extends AppLocalizations {
       'തത്സമയ ടിവിയ്‌ക്കായി നേരിട്ട് പ്ലേ ചെയ്യുന്നത് പ്രവർത്തനക്ഷമമാക്കുക';
 
   @override
+  String get settingsLiveTvLayout => 'Live TV layout';
+
+  @override
+  String get settingsLiveTvLayoutDescription =>
+      'Choose between the classic and the modern Live TV screens';
+
+  @override
+  String get liveTvLayoutClassic => 'Classic';
+
+  @override
+  String get liveTvLayoutModern => 'Modern';
+
+  @override
   String get settingsOpenGroups => 'ഗ്രൂപ്പുകൾ തുറക്കുക';
 
   @override

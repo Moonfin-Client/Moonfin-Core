@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../screens/livetv/epg/epg_genre.dart';
 import 'channel_carousel_card.dart';
+import 'modern_carousel_card.dart';
 import 'channel_carousel_controller.dart';
 
 /// First hold-repeat fires this long after key-down, so a deliberate single
@@ -148,7 +149,11 @@ class ChannelCarousel extends StatefulWidget {
   final FocusNode? focusNode;
   final bool autofocus;
 
+  /// The modern cards and an eased single step. Keys and holding are shared.
+  final bool modern;
+
   const ChannelCarousel({
+    this.modern = false,
     super.key,
     required this.channels,
     this.initialIndex = 0,
@@ -411,10 +416,12 @@ class _ChannelCarouselState extends State<ChannelCarousel> {
   void _animateToCentred() {
     final controller = _scrollController;
     if (controller == null || !controller.hasClients) return;
+    // A single modern press glides; a held key keeps the constant pace.
+    final glide = widget.modern && _pageRepeatTimer == null;
     controller.animateTo(
       _offsetFor(_rawIndex),
-      duration: _scrollDuration,
-      curve: Curves.linear,
+      duration: glide ? const Duration(milliseconds: 260) : _scrollDuration,
+      curve: glide ? Curves.easeOutCubic : Curves.linear,
     );
   }
 
@@ -465,6 +472,13 @@ class _ChannelCarouselState extends State<ChannelCarousel> {
 
   Widget _buildCard(int channelIndex, bool centered) {
     final entry = widget.channels[channelIndex];
+    if (widget.modern) {
+      return ModernCarouselCard(
+        entry: entry,
+        centered: centered,
+        width: _cardWidth,
+      );
+    }
     return ChannelCarouselCard(
       channelNumber: entry.channelNumber,
       channelName: entry.channelName,

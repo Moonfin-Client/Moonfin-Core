@@ -26,7 +26,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../util/clock_format.dart';
 import '../../../util/platform_detection.dart';
 import '../livetv/channel_tune_observer.dart';
-import '../livetv/live_tv_guide_screen.dart';
+import '../livetv/modern/live_tv_guide_entry.dart';
 import '../../navigation/destinations.dart';
 import '../../screensaver/screensaver_controller.dart';
 import '../../theme/app_theme_controller.dart';
@@ -427,7 +427,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     try {
       selectedId = await Navigator.of(context).push<String>(
         MaterialPageRoute(
-          builder: (_) => LiveTvGuideScreen(
+          builder: (_) => LiveTvGuideEntry(
             miniPlayerMode: true,
             currentChannel: _currentChannel,
             appleTvTextureId: _guideTexture,

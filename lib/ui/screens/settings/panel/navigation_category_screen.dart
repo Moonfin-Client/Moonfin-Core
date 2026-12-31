@@ -230,6 +230,17 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
                       icon: Icons.favorite,
                       onChanged: _pushPersonalizationSync,
                     ),
+                  if (SetupPreviewData.hasLiveTv)
+                    EnumPreferenceTile<LiveTvLayout>(
+                      preference: UserPreferences.liveTvLayout,
+                      title: l10n.settingsLiveTvLayout,
+                      description: l10n.settingsLiveTvLayoutDescription,
+                      icon: Icons.dashboard_customize_outlined,
+                      labelOf: (v) => switch (v) {
+                        LiveTvLayout.classic => l10n.liveTvLayoutClassic,
+                        LiveTvLayout.modern => l10n.liveTvLayoutModern,
+                      },
+                    ),
                   if (SetupPreviewData.hasLiveTv &&
                       !onBar.contains(BottomNavTab.liveTv))
                     SwitchPreferenceTile(

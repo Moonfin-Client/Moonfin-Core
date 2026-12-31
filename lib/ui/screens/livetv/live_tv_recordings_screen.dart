@@ -24,9 +24,20 @@ import '../../widgets/live_tv/series_recording_dialog.dart';
 import '../../widgets/live_tv/shared_recording_warning.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/offline_aware_image.dart';
+import 'modern/modern_common.dart';
 
 class LiveTvRecordingsScreen extends StatefulWidget {
-  const LiveTvRecordingsScreen({super.key});
+  /// Draws the tabs and lists the modern way, inside the modern Live TV screen.
+  final bool modern;
+
+  /// The tab to open on: recorded, scheduled or series.
+  final int initialSection;
+
+  const LiveTvRecordingsScreen({
+    super.key,
+    this.modern = false,
+    this.initialSection = 0,
+  });
 
   @override
   State<LiveTvRecordingsScreen> createState() => _LiveTvRecordingsScreenState();
@@ -41,7 +52,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
   late final RecordingsViewModel _vm;
   late final ScheduleViewModel _scheduleVm;
   late final SeriesRecordingsViewModel _seriesVm;
-  _RecordingsTab _activeTab = _RecordingsTab.recordings;
+  late _RecordingsTab _activeTab = _RecordingsTab.values[widget.initialSection];
 
   // Owner data is only there with the plugin. Without it [_mine] stays null
   // and the screen is exactly what it was: no switch, no row, no badges.
@@ -349,7 +360,8 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
 
   Widget _buildScreenContent(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      // The modern screen paints its own background behind this one.
+      backgroundColor: widget.modern ? Colors.transparent : Colors.black,
       body: SafeArea(
         child: _buildContent(),
       ),
@@ -391,6 +403,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
 
   Widget _buildHeader() {
     final l10n = AppLocalizations.of(context);
+    if (widget.modern) return _buildModernHeader(l10n);
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
       child: Row(
@@ -459,6 +472,46 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
     );
   }
 
+  Widget _buildModernHeader(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ModernChipRow(
+        children: [
+          for (final (tab, label) in [
+            (
+              _RecordingsTab.recordings,
+              '${l10n.recordings} ($_recordingsCount)',
+            ),
+            (_RecordingsTab.scheduled, '${l10n.schedule} ($_scheduledCount)'),
+            (
+              _RecordingsTab.series,
+              '${l10n.seriesRecordings} (${_seriesVm.seriesTimers.length})',
+            ),
+          ])
+            ModernChip(
+              label: label,
+              selected: _activeTab == tab,
+              onPressed: () => setState(() => _activeTab = tab),
+            ),
+          if (_mine != null)
+            for (final (scope, label) in [
+              (_RecordingsScope.mine, l10n.recordingsScopeMine),
+              (_RecordingsScope.everyone, l10n.recordingsScopeEveryone),
+            ])
+              ModernChip(
+                icon: scope == _RecordingsScope.mine
+                    ? Icons.person
+                    : Icons.groups,
+                label: label,
+                selected: _scope == scope,
+                onPressed: () => _setScope(scope),
+              ),
+        ],
+      ),
+    ),
+  );
+
   Widget _buildBody() {
     return switch (_activeTab) {
       _RecordingsTab.recordings => _buildRecordingsTab(),
@@ -492,6 +545,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
       }
       rows.add(
         _RecordingRow(
+          grid: widget.modern,
           title: title,
           items: items,
           imageApi: _vm.imageApi,
@@ -557,6 +611,7 @@ class _LiveTvRecordingsScreenState extends State<LiveTvRecordingsScreen> {
       children: [
         for (final group in _scheduleVm.groups)
           _RecordingRow(
+            grid: widget.modern,
             title: group.dateLabel,
             items: group.items,
             imageApi: _scheduleVm.imageApi,
@@ -1099,7 +1154,11 @@ class _RecordingRow extends StatelessWidget {
   /// Given to the first card, so the screen can land focus on this row.
   final FocusNode? firstItemFocusNode;
 
+  /// Wraps the cards over as many lines as they need instead of one strip.
+  final bool grid;
+
   const _RecordingRow({
+    this.grid = false,
     required this.title,
     required this.items,
     required this.imageApi,
@@ -1129,30 +1188,50 @@ class _RecordingRow extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(
-              height: liveTvRowStripHeight,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: liveTvRowStripPadding,
-                itemCount: items.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (context, index) {
-                  final item = items[index];
-                  return _RecordingCard(
-                    item: item,
-                    imageUrl: item.imageUrl(imageApi),
-                    owners: ownersOf?.call(item),
-                    highlightCurrentUser: highlightCurrentUser,
-                    focusNode: index == 0 ? firstItemFocusNode : null,
-                    onFocused: () => onItemFocused(item),
-                    onTap: () => onItemTap(item),
-                  );
-                },
+            if (grid)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 60),
+                child: Wrap(
+                  spacing: 14,
+                  runSpacing: 14,
+                  children: [
+                    for (var index = 0; index < items.length; index++)
+                      SizedBox(
+                        height:
+                            liveTvRowStripHeight -
+                            liveTvRowStripPadding.vertical,
+                        child: _card(index),
+                      ),
+                  ],
+                ),
+              )
+            else
+              SizedBox(
+                height: liveTvRowStripHeight,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: liveTvRowStripPadding,
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) => _card(index),
+                ),
               ),
-            ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _card(int index) {
+    final item = items[index];
+    return _RecordingCard(
+      item: item,
+      imageUrl: item.imageUrl(imageApi),
+      owners: ownersOf?.call(item),
+      highlightCurrentUser: highlightCurrentUser,
+      focusNode: index == 0 ? firstItemFocusNode : null,
+      onFocused: () => onItemFocused(item),
+      onTap: () => onItemTap(item),
     );
   }
 }

@@ -1,3 +1,5 @@
+import '../../../preference/user_preferences.dart';
+import 'package:get_it/get_it.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -944,6 +946,12 @@ class _ChannelCarouselOverlayState extends State<ChannelCarouselOverlay>
                     NotificationListener<ScrollNotification>(
                       onNotification: _onScroll,
                       child: ChannelCarousel(
+                        modern:
+                            GetIt.instance.isRegistered<UserPreferences>() &&
+                            GetIt.instance<UserPreferences>().get(
+                                  UserPreferences.liveTvLayout,
+                                ) ==
+                                LiveTvLayout.modern,
                         focusNode: _carouselFocus,
                         channels: _currentEntries,
                         selectionRevision: widget.selectionRevision,
