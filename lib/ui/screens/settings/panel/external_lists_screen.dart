@@ -605,7 +605,7 @@ class _SeerrListsScreenState extends State<_SeerrListsScreen> {
                     children: [
                       for (final entry in sliders.map(_sliderSection))
                         _SeerrRowSwitchTile(
-                          title: entry.pluginDisplayText ?? '',
+                          title: localizePluginRowTitle(entry, l10n, fallback: ''),
                           value: _isSliderShown(entry),
                           onChanged: (shown) => _setSliderShown(entry, shown),
                         ),
@@ -710,13 +710,18 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
   }
 
   void _deleteConfig(HomeSectionConfig config) async {
+    final title = localizePluginRowTitle(
+      config,
+      AppLocalizations.of(context),
+      fallback: 'Custom Row',
+    );
     final confirmed = await showFocusRestoringDialog<bool>(
       context: context,
       builder: (ctx) => withCleanSettingsTypography(
         ctx,
         AlertDialog(
           title: const Text('Delete Custom Row'),
-          content: Text('Are you sure you want to delete "${config.pluginDisplayText}"?'),
+          content: Text('Are you sure you want to delete "$title"?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -809,6 +814,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
   @override
   Widget build(BuildContext context) {
     final customConfigs = _getCustomConfigs();
+    final l10n = AppLocalizations.of(context);
 
     return withCleanSettingsTypography(
       context,
@@ -817,7 +823,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            Text(AppLocalizations.of(context).customRowsTitle),
+            Text(l10n.customRowsTitle),
           ),
           body: FocusScope(
             node: _scope,
@@ -869,7 +875,11 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    config.pluginDisplayText ?? 'Custom Row',
+                                    localizePluginRowTitle(
+                                      config,
+                                      l10n,
+                                      fallback: 'Custom Row',
+                                    ),
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,

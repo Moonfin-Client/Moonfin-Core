@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 
 import '../auth/repositories/session_repository.dart';
+import '../l10n/current_app_localizations.dart';
 import 'home_section_config.dart';
 import 'preference_constants.dart';
 import 'seerr_row_config.dart';
@@ -44,10 +45,17 @@ class SeerrPreferences {
   Future<void> setMoonfinDisplayName(String value) =>
       _store.setString(_userKey('moonfin_display_name'), value);
 
+  // Resolve the shared navigation label for whoever is viewing it. Keep
+  // the server's original name in preferences, including across user switches.
+  String get _displayName {
+    final name = moonfinDisplayName.trim();
+    return name == 'Discover' ? currentAppLocalizations().discover : name;
+  }
+
   /// Label for the Seerr integration: the moonbase display name when one is set,
   /// otherwise [fallback] (typically l10n.seerr).
   String labelOrDefault(String fallback) {
-    final name = moonfinDisplayName.trim();
+    final name = _displayName;
     return name.isNotEmpty ? name : fallback;
   }
 
@@ -55,7 +63,7 @@ class SeerrPreferences {
   /// requests, so a server whose requests aren't Seerr (Silo's own) isn't
   /// called Seerr. Text stays as it is when there's no name.
   String brand(String text) {
-    final name = moonfinDisplayName.trim();
+    final name = _displayName;
     return name.isEmpty ? text : text.replaceAll('Seerr', name);
   }
 

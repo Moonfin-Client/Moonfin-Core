@@ -1,8 +1,32 @@
 import '../../data/models/home_row.dart';
 import '../../l10n/app_localizations.dart';
+import '../../preference/home_section_config.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../util/server_section_title.dart';
+import 'discovery_row_titles.dart';
+
+// Keep personal playlists, collections and the server's own sections out
+// of the English discovery catalog, even if a name happens to match.
+const _discoverySources = {
+  HomeSectionPluginSource.custom,
+  HomeSectionPluginSource.seerr,
+  HomeSectionPluginSource.genres,
+};
+
+/// The row picker shows the same title as Home. Editing and syncing still
+/// use the original pluginDisplayText.
+String localizePluginRowTitle(
+  HomeSectionConfig config,
+  AppLocalizations l10n, {
+  required String fallback,
+}) {
+  final title = config.pluginDisplayText;
+  if (title == null || title.isEmpty) return fallback;
+  return _discoverySources.contains(config.pluginSource)
+      ? localizeDiscoveryTitle(title, l10n)
+      : title;
+}
 
 /// The Seerr page builds its rows from the type alone, so it localizes the
 /// title here rather than carrying one around.
@@ -108,6 +132,8 @@ String localizeHomeRowTitle({
       return l10n.mergedCalendarRow;
     case 'seerr_recent_requests':
       return l10n.recentRequests;
+    case 'seerr_watchlist':
+      return l10n.yourWatchlist;
     case 'seerr_recently_added':
       return l10n.recentlyAdded;
     case 'seerr_popular_movies':
@@ -156,6 +182,16 @@ String localizeHomeRowTitle({
 
   if (row.id.startsWith('imdb_')) {
     return row.title.replaceAll('IMDb ', '').replaceAll('IMDb', '').trim();
+  }
+  // Both the slider in Discover and its pinned copy on Home use the
+  // originating plugin's stable ID, including when loaded from disk.
+  if (row.id.startsWith('tmdb_') ||
+      row.id.startsWith('mdblist_') ||
+      row.id.startsWith('justwatch_') ||
+      _discoverySources.any(
+        (source) => row.id.startsWith('pluginDynamic:${source.serializedName}:'),
+      )) {
+    return localizeDiscoveryTitle(row.title, l10n);
   }
   return row.title;
 }

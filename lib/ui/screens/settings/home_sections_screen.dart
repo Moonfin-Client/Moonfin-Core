@@ -28,6 +28,8 @@ import '../../../util/platform_detection.dart';
 import '../../../util/server_section_title.dart';
 import '../../../util/home_row_server.dart';
 import '../../../util/server_url.dart';
+import '../../util/discovery_row_titles.dart';
+import '../../util/home_row_title_localizer.dart';
 import '../../widgets/skeleton/skeleton_shimmer.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
 import '../../widgets/settings/preference_tiles.dart';
@@ -1854,9 +1856,11 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
       return localizeServerSectionTitle(section, l10n);
     }
     if (cfg.isPluginDynamic) {
-      return cfg.pluginDisplayText?.isNotEmpty == true
-          ? cfg.pluginDisplayText!
-          : (cfg.pluginSection ?? l10n.none);
+      return localizePluginRowTitle(
+        cfg,
+        l10n,
+        fallback: cfg.pluginSection ?? l10n.none,
+      );
     }
     final label = homeSectionTypeLabel(cfg.type, l10n);
     // The IMDb group's header names the source, so its rows drop a leading
@@ -3515,8 +3519,8 @@ class _SectionGroupHeaderState extends State<_SectionGroupHeader> {
 }
 
 /// The name a built-in home row goes by in settings.
-String homeSectionTypeLabel(HomeSectionType type, AppLocalizations l10n) =>
-    switch (type) {
+String homeSectionTypeLabel(HomeSectionType type, AppLocalizations l10n) {
+  final title = switch (type) {
       HomeSectionType.mediaBar => l10n.mediaBar,
       HomeSectionType.latestMedia => l10n.latestMedia,
       HomeSectionType.recentlyReleased => l10n.recentlyReleased,
@@ -3609,3 +3613,7 @@ String homeSectionTypeLabel(HomeSectionType type, AppLocalizations l10n) =>
       HomeSectionType.seasonal => l10n.seasonalRow,
       HomeSectionType.none => l10n.none,
     };
+  return tmdbChartPaths.containsKey(type) || externalCharts.containsKey(type)
+      ? localizeDiscoveryTitle(title, l10n)
+      : title;
+}

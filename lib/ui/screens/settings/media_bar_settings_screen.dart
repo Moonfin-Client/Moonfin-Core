@@ -13,6 +13,7 @@ import '../../../util/device_performance.dart';
 import '../../../util/overlay_color_palette.dart';
 import '../../../util/platform_detection.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../util/home_row_title_localizer.dart';
 import '../../widgets/settings/settings_section_header.dart';
 import '../../widgets/adaptive/adaptive_list_section.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
@@ -222,7 +223,8 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
         options: {
           for (final MapEntry(:key, value: config) in lists.entries)
             key: switch (HomeSectionType.fromSerialized(key)) {
-              HomeSectionType.none => config.pluginDisplayText ?? key,
+              HomeSectionType.none =>
+                localizePluginRowTitle(config, l10n, fallback: key),
               final chart => homeSectionTypeLabel(chart, l10n),
             },
         },
