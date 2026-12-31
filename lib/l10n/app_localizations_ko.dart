@@ -12662,19 +12662,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsLiveTvDirectSubtitle => '라이브 TV 다이렉트 재생 활성화';
 
   @override
-  String get settingsLiveTvLayout => 'Live TV layout';
-
-  @override
-  String get settingsLiveTvLayoutDescription =>
-      'Choose between the classic and the modern Live TV screens';
-
-  @override
-  String get liveTvLayoutClassic => 'Classic';
-
-  @override
-  String get liveTvLayoutModern => 'Modern';
-
-  @override
   String get settingsOpenGroups => '워치 파티 열기';
 
   @override

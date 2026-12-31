@@ -12697,9 +12697,21 @@
     "settingsLiveTvDirect": "Live TV Direct Play",
     "settingsLiveTvDirectSubtitle": "Enable direct play for Live TV",
     "settingsLiveTvLayout": "Live TV layout",
+    "@settingsLiveTvLayout": {
+        "description": "Title of the setting, under Settings > Navigation, that picks the Live TV screens"
+    },
     "settingsLiveTvLayoutDescription": "Choose between the classic and the modern Live TV screens",
+    "@settingsLiveTvLayoutDescription": {
+        "description": "Explanation shown under the Live TV layout setting"
+    },
     "liveTvLayoutClassic": "Classic",
+    "@liveTvLayoutClassic": {
+        "description": "Live TV layout option: the original screens"
+    },
     "liveTvLayoutModern": "Modern",
+    "@liveTvLayoutModern": {
+        "description": "Live TV layout option: the redesigned screens"
+    },
     "settingsOpenGroups": "Open Watch Parties",
     "settingsOpenGroupsSubtitle": "Start one or join one in progress",
     "settingsSyncplayEnabled": "Watch Parties",

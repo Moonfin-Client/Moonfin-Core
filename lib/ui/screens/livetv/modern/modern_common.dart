@@ -32,8 +32,39 @@ const kModernBackground = LinearGradient(
 
 String modernTime(BuildContext context, DateTime time) => formatClockTime(
   time,
-  use24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
+  use24Hour: GetIt.instance<UserPreferences>().get(
+    UserPreferences.use24HourClock,
+  ),
 );
+
+/// Moves the guide window and reloads what was cached for the old one. A failed
+/// move goes back, so the same day can be chosen again, unless a newer move
+/// has taken over.
+Future<void> moveModernWindow(
+  LiveTvGuideViewModel vm,
+  DateTime start, {
+  bool livePosition = false,
+}) async {
+  final previous = vm.windowStart;
+  final moved = start != previous;
+  try {
+    await vm.setWindowStart(start, livePosition: livePosition);
+  } catch (_) {
+    if (vm.windowStart == start) {
+      await vm.setWindowStart(previous).catchError((_) {});
+    }
+    return;
+  }
+  if (moved && vm.windowStart == start) await vm.refreshCategory();
+}
+
+/// A guide left open past half its window moves up to now.
+void advanceModernWindow(LiveTvGuideViewModel vm) {
+  final now = DateTime.now();
+  if (vm.state != GuideState.ready || !vm.atLivePosition) return;
+  if (now.difference(vm.windowStart) < kModernGuideWindow ~/ 2) return;
+  unawaited(moveModernWindow(vm, guideLeftEdge(now), livePosition: true));
+}
 
 String modernFilterLabel(AppLocalizations l10n, GuideFilter filter) =>
     switch (filter) {
@@ -51,16 +82,15 @@ String modernFilterLabel(AppLocalizations l10n, GuideFilter filter) =>
 Future<void> watchModernChannel(
   BuildContext context,
   LiveTvGuideViewModel vm,
-  String channelId, {
-  List<GuideChannel>? lineup,
-}) async {
+  String channelId,
+) async {
   unawaited(
     GetIt.instance<UserPreferences>().set(
       UserPreferences.liveTvLastChannelId,
       channelId,
     ),
   );
-  final channels = lineup ?? vm.filteredChannels;
+  final channels = vm.filteredChannels;
   final index = channels.indexWhere((channel) => channel.id == channelId);
   if (index < 0) return;
   final timerId = vm.nowNextForChannel(channelId).now?.rawData['TimerId'];
@@ -225,12 +255,17 @@ class _ModernChipState extends State<ModernChip> {
                 if (widget.icon != null && widget.label != null)
                   const SizedBox(width: 6),
                 if (widget.label != null)
-                  Text(
-                    widget.label!,
-                    style: TextStyle(
-                      color: foreground,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 180),
+                    child: Text(
+                      widget.label!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: foreground,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
               ],

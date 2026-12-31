@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../../data/services/modern_guide_request.dart';
 import '../../../../data/services/user_data_sync.dart';
 import '../../../../data/viewmodels/live_tv_guide_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -50,8 +50,12 @@ class _ModernLiveTvScreenState extends State<ModernLiveTvScreen> {
     super.initState();
     // Progress bars and minutes left move with the clock.
     _clock = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      final vm = _vm;
+      if (vm != null && _tab == ModernTab.channels) advanceModernWindow(vm);
+      setState(() {});
     });
+    modernGuideRequests.addListener(_onGuideRequest);
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _vm?.scheduleBoundaryRefresh();
@@ -64,6 +68,10 @@ class _ModernLiveTvScreenState extends State<ModernLiveTvScreen> {
         ModernTab.values.asNameMap()[saved] ??
         ModernTab.channels;
     if (_tab != ModernTab.recordings) _ensureGuide();
+  }
+
+  void _onGuideRequest() {
+    if (mounted) _select(ModernTab.guide);
   }
 
   /// The lineup is only fetched once a tab needs it.
@@ -95,6 +103,7 @@ class _ModernLiveTvScreenState extends State<ModernLiveTvScreen> {
   @override
   void dispose() {
     _clock?.cancel();
+    modernGuideRequests.removeListener(_onGuideRequest);
     _lifecycle.dispose();
     final vm = _vm;
     if (vm != null) {
@@ -111,9 +120,7 @@ class _ModernLiveTvScreenState extends State<ModernLiveTvScreen> {
       // Channels shows what is on now, whatever day the guide was left on.
       if (tab == ModernTab.channels && vm.state == GuideState.ready) {
         final now = guideLeftEdge(DateTime.now());
-        unawaited(
-          vm.setWindowStart(now, livePosition: true).catchError((_) {}),
-        );
+        unawaited(moveModernWindow(vm, now, livePosition: true));
       }
       unawaited(vm.reloadIfRecordingsChanged());
     }
@@ -128,51 +135,51 @@ class _ModernLiveTvScreenState extends State<ModernLiveTvScreen> {
       backgroundColor: Colors.black,
       // Each tab claims its own first focus: the list, the grid or its chip.
       body: DecoratedBox(
-          decoration: const BoxDecoration(gradient: kModernBackground),
-          child: SafeArea(
-            left: !PlatformDetection.isAppleTV,
-            top: !PlatformDetection.isAppleTV,
-            right: !PlatformDetection.isAppleTV,
-            bottom: !PlatformDetection.isAppleTV,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                  child: Row(
-                    children: [
-                      if (!PlatformDetection.isTV) ...[
-                        ModernChip(
-                          icon: Icons.arrow_back,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        ),
-                        const SizedBox(width: 12),
-                      ],
-                      Expanded(
-                        child: ModernChipRow(
-                          children: [
-                            for (final (tab, label) in [
-                              (ModernTab.channels, l10n.channels),
-                              (ModernTab.guide, l10n.guide),
-                              (ModernTab.recordings, l10n.recordings),
-                            ])
-                              ModernChip(
-                                label: label,
-                                selected: _tab == tab,
-                                autofocus:
-                                    _tab == tab && tab == ModernTab.recordings,
-                                onPressed: () => _select(tab),
-                              ),
-                          ],
-                        ),
+        decoration: const BoxDecoration(gradient: kModernBackground),
+        child: SafeArea(
+          left: !PlatformDetection.isAppleTV,
+          top: !PlatformDetection.isAppleTV,
+          right: !PlatformDetection.isAppleTV,
+          bottom: !PlatformDetection.isAppleTV,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Row(
+                  children: [
+                    if (!PlatformDetection.isTV) ...[
+                      ModernChip(
+                        icon: Icons.arrow_back,
+                        onPressed: () => Navigator.of(context).maybePop(),
                       ),
+                      const SizedBox(width: 12),
                     ],
-                  ),
+                    Expanded(
+                      child: ModernChipRow(
+                        children: [
+                          for (final (tab, label) in [
+                            (ModernTab.channels, l10n.channels),
+                            (ModernTab.guide, l10n.guide),
+                            (ModernTab.recordings, l10n.recordings),
+                          ])
+                            ModernChip(
+                              label: label,
+                              selected: _tab == tab,
+                              autofocus:
+                                  _tab == tab && tab == ModernTab.recordings,
+                              onPressed: () => _select(tab),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                Expanded(child: _buildTab()),
-              ],
-            ),
+              ),
+              Expanded(child: _buildTab()),
+            ],
           ),
         ),
+      ),
     );
   }
 

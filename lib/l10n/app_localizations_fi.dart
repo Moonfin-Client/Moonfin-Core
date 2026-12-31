@@ -13140,19 +13140,6 @@ class AppLocalizationsFi extends AppLocalizations {
       'Ota suora toisto käyttöön live TV:ssä';
 
   @override
-  String get settingsLiveTvLayout => 'Live TV layout';
-
-  @override
-  String get settingsLiveTvLayoutDescription =>
-      'Choose between the classic and the modern Live TV screens';
-
-  @override
-  String get liveTvLayoutClassic => 'Classic';
-
-  @override
-  String get liveTvLayoutModern => 'Modern';
-
-  @override
   String get settingsOpenGroups => 'Järjestä Watch Partyt';
 
   @override

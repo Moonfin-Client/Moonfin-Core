@@ -37,7 +37,7 @@ class _ModernChannelsViewState extends State<ModernChannelsView> {
   final _scroll = ScrollController();
   String _query = '';
   String? _focusedId;
-  int? _askedAt;
+  (GuideFilter, DateTime, int)? _askedAt;
 
   LiveTvGuideViewModel get _vm => widget.vm;
 
@@ -51,18 +51,26 @@ class _ModernChannelsViewState extends State<ModernChannelsView> {
   /// to trigger the lazy batches, so what they show is asked for here.
   void _fill(List<GuideChannel> channels) {
     if (!mounted || _vm.state != GuideState.ready) return;
-    if (_query.isNotEmpty || _vm.filter == GuideFilter.favorites) {
+    if (_category) {
+      // A search has to reach the whole lineup.
+      if (_query.isNotEmpty || channels.length < 10) _loadMore();
+    } else if (_query.isNotEmpty || _vm.filter == GuideFilter.favorites) {
       unawaited(
         _vm.ensureProgramsForChannels([for (final c in channels) c.id]),
       );
-    } else if (_vm.filter != GuideFilter.all &&
-        channels.length < 10 &&
-        _vm.hasMorePrograms &&
-        _askedAt != _vm.programsHighWater) {
-      // Once per batch, so a failing request cannot loop.
-      _askedAt = _vm.programsHighWater;
-      unawaited(_vm.loadMorePrograms());
     }
+  }
+
+  bool get _category =>
+      _vm.filter != GuideFilter.all && _vm.filter != GuideFilter.favorites;
+
+  /// Once per batch, so a failing request cannot loop.
+  void _loadMore() {
+    if (!_vm.hasMorePrograms) return;
+    final batch = (_vm.filter, _vm.windowStart, _vm.programsHighWater);
+    if (_askedAt == batch) return;
+    _askedAt = batch;
+    unawaited(_vm.loadMorePrograms());
   }
 
   Future<void> _search() async {
@@ -85,24 +93,17 @@ class _ModernChannelsViewState extends State<ModernChannelsView> {
     if (result != null && mounted) setState(() => _query = result);
   }
 
-  void _watch(List<GuideChannel> lineup, String channelId) => unawaited(
-    watchModernChannel(context, _vm, channelId, lineup: lineup),
-  );
+  // The whole lineup goes to the player, not only what a search left.
+  void _watch(String channelId) =>
+      unawaited(watchModernChannel(context, _vm, channelId));
 
-  void _details(List<GuideChannel> lineup, GuideChannel channel) {
+  void _details(GuideChannel channel) {
     final now = _vm.nowNextForChannel(channel.id).now;
     if (now == null) {
       unawaited(_vm.toggleChannelFavorite(channel.id));
       return;
     }
-    unawaited(
-      showModernProgram(
-        context,
-        vm: _vm,
-        program: now,
-        watch: (id) => _watch(lineup, id),
-      ),
-    );
+    unawaited(showModernProgram(context, vm: _vm, program: now, watch: _watch));
   }
 
   @override
@@ -188,10 +189,12 @@ class _ModernChannelsViewState extends State<ModernChannelsView> {
       itemBuilder: (context, index) {
         final channel = channels[index];
         // The same lazy batching the classic guide uses.
-        if (_vm.hasMorePrograms && index + 12 >= _vm.programsHighWater) {
-          WidgetsBinding.instance.addPostFrameCallback(
-            (_) => unawaited(_vm.loadMorePrograms()),
-          );
+        // A category counts rows it does not show, so it goes by the list.
+        final loaded = _category ? channels.length : _vm.programsHighWater;
+        if (_vm.hasMorePrograms && index + 12 >= loaded) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _loadMore();
+          });
         }
         final nowNext = _vm.nowNextForChannel(channel.id);
         return ModernChannelRow(
@@ -206,8 +209,8 @@ class _ModernChannelsViewState extends State<ModernChannelsView> {
               setState(() => _focusedId = channel.id);
             }
           },
-          onWatch: () => _watch(channels, channel.id),
-          onDetails: () => _details(channels, channel),
+          onWatch: () => _watch(channel.id),
+          onDetails: () => _details(channel),
         );
       },
     );

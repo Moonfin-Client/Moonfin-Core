@@ -68,6 +68,7 @@ class _ModernPlayerGuide extends StatefulWidget {
 
 class _ModernPlayerGuideState extends State<_ModernPlayerGuide> {
   late final LiveTvGuideViewModel _vm;
+  final _view = GlobalKey<ModernGuideViewState>();
 
   @override
   void initState() {
@@ -96,6 +97,7 @@ class _ModernPlayerGuideState extends State<_ModernPlayerGuide> {
   Widget build(BuildContext context) {
     final entry = widget.entry;
     final view = ModernGuideView(
+      key: _view,
       vm: _vm,
       embedded: entry.embedded,
       miniPlayerMode: entry.miniPlayerMode,
@@ -108,7 +110,16 @@ class _ModernPlayerGuideState extends State<_ModernPlayerGuide> {
     );
     // Embedded, it shares the player's route and lets the video show through
     // the mini player, as the classic guide does.
-    if (entry.embedded) return Material(type: MaterialType.transparency, child: view);
-    return Scaffold(backgroundColor: Colors.black, body: view);
+    if (entry.embedded)
+      return Material(type: MaterialType.transparency, child: view);
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_view.currentState?.consumeBack() ?? false) return;
+        Navigator.of(context).pop();
+      },
+      child: Scaffold(backgroundColor: Colors.black, body: view),
+    );
   }
 }

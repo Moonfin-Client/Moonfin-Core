@@ -3,12 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:moonfin/ui/screens/livetv/modern/modern_common.dart';
+import 'package:moonfin/data/services/modern_guide_request.dart';
+import 'package:moonfin/data/viewmodels/live_tv_guide_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/ui/navigation/destinations.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/livetv/guide/guide_window.dart';
@@ -31,7 +36,6 @@ class _MockPlaybackManager extends Mock implements PlaybackManager {}
 const _durations = <int>[20, 30, 45, 60, 180];
 
 const _channelCount = 48;
-
 
 /// The window's left edge, computed exactly as the screen computes it: the
 /// previous quarter hour less the fifteen-minute back-slice. Captured once per
@@ -68,6 +72,16 @@ List<Map<String, dynamic>> _programsFor(String channelId) {
   }
   return programs;
 }
+
+/// One film covering the start of the requested window.
+Map<String, dynamic> _movie(String channelId, DateTime from) => {
+  'Id': '$channelId-m${from.millisecondsSinceEpoch}',
+  'ChannelId': channelId,
+  'Name': '$channelId film',
+  'IsMovie': true,
+  'StartDate': from.toIso8601String(),
+  'EndDate': from.add(const Duration(hours: 3)).toIso8601String(),
+};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -130,13 +144,21 @@ void main() {
         enableImages: any(named: 'enableImages'),
         enableUserData: any(named: 'enableUserData'),
         userId: any(named: 'userId'),
+        isMovie: any(named: 'isMovie'),
       ),
     ).thenAnswer((invocation) async {
+      final movies = invocation.namedArguments[#isMovie] == true;
+      final from = invocation.namedArguments[#startDate] as DateTime;
       final ids =
           (invocation.namedArguments[#channelIds] as List?)?.cast<String>() ??
           const <String>[];
       final payload = <String, dynamic>{
-        'Items': [for (final id in ids) ..._programsFor(id)],
+        'Items': [
+          if (movies)
+            for (final id in ids) _movie(id, from)
+          else
+            for (final id in ids) ..._programsFor(id),
+        ],
       };
       final gate = deferredChannelId;
       if (gate == null || !ids.contains(gate)) return payload;
@@ -153,7 +175,6 @@ void main() {
   tearDown(() async {
     await GetIt.instance.reset();
   });
-
 
   Widget app(Widget home) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -208,8 +229,15 @@ void main() {
     await leave(tester);
   });
 
-  for (final (name, size) in [('a television', tv), ('a phone', phone)]) {
+  for (final (name, size, layout) in [
+    ('a television', tv, InterfaceLayout.tv),
+    ('a phone', phone, InterfaceLayout.automatic),
+  ]) {
     testWidgets('channels and guide lay out on $name', (tester) async {
+      PlatformDetection.setInterfaceLayout(layout);
+      addTearDown(
+        () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+      );
       surface(tester, size);
       await tester.pumpWidget(app(const ModernLiveTvScreen()));
       await settle(tester);
@@ -313,33 +341,179 @@ void main() {
     await leave(tester);
   });
 
+  Future<void> useModern() => GetIt.instance<UserPreferences>().set(
+    UserPreferences.liveTvLayout,
+    LiveTvLayout.modern,
+  );
+
+  Future<void> search(WidgetTester tester, String text) async {
+    await tester.tap(find.byIcon(Icons.search));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), text);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await settle(tester);
+  }
+
+  testWidgets('asking for the guide switches a screen already open', (
+    tester,
+  ) async {
+    surface(tester, tv);
+    await tester.pumpWidget(app(const ModernLiveTvScreen()));
+    await settle(tester);
+    expect(find.byType(ModernGuideView), findsNothing);
+
+    requestModernGuideTab();
+    await settle(tester);
+    expect(find.byType(ModernGuideView), findsOneWidget);
+    await leave(tester);
+  });
+
+  test('category rows follow the guide to another day', () async {
+    final vm = LiveTvGuideViewModel(client);
+    await vm.load(window: kModernGuideWindow, windowStart: _fixtureWindowStart);
+    vm.setFilter(GuideFilter.movies);
+    await pumpEventQueue();
+    expect(vm.programsForChannel('ch0'), isNotEmpty);
+
+    final tomorrow = _fixtureWindowStart.add(const Duration(days: 1));
+    await moveModernWindow(vm, tomorrow);
+    await pumpEventQueue();
+    expect(vm.programsForChannel('ch0').single.startDate, tomorrow);
+    vm.dispose();
+  });
+
+  testWidgets('a category search reaches channels not loaded yet', (
+    tester,
+  ) async {
+    surface(tester, tv);
+    channelCount = 300;
+    await tester.pumpWidget(app(const ModernLiveTvScreen()));
+    await settle(tester);
+    await tester.tap(find.text('Movies'));
+    await settle(tester);
+
+    await search(tester, 'Channel 250');
+    expect(find.byType(ModernChannelRow), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('tuning from a search gives the player the whole lineup', (
+    tester,
+  ) async {
+    surface(tester, tv);
+    Object? extra;
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const ModernLiveTvScreen()),
+        GoRoute(
+          path: Destinations.liveTvPlayer,
+          builder: (_, state) {
+            extra = state.extra;
+            return const SizedBox();
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await settle(tester);
+    await search(tester, 'Channel 17');
+    await tester.tap(find.byType(ModernChannelRow));
+    await settle(tester);
+
+    expect((extra! as Map)['channels'], hasLength(_channelCount));
+    expect((extra! as Map)['startIndex'], 17);
+    await leave(tester);
+  });
+
+  testWidgets('another day keeps the selection inside that day', (
+    tester,
+  ) async {
+    surface(tester, tv);
+    await useModern();
+    await tester.pumpWidget(
+      app(const Material(child: LiveTvGuideEntry(embedded: true))),
+    );
+    await settle(tester);
+    final guide = tester.state<ModernGuideViewState>(
+      find.byType(ModernGuideView),
+    );
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final chip = MaterialLocalizations.of(
+      tester.element(find.byType(ModernGuideView)),
+    ).formatShortMonthDay(tomorrow);
+    await tester.tap(find.text(chip));
+    await settle(tester);
+
+    expect(DateUtils.isSameDay(guide.selection.anchor, tomorrow), isTrue);
+    await leave(tester);
+  });
+
+  testWidgets('Back in the player guide returns to now before closing', (
+    tester,
+  ) async {
+    surface(tester, tv);
+    await useModern();
+    await tester.pumpWidget(app(const SizedBox()));
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const LiveTvGuideEntry(miniPlayerMode: true),
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settle(tester);
+
+    await navigator.maybePop();
+    await settle(tester);
+    expect(find.byType(ModernGuideView), findsOneWidget);
+
+    await navigator.maybePop();
+    await settle(tester);
+    expect(find.byType(ModernGuideView), findsNothing);
+    await leave(tester);
+  });
+
   test('a held OK opens details only when released', () {
     var presses = 0;
     var holds = 0;
     final press = SelectPress();
-    void send(KeyEvent event) => press.handle(
-      event,
-      onPress: () => presses++,
-      onHold: () => holds++,
-    );
+    void send(KeyEvent event) =>
+        press.handle(event, onPress: () => presses++, onHold: () => holds++);
     const key = LogicalKeyboardKey.select;
     const physical = PhysicalKeyboardKey.select;
-    send(const KeyDownEvent(
-      logicalKey: key,
-      physicalKey: physical,
-      timeStamp: Duration.zero,
-    ));
-    send(const KeyRepeatEvent(
-      logicalKey: key,
-      physicalKey: physical,
-      timeStamp: Duration.zero,
-    ));
+    send(
+      const KeyDownEvent(
+        logicalKey: key,
+        physicalKey: physical,
+        timeStamp: Duration.zero,
+      ),
+    );
+    send(
+      const KeyRepeatEvent(
+        logicalKey: key,
+        physicalKey: physical,
+        timeStamp: Duration.zero,
+      ),
+    );
     expect(holds, 0);
-    send(const KeyUpEvent(
-      logicalKey: key,
-      physicalKey: physical,
-      timeStamp: Duration.zero,
-    ));
+    send(
+      const KeyUpEvent(
+        logicalKey: key,
+        physicalKey: physical,
+        timeStamp: Duration.zero,
+      ),
+    );
     expect((presses, holds), (0, 1));
   });
 }

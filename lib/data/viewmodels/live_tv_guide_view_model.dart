@@ -917,6 +917,12 @@ class LiveTvGuideViewModel extends ChangeNotifier {
     _notifyListeners();
   }
 
+  /// Category rows are cached for one window. Call after the window moved.
+  Future<void> refreshCategory() async {
+    _categoryLoadedFor = null;
+    if (_isCategory(_filter)) await _loadCategoryPrograms();
+  }
+
   Future<void> setWindow(Duration window) async {
     if (window == _guideWindow) return;
     _guideWindow = window;

@@ -14,6 +14,7 @@ import 'package:screen_brightness_platform_interface/screen_brightness_platform_
 import 'package:volume_controller/volume_controller.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../../data/services/modern_guide_request.dart';
 import '../../../data/services/log_service.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
@@ -1912,8 +1913,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
       _leavePlayerFor(Destinations.liveTvRecordings);
 
   Future<void> _openFullGuide() {
-    // The modern screen opens the tab used last; the Guide key asks for this.
-    unawaited(_prefs.set(UserPreferences.liveTvModernLastTab, 'guide'));
+    requestModernGuideTab();
     return _leavePlayerFor(Destinations.liveTvGuide);
   }
 

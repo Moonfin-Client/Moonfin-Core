@@ -65,6 +65,9 @@ class ModernGuideViewState extends State<ModernGuideView> {
   Timer? _clock;
 
   int _row = 0;
+
+  /// The channel on [_row], to follow it when the lineup reorders.
+  String? _rowId;
   bool _onChannel = true;
   DateTime _anchor = DateTime.now();
   bool _placed = false;
@@ -86,7 +89,9 @@ class ModernGuideViewState extends State<ModernGuideView> {
     _vm.addListener(_onChanged);
     widget.backController?.attach(consumeBack);
     _clock = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      advanceModernWindow(_vm);
+      setState(() {});
     });
     _gridFocus.addListener(_onFocusChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onChanged());
@@ -112,6 +117,13 @@ class ModernGuideViewState extends State<ModernGuideView> {
     setState(() {});
     // A full reload swaps the grid for a spinner: place and focus it again.
     if (_vm.state == GuideState.loading) _placed = false;
+    if (_placed && _rowId != null) {
+      final index = _vm.filteredChannels.indexWhere((c) => c.id == _rowId);
+      if (index >= 0 && index != _row) {
+        _row = index;
+        _revealRow(animate: false);
+      }
+    }
     if (_placed || _vm.state != GuideState.ready) return;
     if (_vm.filteredChannels.isEmpty) return;
     _placed = true;
@@ -124,6 +136,7 @@ class ModernGuideViewState extends State<ModernGuideView> {
       );
     }
     _row = _homeRow();
+    _rowId = _vm.filteredChannels[_row].id;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _revealRow(animate: false);
@@ -222,6 +235,7 @@ class ModernGuideViewState extends State<ModernGuideView> {
     final count = _vm.filteredChannels.length;
     if (count == 0) return;
     setState(() => _row = (_row + delta).clamp(0, count - 1));
+    _rowId = _vm.filteredChannels[_row].id;
     _revealRow();
   }
 
@@ -259,10 +273,13 @@ class ModernGuideViewState extends State<ModernGuideView> {
     final start = today
         ? guideLeftEdge(now)
         : DateTime(day.year, day.month, day.day);
-    final previous = _vm.windowStart;
-    setState(() => _switchingDay = true);
+    setState(() {
+      _switchingDay = true;
+      // The selection goes with the view: same time of day, on that day.
+      _anchor = today ? now : start.add(Duration(hours: now.hour));
+    });
     try {
-      final load = _vm.setWindowStart(start, livePosition: today);
+      final move = moveModernWindow(_vm, start, livePosition: today);
       // Another day opens at the time of day the viewer is in.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -271,16 +288,7 @@ class ModernGuideViewState extends State<ModernGuideView> {
           animate: false,
         );
       });
-      await load;
-      // Category rows are cached per window; walk them again for this one.
-      final filter = _vm.filter;
-      if (filter != GuideFilter.all && filter != GuideFilter.favorites) {
-        _vm.setFilter(GuideFilter.all);
-        _vm.setFilter(filter);
-      }
-    } catch (_) {
-      // Go back to the day that has rows, so this one can be chosen again.
-      await _vm.setWindowStart(previous).catchError((_) {});
+      await move;
     } finally {
       if (mounted) setState(() => _switchingDay = false);
     }
@@ -329,6 +337,7 @@ class ModernGuideViewState extends State<ModernGuideView> {
     await watchModernChannel(context, _vm, channelId);
     if (!mounted) return;
     setState(() => _row = _homeRow());
+    _rowId = null;
     _revealRow(animate: false);
     _gridFocus.requestFocus();
   }
@@ -348,9 +357,7 @@ class ModernGuideViewState extends State<ModernGuideView> {
     final id = channels[_row].id;
     if (_onChannel) return _vm.nowNextForChannel(id).now;
     final cells = _cells(id);
-    return cells.isEmpty
-        ? null
-        : cells[_cellIndexAt(cells, _anchor)].program;
+    return cells.isEmpty ? null : cells[_cellIndexAt(cells, _anchor)].program;
   }
 
   void _activate() {
@@ -417,6 +424,14 @@ class ModernGuideViewState extends State<ModernGuideView> {
     return KeyEventResult.handled;
   }
 
+  /// The grid handles its own keys; this catches the header and the loading
+  /// state.
+  KeyEventResult _onRecordingsKey(FocusNode node, KeyEvent event) {
+    if (!event.logicalKey.isRecordingsKey) return KeyEventResult.ignored;
+    if (event is KeyDownEvent) unawaited(_openRecordings());
+    return KeyEventResult.handled;
+  }
+
   Future<void> _openRecordings() async {
     final open = widget.onOpenRecordings;
     if (open != null) {
@@ -460,12 +475,16 @@ class ModernGuideViewState extends State<ModernGuideView> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _buildDetails(),
-        _buildBar(),
-        Expanded(child: _buildGrid()),
-      ],
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: _onRecordingsKey,
+      child: Column(
+        children: [
+          _buildDetails(),
+          _buildBar(),
+          Expanded(child: _buildGrid()),
+        ],
+      ),
     );
   }
 
@@ -543,9 +562,7 @@ class ModernGuideViewState extends State<ModernGuideView> {
               width: LiveTvGuideScreen.miniPlayerVideoWidth,
               height: LiveTvGuideScreen.miniPlayerVideoHeight,
               child: LiveTvMiniPlayer(
-                imageUrl: current == null
-                    ? null
-                    : modernLogoUrl(_vm, current),
+                imageUrl: current == null ? null : modernLogoUrl(_vm, current),
                 channelName: current?.name ?? l10n.channels,
                 channelNumber: current?.number,
                 programTitle: current == null
@@ -554,8 +571,7 @@ class ModernGuideViewState extends State<ModernGuideView> {
                 showLiveVideo: true,
                 transparentPreview: widget.embedded,
                 appleTvTextureId: widget.appleTvTextureId,
-                onActivate:
-                    widget.onClose ?? () => Navigator.of(context).pop(),
+                onActivate: widget.onClose ?? () => Navigator.of(context).pop(),
               ),
             ),
             const SizedBox(width: 16),
@@ -589,8 +605,14 @@ class ModernGuideViewState extends State<ModernGuideView> {
               label: modernFilterLabel(l10n, filter),
               selected: _vm.filter == filter,
               onPressed: () {
-                setState(() => _row = 0);
+                setState(() {
+                  _row = 0;
+                  _rowId = null;
+                });
                 _vm.setFilter(filter);
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) _revealRow(animate: false);
+                });
               },
             ),
           ModernChip(
@@ -720,17 +742,18 @@ class ModernGuideViewState extends State<ModernGuideView> {
               child: Row(
                 children: [
                   // A phone's column has room for the name or logo only.
-                  if (channelWidth >= 120) SizedBox(
-                    width: 30,
-                    child: Text(
-                      channel.number ?? '',
-                      maxLines: 1,
-                      style: TextStyle(
-                        color: onChannel ? Colors.black54 : Colors.white54,
-                        fontSize: 12,
+                  if (channelWidth >= 120)
+                    SizedBox(
+                      width: 30,
+                      child: Text(
+                        channel.number ?? '',
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: onChannel ? Colors.black54 : Colors.white54,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
-                  ),
                   Expanded(
                     child: logo == null
                         ? _channelName(channel, onChannel)

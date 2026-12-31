@@ -12667,19 +12667,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsLiveTvDirectSubtitle => 'ライブ TV の直接再生を有効にする';
 
   @override
-  String get settingsLiveTvLayout => 'Live TV layout';
-
-  @override
-  String get settingsLiveTvLayoutDescription =>
-      'Choose between the classic and the modern Live TV screens';
-
-  @override
-  String get liveTvLayoutClassic => 'Classic';
-
-  @override
-  String get liveTvLayoutModern => 'Modern';
-
-  @override
   String get settingsOpenGroups => 'オープングループ';
 
   @override

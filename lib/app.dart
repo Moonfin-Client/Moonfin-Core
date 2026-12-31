@@ -21,6 +21,7 @@ import 'data/models/achievement_models.dart';
 import 'data/models/aggregated_item.dart';
 import 'data/services/achievements_service.dart';
 import 'data/services/cast/cast_service.dart';
+import 'data/services/modern_guide_request.dart';
 import 'data/services/connectivity_service.dart';
 import 'data/services/remove_watched_service.dart';
 import 'data/services/download_service.dart';
@@ -541,6 +542,7 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
           (response['TotalRecordCount'] as int? ?? 0) > 0 ||
           (items?.isNotEmpty ?? false);
       if (!mounted || !hasChannels || !_canTakeLiveTvShortcut()) return;
+      if (key == LogicalKeyboardKey.guide) requestModernGuideTab();
       appRouter.push(
         key == LogicalKeyboardKey.guide
             ? Destinations.liveTvGuide

@@ -13280,19 +13280,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Ενεργοποίηση απευθείας αναπαραγωγής για ζωντανή τηλεόραση';
 
   @override
-  String get settingsLiveTvLayout => 'Live TV layout';
-
-  @override
-  String get settingsLiveTvLayoutDescription =>
-      'Choose between the classic and the modern Live TV screens';
-
-  @override
-  String get liveTvLayoutClassic => 'Classic';
-
-  @override
-  String get liveTvLayoutModern => 'Modern';
-
-  @override
   String get settingsOpenGroups => 'Ανοίξτε τις Ομάδες';
 
   @override

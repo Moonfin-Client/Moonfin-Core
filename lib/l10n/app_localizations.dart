@@ -22795,30 +22795,6 @@ abstract class AppLocalizations {
   /// **'Enable direct play for Live TV'**
   String get settingsLiveTvDirectSubtitle;
 
-  /// No description provided for @settingsLiveTvLayout.
-  ///
-  /// In en, this message translates to:
-  /// **'Live TV layout'**
-  String get settingsLiveTvLayout;
-
-  /// No description provided for @settingsLiveTvLayoutDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose between the classic and the modern Live TV screens'**
-  String get settingsLiveTvLayoutDescription;
-
-  /// No description provided for @liveTvLayoutClassic.
-  ///
-  /// In en, this message translates to:
-  /// **'Classic'**
-  String get liveTvLayoutClassic;
-
-  /// No description provided for @liveTvLayoutModern.
-  ///
-  /// In en, this message translates to:
-  /// **'Modern'**
-  String get liveTvLayoutModern;
-
   /// No description provided for @settingsOpenGroups.
   ///
   /// In en, this message translates to:

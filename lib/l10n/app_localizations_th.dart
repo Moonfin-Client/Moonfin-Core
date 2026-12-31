@@ -12979,19 +12979,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'เปิดใช้งานการเล่นโดยตรงสำหรับรายการสดทางทีวี';
 
   @override
-  String get settingsLiveTvLayout => 'Live TV layout';
-
-  @override
-  String get settingsLiveTvLayoutDescription =>
-      'Choose between the classic and the modern Live TV screens';
-
-  @override
-  String get liveTvLayoutClassic => 'Classic';
-
-  @override
-  String get liveTvLayoutModern => 'Modern';
-
-  @override
   String get settingsOpenGroups => 'เปิดกลุ่ม';
 
   @override
