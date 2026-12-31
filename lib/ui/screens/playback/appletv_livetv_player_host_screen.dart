@@ -36,6 +36,7 @@ import '../../widgets/live_tv/live_tv_recording_dialog.dart';
 import '../../widgets/playback/native_player_picture.dart';
 import '../../widgets/playback/player_loading_overlay.dart';
 import 'osd_buttons.dart';
+import 'playback_ended_by_server.dart';
 
 class AppleTvLiveTvPlayerHostScreen extends StatefulWidget {
   final List<GuideChannel> channels;
@@ -63,6 +64,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   StreamSubscription<void>? _exitSub;
   StreamSubscription<Map<String, dynamic>>? _actionSub;
   StreamSubscription<PlaybackBringupState>? _bringupSub;
+  StreamSubscription<void>? _audioUnsupportedSub;
   StreamSubscription<bool>? _screensaverPlayingSub;
 
   (SubtitleStyle, double, double, int)? _lastSubtitleStyle;
@@ -160,6 +162,16 @@ class _AppleTvLiveTvPlayerHostScreenState
         _showChannelFailed(_currentChannel.name);
       }
     });
+    _audioUnsupportedSub = _manager.audioUnsupportedStream.listen((_) {
+      if (!mounted) return;
+      // The selection may have gone back to the track that plays.
+      _pushMetadata();
+      showNativePlayerMessage(
+        context,
+        _backend,
+        AppLocalizations.of(context).transcodeAudioCodecNotSupported,
+      );
+    });
     _liveRecoverySub = _manager.liveRecoveryStatusStream.listen((status) {
       if (!mounted) return;
       unawaited(
@@ -245,6 +257,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     _exitSub?.cancel();
     _actionSub?.cancel();
     _bringupSub?.cancel();
+    _audioUnsupportedSub?.cancel();
     _captions.dispose();
     _screensaverPlayingSub?.cancel();
     _liveRecoverySub?.cancel();

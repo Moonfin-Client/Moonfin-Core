@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:playback_silo/playback_silo.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../playback/native_apple_player_backend.dart';
 
 /// The viewer's text for a message from
 /// `PlaybackManager.endedByServerStream`: Silo's fixed English one is
@@ -19,6 +22,27 @@ String playbackEndedByServerText(BuildContext context, String message) =>
 void showPlaybackEndedByServer(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text(playbackEndedByServerText(context, message))),
+  );
+}
+
+/// Shows [message] over the native player, or in a snack bar while that isn't
+/// on screen.
+void showNativePlayerMessage(
+  BuildContext context,
+  NativeApplePlayerBackend? backend,
+  String message,
+) {
+  if (backend == null || !backend.isPlayerOnScreen) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    return;
+  }
+  unawaited(
+    backend.showMessage(
+      message,
+      closeLabel: AppLocalizations.of(context).close,
+    ),
   );
 }
 

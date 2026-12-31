@@ -110,12 +110,14 @@ void main() {
   late QueueService queue;
   late PlayerState playerState;
   late StreamController<PlaybackBringupState> bringupController;
+  late StreamController<void> audioUnsupported;
 
   setUp(() {
     manager = _MockPlaybackManager();
     queue = QueueService();
     playerState = PlayerState();
     bringupController = StreamController<PlaybackBringupState>.broadcast();
+    audioUnsupported = StreamController<void>.broadcast();
 
     when(() => manager.bringupState).thenReturn(
       const PlaybackBringupState(phase: PlaybackBringupPhase.preparing),
@@ -130,6 +132,9 @@ void main() {
     when(
       () => manager.endedByServerStream,
     ).thenAnswer((_) => const Stream<String>.empty());
+    when(
+      () => manager.audioUnsupportedStream,
+    ).thenAnswer((_) => audioUnsupported.stream);
     when(
       () => manager.finishedItemStopStream,
     ).thenAnswer((_) => const Stream<dynamic>.empty());
@@ -148,6 +153,7 @@ void main() {
   tearDown(() async {
     await GetIt.instance.reset();
     await bringupController.close();
+    await audioUnsupported.close();
     queue.dispose();
     playerState.dispose();
   });
@@ -191,6 +197,26 @@ void main() {
       ),
     );
     await tester.pump();
+  }
+
+  Future<_CaptionEngine> pumpLiveHost(WidgetTester tester) async {
+    GetIt.instance.registerSingleton<MediaServerClient>(_ArtClient());
+    final engine = _CaptionEngine();
+    when(() => manager.backend).thenReturn(engine);
+    when(
+      () => manager.backendChangedStream,
+    ).thenAnswer((_) => const Stream<PlayerBackend>.empty());
+    when(
+      () => manager.liveRecoveryStatusStream,
+    ).thenAnswer((_) => const Stream<LiveRecoveryStatus?>.empty());
+    await pumpHost(
+      tester,
+      host: const AppleTvLiveTvPlayerHostScreen(
+        channels: [GuideChannel(id: 'news', name: 'News', rawData: {})],
+        startIndex: 0,
+      ),
+    );
+    return engine;
   }
 
   Future<void> sendEvent(
@@ -337,22 +363,7 @@ void main() {
     tester,
   ) async {
     final calls = await registerBackend(tester);
-    GetIt.instance.registerSingleton<MediaServerClient>(_ArtClient());
-    final engine = _CaptionEngine();
-    when(() => manager.backend).thenReturn(engine);
-    when(
-      () => manager.backendChangedStream,
-    ).thenAnswer((_) => const Stream<PlayerBackend>.empty());
-    when(
-      () => manager.liveRecoveryStatusStream,
-    ).thenAnswer((_) => const Stream<LiveRecoveryStatus?>.empty());
-    await pumpHost(
-      tester,
-      host: const AppleTvLiveTvPlayerHostScreen(
-        channels: [GuideChannel(id: 'news', name: 'News', rawData: {})],
-        startIndex: 0,
-      ),
-    );
+    final engine = await pumpLiveHost(tester);
     expect(await pressC(tester, calls), ['showToast']);
 
     engine.findCaptions();
@@ -364,6 +375,40 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  for (final live in [false, true]) {
+    testWidgets("says an audio track can't play and marks the one that does, "
+        '${live ? 'live TV' : 'film'}', (tester) async {
+      final calls = await registerBackend(tester);
+      var selected = 2;
+      when(() => manager.audioStreamIndex).thenAnswer((_) => selected);
+      when(() => manager.currentResolution).thenReturn(
+        const StreamResolutionResult(
+          streamUrl: '',
+          mediaSourceId: '',
+          playMethod: StreamPlayMethod.directPlay,
+          mediaStreams: [
+            {'Type': 'Audio', 'Index': 1, 'Language': 'eng'},
+            {'Type': 'Audio', 'Index': 2, 'Language': 'fra'},
+          ],
+        ),
+      );
+      await (live ? pumpLiveHost(tester) : pumpHost(tester));
+      await sendEvent(tester, {'event': 'presented'});
+
+      calls.clear();
+      selected = 1;
+      audioUnsupported.add(null);
+      await tester.pump();
+      Map sent(String method) =>
+          calls.singleWhere((c) => c.method == method).arguments as Map;
+      final tracks = sent('setUiMetadata')['audioTracks'] as List;
+      expect(tracks.map((track) => track['selected']), [true, false]);
+      expect(sent('showMessage')['message'], 'Audio codec is not supported.');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('opens a playlist queue in the native panel and plays the pick', (
     tester,

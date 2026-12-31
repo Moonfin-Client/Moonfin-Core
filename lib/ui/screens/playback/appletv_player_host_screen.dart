@@ -95,6 +95,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<void>? _sessionEndedSub;
   StreamSubscription<void>? _staleReturnSub;
   StreamSubscription<String>? _endedByServerSub;
+  StreamSubscription<void>? _audioUnsupportedSub;
   StreamSubscription<dynamic>? _finishedItemStopSub;
   String? _lastMarkedPlayedItemId;
   StreamSubscription<PlaybackBringupState>? _bringupSub;
@@ -271,6 +272,16 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       );
       _endedByServerSub = manager.endedByServerStream.listen((message) {
         if (mounted) showPlaybackEndedByServer(context, message);
+      });
+      _audioUnsupportedSub = manager.audioUnsupportedStream.listen((_) {
+        if (!mounted) return;
+        // The selection may have gone back to the track that plays.
+        _pushMetadata();
+        showNativePlayerMessage(
+          context,
+          _backend,
+          AppLocalizations.of(context).transcodeAudioCodecNotSupported,
+        );
       });
       _sessionEndedSub = manager.sessionEndedStream.listen(
         (_) => _handleExit(),
@@ -2110,19 +2121,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
 
   void _showFailure(PlaybackBringupState state) {
     final message = playbackFailureText(context, state);
-    if (message == null) return;
-    final backend = _backend;
-    if (backend == null || !backend.isPlayerOnScreen) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
-      return;
-    }
-    unawaited(
-      backend.showMessage(
-        message,
-        closeLabel: AppLocalizations.of(context).close,
-      ),
-    );
+    if (message != null) showNativePlayerMessage(context, _backend, message);
   }
 
   Future<void> _loadNextAirDate() async {
@@ -2493,6 +2492,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _sessionEndedSub?.cancel();
     _staleReturnSub?.cancel();
     _endedByServerSub?.cancel();
+    _audioUnsupportedSub?.cancel();
     _finishedItemStopSub?.cancel();
     _bringupSub?.cancel();
     _reconnectingSub?.cancel();
