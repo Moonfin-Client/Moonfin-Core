@@ -1071,7 +1071,17 @@ class PlaybackManager implements AudioOwnable {
   Map<String, dynamic>? get currentOfflineMetadata {
     final url = queueService.currentItem;
     if (url is! String) return null;
-    return _offlineMetadataByUrl[url];
+    return _offlineMetadataFor(url);
+  }
+
+  /// A download's saved metadata, or for a file opened with no server item
+  /// to describe it, the audio and subtitle tracks the player found in it.
+  Map<String, dynamic>? _offlineMetadataFor(String url) {
+    final saved = _offlineMetadataByUrl[url];
+    if (!_isOfflinePlayback || saved?['MediaStreams'] is List) return saved;
+    final found = _backend?.fileMediaStreams ?? const [];
+    if (found.isEmpty) return saved;
+    return <String, dynamic>{...?saved, 'MediaStreams': found};
   }
 
   void setOfflineMetadataByUrl(Map<String, Map<String, dynamic>> metadata) {
@@ -1109,7 +1119,7 @@ class PlaybackManager implements AudioOwnable {
     if (resStreams != null) return resStreams;
     final url = queueService.currentItem;
     if (url is! String) return const [];
-    final meta = _offlineMetadataByUrl[url];
+    final meta = _offlineMetadataFor(url);
     return (meta?['MediaStreams'] as List?)?.cast<Map<String, dynamic>>() ??
         const [];
   }
@@ -5045,7 +5055,8 @@ class PlaybackManager implements AudioOwnable {
     _audioSelectionExplicit = true;
 
     final currentItem = queueService.currentItem;
-    if (currentItem != null) {
+    // A local file has no item to remember the choice for.
+    if (currentItem != null && !_isOfflinePlayback) {
       final itemId = MediaStreamResolver.extractItemId(currentItem);
       onAudioTrackChanged?.call(itemId, streamIndex >= 0 ? streamIndex : null);
       if (userInitiated) onAudioTrackSelected?.call(itemId, streamIndex);
@@ -5515,7 +5526,7 @@ class PlaybackManager implements AudioOwnable {
     if (!brief) {
       _briefSubtitle = false;
       final currentItem = queueService.currentItem;
-      if (currentItem != null) {
+      if (currentItem != null && !_isOfflinePlayback) {
         final itemId = MediaStreamResolver.extractItemId(currentItem);
         onSubtitleTrackChanged?.call(
           itemId,
@@ -5659,7 +5670,7 @@ class PlaybackManager implements AudioOwnable {
     _lastExplicitSubtitleLanguage = null;
 
     final currentItem = queueService.currentItem;
-    if (currentItem != null) {
+    if (currentItem != null && !_isOfflinePlayback) {
       onSubtitleTrackSelected?.call(
         MediaStreamResolver.extractItemId(currentItem),
         -1,
@@ -6108,7 +6119,9 @@ class PlaybackManager implements AudioOwnable {
         embeddedStripped: _embeddedSubtitlesUnavailable,
       );
 
-  Future<void> playOffline(
+  /// Returns false when another start or a stop took over before this one
+  /// finished.
+  Future<bool> playOffline(
     String url, {
     Duration startPosition = Duration.zero,
     Duration itemDuration = Duration.zero,
@@ -6189,7 +6202,7 @@ class PlaybackManager implements AudioOwnable {
     final sessionToken = _playbackSessionToken;
     await _arbiter?.acquire(AudioProducer.mainPlayback);
     // Another start took over while the other sound let go.
-    if (sessionToken != _playbackSessionToken) return;
+    if (sessionToken != _playbackSessionToken) return false;
     try {
       await _backend!.play(
         _buildBackendMediaPayload(
@@ -6210,6 +6223,7 @@ class PlaybackManager implements AudioOwnable {
     if (startPosition > Duration.zero) {
       await _seekWhilePausedAndMaybeResume(startPosition);
     }
+    return sessionToken == _playbackSessionToken;
   }
 
   void _resetSubtitleDelaySession() {

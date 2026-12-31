@@ -67,6 +67,47 @@ class EmbeddedCaptionTrack {
   }
 }
 
+/// Turns the audio and subtitle tracks a platform player reports finding in a
+/// file, each `{id, name, language, title, codec, isDefault, isForced}` with
+/// `id` its 1-based position among its kind, into server-style `MediaStreams`
+/// maps. Every track counts as part of the file, so each one's position among
+/// its kind is the position the player selects it by.
+List<Map<String, dynamic>> fileMediaStreamsFromWire(
+  dynamic audioTracks,
+  dynamic subtitleTracks,
+) {
+  final streams = <Map<String, dynamic>>[];
+  void add(dynamic tracks, String type) {
+    if (tracks is! List) return;
+    for (final entry in tracks) {
+      if (entry is! Map) continue;
+      final name = entry['name']?.toString() ?? '';
+      final title = entry['title']?.toString() ?? '';
+      final language = entry['language']?.toString() ?? '';
+      final codec = entry['codec']?.toString() ?? '';
+      streams.add(<String, dynamic>{
+        'Type': type,
+        'Index': streams.length,
+        'DisplayTitle': title.isNotEmpty
+            ? title
+            : name.isNotEmpty
+            ? name
+            : '$type ${streams.where((s) => s['Type'] == type).length + 1}',
+        if (title.isNotEmpty) 'Title': title,
+        if (language.isNotEmpty) 'Language': language,
+        if (codec.isNotEmpty) 'Codec': codec,
+        'IsDefault': entry['isDefault'] == true,
+        'IsForced': entry['isForced'] == true,
+        'IsExternal': false,
+      });
+    }
+  }
+
+  add(audioTracks, 'Audio');
+  add(subtitleTracks, 'Subtitle');
+  return List.unmodifiable(streams);
+}
+
 /// Whether the chosen external subtitle is still being prepared, retries
 /// included. False also covers a canceled or failed load, so it doesn't mean
 /// the subtitle arrived, and it never waits for a cue to show. Backends opt in
@@ -255,6 +296,11 @@ abstract class PlayerBackend {
   /// Caption tracks the player found inside the video, which no server stream
   /// list can describe. Empty on engines that don't decode them.
   List<EmbeddedCaptionTrack> get embeddedCaptionTracks => const [];
+
+  /// The audio and subtitle tracks the player found in the file it plays, as
+  /// `MediaStreams` maps, for a file opened with no server item to describe
+  /// it. Empty on engines that don't report them.
+  List<Map<String, dynamic>> get fileMediaStreams => const [];
 
   /// Turns on one of [embeddedCaptionTracks]. Turning captions back off goes
   /// through [disableSubtitleTrack], the same as any other subtitle.

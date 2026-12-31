@@ -63,6 +63,7 @@ class NativeApplePlayerBackend
   Map<String, dynamic>? _pendingEmbeddedSubtitle;
   Completer<void>? _tracksReadyCompleter;
   List<EmbeddedCaptionTrack> _embeddedCaptionTracks = const [];
+  List<Map<String, dynamic>> _fileMediaStreams = const [];
   final _tracksChangedController = StreamController<void>.broadcast();
 
   bool _disposed = false;
@@ -299,6 +300,10 @@ class NativeApplePlayerBackend
         _embeddedCaptionTracks = EmbeddedCaptionTrack.listFromWire(
           map['closedCaptionTracks'],
         );
+        _fileMediaStreams = fileMediaStreamsFromWire(
+          map['audioTracks'],
+          map['subtitleTracks'],
+        );
         if (_tracksReadyCompleter != null &&
             !_tracksReadyCompleter!.isCompleted) {
           _tracksReadyCompleter!.complete();
@@ -432,6 +437,7 @@ class NativeApplePlayerBackend
     _pendingEmbeddedSubtitle = null;
     _tracksReadyCompleter = null;
     _embeddedCaptionTracks = const [];
+    _fileMediaStreams = const [];
 
     final audioOnly =
         (payload['mediaType']?.toString() ?? 'video') == 'audio';
@@ -1201,6 +1207,9 @@ class NativeApplePlayerBackend
   @override
   List<EmbeddedCaptionTrack> get embeddedCaptionTracks =>
       _embeddedCaptionTracks;
+
+  @override
+  List<Map<String, dynamic>> get fileMediaStreams => _fileMediaStreams;
 
   @override
   Future<void> setEmbeddedCaptionTrack(int id) async {

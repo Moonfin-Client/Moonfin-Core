@@ -161,6 +161,17 @@ struct PlayerTrack: Identifiable, Equatable {
     var captionPayload: [String: Any] {
         ["id": Int(id), "label": name, "language": language ?? "", "isDefault": isDefault]
     }
+
+    /// How an audio or subtitle track is reported to Flutter, so a file with no
+    /// server item can still list its tracks. `id` is the 1-based position the
+    /// track is selected by.
+    var trackPayload: [String: Any] {
+        [
+            "id": Int(id), "name": name, "language": language ?? "", "title": title ?? "",
+            "codec": codec ?? "", "isDefault": isDefault, "isForced": isForced,
+            "isExternal": isExternal,
+        ]
+    }
 }
 
 /// Text traits retained from the subtitle file. Global font and colors remain user-controlled.

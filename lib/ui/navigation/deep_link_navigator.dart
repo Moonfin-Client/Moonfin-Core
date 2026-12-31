@@ -76,16 +76,24 @@ void navigateWhenReady(String route) {
   );
 }
 
+int _localFileRequest = 0;
+
 /// Plays a video file opened in Moonfin from another app. It needs no server,
 /// so it waits only for startup to settle, which would otherwise replace the
 /// player, and not for a signed-in session.
 Future<void> playLocalFileWhenReady(String path) async {
+  final request = ++_localFileRequest;
   // Startup replaces whatever opens over it, so the file waits for it however
   // long a PIN or a warning holds it there.
   while (_currentPath() == Destinations.startup) {
     await Future<void>.delayed(const Duration(milliseconds: 500));
   }
-  await GetIt.instance<PlaybackManager>().playOffline(path);
+  // A file opened later replaces this one, and the system has already taken
+  // back access to this one.
+  if (request != _localFileRequest) return;
+  final started = await GetIt.instance<PlaybackManager>().playOffline(path);
+  // Another start, or the viewer closing the player, took over meanwhile.
+  if (!started || request != _localFileRequest) return;
   // A player already open takes the new file. The top route is read, since a
   // pushed player leaves the configuration's uri on the page under it.
   if (appRouter.state.uri.path == Destinations.videoPlayer) return;

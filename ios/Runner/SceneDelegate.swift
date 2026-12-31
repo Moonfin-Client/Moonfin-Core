@@ -108,9 +108,22 @@ class SceneDelegate: FlutterSceneDelegate {
     openedFiles = files.map(\.url)
     openedFiles.forEach { _ = $0.startAccessingSecurityScopedResource() }
     // Another app's file arrives as a copy in Moonfin's inbox, which the Files
-    // app shows. The copies sent before were only there to be played.
+    // app shows. Only copies received here are removed, once the next files
+    // open, and never other files a viewer keeps in the inbox.
+    let defaults = UserDefaults.standard
     let fileManager = FileManager.default
-    let kept = Set(openedFiles.map { $0.resolvingSymlinksInPath() })
+    let kept = Set(openedFiles.map { $0.resolvingSymlinksInPath().path })
+    let received = defaults.stringArray(forKey: receivedCopiesKey) ?? []
+    for path in received where !kept.contains(path) {
+      try? fileManager.removeItem(atPath: path)
+    }
+    defaults.set(Array(kept.filter(isInboxCopy)), forKey: receivedCopiesKey)
+  }
+
+  private static let receivedCopiesKey = "moonfin.openedInboxCopies"
+
+  private static func isInboxCopy(_ path: String) -> Bool {
+    let fileManager = FileManager.default
     var inboxes: [URL] = []
     if let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first {
       inboxes.append(documents.appendingPathComponent("Inbox"))
@@ -119,14 +132,8 @@ class SceneDelegate: FlutterSceneDelegate {
       inboxes.append(
         fileManager.temporaryDirectory.appendingPathComponent("\(bundleId)-Inbox"))
     }
-    for inbox in inboxes {
-      let copies = (try? fileManager.contentsOfDirectory(
-        at: inbox, includingPropertiesForKeys: [.isRegularFileKey])) ?? []
-      for copy in copies where !kept.contains(copy.resolvingSymlinksInPath()) {
-        guard (try? copy.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
-        else { continue }
-        try? fileManager.removeItem(at: copy)
-      }
+    return inboxes.contains {
+      path.hasPrefix($0.resolvingSymlinksInPath().path + "/")
     }
   }
 
@@ -170,12 +177,18 @@ class SceneDelegate: FlutterSceneDelegate {
     window = newWindow
     newWindow.makeKeyAndVisible()
 
-    SceneDelegate.holdAccess(to: connectionOptions.urlContexts)
+    // A secondary window's links never reach Dart, so its files would only
+    // take access away from the file playing.
+    if registeredEngine != nil {
+      SceneDelegate.holdAccess(to: connectionOptions.urlContexts)
+    }
     super.scene(scene, willConnectTo: session, options: connectionOptions)
   }
 
   override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-    SceneDelegate.holdAccess(to: URLContexts)
+    if registeredEngine != nil {
+      SceneDelegate.holdAccess(to: URLContexts)
+    }
     super.scene(scene, openURLContexts: URLContexts)
   }
 

@@ -100,6 +100,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<PlaybackBringupState>? _bringupSub;
   StreamSubscription<bool>? _reconnectingSub;
   StreamSubscription<Map<String, dynamic>>? _actionSub;
+  StreamSubscription<void>? _tracksChangedSub;
   bool _exiting = false;
   // The item an exit marked finished. A remote can move the queue before
   // dispose stops it, and only this item should count as watched.
@@ -266,6 +267,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     }
     _exitSub = _backend?.userExitStream.listen((_) => _handleExit());
     _actionSub = _backend?.uiActionStream.listen(_handleUiAction);
+    // A local file's tracks are only known once the player has opened it.
+    _tracksChangedSub = _backend?.tracksChangedStream.listen((_) {
+      if (_manager?.isOfflinePlayback ?? false) _pushMetadata();
+    });
     final manager = _manager;
     if (manager != null) {
       _bringupState = manager.bringupState;
@@ -2494,6 +2499,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _bringupSub?.cancel();
     _reconnectingSub?.cancel();
     _actionSub?.cancel();
+    _tracksChangedSub?.cancel();
     _screensaverPlayingSub?.cancel();
     _positionSub?.cancel();
     _prompts?.dispose();

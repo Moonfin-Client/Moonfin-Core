@@ -8,6 +8,12 @@ import 'package:playback_core/playback_core.dart';
 
 class _CapturingBackend extends Fake implements PlayerBackend {
   Map<String, dynamic>? payload;
+  List<Map<String, dynamic>> fileStreams = const [];
+  int? audioTrack;
+  int? subtitleTrack;
+
+  @override
+  List<Map<String, dynamic>> get fileMediaStreams => fileStreams;
 
   @override
   Duration get position => Duration.zero;
@@ -68,7 +74,9 @@ class _CapturingBackend extends Fake implements PlayerBackend {
     String? subtitleCodec,
     bool isExternalSubtitle = false,
     String? externalSubtitleUrl,
-  }) async {}
+  }) async {
+    subtitleTrack = trackId;
+  }
   @override
   Future<void> disableSubtitleTrack() async {}
   @override
@@ -76,7 +84,9 @@ class _CapturingBackend extends Fake implements PlayerBackend {
   @override
   Future<void> waitForEmbeddedSubtitleCount(int count) async {}
   @override
-  Future<void> setAudioTrack(int trackId) async {}
+  Future<void> setAudioTrack(int trackId) async {
+    audioTrack = trackId;
+  }
   @override
   Future<void> addExternalSubtitle(
     String url, {
@@ -225,5 +235,48 @@ void main() {
     expect(pickedFor, 'video');
     expect(picked.payload, isNotNull);
     expect(current.payload, isNull);
+  });
+
+  test('a local file overtaken by another reports that it did not start',
+      () async {
+    final backend = _CapturingBackend();
+    final manager = PlaybackManager()..setBackend(backend);
+    final first = manager.playOffline('/files/first.mkv');
+    final second = manager.playOffline('/files/second.mkv');
+    expect(await first, isFalse);
+    expect(await second, isTrue);
+    expect(backend.payload?['url'], '/files/second.mkv');
+  });
+
+  test('a local file lists the tracks the player found and selects them',
+      () async {
+    final backend = _CapturingBackend()
+      ..fileStreams = fileMediaStreamsFromWire(
+        [
+          {'id': 1, 'name': 'English', 'language': 'eng', 'isDefault': true},
+          {'id': 2, 'name': 'Commentary', 'language': 'eng'},
+        ],
+        [
+          {'id': 1, 'name': 'English', 'language': 'eng', 'codec': 'subrip'},
+          {'id': 2, 'name': 'French', 'language': 'fre', 'codec': 'ass'},
+        ],
+      );
+    final manager = PlaybackManager()..setBackend(backend);
+    expect(await manager.playOffline('/files/opened.mkv'), isTrue);
+
+    final streams =
+        (manager.currentOfflineMetadata?['MediaStreams'] as List)
+            .cast<Map<String, dynamic>>();
+    expect(streams.map((s) => '${s['Type']} ${s['Index']}'), [
+      'Audio 0',
+      'Audio 1',
+      'Subtitle 2',
+      'Subtitle 3',
+    ]);
+
+    await manager.changeAudioTrack(1);
+    expect(backend.audioTrack, 2);
+    await manager.changeSubtitleTrack(3);
+    expect(backend.subtitleTrack, 2);
   });
 }
