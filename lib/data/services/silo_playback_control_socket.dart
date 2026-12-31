@@ -555,14 +555,18 @@ class SiloPlaybackControlSocket {
     } else if (name == 'stop' && reason != null && stopWithReason != null) {
       action = () => stopWithReason(sessionId, reason);
     } else {
-      final following = _following;
-      final message = commandMessage(
-        name,
-        payload,
-        streamIndex: following == null
-            ? null
-            : (kind, index) => _streamIndex(following, kind, index),
-      );
+      ServerWebSocketMessage? resolve() {
+        final following = _following;
+        return commandMessage(
+          name,
+          payload,
+          streamIndex: following == null
+              ? null
+              : (kind, index) => _streamIndex(following, kind, index),
+        );
+      }
+
+      final message = resolve();
       if (message == null) {
         // A command Moonfin runs whose payload names nothing it can act on
         // (no position, a track the session doesn't play) says so, apart
@@ -574,7 +578,13 @@ class SiloPlaybackControlSocket {
         );
         return;
       }
-      action = () => _handle(message);
+      // A track is numbered against the source playing when the command
+      // runs: a replan while it waited can swap in another version.
+      action = () async {
+        final current = resolve();
+        if (current == null) throw SiloCommandRejected('invalid_payload');
+        await _handle(current);
+      };
     }
     // Acknowledged on arrival, whatever runs ahead of it.
     reply('ack', 'accepted');
@@ -625,8 +635,13 @@ class SiloPlaybackControlSocket {
     } else {
       // The rest run one at a time in the order Silo sent them, so a pause
       // then a resume can't land the other way round.
-      run = _commands.then((_) => execute());
-      _commands = Future.any([run, timedOut.future]).catchError((_) {});
+      // A command that times out frees the ones after it only once the one
+      // ahead of it is done or timed out too.
+      final previous = _commands;
+      run = previous.then((_) => execute());
+      _commands = previous
+          .then((_) => Future.any([run, timedOut.future]))
+          .catchError((_) {});
     }
     (_running[channel] ??= {}).add(run);
     unawaited(

@@ -329,12 +329,71 @@ void main() {
       (f) => f['type'] == 'result' && f['command_id'] == 'b',
     );
 
-    expect(asked, ['s1/audio/1', 's1/subtitle/3']);
+    // Checked on arrival, then numbered again when it runs.
+    expect(asked, ['s1/audio/1', 's1/audio/1', 's1/subtitle/3']);
     final message = handled.single as GeneralCommandMessage;
     expect(message.name, 'SetAudioStreamIndex');
     expect(message.arguments, {'Index': '7'});
     expect(missing['status'], 'rejected');
     expect(missing['error'], 'invalid_payload');
+  });
+
+  test('a track pick waiting behind another command is numbered against '
+      'the source playing when it runs', () async {
+    socket.dispose();
+    var stream = 7;
+    socket = build(streamIndex: (_, _, _) => stream);
+    final stuck = Completer<void>();
+    addTearDown(() {
+      if (!stuck.isCompleted) stuck.complete();
+    });
+    handler = (message) async {
+      if (message is PlaystateMessage) await stuck.future;
+      handled.add(message);
+    };
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('pause', id: 'p');
+    lane.command('set_audio_track', id: 'a', payload: {'index': 1});
+    await lane.next((f) => f['type'] == 'ack' && f['command_id'] == 'a');
+    // A replan swaps in a source that numbers the track differently.
+    stream = 9;
+    stuck.complete();
+    await lane.next((f) => f['type'] == 'result' && f['command_id'] == 'a');
+
+    final message = handled.whereType<GeneralCommandMessage>().single;
+    expect(message.arguments, {'Index': '9'});
+  });
+
+  test('a track pick whose track the new source lacks is rejected when it '
+      'runs', () async {
+    socket.dispose();
+    int? stream = 7;
+    socket = build(streamIndex: (_, _, _) => stream);
+    final stuck = Completer<void>();
+    addTearDown(() {
+      if (!stuck.isCompleted) stuck.complete();
+    });
+    handler = (message) async {
+      if (message is PlaystateMessage) await stuck.future;
+      handled.add(message);
+    };
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('pause', id: 'p');
+    lane.command('set_audio_track', id: 'a', payload: {'index': 1});
+    await lane.next((f) => f['type'] == 'ack' && f['command_id'] == 'a');
+    stream = null;
+    stuck.complete();
+    final result = await lane.next(
+      (f) => f['type'] == 'result' && f['command_id'] == 'a',
+    );
+
+    expect(result['status'], 'rejected');
+    expect(result['error'], 'invalid_payload');
+    expect(handled.whereType<GeneralCommandMessage>(), isEmpty);
   });
 
   test('a command for another session is ignored', () async {
@@ -516,6 +575,41 @@ void main() {
       lane.of('result').where((f) => f['command_id'] == 'p'),
       hasLength(1),
       reason: 'a command is answered once',
+    );
+  });
+
+  test('a command that expires behind a running one lets nothing overtake '
+      'it', () async {
+    final stuck = Completer<void>();
+    addTearDown(() {
+      if (!stuck.isCompleted) stuck.complete();
+    });
+    handler = (message) async {
+      if ((message as PlaystateMessage).command == 'Pause') {
+        await stuck.future;
+      }
+      handled.add(message);
+    };
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('pause', id: 'a');
+    lane.command('seek', id: 'b', payload: {'position_seconds': 5},
+        deadlineMs: 1000);
+    lane.command('unpause', id: 'c');
+    final expired = await lane.next(
+      (f) => f['type'] == 'result' && f['command_id'] == 'b',
+    );
+    expect(expired['error'], 'timeout');
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(handled, isEmpty, reason: 'the resume waits for the pause');
+
+    stuck.complete();
+    await lane.next((f) => f['type'] == 'result' && f['command_id'] == 'c');
+    expect(
+      handled.map((m) => (m as PlaystateMessage).command),
+      ['Pause', 'Unpause'],
+      reason: 'the expired seek never runs',
     );
   });
 

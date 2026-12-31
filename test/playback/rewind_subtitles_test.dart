@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/playback/quick_subtitle_toggle.dart';
@@ -37,6 +39,8 @@ class _TestBackend extends Fake implements PlayerBackend {
   final shownTracks = <int>[];
   int disableCalls = 0;
   bool failSubtitle = false;
+  bool failNextSubtitle = false;
+  Completer<void>? tracksReady;
 
   @override
   Duration get position => const Duration(minutes: 10);
@@ -98,6 +102,10 @@ class _TestBackend extends Fake implements PlayerBackend {
     String? externalSubtitleUrl,
   }) async {
     if (failSubtitle) throw StateError('No such track');
+    if (failNextSubtitle) {
+      failNextSubtitle = false;
+      throw StateError('No such track');
+    }
     shownTracks.add(trackId);
   }
 
@@ -107,7 +115,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   }
 
   @override
-  Future<void> waitForTracksReady() async {}
+  Future<void> waitForTracksReady() async => tracksReady?.future;
 
   @override
   bool get demuxesEmbeddedSubtitles => true;
@@ -397,6 +405,70 @@ void main() {
         throwsStateError,
       );
       expect(manager.subtitleStreamIndex, 3);
+    });
+
+    test('survives a replan without becoming the viewer\'s choice', () async {
+      final (manager, _, saved) = await _playing(selected: 3);
+      addTearDown(manager.dispose);
+      await pumpEventQueue();
+
+      await manager.changeAudioTrack(1, sessionOnly: true);
+      await manager.changeSubtitleTrack(4, sessionOnly: true);
+      await manager.changeBitrate(null);
+      await pumpEventQueue();
+
+      expect(manager.audioStreamIndex, 1);
+      expect(manager.subtitleStreamIndex, 4);
+      expect(saved, isEmpty);
+      expect(manager.lastExplicitAudioIndex, isNull);
+      expect(manager.lastExplicitSubtitleEnabled, isNull);
+      expect(manager.lastExplicitSubtitleLanguage, isNull);
+    });
+
+    test('of subtitles off stays off through a replan', () async {
+      final (manager, _, saved) = await _playing(selected: 3);
+      addTearDown(manager.dispose);
+      await pumpEventQueue();
+
+      await manager.disableSubtitles(sessionOnly: true);
+      await manager.changeBitrate(null);
+      await pumpEventQueue();
+
+      expect(manager.subtitleStreamIndex, -1);
+      expect(saved, isEmpty);
+      expect(manager.lastExplicitSubtitleEnabled, isNull);
+    });
+
+    test('that fails after a newer pick leaves the newer pick', () async {
+      final (manager, backend, _) = await _playing(selected: 3);
+      addTearDown(manager.dispose);
+      await pumpEventQueue();
+      backend
+        ..failNextSubtitle = true
+        ..tracksReady = Completer<void>();
+
+      final older = manager.changeSubtitleTrack(4, sessionOnly: true);
+      final newer = manager.changeSubtitleTrack(2, userInitiated: false);
+      backend.tracksReady!.complete();
+
+      await expectLater(older, throwsStateError);
+      await newer;
+      expect(manager.subtitleStreamIndex, 2);
+    });
+
+    test('interrupted by playback ending reports a failure', () async {
+      final (manager, backend, _) = await _playing();
+      addTearDown(manager.dispose);
+      await pumpEventQueue();
+      backend.tracksReady = Completer<void>();
+
+      // One the player hasn't listed yet: it waits for the tracks.
+      final pick = manager.changeSubtitleTrack(9, sessionOnly: true);
+      await pumpEventQueue();
+      await manager.stop();
+      backend.tracksReady!.complete();
+
+      await expectLater(pick, throwsStateError);
     });
   });
 
