@@ -34,6 +34,11 @@ abstract class SessionApi {
     String commandName, {
     Map<String, String>? arguments,
   });
+
+  /// Ends [sessionId] on the server and revokes its playback, for a session
+  /// that carries [sessionCanTerminateKey]. A server without it throws
+  /// [UnsupportedError].
+  Future<void> terminateSession(String sessionId, {String? reason});
 }
 
 /// Optional key on a session from [SessionApi.getSessions]: the
@@ -48,3 +53,7 @@ const sessionNowPlayingImageUrlKey = 'MoonfinImageUrl';
 /// Optional key on a session's `PlayState`: false for a server that never
 /// reports the session's volume, so a remote sets it without showing a level.
 const sessionReportsVolumeKey = 'MoonfinReportsVolume';
+
+/// Optional key on a session from [SessionApi.getSessions]: true when
+/// [SessionApi.terminateSession] can end it.
+const sessionCanTerminateKey = 'MoonfinCanTerminate';

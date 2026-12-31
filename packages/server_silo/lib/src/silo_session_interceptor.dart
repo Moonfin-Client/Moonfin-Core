@@ -20,6 +20,11 @@ import 'silo_session.dart';
 /// Refreshes go out on [_authDio], a client without this interceptor: sending
 /// them through [_dio] would re-enter this interceptor mid-request. Replays go
 /// through [_dio] so they pick up the new token from the header interceptor.
+/// The `extra` key a request's [SiloSession.identity] stamp sits under. A
+/// caller may preset it to the identity the request was made for, so the
+/// request is refused if the login or profile changed before it went out.
+const siloIdentityExtra = 'silo.identity';
+
 class SiloSessionInterceptor extends Interceptor {
   SiloSessionInterceptor(this._dio, this._authDio, this._session);
 
@@ -28,10 +33,9 @@ class SiloSessionInterceptor extends Interceptor {
   final SiloSession _session;
 
   static const _retriedExtra = 'silo.retried';
-  static const _identityExtra = 'silo.identity';
 
   bool _isCurrent(RequestOptions options) =>
-      options.extra[_identityExtra] == _session.identity;
+      options.extra[siloIdentityExtra] == _session.identity;
 
   @override
   Future<void> onRequest(
@@ -41,8 +45,8 @@ class SiloSessionInterceptor extends Interceptor {
     // The first dispatch stamps the request. Every redispatch (refresh
     // replay, redirect, connection retry) carries the stamp in `extra` and
     // comes back through here, so all of them are held to the same identity.
-    if (!options.extra.containsKey(_identityExtra)) {
-      options.extra[_identityExtra] = _session.identity;
+    if (!options.extra.containsKey(siloIdentityExtra)) {
+      options.extra[siloIdentityExtra] = _session.identity;
     } else if (!_isCurrent(options)) {
       return handler.reject(_identityChanged(options));
     }

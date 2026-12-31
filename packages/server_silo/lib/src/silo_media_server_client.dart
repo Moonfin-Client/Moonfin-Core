@@ -482,6 +482,7 @@ class SiloMediaServerClient extends MediaServerClient
     _dio,
     ownDeviceId: deviceInfo.id,
     clock: () => session.now,
+    identity: () => session.identity,
   );
 
   @override

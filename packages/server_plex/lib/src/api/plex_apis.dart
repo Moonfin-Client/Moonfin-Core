@@ -441,6 +441,10 @@ class PlexSessionApi implements SessionApi {
     String commandName, {
     Map<String, String>? arguments,
   }) async => _noRemote();
+
+  @override
+  Future<void> terminateSession(String sessionId, {String? reason}) async =>
+      _noRemote();
 }
 
 class PlexAuthApi implements AuthApi {
