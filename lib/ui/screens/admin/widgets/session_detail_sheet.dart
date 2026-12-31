@@ -182,6 +182,89 @@ class _SessionDetailSheetState extends ConsumerState<SessionDetailSheet> {
     final positionTicks = (playState?['PositionTicks'] as num?)?.toInt();
     final runtimeTicks = (nowPlaying?['RunTimeTicks'] as num?)?.toInt();
 
+    // Each control shows only when the session takes it. A server that lists
+    // no commands is offered every one.
+    bool takesPlayState(String command) {
+      final commands = _session[sessionPlaystateCommandsKey];
+      return commands is! List || commands.contains(command);
+    }
+
+    bool takesCommand(String command) {
+      final capabilities = _session['Capabilities'];
+      final commands =
+          _session['SupportedCommands'] ??
+          (capabilities is Map ? capabilities['SupportedCommands'] : null);
+      return commands is! List || commands.contains(command);
+    }
+
+    final playPause = takesPlayState('PlayPause')
+        ? 'PlayPause'
+        : takesPlayState(isPaused ? 'Unpause' : 'Pause')
+        ? (isPaused ? 'Unpause' : 'Pause')
+        : null;
+    final transport = <Widget>[
+      if (takesPlayState('PreviousTrack'))
+        _ControlButton(
+          icon: Icons.skip_previous,
+          label: l10n.sessionPrev,
+          onTap: () => _sendPlayState('PreviousTrack'),
+        ),
+      if (takesPlayState('Rewind'))
+        _ControlButton(
+          icon: Icons.replay_10,
+          label: l10n.sessionRewind,
+          onTap: () => _sendPlayState('Rewind'),
+        ),
+      if (playPause != null)
+        _ControlButton(
+          icon: isPaused ? Icons.play_arrow : Icons.pause,
+          label: isPaused ? l10n.play : l10n.pause,
+          onTap: () => _sendPlayState(playPause),
+          primary: true,
+        ),
+      if (takesPlayState('FastForward'))
+        _ControlButton(
+          icon: Icons.forward_10,
+          label: l10n.sessionForward,
+          onTap: () => _sendPlayState('FastForward'),
+        ),
+      if (takesPlayState('NextTrack'))
+        _ControlButton(
+          icon: Icons.skip_next,
+          label: l10n.sessionNext,
+          onTap: () => _sendPlayState('NextTrack'),
+        ),
+    ];
+    final muteCommand = isMuted ? 'Unmute' : 'Mute';
+    final volume = <Widget>[
+      if (takesCommand(muteCommand))
+        _ControlButton(
+          icon: isMuted ? Icons.volume_off : Icons.volume_up,
+          label: isMuted ? l10n.unmute : l10n.mute,
+          onTap: () => _sendGeneral(muteCommand),
+        ),
+      if (takesCommand('VolumeDown'))
+        _ControlButton(
+          icon: Icons.volume_down,
+          label: l10n.sessionVolumeDown,
+          onTap: () => _sendGeneral('VolumeDown'),
+        ),
+      if (takesCommand('VolumeUp'))
+        _ControlButton(
+          icon: Icons.volume_up,
+          label: l10n.sessionVolumeUp,
+          onTap: () => _sendGeneral('VolumeUp'),
+        ),
+      if (takesCommand('SetVolume'))
+        _ControlButton(
+          icon: Icons.tune,
+          label: l10n.set,
+          onTap: _showVolumeDialog,
+        ),
+    ];
+    final canMessage = takesCommand('DisplayMessage');
+    final canGoHome = takesCommand('GoHome');
+
     String ticksToTime(int ticks) {
       final duration = Duration(microseconds: ticks ~/ 10);
       final h = duration.inHours;
@@ -288,7 +371,7 @@ class _SessionDetailSheetState extends ConsumerState<SessionDetailSheet> {
                                       style: theme.textTheme.labelSmall,
                                     ),
                                     Expanded(
-                                      child: canControl
+                                      child: canControl && takesPlayState('Seek')
                                           ? adaptiveSlider(
                                               value:
                                                   (_seekPosition ??
@@ -343,82 +426,43 @@ class _SessionDetailSheetState extends ConsumerState<SessionDetailSheet> {
                     ),
                   ],
 
-                  if (nowPlaying != null && canControl) ...[
+                  if (nowPlaying != null &&
+                      canControl &&
+                      (transport.isNotEmpty || takesPlayState('Stop'))) ...[
                     adminSectionLabel(context, l10n.playback,
                         icon: Icons.tune),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _ControlButton(
-                          icon: Icons.skip_previous,
-                          label: l10n.sessionPrev,
-                          onTap: () => _sendPlayState('PreviousTrack'),
-                        ),
-                        const SizedBox(width: 8),
-                        _ControlButton(
-                          icon: Icons.replay_10,
-                          label: l10n.sessionRewind,
-                          onTap: () => _sendPlayState('Rewind'),
-                        ),
-                        const SizedBox(width: 8),
-                        _ControlButton(
-                          icon: isPaused ? Icons.play_arrow : Icons.pause,
-                          label: isPaused ? l10n.play : l10n.pause,
-                          onTap: () => _sendPlayState('PlayPause'),
-                          primary: true,
-                        ),
-                        const SizedBox(width: 8),
-                        _ControlButton(
-                          icon: Icons.forward_10,
-                          label: l10n.sessionForward,
-                          onTap: () => _sendPlayState('FastForward'),
-                        ),
-                        const SizedBox(width: 8),
-                        _ControlButton(
-                          icon: Icons.skip_next,
-                          label: l10n.sessionNext,
-                          onTap: () => _sendPlayState('NextTrack'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Center(
-                      child: _ControlButton(
-                        icon: Icons.stop,
-                        label: l10n.stop,
-                        onTap: () => _sendPlayState('Stop'),
-                        color: theme.colorScheme.error,
+                    if (transport.isNotEmpty)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (final (i, button) in transport.indexed) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            button,
+                          ],
+                        ],
                       ),
-                    ),
+                    if (takesPlayState('Stop')) ...[
+                      const SizedBox(height: 6),
+                      Center(
+                        child: _ControlButton(
+                          icon: Icons.stop,
+                          label: l10n.stop,
+                          onTap: () => _sendPlayState('Stop'),
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ],
+                  ],
+                  if (nowPlaying != null && canControl && volume.isNotEmpty) ...[
                     adminSectionLabel(context, l10n.volume,
                         icon: Icons.volume_up_outlined),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _ControlButton(
-                          icon: isMuted ? Icons.volume_off : Icons.volume_up,
-                          label: isMuted ? l10n.unmute : l10n.mute,
-                          onTap: () =>
-                              _sendGeneral(isMuted ? 'Unmute' : 'Mute'),
-                        ),
-                        const SizedBox(width: 8),
-                        _ControlButton(
-                          icon: Icons.volume_down,
-                          label: l10n.sessionVolumeDown,
-                          onTap: () => _sendGeneral('VolumeDown'),
-                        ),
-                        const SizedBox(width: 8),
-                        _ControlButton(
-                          icon: Icons.volume_up,
-                          label: l10n.sessionVolumeUp,
-                          onTap: () => _sendGeneral('VolumeUp'),
-                        ),
-                        const SizedBox(width: 8),
-                        _ControlButton(
-                          icon: Icons.tune,
-                          label: l10n.set,
-                          onTap: _showVolumeDialog,
-                        ),
+                        for (final (i, button) in volume.indexed) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          button,
+                        ],
                       ],
                     ),
                   ],
@@ -454,20 +498,22 @@ class _SessionDetailSheetState extends ConsumerState<SessionDetailSheet> {
                     }),
                   ],
 
-                  if (canControl) ...[
+                  if (canControl && (canMessage || canGoHome)) ...[
                     adminSectionLabel(context, l10n.actions,
                         icon: Icons.bolt_outlined),
                     Row(
                       children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            icon: const Icon(Icons.message_outlined),
-                            label: Text(l10n.adminSendMessage),
-                            onPressed: _showSendMessageDialog,
+                        if (canMessage)
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              icon: const Icon(Icons.message_outlined),
+                              label: Text(l10n.adminSendMessage),
+                              onPressed: _showSendMessageDialog,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
+                        if (canMessage && canGoHome) const SizedBox(width: 8),
+                        if (canGoHome)
+                          Expanded(
                           // GoHome only asks the client to show its home
                           // screen, it signs nothing out.
                           child: OutlinedButton.icon(
