@@ -23,6 +23,16 @@ class _Session extends Fake implements SessionRepository {
 // Stand-ins for translations that will arrive through Weblate.
 class _Translated extends AppLocalizationsEn {
   @override
+  String get settingsFamilySection => 'Family and parental controls';
+  @override
+  String get watchlist => 'Follow';
+  @override
+  String get discoveryRowFamily => 'Família';
+  @override
+  String get discoveryRowWatchlist => 'Lista para ver';
+  @override
+  String get popularSeries => 'Séries populares';
+  @override
   String get discoveryRowDocumentaries => 'Documentários';
   @override
   String get discoveryRowKidsShows => 'Séries infantis';
@@ -45,6 +55,63 @@ HomeRow _row(HomeSectionConfig config) => HomeRow(
 void main() {
   final en = AppLocalizationsEn();
   final translated = _Translated();
+
+  test('row titles do not reuse unrelated actions or settings text', () {
+    expect(localizeDiscoveryTitle('Family', translated), 'Família');
+    expect(localizeDiscoveryTitle('Watchlist', translated), 'Lista para ver');
+  });
+
+  test(
+    'pickers distinguish identical translations by saved name and source',
+    () {
+      final configs = [
+        for (final (index, name) in [
+          'Popular TV',
+          'Popular Series',
+          'Comedy',
+        ].indexed)
+          HomeSectionConfig.pluginDynamic(
+            serverId: 'server',
+            pluginSection: 'list-$index',
+            pluginDisplayText: name,
+            pluginSource: HomeSectionPluginSource.custom,
+          ),
+      ];
+      final choices = pluginRowChoices(configs, translated, fallback: '');
+      expect(choices.keys, configs.map((c) => c.stableId));
+      expect(choices.values, [
+        'Séries populares (Popular TV)',
+        'Séries populares (Popular Series)',
+        'Comédia',
+      ]);
+      expect(
+        localizeHomeRowTitle(row: _row(configs.first), l10n: translated),
+        'Séries populares',
+      );
+      expect(pluginRowChoices(configs, en, fallback: '').values, [
+        'Popular TV',
+        'Popular Series',
+        'Comedy',
+      ]);
+
+      final sources = distinctDiscoveryChoices({
+        'tmdb_popular_tv': translated.popularSeries,
+        'list': translated.popularSeries,
+      }, (key) => key == 'list' ? 'Popular Series' : 'TMDB');
+      expect(sources.values, [
+        'Séries populares (TMDB)',
+        'Séries populares (Popular Series)',
+      ]);
+    },
+  );
+
+  test('picker suffixes never overwrite names or change IDs', () {
+    final titles = {'one': 'Comedy', 'two': 'Comedy', 'three': 'Comedy (TMDB)'};
+    final choices = distinctDiscoveryChoices(titles, (_) => 'TMDB');
+    expect(choices.keys, titles.keys);
+    expect(choices.values.toSet(), hasLength(3));
+    expect(choices['three'], titles['three']);
+  });
 
   test('Discover and a cached custom row follow the active account', () async {
     SharedPreferences.setMockInitialValues({});

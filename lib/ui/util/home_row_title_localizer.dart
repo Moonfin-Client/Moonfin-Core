@@ -28,6 +28,23 @@ String localizePluginRowTitle(
       : title;
 }
 
+/// Use the saved name to distinguish sliders and custom lists in settings.
+/// The same label can then be passed on to the delete confirmation.
+Map<String, String> pluginRowChoices(
+  Iterable<HomeSectionConfig> rows,
+  AppLocalizations l10n, {
+  required String fallback,
+}) {
+  final byId = {for (final row in rows) row.stableId: row};
+  return distinctDiscoveryChoices(
+    byId.map((id, row) => MapEntry(
+      id,
+      localizePluginRowTitle(row, l10n, fallback: fallback),
+    )),
+    (id) => byId[id]!.pluginDisplayText ?? '',
+  );
+}
+
 /// The Seerr page builds its rows from the type alone, so it localizes the
 /// title here rather than carrying one around.
 String localizeSeerrRowTitle(SeerrRowType type, AppLocalizations l10n) =>

@@ -535,6 +535,8 @@ class _SeerrListsScreenState extends State<_SeerrListsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final prefs = GetIt.instance<UserPreferences>();
+    final sliders = _sliders?.map(_sliderSection).toList() ?? const <HomeSectionConfig>[];
+    final titles = pluginRowChoices(sliders, l10n, fallback: '');
     return withCleanSettingsTypography(
       context,
       RequestInitialFocus(
@@ -599,13 +601,13 @@ class _SeerrListsScreenState extends State<_SeerrListsScreen> {
                     );
                   }).toList(),
                 ),
-                if (_sliders case final sliders? when sliders.isNotEmpty) ...[
+                if (sliders.isNotEmpty) ...[
                   _SectionHeader(seerrBrand(l10n.seerrDiscoverSliders)),
                   adaptiveListSection(
                     children: [
-                      for (final entry in sliders.map(_sliderSection))
+                      for (final entry in sliders)
                         _SeerrRowSwitchTile(
-                          title: localizePluginRowTitle(entry, l10n, fallback: ''),
+                          title: titles[entry.stableId]!,
                           value: _isSliderShown(entry),
                           onChanged: (shown) => _setSliderShown(entry, shown),
                         ),
@@ -709,12 +711,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
     }
   }
 
-  void _deleteConfig(HomeSectionConfig config) async {
-    final title = localizePluginRowTitle(
-      config,
-      AppLocalizations.of(context),
-      fallback: 'Custom Row',
-    );
+  void _deleteConfig(HomeSectionConfig config, String title) async {
     final confirmed = await showFocusRestoringDialog<bool>(
       context: context,
       builder: (ctx) => withCleanSettingsTypography(
@@ -815,6 +812,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
   Widget build(BuildContext context) {
     final customConfigs = _getCustomConfigs();
     final l10n = AppLocalizations.of(context);
+    final titles = pluginRowChoices(customConfigs, l10n, fallback: 'Custom Row');
 
     return withCleanSettingsTypography(
       context,
@@ -848,6 +846,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
                   ),
                   adaptiveListSection(
                     children: customConfigs.map((config) {
+                      final title = titles[config.stableId]!;
                       Map<String, dynamic> rowConfig = {};
                       try {
                         rowConfig = jsonDecode(config.pluginAdditionalData ?? '{}') as Map<String, dynamic>;
@@ -875,11 +874,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    localizePluginRowTitle(
-                                      config,
-                                      l10n,
-                                      fallback: 'Custom Row',
-                                    ),
+                                    title,
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
@@ -896,7 +891,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
                                     ),
                                     IconButton(
                                       icon: const Icon(Icons.delete_outline, size: 20, color: Colors.redAccent),
-                                      onPressed: () => _deleteConfig(config),
+                                      onPressed: () => _deleteConfig(config, title),
                                     ),
                                   ],
                                 ),

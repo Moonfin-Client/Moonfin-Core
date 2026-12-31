@@ -1850,12 +1850,14 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   /// labels show in the app's language while the entry keeps the server's
   /// English title.
   final Map<String, ServerHomeSection> _serverSections = {};
+  Map<String, String> _listChoices = const {};
 
   String _labelFor(HomeSectionConfig cfg, AppLocalizations l10n) {
     if (_serverSections[cfg.stableId] case final section?) {
       return localizeServerSectionTitle(section, l10n);
     }
     if (cfg.isPluginDynamic) {
+      if (_listChoices[cfg.stableId] case final title?) return title;
       return localizePluginRowTitle(
         cfg,
         l10n,
@@ -1962,6 +1964,15 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Rebuild on language and layout changes, once for the whole picker.
+    _listChoices = pluginRowChoices(
+      _sections.where((s) => s.isPluginDynamic &&
+          (s.pluginSource == HomeSectionPluginSource.custom ||
+           s.pluginSource == HomeSectionPluginSource.seerr) &&
+          (s.pluginDisplayText?.isNotEmpty ?? false)),
+      l10n,
+      fallback: '',
+    );
     return withCleanSettingsTypography(
       context,
       Scaffold(

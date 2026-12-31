@@ -15,6 +15,38 @@ String localizeDiscoveryTitle(String title, AppLocalizations l10n) {
 
 String _key(String title) => title.trim().replaceAll('’', "'").toLowerCase();
 
+/// Two different headings can translate to the same words. Only qualify
+/// those entries in a picker. Keep its original keys and order.
+Map<String, String> distinctDiscoveryChoices(
+  Map<String, String> titles,
+  String Function(String id) qualifier,
+) {
+  final seen = <String>{};
+  final duplicates = <String>{};
+  for (final title in titles.values) {
+    if (!seen.add(_key(title))) duplicates.add(_key(title));
+  }
+  if (duplicates.isEmpty) return titles;
+
+  seen.removeAll(duplicates);
+  final result = <String, String>{};
+  for (final MapEntry(:key, :value) in titles.entries) {
+    if (!duplicates.contains(_key(value))) {
+      result[key] = value;
+      continue;
+    }
+    final detail = qualifier(key);
+    final base = detail.isEmpty || detail == value ? value : '$value ($detail)';
+    var label = base;
+    var index = 2;
+    while (!seen.add(_key(label))) {
+      label = '$base · ${index++}';
+    }
+    result[key] = label;
+  }
+  return result;
+}
+
 typedef _ReadTitle = String Function(AppLocalizations);
 final _english = lookupAppLocalizations(const Locale('en'));
 
@@ -30,8 +62,8 @@ final _titles = <String, _ReadTitle>{
     (l) => l.news,
     (l) => l.kids,
     (l) => l.music,
-    (l) => l.settingsFamilySection,
-    (l) => l.watchlist,
+    (l) => l.discoveryRowFamily,
+    (l) => l.discoveryRowWatchlist,
     (l) => l.yourWatchlist,
     (l) => l.trending,
     (l) => l.movieGenres,
@@ -71,7 +103,7 @@ final _titles = <String, _ReadTitle>{
     (l) => l.siloSectionTrendingThisWeek,
     (l) => l.tvSeries,
     (l) => l.bookDiscoverFeatured,
-    (l) => l.calendarUpcoming,
+    (l) => l.discoveryRowUpcoming,
 
     // External charts.
     (l) => l.discoveryRowAiringTodayTv,

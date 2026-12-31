@@ -13,6 +13,7 @@ import '../../../util/device_performance.dart';
 import '../../../util/overlay_color_palette.dart';
 import '../../../util/platform_detection.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../util/discovery_row_titles.dart';
 import '../../util/home_row_title_localizer.dart';
 import '../../widgets/settings/settings_section_header.dart';
 import '../../widgets/adaptive/adaptive_list_section.dart';
@@ -220,14 +221,22 @@ class _MediaBarSettingsScreenState extends State<MediaBarSettingsScreen> {
       await _pickSources(
         pref: UserPreferences.mediaBarExternalLists,
         title: l10n.homeRowsExternalLists,
-        options: {
-          for (final MapEntry(:key, value: config) in lists.entries)
-            key: switch (HomeSectionType.fromSerialized(key)) {
-              HomeSectionType.none =>
-                localizePluginRowTitle(config, l10n, fallback: key),
-              final chart => homeSectionTypeLabel(chart, l10n),
-            },
-        },
+        options: distinctDiscoveryChoices(
+          {
+            for (final MapEntry(:key, value: config) in lists.entries)
+              key: switch (HomeSectionType.fromSerialized(key)) {
+                HomeSectionType.none =>
+                  localizePluginRowTitle(config, l10n, fallback: key),
+                final chart => homeSectionTypeLabel(chart, l10n),
+              },
+          },
+          (key) {
+            final type = HomeSectionType.fromSerialized(key);
+            if (tmdbChartPaths.containsKey(type)) return 'TMDB';
+            if (imdbChartSections.contains(type)) return 'IMDb';
+            return lists[key]!.pluginDisplayText ?? '';
+          },
+        ),
       );
     } finally {
       _selectorOpen = false;

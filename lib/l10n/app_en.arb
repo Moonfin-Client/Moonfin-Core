@@ -21387,6 +21387,10 @@
     "@discoveryRowDystopianWorlds": {
         "description": "Home and Discover row title. Stories set in dystopian societies."
     },
+    "discoveryRowFamily": "Family",
+    "@discoveryRowFamily": {
+        "description": "Genre row for family-friendly movies and TV shows."
+    },
     "discoveryRowFamilyMovies": "Family Movies",
     "@discoveryRowFamilyMovies": {
         "description": "Home and Discover row title. Heading for a film or television category."
@@ -21571,6 +21575,10 @@
     "@discoveryRowTvMovie": {
         "description": "Home and Discover row title. Heading for a film or television category."
     },
+    "discoveryRowUpcoming": "Upcoming",
+    "@discoveryRowUpcoming": {
+        "description": "Row of movies or shows that will be released soon."
+    },
     "discoveryRowWar": "War",
     "@discoveryRowWar": {
         "description": "Home and Discover row title. Heading for a film or television category."
@@ -21582,6 +21590,10 @@
     "discoveryRowWarMovies": "War Movies",
     "@discoveryRowWarMovies": {
         "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowWatchlist": "Watchlist",
+    "@discoveryRowWatchlist": {
+        "description": "Heading for a list of titles to watch. A noun, not the action of following a title."
     },
     "discoveryRowWestern": "Western",
     "@discoveryRowWestern": {
