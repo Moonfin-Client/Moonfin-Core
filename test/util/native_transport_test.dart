@@ -1,13 +1,28 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cronet_http/cronet_http.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:moonfin/util/image_file_service.dart';
 import 'package:moonfin/util/native_read_adapter.dart';
 import 'package:moonfin/util/routing_image_client.dart';
 import 'package:server_core/server_core.dart';
+
+class _Response extends http.StreamedResponse implements CronetStreamedResponse {
+  _Response(this.url, this.negotiatedProtocol) : super(const Stream.empty(), 200);
+
+  @override
+  final Uri url;
+  @override
+  final String negotiatedProtocol;
+  @override
+  int get receivedByteCount => 0;
+  @override
+  bool get wasCached => false;
+}
 
 class _Client extends http.BaseClient {
   final calls = <http.BaseRequest>[];
@@ -57,6 +72,29 @@ void main() {
     gAllowSelfSignedCertificates = false;
     gIsOwnServerHost = (_) => false;
     setClientCertificates([]);
+  });
+
+  test('only Cronet responses log host, protocol and status', () async {
+    final lines = <String?>[];
+    final previous = debugPrint;
+    debugPrint = (message, {wrapWidth}) => lines.add(message);
+    addTearDown(() => debugPrint = previous);
+    await images.get(url);
+    native.answer = (_) async => _Response(url, 'h3');
+    await images.get(url);
+    native.answer = (_) async => _Response(url, 'h2');
+    final adapter = NativeReadAdapter(native);
+    addTearDown(() => adapter.close());
+    final body = await adapter.fetch(
+      RequestOptions(path: url.toString()),
+      null,
+      null,
+    );
+    await body.stream.drain<void>();
+    expect(lines, [
+      '[Cronet] host=media.test protocol=h3 status=200',
+      '[Cronet] host=media.test protocol=h2 status=200',
+    ]);
   });
 
   test(

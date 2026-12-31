@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:cronet_http/cronet_http.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:http/http.dart' as http;
 import 'package:server_core/server_core.dart';
 
@@ -13,6 +14,16 @@ bool isDeadConnection(Object error) =>
     error is NetworkException &&
     (error.cronetInternalErrorCode == -100 ||
         error.cronetInternalErrorCode == -101);
+
+void debugLogCronetProtocol(http.StreamedResponse response) {
+  if (!kDebugMode || response is! CronetStreamedResponse) return;
+  final protocol = response.negotiatedProtocol;
+  debugPrint(
+    '[Cronet] host=${response.url.host} '
+    'protocol=${protocol.isEmpty ? 'unknown' : protocol} '
+    'status=${response.statusCode}',
+  );
+}
 
 /// Bridges bodyless GETs only. Dio still handles progress, cancellation and
 /// inactivity timeouts on the response stream above the adapter.
@@ -76,6 +87,7 @@ class NativeReadAdapter implements HttpClientAdapter {
                 );
               },
             );
+      debugLogCronetProtocol(response);
       final headers = response.headersSplitValues;
       // package:http folds repeated fields. Preserve commas in singleton
       // values, in particular redirect targets, HTTP dates and entity tags.

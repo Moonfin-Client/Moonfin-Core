@@ -47,6 +47,7 @@ class RoutingImageClient extends http.BaseClient {
         if (isDeadConnection(error)) rethrow;
         throw ImageRequestFailure(error);
       }
+      debugLogCronetProtocol(response);
       final location = response.headers['location'];
       if (!follow ||
           !response.isRedirect ||
