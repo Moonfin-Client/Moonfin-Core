@@ -91,13 +91,20 @@ Future<void> playLocalFileWhenReady(String path) async {
   // A file opened later replaces this one, and the system has already taken
   // back access to this one.
   if (request != _localFileRequest) return;
-  final started = await GetIt.instance<PlaybackManager>().playOffline(path);
-  // Another start, or the viewer closing the player, took over meanwhile.
-  if (!started || request != _localFileRequest) return;
-  // A player already open takes the new file. The top route is read, since a
-  // pushed player leaves the configuration's uri on the page under it.
-  if (appRouter.state.uri.path == Destinations.videoPlayer) return;
-  unawaited(appRouter.push(Destinations.videoPlayer));
+  // The player opens first, as for a server item, so a close or a failure
+  // during the start goes through it. A player already open takes the file;
+  // the top route is read, since a pushed player leaves the configuration's
+  // uri on the page under it.
+  localFileStarting = true;
+  try {
+    final start = GetIt.instance<PlaybackManager>().playOffline(path);
+    if (appRouter.state.uri.path != Destinations.videoPlayer) {
+      unawaited(appRouter.push(Destinations.videoPlayer));
+    }
+    await start;
+  } finally {
+    localFileStarting = false;
+  }
 }
 
 /// Cold-start user pin for a deep link that carried `userId`: establish that

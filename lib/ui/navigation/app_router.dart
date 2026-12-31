@@ -206,6 +206,10 @@ Page<void> _detailPage(
   );
 }
 
+/// Set while a file opened from another app starts, before playback is marked
+/// offline, so its player can open with no signed-in user.
+bool localFileStarting = false;
+
 final appRouter = GoRouter(
   initialLocation: Destinations.startup,
   observers: [
@@ -223,7 +227,8 @@ final appRouter = GoRouter(
 
     // A file opened from another app plays without a server.
     if (path == Destinations.videoPlayer &&
-        GetIt.instance<PlaybackManager>().isOfflinePlayback) {
+        (localFileStarting ||
+            GetIt.instance<PlaybackManager>().isOfflinePlayback)) {
       return null;
     }
 

@@ -6128,10 +6128,7 @@ class PlaybackManager implements AudioOwnable {
   /// teardown it was waiting for.
   int _viewerStops = 0;
 
-  /// Returns false when another start or a viewer's stop took over before
-  /// this one finished. A start that failed by itself still returns true, so
-  /// the player can show why.
-  Future<bool> playOffline(
+  Future<void> playOffline(
     String url, {
     Duration startPosition = Duration.zero,
     Duration itemDuration = Duration.zero,
@@ -6163,6 +6160,8 @@ class PlaybackManager implements AudioOwnable {
     _itemEpoch++;
     _endReconnect();
     await _stopAndReportCurrent();
+    // The viewer closed the player while the previous source was torn down.
+    if (viewerStops != _viewerStops) return;
     _resetBackendSelectionLock();
     _isOfflinePlayback = true;
     _onOfflineStop = onStop;
@@ -6212,11 +6211,8 @@ class PlaybackManager implements AudioOwnable {
     // Silences a game, trailer or preview, as a server item does.
     final sessionToken = _playbackSessionToken;
     await _arbiter?.acquire(AudioProducer.mainPlayback);
-    // Another start took over while the other sound let go, or the viewer
-    // closed the player while the previous one was torn down.
-    if (sessionToken != _playbackSessionToken || viewerStops != _viewerStops) {
-      return false;
-    }
+    // Another start took over while the other sound let go.
+    if (sessionToken != _playbackSessionToken) return;
     try {
       await _backend!.play(
         _buildBackendMediaPayload(
@@ -6237,12 +6233,6 @@ class PlaybackManager implements AudioOwnable {
     if (startPosition > Duration.zero) {
       await _seekWhilePausedAndMaybeResume(startPosition);
     }
-    if (viewerStops != _viewerStops) return false;
-    final failedItself =
-        _openFailed &&
-        bringupState.phase == PlaybackBringupPhase.failed &&
-        bringupState.sessionToken == sessionToken;
-    return sessionToken == _playbackSessionToken || failedItself;
   }
 
   void _resetSubtitleDelaySession() {

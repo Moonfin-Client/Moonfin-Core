@@ -10,6 +10,7 @@ import 'package:playback_core/playback_core.dart';
 
 class _CapturingBackend extends Fake implements PlayerBackend {
   Map<String, dynamic>? payload;
+  final plays = <String>[];
   List<Map<String, dynamic>> fileStreams = const [];
   bool failOnPlay = false;
   final _errors = StreamController<Map<String, dynamic>>.broadcast();
@@ -67,6 +68,7 @@ class _CapturingBackend extends Fake implements PlayerBackend {
     Duration startPosition = Duration.zero,
   }) async {
     payload = mediaItem as Map<String, dynamic>;
+    plays.add(payload!['url'] as String);
     if (failOnPlay) {
       scheduleMicrotask(
         () => _errors.add(<String, dynamic>{
@@ -250,15 +252,14 @@ void main() {
     expect(current.payload, isNull);
   });
 
-  test('a local file overtaken by another reports that it did not start',
-      () async {
+  test('a local file overtaken by another does not play', () async {
     final backend = _CapturingBackend();
     final manager = PlaybackManager()..setBackend(backend);
-    final first = manager.playOffline('/files/first.mkv');
-    final second = manager.playOffline('/files/second.mkv');
-    expect(await first, isFalse);
-    expect(await second, isTrue);
-    expect(backend.payload?['url'], '/files/second.mkv');
+    await Future.wait([
+      manager.playOffline('/files/first.mkv'),
+      manager.playOffline('/files/second.mkv'),
+    ]);
+    expect(backend.plays, ['/files/second.mkv']);
   });
 
   test('a viewer closing the player during a local file start cancels it',
@@ -267,15 +268,19 @@ void main() {
     final manager = PlaybackManager()..setBackend(backend);
     final start = manager.playOffline('/files/opened.mkv');
     await manager.stop(userInitiated: false);
-    expect(await start, isFalse);
+    await start;
     expect(backend.payload, isNull);
+    expect(manager.queueService.currentItem, isNull);
   });
 
-  test('a local file that fails by itself still opens the player', () async {
+  test('a local file that fails is reported, not recovered through a server',
+      () async {
     final backend = _CapturingBackend()..failOnPlay = true;
     final manager = PlaybackManager()..setBackend(backend);
-    expect(await manager.playOffline('/files/broken.mkv'), isTrue);
+    await manager.playOffline('/files/broken.mkv');
+    await Future<void>.delayed(Duration.zero);
     expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    expect(backend.plays, ['/files/broken.mkv']);
   });
 
   test('a local file lists the tracks the player found and selects them',
@@ -292,7 +297,7 @@ void main() {
         ],
       );
     final manager = PlaybackManager()..setBackend(backend);
-    expect(await manager.playOffline('/files/opened.mkv'), isTrue);
+    await manager.playOffline('/files/opened.mkv');
 
     final streams =
         (manager.currentOfflineMetadata?['MediaStreams'] as List)

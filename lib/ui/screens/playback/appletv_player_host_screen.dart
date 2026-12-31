@@ -274,15 +274,6 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     final manager = _manager;
     if (manager != null) {
       _bringupState = manager.bringupState;
-      // A local file can fail before the player opens, and the player is
-      // still opened to say why.
-      if (_bringupState.phase == PlaybackBringupPhase.failed &&
-          manager.isOfflinePlayback) {
-        final failed = _bringupState;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _showFailure(failed);
-        });
-      }
       _queueSub = manager.queueService.queueChangedStream.listen(
         (_) => _onQueueChanged(),
       );

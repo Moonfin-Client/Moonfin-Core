@@ -107,37 +107,30 @@ class SceneDelegate: FlutterSceneDelegate {
     openedFiles.forEach { $0.stopAccessingSecurityScopedResource() }
     openedFiles = files.map(\.url)
     openedFiles.forEach { _ = $0.startAccessingSecurityScopedResource() }
-    // Another app's file arrives as a copy in Moonfin's inbox, which the Files
-    // app shows. Only copies received here are removed, once the next files
-    // open, and never other files a viewer keeps in the inbox.
+    // Another app's file arrives as a copy the system makes in Moonfin's
+    // inbox, which the Files app shows. A copy is removed once the next files
+    // open, and only while it is still the file that was received.
     let defaults = UserDefaults.standard
-    let fileManager = FileManager.default
     let kept = Set(openedFiles.map { $0.resolvingSymlinksInPath().path })
-    let received = defaults.stringArray(forKey: receivedCopiesKey) ?? []
-    for path in received where !kept.contains(path) {
-      // Only a file, in case something else has taken its place since.
-      let type = try? fileManager.attributesOfItem(atPath: path)[.type] as? FileAttributeType
-      guard type == .typeRegular else { continue }
-      try? fileManager.removeItem(atPath: path)
+    var copies = defaults.dictionary(forKey: receivedCopiesKey) as? [String: Int] ?? [:]
+    for (path, number) in copies where !kept.contains(path) {
+      if fileNumber(atPath: path) == number {
+        try? FileManager.default.removeItem(atPath: path)
+      }
+      copies[path] = nil
     }
-    defaults.set(Array(kept.filter(isInboxCopy)), forKey: receivedCopiesKey)
+    // A file opened in place is the viewer's own.
+    for context in files where !context.options.openInPlace {
+      let path = context.url.resolvingSymlinksInPath().path
+      copies[path] = fileNumber(atPath: path)
+    }
+    defaults.set(copies, forKey: receivedCopiesKey)
   }
 
   private static let receivedCopiesKey = "moonfin.openedInboxCopies"
 
-  private static func isInboxCopy(_ path: String) -> Bool {
-    let fileManager = FileManager.default
-    var inboxes: [URL] = []
-    if let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first {
-      inboxes.append(documents.appendingPathComponent("Inbox"))
-    }
-    if let bundleId = Bundle.main.bundleIdentifier {
-      inboxes.append(
-        fileManager.temporaryDirectory.appendingPathComponent("\(bundleId)-Inbox"))
-    }
-    return inboxes.contains {
-      path.hasPrefix($0.resolvingSymlinksInPath().path + "/")
-    }
+  private static func fileNumber(atPath path: String) -> Int? {
+    (try? FileManager.default.attributesOfItem(atPath: path))?[.systemFileNumber] as? Int
   }
 
   override func scene(
