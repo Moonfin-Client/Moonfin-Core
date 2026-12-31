@@ -114,7 +114,21 @@ class SeerrQualityStatus {
 
   /// Whether Seerr reports anything at all for this track. A server with no
   /// 4K backend leaves status4k at unknown (1), so this stays false there.
-  bool get hasAnyState => status > 1 || requests.isNotEmpty;
+  bool get hasAnyState => displayStatus > 1 || requests.isNotEmpty;
+
+  /// A season may be the only indication that a title is on its way.
+  /// Keep the badge, its color and the choice of visible tracks in sync.
+  int get displayStatus {
+    if (status > SeerrMediaStatus.unknown) return status;
+    if (hasExistingRequest) return SeerrMediaStatus.processing;
+    var result = status;
+    for (final season in seasonAvailability) {
+      final value = _seasonStatus(season);
+      if (value == SeerrMediaStatus.processing) return SeerrMediaStatus.processing;
+      if (value == SeerrMediaStatus.pending) result = SeerrMediaStatus.pending;
+    }
+    return result;
+  }
 
   bool get hasExistingRequest => activeRequests.isNotEmpty;
 

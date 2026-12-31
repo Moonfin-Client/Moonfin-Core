@@ -11,6 +11,7 @@ import 'seerr_advanced_request_options.dart';
 import 'seerr_quota_row.dart';
 import 'seerr_request_action.dart';
 import 'seerr_status_dot.dart';
+import 'seerr_status_pill.dart';
 import 'seerr_tv_controls.dart';
 import '../track_selector_dialog.dart';
 
@@ -63,13 +64,29 @@ void showSeerrSeasonRequestDialog(
   BuildContext context,
   SeerrMediaDetailViewModel vm,
   int season,
-) => showSeerrRequestDialog(
-  context: context,
-  vm: vm,
-  is4k: false,
-  qualityToggle: true,
-  season: season > 0 ? season : null,
-);
+) {
+  final state = vm.state;
+  final hd = vm.canRequest && !state.hd.hasUnscopedStatus;
+  final uhd = vm.canRequest4k && !state.uhd.hasUnscopedStatus;
+  if (!hd && !uhd) {
+    // Older servers can omit the seasons an open request covers. A tap
+    // should explain the status instead of opening a disabled form.
+    final track = vm.canRequest ? state.hd : state.uhd;
+    if (track.hasUnscopedStatus) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(seerrStatusLabel(track, AppLocalizations.of(context)))),
+      );
+    }
+    return;
+  }
+  showSeerrRequestDialog(
+    context: context,
+    vm: vm,
+    is4k: !hd,
+    qualityToggle: hd && uhd,
+    season: season > 0 ? season : null,
+  );
+}
 
 /// Picks what to request before submitting it: which seasons for a series, and
 /// the server and profile overrides for the viewers allowed to set them.
@@ -255,8 +272,13 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
       ? _eligible
       : _eligible.where(_selectedSeasons.contains).toList();
 
+  // A fully available continuing show can still request future seasons.
+  // Some servers keep the approved record after the library catches up.
   bool get _sendAll =>
-      widget.isTv && _allSeasons && !_quality.hasRequestInProgress;
+      widget.isTv &&
+      _allSeasons &&
+      (!_quality.hasRequestInProgress ||
+          (widget.isContinuing && _quality.isFullyAvailable));
 
   bool get _hasChoice {
     if (!widget.isTv) {

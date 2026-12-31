@@ -123,6 +123,7 @@ Future<void> _pumpDialog(
   SeerrMediaDetailViewModel vm, {
   int count = 1,
   int? season,
+  bool continuing = false,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -138,6 +139,7 @@ Future<void> _pumpDialog(
               seasons: const [],
               numberOfSeasons: count,
               season: season,
+              isContinuing: continuing,
             ),
           ),
         ),
@@ -157,6 +159,48 @@ DioException _lookupHttpError(int status) {
 }
 
 void main() {
+  testWidgets('a season tap explains a title-only request without a dead end', (tester) async {
+    final seerr = _FakeSeerr(
+      externalTvdbId: 474933,
+      mediaInfo: const SeerrMediaInfo(status: 3),
+    );
+    final vm = await _loadedVm(seerr);
+    addTearDown(vm.dispose);
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: Builder(builder: (context) => TextButton(
+        onPressed: () => showSeerrSeasonRequestDialog(context, vm, 1),
+        child: const Text('Season 1'),
+      ))),
+    ));
+    await tester.tap(find.text('Season 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Requested'), findsOneWidget);
+    expect(find.byType(SeerrRequestDialog), findsNothing);
+    expect(seerr.requested, isFalse);
+  });
+
+  testWidgets('Request More still submits for an available continuing show', (tester) async {
+    final seerr = _FakeSeerr(
+      externalTvdbId: 474933,
+      mediaInfo: const SeerrMediaInfo(
+        status: SeerrMediaStatus.available,
+        seasons: [SeerrSeasonAvailability(seasonNumber: 1, status: 5)],
+        requests: [
+          SeerrRequest(id: 1, status: SeerrRequest.statusApproved, type: 'tv'),
+        ],
+      ),
+    );
+    final vm = await _loadedVm(seerr);
+    addTearDown(vm.dispose);
+    await _pumpDialog(tester, vm, continuing: true);
+    await tester.tap(find.text('Submit Request'));
+    await tester.pumpAndSettle();
+    expect(seerr.sentAll, isTrue);
+    expect(seerr.sentSeasons, isNull);
+  });
+
   testWidgets('All Seasons sends only the unclaimed numbers', (tester) async {
     final seerr = _FakeSeerr(
       externalTvdbId: 474933,
