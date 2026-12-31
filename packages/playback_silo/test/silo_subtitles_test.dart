@@ -156,6 +156,25 @@ void main() {
       expect(find(SiloTrackKind.audio, 1), isNull);
       expect(find(SiloTrackKind.audio, -1), isNull);
     });
+
+    test('a source of another file than the plan\'s maps nothing', () {
+      final session = SiloPlaybackSession(
+        sessionId: _session,
+        attemptId: 'a',
+        installationId: 'i',
+        itemId: 'x',
+        plan: _plan({'mode': 'off'})..['effective_media_file_id'] = 'other',
+        startBody: {},
+        mediaSource: source,
+      );
+      expect(siloPlayerStreamIndex(session, SiloTrackKind.audio, 0), isNull);
+      expect(
+        siloPlayerStreamIndex(session, SiloTrackKind.subtitle, 0),
+        isNull,
+      );
+      session.mediaSource = null;
+      expect(siloPlayerStreamIndex(session, SiloTrackKind.audio, 0), isNull);
+    });
   });
 
   group('the plan', () {

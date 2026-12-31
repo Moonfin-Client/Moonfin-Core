@@ -147,36 +147,39 @@ void main() {
   SiloPlaybackControlSocket build({
     SiloPlaybackLifecycle? playingNow,
     SiloStreamIndexResolver? streamIndex,
-  }) => SiloPlaybackControlSocket(
-    lifecycle: lifecycle.stream,
-    playingNow: playingNow,
-    streamIndex: streamIndex,
-    endpointFor: (change) {
-      final server = change.client as _Server;
-      if (identical(server, _notSilo)) return null;
-      return SiloControlEndpoint(
-        capabilities: () async =>
-            SiloPlaybackControlCapabilities(available: usable, allowed: true),
-        ticket: (sessionId, installationId) async {
-          ticketsFor.add('$sessionId/$installationId');
-          ticketServers.add(server.name);
-          final error = ticketError;
-          if (error != null) throw error;
-          return _ticket(ticketsFor.length);
+  }) =>
+      SiloPlaybackControlSocket(
+        lifecycle: lifecycle.stream,
+        playingNow: playingNow,
+        streamIndex: streamIndex,
+        endpointFor: (change) {
+          final server = change.client as _Server;
+          if (identical(server, _notSilo)) return null;
+          return SiloControlEndpoint(
+            capabilities: () async => SiloPlaybackControlCapabilities(
+              available: usable,
+              allowed: true,
+            ),
+            ticket: (sessionId, installationId) async {
+              ticketsFor.add('$sessionId/$installationId');
+              ticketServers.add(server.name);
+              final error = ticketError;
+              if (error != null) throw error;
+              return _ticket(ticketsFor.length);
+            },
+            uri: lane.uri,
+            clientVersion: '1.2.3',
+          );
         },
-        uri: lane.uri,
-        clientVersion: '1.2.3',
+        handle: (message) => handler(message),
+        terminate: (sessionId, reason) async =>
+            terminated.add('$sessionId|$reason'),
+        stopWithReason: (sessionId, reason) async =>
+            stoppedWithReason.add('$sessionId|$reason'),
+        playedHere: (_) => playedHere,
+        closeGrace: const Duration(seconds: 2),
+        retryDelay: (_) => const Duration(milliseconds: 20),
       );
-    },
-    handle: (message) => handler(message),
-    terminate: (sessionId, reason) async =>
-        terminated.add('$sessionId|$reason'),
-    stopWithReason: (sessionId, reason) async =>
-        stoppedWithReason.add('$sessionId|$reason'),
-    playedHere: (_) => playedHere,
-    closeGrace: const Duration(seconds: 2),
-    retryDelay: (_) => const Duration(milliseconds: 20),
-  );
 
   setUp(() async {
     lane = _FakeLane();
@@ -405,6 +408,32 @@ void main() {
     },
   );
 
+  test('commands run one at a time in the order they came', () async {
+    final pausing = Completer<void>();
+    final started = <String>[];
+    handler = (message) async {
+      final command = (message as PlaystateMessage).command;
+      started.add(command);
+      if (command == 'Pause') await pausing.future;
+      handled.add(message);
+    };
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('pause', id: 'p');
+    lane.command('unpause', id: 'u');
+    await _until(() => started.isNotEmpty);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(started, ['Pause'], reason: 'the resume waits for the pause');
+
+    pausing.complete();
+    await lane.next((f) => f['type'] == 'result' && f['command_id'] == 'u');
+    expect(handled.map((m) => (m as PlaystateMessage).command), [
+      'Pause',
+      'Unpause',
+    ]);
+  });
+
   test('a stop that ends the session still sends its result', () async {
     handler = (message) async {
       handled.add(message);
@@ -604,20 +633,18 @@ void main() {
     expect(ticketsFor, hasLength(2));
   });
 
-  test(
-    'a renewal refused for its token reconnects when the old one closes',
-    () async {
-      lifecycle.add(_playing);
-      await lane.next((f) => f['type'] == 'hello');
-      ticketError = _refused(401);
-      socket.renewNow();
-      await _until(() => ticketsFor.length == 2);
+  test('a renewal refused for its token reconnects when the old one closes',
+      () async {
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+    ticketError = _refused(401);
+    socket.renewNow();
+    await _until(() => ticketsFor.length == 2);
 
-      ticketError = null;
-      await lane.sockets.single.close();
-      await lane.next((f) => f['type'] == 'hello' && f['_on'] == 1);
-    },
-  );
+    ticketError = null;
+    await lane.sockets.single.close();
+    await lane.next((f) => f['type'] == 'hello' && f['_on'] == 1);
+  });
 
   test('a lane Silo refused is not asked for again on a replan', () async {
     ticketError = _refused(409);
@@ -629,7 +656,8 @@ void main() {
     expect(ticketsFor, hasLength(1));
   });
 
-  test('a lane refused for its token is asked for again on a replan', () async {
+  test('a lane refused for its token is asked for again on a replan',
+      () async {
     ticketError = _refused(401);
     lifecycle.add(_playing);
     await _until(() => ticketsFor.length == 1);
@@ -781,6 +809,8 @@ void main() {
         {},
         {'position': '90'},
         {'position': -1},
+        {'position': 1e300},
+        {'position_seconds': 900719925.5},
       ]) {
         expect(
           SiloPlaybackControlSocket.commandMessage('seek', payload),

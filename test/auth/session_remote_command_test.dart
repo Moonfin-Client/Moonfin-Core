@@ -251,6 +251,26 @@ class _RecordingManager extends Fake implements PlaybackManager {
     calls.add('seek');
     seeks.add(position);
   }
+
+  /// Each track change, with whether it was the viewer's own pick.
+  final trackChanges = <(String, int, bool)>[];
+
+  @override
+  Future<void> changeAudioTrack(
+    int streamIndex, {
+    bool userInitiated = true,
+  }) async => trackChanges.add(('audio', streamIndex, userInitiated));
+
+  @override
+  Future<void> changeSubtitleTrack(
+    int streamIndex, {
+    bool userInitiated = true,
+    bool refreshStreams = false,
+  }) async => trackChanges.add(('subtitle', streamIndex, userInitiated));
+
+  @override
+  Future<void> disableSubtitles({bool userInitiated = true}) async =>
+      trackChanges.add(('subtitle', -1, userInitiated));
 }
 
 void main() {
@@ -1613,5 +1633,45 @@ void main() {
         );
       });
     }
+  });
+
+  group('Silo playback control lane', () {
+    Future<void> sendSilo(String name, Map<String, String> args) =>
+        repository.handleSiloControlCommandForTest(
+          GeneralCommandMessage(name: name, arguments: args),
+        );
+
+    test('a track pick doesn\'t become the viewer\'s choice', () async {
+      await sendSilo('SetAudioStreamIndex', {'Index': '2'});
+      await sendSilo('SetSubtitleStreamIndex', {'Index': '4'});
+      await sendSilo('SetSubtitleStreamIndex', {'Index': '-1'});
+      expect(manager.trackChanges, [
+        ('audio', 2, false),
+        ('subtitle', 4, false),
+        ('subtitle', -1, false),
+      ]);
+    });
+
+    test('a Jellyfin remote\'s track pick still is', () async {
+      await sendGeneral('SetAudioStreamIndex', args: {'Index': '2'});
+      await sendGeneral('SetSubtitleStreamIndex', args: {'Index': '-1'});
+      expect(manager.trackChanges, [('audio', 2, true), ('subtitle', -1, true)]);
+    });
+
+    test('a volume before the player exists is refused, not dropped', () async {
+      manager.backend = null;
+      await expectLater(
+        sendSilo('SetVolume', {'Volume': '40'}),
+        throwsStateError,
+      );
+    });
+
+    test('a volume with a player is applied', () async {
+      PlatformDetection.setTvMode(true);
+      final backend = _VolumeBackend();
+      manager.backend = backend;
+      await sendSilo('SetVolume', {'Volume': '40'});
+      expect(backend.volumes, [40]);
+    });
   });
 }

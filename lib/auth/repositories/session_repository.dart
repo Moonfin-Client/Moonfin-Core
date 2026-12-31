@@ -1263,21 +1263,7 @@ class SessionRepository {
   /// gets its lane too.
   void _bindSiloPlaybackControl() {
     _siloPlaybackControl ??= SiloPlaybackControlSocket.forApp(
-      handle: (message) {
-        // In a watch party the room's controls take pause and resume, and a
-        // guest of a host-only room can't: say so rather than `completed`.
-        // Only that room's interceptor refuses; a cast or SyncPlay one
-        // carries the action on.
-        if (message is PlaystateMessage &&
-            message.command.toLowerCase() != 'stop' &&
-            GetIt.instance.isRegistered<PlaybackManager>() &&
-            GetIt.instance<PlaybackManager>().hasTransportInterceptor &&
-            GetIt.instance.isRegistered<SiloWatchPartyManager>() &&
-            GetIt.instance<SiloWatchPartyManager>().blocksTransport) {
-          throw StateError('Transport belongs to the watch party');
-        }
-        return _handleRemoteCommand(message);
-      },
+      handle: _handleSiloControlCommand,
       terminate: (sessionId, reason) async {
         if (!GetIt.instance.isRegistered<PlaybackManager>()) return;
         // Like a remote Stop, it outdates any PlayNow still on its way.
@@ -1370,7 +1356,10 @@ class SessionRepository {
     } catch (_) {}
   }
 
-  Future<void> _handleRemoteCommand(ServerWebSocketMessage event) async {
+  Future<void> _handleRemoteCommand(
+    ServerWebSocketMessage event, {
+    bool remembersTrack = true,
+  }) async {
     switch (event) {
       case PlayMessage():
         await _handlePlayMessage(event);
@@ -1395,7 +1384,10 @@ class SessionRepository {
           _remoteVolumeFlight = result.catchError((_) {});
           await result;
         } else {
-          await _handleGeneralCommandMessage(event);
+          await _handleGeneralCommandMessage(
+            event,
+            remembersTrack: remembersTrack,
+          );
         }
       default:
         break;
@@ -1417,6 +1409,41 @@ class SessionRepository {
     _activeServerId = serverId;
     _activeUserId = userId;
   }
+
+  /// Runs a command from Silo's playback control lane: like a Jellyfin
+  /// remote's, except what it can't apply throws, so the lane reports it
+  /// rejected instead of completed.
+  Future<void> _handleSiloControlCommand(
+    ServerWebSocketMessage message,
+  ) async {
+    // In a watch party the room's controls take pause and resume, and a
+    // guest of a host-only room can't: say so rather than `completed`.
+    // Only that room's interceptor refuses; a cast or SyncPlay one
+    // carries the action on.
+    if (message is PlaystateMessage &&
+        message.command.toLowerCase() != 'stop' &&
+        GetIt.instance.isRegistered<PlaybackManager>() &&
+        GetIt.instance<PlaybackManager>().hasTransportInterceptor &&
+        GetIt.instance.isRegistered<SiloWatchPartyManager>() &&
+        GetIt.instance<SiloWatchPartyManager>().blocksTransport) {
+      throw StateError('Transport belongs to the watch party');
+    }
+    // A volume with no player yet would be dropped; refuse it rather
+    // than report it applied.
+    if (message is GeneralCommandMessage &&
+        message.name == 'SetVolume' &&
+        (!GetIt.instance.isRegistered<PlaybackManager>() ||
+            GetIt.instance<PlaybackManager>().backend == null)) {
+      throw StateError('No player to set the volume of');
+    }
+    // An administrator's track pick is for this session only, not the
+    // viewer's saved choice for the series.
+    await _handleRemoteCommand(message, remembersTrack: false);
+  }
+
+  @visibleForTesting
+  Future<void> handleSiloControlCommandForTest(ServerWebSocketMessage event) =>
+      _handleSiloControlCommand(event);
 
   /// Lets a test drive a command straight in, so every name a control surface
   /// sends can be checked against what the receiver does with it.
@@ -1823,8 +1850,9 @@ class SessionRepository {
   }
 
   Future<void> _handleGeneralCommandMessage(
-    GeneralCommandMessage message,
-  ) async {
+    GeneralCommandMessage message, {
+    bool remembersTrack = true,
+  }) async {
     final manager = GetIt.instance<PlaybackManager>();
     switch (message.name.toLowerCase()) {
       case 'displaymessage':
@@ -1870,7 +1898,10 @@ class SessionRepository {
       case 'setaudiostreamindex':
         final index = _parseIntArg(message.arguments, 'Index');
         if (index != null) {
-          await manager.changeAudioTrack(index);
+          await manager.changeAudioTrack(
+            index,
+            userInitiated: remembersTrack,
+          );
         }
       case 'setsubtitlestreamindex':
         final index = _parseIntArg(message.arguments, 'Index');
@@ -1878,10 +1909,13 @@ class SessionRepository {
           return;
         }
         if (index < 0) {
-          await manager.disableSubtitles();
+          await manager.disableSubtitles(userInitiated: remembersTrack);
           return;
         }
-        await manager.changeSubtitleTrack(index);
+        await manager.changeSubtitleTrack(
+          index,
+          userInitiated: remembersTrack,
+        );
       case 'setrepeatmode':
         final mode = message.arguments['RepeatMode'];
         if (mode != null) {

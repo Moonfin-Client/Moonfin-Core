@@ -783,7 +783,9 @@ Map<String, dynamic>? siloTrackIdentity(
 /// Moonfin's stream index for the track Silo names by [siloIndex] in
 /// [session]'s plan, the reverse of [siloTrackIdentity]: an audio track's
 /// place in `audio_tracks`, or a subtitle's combined index. Null when the
-/// session plays no such track.
+/// session plays no such track, or when the source Moonfin kept is of
+/// another file than the plan's (a replan to another version not yet mapped),
+/// whose stream indexes would name the wrong track.
 int? siloPlayerStreamIndex(
   SiloPlaybackSession session,
   SiloTrackKind kind,
@@ -791,13 +793,17 @@ int? siloPlayerStreamIndex(
 ) {
   if (siloIndex < 0) return null;
   final source = session.mediaSource;
+  final fileId = siloIdOf(source?['Id']);
+  if (fileId == null ||
+      fileId != siloIdOf(session.plan['effective_media_file_id'])) {
+    return null;
+  }
   return switch (kind) {
     SiloTrackKind.subtitle => siloSubtitleIndexByCombined(
       session.plan,
       source,
     )[siloIndex],
-    _ =>
-      source == null ? null : siloStreamIndexForTrack(source, kind, siloIndex),
+    _ => siloStreamIndexForTrack(source!, kind, siloIndex),
   };
 }
 

@@ -5650,7 +5650,9 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  Future<void> disableSubtitles() => _withProgressPaused(() async {
+  Future<void> disableSubtitles({
+    bool userInitiated = true,
+  }) => _withProgressPaused(() async {
     final previousWasBurned = _subtitleIsBurnedIntoVideo(_subtitleStreamIndex);
     _briefSubtitle = false;
     _subtitleStreamIndex = -1;
@@ -5658,7 +5660,7 @@ class PlaybackManager implements AudioOwnable {
     _lastExplicitSubtitleLanguage = null;
 
     final currentItem = queueService.currentItem;
-    if (currentItem != null) {
+    if (currentItem != null && userInitiated) {
       onSubtitleTrackSelected?.call(
         MediaStreamResolver.extractItemId(currentItem),
         -1,

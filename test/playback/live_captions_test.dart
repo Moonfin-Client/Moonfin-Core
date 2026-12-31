@@ -24,7 +24,7 @@ class _Manager extends Fake implements PlaybackManager {
   int? subtitleStreamIndex;
 
   @override
-  Future<void> disableSubtitles() async {
+  Future<void> disableSubtitles({bool userInitiated = true}) async {
     calls.add('off');
     subtitleStreamIndex = -1;
   }

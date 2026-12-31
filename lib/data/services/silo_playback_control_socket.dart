@@ -23,26 +23,23 @@ typedef SiloControlCommandHandler = Future<void> Function(
 /// Runs an administrator's terminate of [sessionId]: Silo has already ended
 /// the session, so the player stops and says why ([reason] is the admin's
 /// text, if any).
-typedef SiloTerminateHandler = Future<void> Function(
-  String sessionId,
-  String? reason,
-);
+typedef SiloTerminateHandler =
+    Future<void> Function(String sessionId, String? reason);
 
 /// Runs an administrator's stop of [sessionId] that came with a [reason]:
 /// the player stops and shows it.
-typedef SiloStopWithReasonHandler = Future<void> Function(
-  String sessionId,
-  String reason,
-);
+typedef SiloStopWithReasonHandler =
+    Future<void> Function(String sessionId, String reason);
 
 /// Moonfin's stream index for the track Silo numbers [siloIndex] among the
 /// [kind] tracks of the session [following] plays, or null when it plays no
 /// such track.
-typedef SiloStreamIndexResolver = int? Function(
-  SiloPlaybackLifecycle following,
-  SiloTrackKind kind,
-  int siloIndex,
-);
+typedef SiloStreamIndexResolver =
+    int? Function(
+      SiloPlaybackLifecycle following,
+      SiloTrackKind kind,
+      int siloIndex,
+    );
 
 /// What the control socket needs from the server a session plays on.
 class SiloControlEndpoint {
@@ -90,8 +87,9 @@ class SiloControlEndpoint {
 ///
 /// Silo sends what it has for one playing session on this lane, not on the
 /// events socket: an administrator's message, pause, resume, seek, volume,
-/// audio and subtitle track and stop, and a restart notice. Without it the dashboard can't send a message at all, and
-/// a pause or stop ends the session once its deadline passes.
+/// audio and subtitle track and stop, and a restart notice. Without it the
+/// dashboard can't send a message at all, and a pause or stop ends the
+/// session once its deadline passes.
 ///
 /// The socket is extra, never something playback waits on. It opens after a
 /// Silo session starts playing ([SiloPlaybackSessions.lifecycle]), on the
@@ -232,6 +230,10 @@ class SiloPlaybackControlSocket {
   bool _refused = false;
   bool _disposed = false;
   final _running = <WebSocketChannel, Set<Future<void>>>{};
+  Future<void> _commands = Future.value();
+
+  /// The largest tick count a seek may name: 2^53 - 1, exact everywhere.
+  static const _maxTicks = 9007199254740991;
 
   /// The session the socket follows, in tests.
   @visibleForTesting
@@ -288,7 +290,10 @@ class SiloPlaybackControlSocket {
         return;
       }
 
-      final ticket = await endpoint.ticket(sessionId, following.installationId);
+      final ticket = await endpoint.ticket(
+        sessionId,
+        following.installationId,
+      );
       if (generation != _generation) return;
 
       final channel = opened = _connect(
@@ -472,21 +477,32 @@ class SiloPlaybackControlSocket {
     final name = decoded['name'];
     final payload = decoded['payload'];
     final reason = decoded['reason'];
+    // Commands run one at a time in the order Silo sent them, so a pause
+    // then a resume can't land the other way round.
     late final Future<void> run;
     run =
-        _run(
-          channel,
-          generation,
-          sessionId,
-          commandId,
-          name is String ? name : '',
-          payload is Map ? payload : const {},
-          reason is String && reason.trim().isNotEmpty ? reason.trim() : null,
-        ).whenComplete(() {
-          final running = _running[channel];
-          running?.remove(run);
-          if (running != null && running.isEmpty) _running.remove(channel);
-        });
+        _commands
+            .then(
+              (_) => _run(
+                channel,
+                generation,
+                sessionId,
+                commandId,
+                name is String ? name : '',
+                payload is Map ? payload : const {},
+                reason is String && reason.trim().isNotEmpty
+                    ? reason.trim()
+                    : null,
+              ),
+            )
+            .whenComplete(() {
+              final running = _running[channel];
+              running?.remove(run);
+              if (running != null && running.isEmpty) {
+                _running.remove(channel);
+              }
+            });
+    _commands = run.catchError((_) {});
     (_running[channel] ??= {}).add(run);
   }
 
@@ -632,9 +648,13 @@ class SiloPlaybackControlSocket {
           'seconds',
         ]);
         if (seconds == null || seconds < 0) return null;
+        final ticks = seconds * 10000000;
+        // Past what a tick count holds exactly (and what round() can take on
+        // the web) is no position at all.
+        if (!ticks.isFinite || ticks > _maxTicks) return null;
         return PlaystateMessage(
           command: 'Seek',
-          seekPositionTicks: (seconds * 10000000).round(),
+          seekPositionTicks: ticks.round(),
         );
       case 'set_volume':
         final level = number(const ['volume', 'level']);
