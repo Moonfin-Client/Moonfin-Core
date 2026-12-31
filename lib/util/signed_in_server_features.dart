@@ -107,10 +107,11 @@ bool activeServerSupports(bool Function(FeatureDetector features) feature) =>
 /// Whether remote control is offered for the active server: it has it
 /// ([FeatureDetector.supportsRemoteControl]), and the signed-in user is an
 /// administrator of that same server where only they can use it (Silo).
+/// Answers true when no client is set up, like [activeServerSupports].
 bool activeServerRemoteControlAvailable() {
   final getIt = GetIt.instance;
   final client = _itemServerClient(null);
-  if (client == null) return false;
+  if (client == null) return true;
   final features = client.features;
   if (!features.supportsRemoteControl) return false;
   if (!features.remoteControlNeedsAdmin) return true;

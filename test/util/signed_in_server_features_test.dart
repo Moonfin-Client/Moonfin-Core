@@ -237,7 +237,7 @@ void main() {
       expect(activeServerRemoteControlAvailable(), isFalse);
     });
 
-    test('nothing offers it without a known active server', () {
+    test('without a known active server it answers like activeServerSupports', () {
       getIt.registerSingleton<UserRepository>(
         UserRepository()..setCurrentUser(
           PrivateUser(
@@ -250,7 +250,7 @@ void main() {
           ),
         ),
       );
-      expect(activeServerRemoteControlAvailable(), isFalse);
+      expect(activeServerRemoteControlAvailable(), isTrue);
     });
   });
 }
