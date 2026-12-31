@@ -147,7 +147,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   final Set<WatchPartyChatEntry> _partyChatSeen = {};
   AppThemeController? _themeController;
   ScreensaverController? _screensaverController;
-  final _themeMusic = GetIt.instance.isRegistered<ThemeMusicService>()
+  // Theme music needs a server, which a file opened from another app may not
+  // have.
+  final _themeMusic = GetIt.instance.isRegistered<ThemeMusicService>() &&
+          GetIt.instance.isRegistered<MediaServerClient>()
       ? GetIt.instance<ThemeMusicService>()
       : null;
   StreamSubscription<bool>? _screensaverPlayingSub;

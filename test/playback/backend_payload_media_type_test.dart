@@ -209,4 +209,21 @@ void main() {
     await manager.playOffline(url);
     expect(backend.payload?['mediaType'], 'video');
   });
+
+  test('a local file plays on the backend the selector picks', () async {
+    const url = '/files/opened.mkv';
+    final current = _CapturingBackend();
+    final picked = _CapturingBackend();
+    String? pickedFor;
+    final manager = PlaybackManager()
+      ..setBackend(current)
+      ..setBackendSelector((resolution, _) {
+        pickedFor = resolution.mediaType;
+        return picked;
+      });
+    await manager.playOffline(url);
+    expect(pickedFor, 'video');
+    expect(picked.payload, isNotNull);
+    expect(current.payload, isNull);
+  });
 }

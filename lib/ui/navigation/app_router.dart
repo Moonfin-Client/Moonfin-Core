@@ -221,6 +221,12 @@ final appRouter = GoRouter(
     // The old Folders screen, for a bookmark or a link from an older app.
     if (path == '/folders') return Destinations.home;
 
+    // A file opened from another app plays without a server.
+    if (path == Destinations.videoPlayer &&
+        GetIt.instance<PlaybackManager>().isOfflinePlayback) {
+      return null;
+    }
+
     final session = GetIt.instance<SessionRepository>();
     if (session.activeUserId == null) {
       return Destinations.startup;

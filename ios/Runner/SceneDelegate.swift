@@ -95,6 +95,26 @@ class SceneDelegate: FlutterSceneDelegate {
   private var registeredEngine: FlutterEngine?
   private var hingeBridge: HingeBridge?
 
+  /// A video file opened in Moonfin from Files or another app's "Open with"
+  /// reaches Dart as a file:// link through app_links and is played where it
+  /// is, so the access the system lends to it is held until the next file
+  /// opens.
+  private static var openedFile: URL?
+
+  private static func holdAccess(to contexts: Set<UIOpenURLContext>) {
+    guard let url = contexts.map(\.url).first(where: \.isFileURL) else { return }
+    if let previous = openedFile {
+      previous.stopAccessingSecurityScopedResource()
+      // A copy another app sent lands in Documents/Inbox, which the Files app
+      // shows; it was only there to be played.
+      if previous.deletingLastPathComponent().lastPathComponent == "Inbox" {
+        try? FileManager.default.removeItem(at: previous)
+      }
+    }
+    _ = url.startAccessingSecurityScopedResource()
+    openedFile = url
+  }
+
   override func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
@@ -135,7 +155,13 @@ class SceneDelegate: FlutterSceneDelegate {
     window = newWindow
     newWindow.makeKeyAndVisible()
 
+    SceneDelegate.holdAccess(to: connectionOptions.urlContexts)
     super.scene(scene, willConnectTo: session, options: connectionOptions)
+  }
+
+  override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    SceneDelegate.holdAccess(to: URLContexts)
+    super.scene(scene, openURLContexts: URLContexts)
   }
 
   override func sceneDidEnterBackground(_ scene: UIScene) {

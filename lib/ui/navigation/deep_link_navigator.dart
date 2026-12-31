@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:playback_core/playback_core.dart';
 
 import '../../auth/repositories/server_repository.dart';
 import '../../auth/repositories/session_repository.dart';
@@ -73,6 +74,15 @@ void navigateWhenReady(String route) {
       onDeclined: () => finish(navigate: false),
     ),
   );
+}
+
+/// Plays a video file opened in Moonfin from another app. It needs no server,
+/// so it waits only for startup to settle, which would otherwise replace the
+/// player, and not for a signed-in session.
+Future<void> playLocalFileWhenReady(String path) async {
+  await _startupSettled();
+  await GetIt.instance<PlaybackManager>().playOffline(path);
+  unawaited(appRouter.push(Destinations.videoPlayer));
 }
 
 /// Cold-start user pin for a deep link that carried `userId`: establish that

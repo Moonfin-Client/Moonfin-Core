@@ -1781,7 +1781,8 @@ class PlaybackManager implements AudioOwnable {
     }
 
     final completedItem = queueService.currentItem;
-    if (completedItem != null) {
+    // An offline source is a bare path, with no item id to report tracks for.
+    if (completedItem != null && !_isOfflinePlayback) {
       final itemId = MediaStreamResolver.extractItemId(completedItem);
       onSubtitleTrackChanged?.call(itemId, null);
       onAudioTrackChanged?.call(itemId, null);
@@ -6165,6 +6166,25 @@ class PlaybackManager implements AudioOwnable {
         (_offlineMetadataByUrl[url]?['MediaStreams'] as List?)
             ?.cast<Map<String, dynamic>>() ??
         const <Map<String, dynamic>>[];
+    final audioLike = _isAudioLikeItem(url);
+    // Pick the backend the player screen shows, as a server item does, or the
+    // native Apple player opens over a picture playing somewhere else.
+    final selector = _backendSelector;
+    if (selector != null && _backend != null) {
+      final selected = selector(
+        StreamResolutionResult(
+          streamUrl: url,
+          mediaSourceId: '',
+          playMethod: StreamPlayMethod.directPlay,
+          mediaType: audioLike ? 'audio' : 'video',
+          isLocalMedia: true,
+        ),
+        _backend!,
+      );
+      if (!identical(selected, _backend)) {
+        setBackend(selected, disposePrevious: false);
+      }
+    }
     try {
       await _backend!.play(
         _buildBackendMediaPayload(
@@ -6172,7 +6192,7 @@ class PlaybackManager implements AudioOwnable {
           mediaStreams: offlineStreams,
           audioStreamIndex: _audioStreamIndex,
           subtitleStreamIndex: _subtitleStreamIndex,
-          audioLike: _isAudioLikeItem(url),
+          audioLike: audioLike,
         ),
         startPosition: startPosition,
       );

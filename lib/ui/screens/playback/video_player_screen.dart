@@ -215,7 +215,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   final _nativeAirPlay = GetIt.instance<NativeAirPlayChannel>();
   final _pipService = GetIt.instance<PipService>();
   final _lifecycleHandler = GetIt.instance<PlaybackLifecycleHandler>();
-  final _themeMusicService = GetIt.instance<ThemeMusicService>();
+  // Theme music needs a server, which a file opened from another app may not
+  // have.
+  final _themeMusicService = GetIt.instance.isRegistered<MediaServerClient>()
+      ? GetIt.instance<ThemeMusicService>()
+      : null;
   final _screensaverController = GetIt.instance<ScreensaverController>();
   final SiloWatchPartyManager? _watchParty =
       GetIt.instance.isRegistered<SiloWatchPartyManager>()
@@ -225,7 +229,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       GetIt.instance.isRegistered<SyncPlayManager>()
       ? GetIt.instance<SyncPlayManager>()
       : null;
-  late MediaSegmentService _segmentService;
+  MediaSegmentService? _segmentService;
 
   /// Parsed chapters for the current item, held so the seek bar doesn't
   /// reparse them on every position tick.
@@ -940,8 +944,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (PlatformDetection.useNativeVideoSurface) {
       _subtitleActive = (_manager.subtitleStreamIndex ?? -1) >= 0;
     }
-    _themeMusicService.setExternalAudioActive(true);
-    _segmentService = _createSegmentService();
+    _themeMusicService?.setExternalAudioActive(true);
+    // A file opened from another app can play before any server is signed in.
+    if (GetIt.instance.isRegistered<MediaServerClient>()) {
+      _segmentService = _createSegmentService();
+    }
     _zoomMode = _prefs.get(UserPreferences.playerZoomMode);
     unawaited(syncSecondarySubtitleStyle(_manager, _prefs));
     // Media3 only takes the zoom mode from this call, and the backend change it
@@ -1305,7 +1312,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _tvSecondaryLastFocus.dispose();
     if (!_isMinimizing) unawaited(_autoHdrSwitcher.restore());
     if (!_isMinimizing) TrackPicker.resetDelays();
-    _themeMusicService.setExternalAudioActive(false);
+    _themeMusicService?.setExternalAudioActive(false);
     if (!PlatformDetection.isTV) _pipService.enableAutoPiP(false);
     if (_wasAlwaysOnTopOnEntry == false && _isAlwaysOnTop) {
       unawaited(_setAlwaysOnTop(false));
@@ -1843,8 +1850,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final trickplayLoad = _loadTrickplayInfo(item);
     _applyChapters();
     if (item is AggregatedItem) {
-      _segmentService = _createSegmentService(item);
-      await _segmentService.loadSegments(item.id);
+      final segmentService = _createSegmentService(item);
+      _segmentService = segmentService;
+      await segmentService.loadSegments(item.id);
     }
     unawaited(_ensureChaptersForCurrentItem());
     await trickplayLoad;
@@ -2530,7 +2538,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   void _checkSegments(Duration position) {
     // Don't run automatic segment skips or outro actions during Cinema Mode trailers.
     if (_isCurrentPreroll && _cinemaSkip.enabled) return;
-    final result = _segmentService.checkPosition(position);
+    final result = _segmentService?.checkPosition(position);
+    if (result == null) return;
     final replaceSkipOutroWithNextUp = _prefs.get(
       UserPreferences.replaceSkipOutroWithNextUp,
     );
@@ -2601,7 +2610,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         ? const Duration(seconds: 1)
         : const Duration(milliseconds: 500);
 
-    final activeSegment = _segmentService.activeSegment;
+    final activeSegment = _segmentService?.activeSegment;
     final inOutro = activeSegment?.type == MediaSegmentType.outro;
     if (inOutro && remaining > threshold) {
       return;
@@ -2859,7 +2868,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     );
     final isOutro =
         _skipSegment?.type == MediaSegmentType.outro ||
-        _segmentService.activeSegment?.type == MediaSegmentType.outro;
+        _segmentService?.activeSegment?.type == MediaSegmentType.outro;
     if (isOutro) _markCurrentItemPlayedForOutroSkip();
     if (replaceSkipOutroWithNextUp && isOutro && _shouldShowNextUpOverlay()) {
       final skipTo = _skipTo;

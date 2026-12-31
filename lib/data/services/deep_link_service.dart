@@ -14,14 +14,19 @@ class DeepLinkService {
       !PlatformDetection.isWeb && !PlatformDetection.isAppleTV;
 
   /// Starts listening for `moonfin://` links, including the one the app was
-  /// launched with. [onRoute] receives an in-app route path.
-  void startListener(void Function(String route) onRoute) {
+  /// launched with. [onRoute] receives an in-app route path, and [onFile] the
+  /// path of a video file opened in Moonfin from another app.
+  void startListener(
+    void Function(String route) onRoute, {
+    required void Function(String path) onFile,
+  }) {
     if (!_enabled) return;
     _subscription?.cancel();
     // uriLinkStream replays the launch link before live ones, so this is both
     // the cold-start and the warm path.
     _subscription = AppLinks().uriLinkStream.listen(
       (uri) {
+        if (uri.isScheme('file')) return onFile(uri.toFilePath());
         final route = routeForDeepLink(uri);
         if (route != null) onRoute(route);
       },
