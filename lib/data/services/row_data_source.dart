@@ -3405,14 +3405,20 @@ class RowDataSource {
             ];
             _cacheRecommendations(cacheKey, items);
             // A library that fails is left out of the responses, and its
-            // matches with it, so the short pages of the others don't show
-            // that every match was found.
+            // matches with it. Plex may send fewer items than asked for while
+            // its total counts more, and Jellyfin, not asked to count, sends
+            // the page's length as its total, so a page has to be short and
+            // hold every match its server counted.
             final everyLibraryAnswered =
                 responses.length == (parentIds?.length ?? 1);
             if (everyLibraryAnswered &&
-                responses.every(
-                  (response) => _rawItems(response).length < genreSearchLimit,
-                )) {
+                responses.every((response) {
+                  final shown = _rawItems(response).length;
+                  final total = response['TotalRecordCount'];
+                  return shown < genreSearchLimit &&
+                      total is num &&
+                      total <= shown;
+                })) {
               completeGenrePool = items;
             }
             for (final item in items) {

@@ -21,6 +21,9 @@ class _MockViewsRepository extends Mock implements UserViewsRepository {}
 class _RecordingItemsApi extends Fake implements ItemsApi {
   final List<Map<Symbol, dynamic>> calls = [];
   List<Map<String, dynamic>> pool = const [];
+  // The server's count of matches. Unset, it is the page's length, which is
+  // what Jellyfin sends for a search that isn't asked to count.
+  int? total;
   Set<String> failingLibraries = const {};
 
   @override
@@ -33,7 +36,7 @@ class _RecordingItemsApi extends Fake implements ItemsApi {
     }
     return Future.value(<String, dynamic>{
       'Items': pool,
-      'TotalRecordCount': pool.length,
+      'TotalRecordCount': total ?? pool.length,
     });
   }
 
@@ -179,6 +182,25 @@ void main() {
       baseItem: _seed,
       isLocal: true,
       limit: 30,
+      includeWatched: true,
+    );
+
+    expect(api.fetchedFiller, isTrue);
+  });
+
+  // Plex's API documentation lets a page hold fewer items than asked for
+  // while its total counts more, so a short page alone doesn't show that
+  // every match was found.
+  test('a short page whose total says more match is still topped up',
+      () async {
+    api.pool = _pool(5);
+    api.total = 10;
+
+    await dataSource.getRecommendations(
+      serverId: 'srv',
+      baseItem: _seed,
+      isLocal: true,
+      limit: 20,
       includeWatched: true,
     );
 
