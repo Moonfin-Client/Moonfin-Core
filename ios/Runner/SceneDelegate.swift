@@ -95,24 +95,34 @@ class SceneDelegate: FlutterSceneDelegate {
   private var registeredEngine: FlutterEngine?
   private var hingeBridge: HingeBridge?
 
-  /// A video file opened in Moonfin from Files or another app's "Open with"
-  /// reaches Dart as a file:// link through app_links and is played where it
-  /// is, so the access the system lends to it is held until the next file
-  /// opens.
-  private static var openedFile: URL?
+  /// Video files opened in Moonfin from Files or another app's "Open with"
+  /// reach Dart as file:// links through app_links and are played where they
+  /// are, so the access the system lends to them is held until the next files
+  /// open.
+  private static var openedFiles: [URL] = []
 
   private static func holdAccess(to contexts: Set<UIOpenURLContext>) {
-    guard let url = contexts.map(\.url).first(where: \.isFileURL) else { return }
-    if let previous = openedFile {
-      previous.stopAccessingSecurityScopedResource()
-      // A copy another app sent lands in Documents/Inbox, which the Files app
-      // shows; it was only there to be played.
-      if previous.deletingLastPathComponent().lastPathComponent == "Inbox" {
-        try? FileManager.default.removeItem(at: previous)
+    let files = contexts.filter { $0.url.isFileURL }
+    guard !files.isEmpty else { return }
+    openedFiles.forEach { $0.stopAccessingSecurityScopedResource() }
+    openedFiles = files.map(\.url)
+    openedFiles.forEach { _ = $0.startAccessingSecurityScopedResource() }
+    // Another app's file arrives as a copy in Moonfin's inbox, which the Files
+    // app shows. The copies sent before were only there to be played.
+    let fileManager = FileManager.default
+    for copy in files where !copy.options.openInPlace {
+      let inbox = copy.url.deletingLastPathComponent()
+      // Only ever clean a folder inside Moonfin's own container.
+      guard inbox.standardizedFileURL.path.hasPrefix(
+        URL(fileURLWithPath: NSHomeDirectory()).standardizedFileURL.path + "/")
+      else { continue }
+      let kept = Set(openedFiles.map(\.standardizedFileURL))
+      let others = (try? fileManager.contentsOfDirectory(
+        at: inbox, includingPropertiesForKeys: nil)) ?? []
+      for other in others where !kept.contains(other.standardizedFileURL) {
+        try? fileManager.removeItem(at: other)
       }
     }
-    _ = url.startAccessingSecurityScopedResource()
-    openedFile = url
   }
 
   override func scene(

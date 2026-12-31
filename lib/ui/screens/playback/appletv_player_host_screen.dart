@@ -1145,7 +1145,13 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     unawaited(_ensureChaptersForCurrentItem());
     unawaited(_loadTrickplayForCurrentItem(item, manager));
     final id = _itemIdForQueueItem(item);
-    if (id == null || id.isEmpty || id == _segmentsLoadedForItemId) return;
+    if (id == null || id.isEmpty) {
+      // A local file has no segments, so the last item's must not carry over.
+      _segmentService = null;
+      _segmentsLoadedForItemId = null;
+      return;
+    }
+    if (id == _segmentsLoadedForItemId) return;
     final client = _clientForQueueItem(item);
     if (client == null) return;
     try {

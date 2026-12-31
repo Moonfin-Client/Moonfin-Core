@@ -6185,6 +6185,8 @@ class PlaybackManager implements AudioOwnable {
         setBackend(selected, disposePrevious: false);
       }
     }
+    // Silences a game, trailer or preview, as a server item does.
+    await _arbiter?.acquire(AudioProducer.mainPlayback);
     try {
       await _backend!.play(
         _buildBackendMediaPayload(

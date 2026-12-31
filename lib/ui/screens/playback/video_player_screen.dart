@@ -1853,6 +1853,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       final segmentService = _createSegmentService(item);
       _segmentService = segmentService;
       await segmentService.loadSegments(item.id);
+    } else {
+      // A local file has no segments, so the last item's must not carry over.
+      _segmentService = null;
     }
     unawaited(_ensureChaptersForCurrentItem());
     await trickplayLoad;
