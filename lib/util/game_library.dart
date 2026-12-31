@@ -32,6 +32,7 @@ class GameLibraryRegistry {
   // refreshes, while the name fallback keeps routing.
   bool _absent = false;
   Future<void>? _inFlightRefresh;
+  int _inFlightAskedAfter = 0;
 
   bool get loaded => _loaded;
   bool contains(String id) => _ids.contains(id);
@@ -43,10 +44,11 @@ class GameLibraryRegistry {
     if ((_loaded || _absent) && !_stale) return Future.value();
     final inFlight = _inFlightRefresh;
     if (inFlight != null) {
-      // A read already in flight may answer with the list from before the
-      // invalidation, so a stale caller asks again once it finishes.
-      return _stale ? inFlight.then((_) => refresh()) : inFlight;
+      return _invalidations != _inFlightAskedAfter
+          ? inFlight.then((_) => refresh())
+          : inFlight;
     }
+    _inFlightAskedAfter = _invalidations;
     return _inFlightRefresh = _refreshNow().whenComplete(
       () => _inFlightRefresh = null,
     );

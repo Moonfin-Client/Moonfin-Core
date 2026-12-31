@@ -129,4 +129,31 @@ void main() {
     verify(() => games.getLibraries()).called(2);
     expect(registry.contains('roms'), isTrue);
   });
+
+  test('a caller that joins a read which fails sends no second request',
+      () async {
+    final connectionError = DioException(
+      requestOptions: RequestOptions(path: '/Moonfin/Games/Libraries'),
+      type: DioExceptionType.connectionError,
+    );
+    final failingRead = Completer<List<GameLibrary>>();
+    var calls = 0;
+    when(() => games.getLibraries()).thenAnswer((_) {
+      calls++;
+      return calls == 1
+          ? failingRead.future
+          : Future.value(const [GameLibrary(id: 'games', name: 'Games')]);
+    });
+    final registry = GameLibraryRegistry();
+
+    registry.invalidate();
+    final firstRefresh = registry.refresh();
+    final joinedRefresh = registry.refresh();
+    failingRead.completeError(connectionError);
+    await firstRefresh;
+    await joinedRefresh;
+
+    verify(() => games.getLibraries()).called(1);
+    expect(registry.loaded, isFalse);
+  });
 }
