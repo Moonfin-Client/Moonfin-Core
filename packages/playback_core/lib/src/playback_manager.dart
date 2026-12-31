@@ -2923,9 +2923,12 @@ class PlaybackManager implements AudioOwnable {
     // unreachable. An error on local media is a real failure the user should
     // see. Media3's in-player audio offload retry is the one recovery that
     // stays on the file, so it is left to run.
-    if (resolution != null &&
-        resolution.isLocalMedia &&
-        kind != 'video_decoder_failure' &&
+    // A file opened from another app has no resolution at all, and no server
+    // to recover through.
+    if ((_isOfflinePlayback && resolution == null ||
+            resolution != null &&
+                resolution.isLocalMedia &&
+                kind != 'video_decoder_failure') &&
         event['audioOffloadRetryTriggered'] != true) {
       _suppressNextGenericBackendError = true;
       emitFailedBringupState('Playback failed.');
@@ -4771,6 +4774,7 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> stop({bool userInitiated = true}) async {
     if (userInitiated && await _maybeIntercept(TransportAction.stop)) return;
+    _viewerStops++;
     _abandonLiveRecovery('the viewer stopped playback');
     _viewerPaused = false;
     await _stopAndReportCurrent();
@@ -4781,6 +4785,7 @@ class PlaybackManager implements AudioOwnable {
   /// For a viewer who skipped what was left, its credits: the server then
   /// counts the item played and keeps no resume point.
   Future<void> stopAsFinished() async {
+    _viewerStops++;
     _abandonLiveRecovery('the viewer stopped playback');
     _viewerPaused = false;
     await _stopAndReportCurrent(finished: true);
@@ -6119,8 +6124,13 @@ class PlaybackManager implements AudioOwnable {
         embeddedStripped: _embeddedSubtitlesUnavailable,
       );
 
-  /// Returns false when another start or a stop took over before this one
-  /// finished.
+  /// Counts the viewer's stops, so a start can tell that one joined the
+  /// teardown it was waiting for.
+  int _viewerStops = 0;
+
+  /// Returns false when another start or a viewer's stop took over before
+  /// this one finished. A start that failed by itself still returns true, so
+  /// the player can show why.
   Future<bool> playOffline(
     String url, {
     Duration startPosition = Duration.zero,
@@ -6130,6 +6140,7 @@ class PlaybackManager implements AudioOwnable {
     Future<void> Function()? onStop,
     Future<void> Function(String url)? onAutoNext,
   }) async {
+    final viewerStops = _viewerStops;
     _beginNewPlaybackSource('the viewer started an offline source');
     _replacementRequests++;
     _deferredStartPosition = Duration.zero;
@@ -6201,8 +6212,11 @@ class PlaybackManager implements AudioOwnable {
     // Silences a game, trailer or preview, as a server item does.
     final sessionToken = _playbackSessionToken;
     await _arbiter?.acquire(AudioProducer.mainPlayback);
-    // Another start took over while the other sound let go.
-    if (sessionToken != _playbackSessionToken) return false;
+    // Another start took over while the other sound let go, or the viewer
+    // closed the player while the previous one was torn down.
+    if (sessionToken != _playbackSessionToken || viewerStops != _viewerStops) {
+      return false;
+    }
     try {
       await _backend!.play(
         _buildBackendMediaPayload(
@@ -6223,7 +6237,12 @@ class PlaybackManager implements AudioOwnable {
     if (startPosition > Duration.zero) {
       await _seekWhilePausedAndMaybeResume(startPosition);
     }
-    return sessionToken == _playbackSessionToken;
+    if (viewerStops != _viewerStops) return false;
+    final failedItself =
+        _openFailed &&
+        bringupState.phase == PlaybackBringupPhase.failed &&
+        bringupState.sessionToken == sessionToken;
+    return sessionToken == _playbackSessionToken || failedItself;
   }
 
   void _resetSubtitleDelaySession() {

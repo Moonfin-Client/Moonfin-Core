@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playback_core/playback_core.dart';
 
@@ -9,6 +11,8 @@ import 'package:playback_core/playback_core.dart';
 class _CapturingBackend extends Fake implements PlayerBackend {
   Map<String, dynamic>? payload;
   List<Map<String, dynamic>> fileStreams = const [];
+  bool failOnPlay = false;
+  final _errors = StreamController<Map<String, dynamic>>.broadcast();
   int? audioTrack;
   int? subtitleTrack;
 
@@ -40,7 +44,7 @@ class _CapturingBackend extends Fake implements PlayerBackend {
   @override
   Stream<bool> get completedStream => const Stream<bool>.empty();
   @override
-  Stream<Map<String, dynamic>>? get errorStream => null;
+  Stream<Map<String, dynamic>>? get errorStream => _errors.stream;
   @override
   bool get supportsRuntimeTrackSelection => true;
   @override
@@ -63,6 +67,15 @@ class _CapturingBackend extends Fake implements PlayerBackend {
     Duration startPosition = Duration.zero,
   }) async {
     payload = mediaItem as Map<String, dynamic>;
+    if (failOnPlay) {
+      scheduleMicrotask(
+        () => _errors.add(<String, dynamic>{
+          'event': 'playerError',
+          'kind': 'video_decoder_failure',
+          'recoverable': true,
+        }),
+      );
+    }
   }
 
   @override
@@ -246,6 +259,23 @@ void main() {
     expect(await first, isFalse);
     expect(await second, isTrue);
     expect(backend.payload?['url'], '/files/second.mkv');
+  });
+
+  test('a viewer closing the player during a local file start cancels it',
+      () async {
+    final backend = _CapturingBackend();
+    final manager = PlaybackManager()..setBackend(backend);
+    final start = manager.playOffline('/files/opened.mkv');
+    await manager.stop(userInitiated: false);
+    expect(await start, isFalse);
+    expect(backend.payload, isNull);
+  });
+
+  test('a local file that fails by itself still opens the player', () async {
+    final backend = _CapturingBackend()..failOnPlay = true;
+    final manager = PlaybackManager()..setBackend(backend);
+    expect(await manager.playOffline('/files/broken.mkv'), isTrue);
+    expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
   });
 
   test('a local file lists the tracks the player found and selects them',

@@ -115,6 +115,9 @@ class SceneDelegate: FlutterSceneDelegate {
     let kept = Set(openedFiles.map { $0.resolvingSymlinksInPath().path })
     let received = defaults.stringArray(forKey: receivedCopiesKey) ?? []
     for path in received where !kept.contains(path) {
+      // Only a file, in case something else has taken its place since.
+      let type = try? fileManager.attributesOfItem(atPath: path)[.type] as? FileAttributeType
+      guard type == .typeRegular else { continue }
       try? fileManager.removeItem(atPath: path)
     }
     defaults.set(Array(kept.filter(isInboxCopy)), forKey: receivedCopiesKey)
