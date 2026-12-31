@@ -52,6 +52,7 @@ import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/live_tv_recording_dialog.dart';
 import '../../widgets/live_tv/live_tv_recording_icon.dart';
 import 'channel_tune_observer.dart';
+import 'stop_for_exit.dart';
 import 'live_tv_guide_screen.dart';
 import '../../screensaver/screensaver_controller.dart';
 
@@ -1867,7 +1868,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   Future<void> _exitPlayback() async {
     if (_isStopping) return;
     _isStopping = true;
-    await _manager.stop(userInitiated: false);
+    await stopForExit(_manager);
     await _releasePlayerDisplayMode();
     if (mounted) Navigator.of(context).pop();
   }
@@ -1918,7 +1919,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
     _leavingPlayer = true;
     try {
       _isStopping = true;
-      await _manager.stop(userInitiated: false);
+      await stopForExit(_manager);
       await _releasePlayerDisplayMode();
       // Pop rather than replace, so whoever opened the player sees it close
       // (the guide reloads and restores focus) and Back returns there.

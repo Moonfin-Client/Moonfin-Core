@@ -6202,6 +6202,16 @@ class PlaybackManager implements AudioOwnable {
     _setBringupState(const PlaybackBringupState.idle());
   }
 
+  /// A player left broken by a failed start can throw or never answer here.
+  /// Every later play waits on this stop, so it must always finish.
+  Future<void> _stopBackend() async {
+    try {
+      await _backend?.stop().timeout(const Duration(seconds: 5));
+    } catch (e) {
+      _diagnosticLogger?.call('Backend stop failed: $e');
+    }
+  }
+
   Future<bool> _stopAndReportCurrent({
     bool skipQueueChange = false,
     dynamic expectedItem,
@@ -6255,7 +6265,7 @@ class PlaybackManager implements AudioOwnable {
           _onOfflineStop = null;
           _onOfflineAutoNext = null;
         }
-        await _backend?.stop();
+        await _stopBackend();
         _playbackStartTime = null;
         _waitingForMedia = false;
         if (!skipQueueChange) {
@@ -6329,7 +6339,7 @@ class PlaybackManager implements AudioOwnable {
       _lastPlaybackItem = null;
       _lastPlaybackResolution = null;
       if (finishedItem != null) notifyFinishedItemStop(finishedItem);
-      await _backend?.stop();
+      await _stopBackend();
       _playbackStartTime = null;
       _waitingForMedia = false;
       if (!skipQueueChange) {
