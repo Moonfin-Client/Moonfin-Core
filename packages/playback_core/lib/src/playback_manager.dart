@@ -5036,15 +5036,40 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
+  /// [sessionOnly] is a pick made for this playback alone (a server
+  /// administrator's): nothing is saved for the item or the series, the next
+  /// item doesn't inherit it, and a switch that fails puts the previous track
+  /// back before the error is rethrown.
   Future<void> changeAudioTrack(
     int streamIndex, {
     bool userInitiated = true,
+    bool sessionOnly = false,
   }) => _withProgressPaused(() async {
+    if (sessionOnly) {
+      final previousIndex = _audioStreamIndex;
+      final previousExplicit = _audioSelectionExplicit;
+      try {
+        await _changeAudioTrackInner(streamIndex, sessionOnly: true);
+      } catch (_) {
+        _audioStreamIndex = previousIndex;
+        _audioSelectionExplicit = previousExplicit;
+        rethrow;
+      }
+      return;
+    }
+    await _changeAudioTrackInner(streamIndex, userInitiated: userInitiated);
+  });
+
+  Future<void> _changeAudioTrackInner(
+    int streamIndex, {
+    bool userInitiated = true,
+    bool sessionOnly = false,
+  }) async {
     _audioStreamIndex = streamIndex;
     _audioSelectionExplicit = true;
 
     final currentItem = queueService.currentItem;
-    if (currentItem != null) {
+    if (currentItem != null && !sessionOnly) {
       final itemId = MediaStreamResolver.extractItemId(currentItem);
       onAudioTrackChanged?.call(itemId, streamIndex >= 0 ? streamIndex : null);
       if (userInitiated) onAudioTrackSelected?.call(itemId, streamIndex);
@@ -5058,7 +5083,7 @@ class PlaybackManager implements AudioOwnable {
         orElse: () => const <String, dynamic>{},
       );
       selectedCodec = selectedStream['Codec'] as String?;
-      if (selectedStream.isNotEmpty) {
+      if (selectedStream.isNotEmpty && !sessionOnly) {
         _lastExplicitAudioLanguage = _extractLanguage(selectedStream);
         _lastExplicitAudioIndex = streamIndex;
         _lastExplicitAudioTitle = _extractTrackTitle(selectedStream);
@@ -5069,6 +5094,8 @@ class PlaybackManager implements AudioOwnable {
       final mpvId = _mpvTrackIdForStream(streamIndex, 'Audio');
       if (mpvId != null) {
         await _backend?.setAudioTrack(mpvId);
+      } else if (sessionOnly) {
+        await _trackSelectionsApplied(_playbackSessionToken);
       } else {
         _waitAndApplyTrackSelections(_playbackSessionToken);
       }
@@ -5090,7 +5117,7 @@ class PlaybackManager implements AudioOwnable {
     } else {
       await _reResolveAtCurrentPosition();
     }
-  });
+  }
 
   /// Whether [profile] keeps [codec] out of video direct play while music
   /// still direct plays it, which is how a codec the user has the server
@@ -5361,21 +5388,50 @@ class PlaybackManager implements AudioOwnable {
   ///
   /// [refreshStreams] is for a subtitle added to the item after this session
   /// resolved, which the stream list this session carries has never seen.
+  ///
+  /// [sessionOnly] is a pick made for this playback alone (a server
+  /// administrator's): nothing is saved for the item or the series and the
+  /// next item doesn't inherit it. It completes once the track is showing,
+  /// and throws, with the previous selection back, when it isn't.
   Future<void> changeSubtitleTrack(
     int streamIndex, {
     bool userInitiated = true,
     bool refreshStreams = false,
-  }) => _withProgressPaused(
-    () => _changeSubtitleTrackInner(
-      streamIndex,
-      userInitiated: userInitiated,
-      refreshStreams: refreshStreams,
-      brief:
-          !userInitiated &&
-          _briefSubtitle &&
-          streamIndex == _subtitleStreamIndex,
-    ),
-  );
+    bool sessionOnly = false,
+  }) => _withProgressPaused(() async {
+    if (!sessionOnly) {
+      return _changeSubtitleTrackInner(
+        streamIndex,
+        userInitiated: userInitiated,
+        refreshStreams: refreshStreams,
+        brief:
+            !userInitiated &&
+            _briefSubtitle &&
+            streamIndex == _subtitleStreamIndex,
+      );
+    }
+    final previousIndex = _subtitleStreamIndex;
+    final previousExplicit = _subtitleSelectionExplicit;
+    final previousBrief = _briefSubtitle;
+    try {
+      await _changeSubtitleTrackInner(
+        streamIndex,
+        userInitiated: false,
+        refreshStreams: refreshStreams,
+        sessionOnly: true,
+      );
+      // A subtitle that couldn't be burned in puts the previous one back
+      // and returns normally.
+      if (_subtitleStreamIndex != streamIndex) {
+        throw StateError('Subtitle track $streamIndex was not applied');
+      }
+    } catch (_) {
+      _subtitleStreamIndex = previousIndex;
+      _subtitleSelectionExplicit = previousExplicit;
+      _briefSubtitle = previousBrief;
+      rethrow;
+    }
+  });
 
   /// Selects a secondary SRT or WebVTT track. Passing null, or the current primary
   /// track, turns secondary subtitles off.
@@ -5503,6 +5559,7 @@ class PlaybackManager implements AudioOwnable {
     bool userInitiated = true,
     bool refreshStreams = false,
     bool brief = false,
+    bool sessionOnly = false,
   }) async {
     if (_secondarySubtitleStreamIndex == streamIndex) {
       await changeSecondarySubtitleTrack(null);
@@ -5514,7 +5571,7 @@ class PlaybackManager implements AudioOwnable {
     if (!brief) {
       _briefSubtitle = false;
       final currentItem = queueService.currentItem;
-      if (currentItem != null) {
+      if (currentItem != null && !sessionOnly) {
         final itemId = MediaStreamResolver.extractItemId(currentItem);
         onSubtitleTrackChanged?.call(
           itemId,
@@ -5524,6 +5581,8 @@ class PlaybackManager implements AudioOwnable {
       }
 
       _subtitleSelectionExplicit = streamIndex >= 0;
+    }
+    if (!brief && !sessionOnly) {
       _lastExplicitSubtitleEnabled = streamIndex >= 0;
       if (streamIndex >= 0) {
         final streams = _currentMediaStreams;
@@ -5573,7 +5632,11 @@ class PlaybackManager implements AudioOwnable {
         return;
       }
       if (isExternal) {
-        _waitAndApplyTrackSelections(_playbackSessionToken);
+        if (sessionOnly) {
+          await _trackSelectionsApplied(_playbackSessionToken);
+        } else {
+          _waitAndApplyTrackSelections(_playbackSessionToken);
+        }
         return;
       }
       final mpvId = _mpvTrackIdForStream(streamIndex, 'Subtitle');
@@ -5585,6 +5648,8 @@ class PlaybackManager implements AudioOwnable {
           isExternalSubtitle: isExternal,
           externalSubtitleUrl: _externalSubtitleUrlForStream(streamIndex),
         );
+      } else if (sessionOnly) {
+        await _trackSelectionsApplied(_playbackSessionToken);
       } else {
         _waitAndApplyTrackSelections(_playbackSessionToken);
       }
@@ -5650,30 +5715,45 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
+  /// [sessionOnly] turns subtitles off for this playback alone (a server
+  /// administrator's pick): the viewer's saved choice stays, the next item
+  /// doesn't inherit it, and a failure puts the previous track back.
   Future<void> disableSubtitles({
-    bool userInitiated = true,
+    bool sessionOnly = false,
   }) => _withProgressPaused(() async {
+    final previousIndex = _subtitleStreamIndex;
+    final previousBrief = _briefSubtitle;
     final previousWasBurned = _subtitleIsBurnedIntoVideo(_subtitleStreamIndex);
     _briefSubtitle = false;
     _subtitleStreamIndex = -1;
-    _lastExplicitSubtitleEnabled = false;
-    _lastExplicitSubtitleLanguage = null;
+    if (!sessionOnly) {
+      _lastExplicitSubtitleEnabled = false;
+      _lastExplicitSubtitleLanguage = null;
 
-    final currentItem = queueService.currentItem;
-    if (currentItem != null && userInitiated) {
-      onSubtitleTrackSelected?.call(
-        MediaStreamResolver.extractItemId(currentItem),
-        -1,
-      );
+      final currentItem = queueService.currentItem;
+      if (currentItem != null) {
+        onSubtitleTrackSelected?.call(
+          MediaStreamResolver.extractItemId(currentItem),
+          -1,
+        );
+      }
     }
 
-    await _resetSubtitleRendererMode();
-    if (previousWasBurned || (!_isOfflinePlayback &&
-        !(_backend?.supportsRuntimeTrackSelection ?? true))) {
-      await _reResolveAtCurrentPosition();
-      return;
+    try {
+      await _resetSubtitleRendererMode();
+      if (previousWasBurned || (!_isOfflinePlayback &&
+          !(_backend?.supportsRuntimeTrackSelection ?? true))) {
+        await _reResolveAtCurrentPosition();
+        return;
+      }
+      await _backend?.disableSubtitleTrack();
+    } catch (_) {
+      if (sessionOnly) {
+        _subtitleStreamIndex = previousIndex;
+        _briefSubtitle = previousBrief;
+      }
+      rethrow;
     }
-    await _backend?.disableSubtitleTrack();
   });
 
   Future<void> changeBitrate(int? mbps) async {
@@ -5975,6 +6055,21 @@ class PlaybackManager implements AudioOwnable {
         restorePosition: restorePosition,
       );
     });
+  }
+
+  /// [_waitAndApplyTrackSelections] for a caller that needs to know the
+  /// tracks are set: completes once they are, and throws what setting them
+  /// threw. Without a player there is nothing to set them on.
+  Future<void> _trackSelectionsApplied(int sessionToken) async {
+    final backend = _backend;
+    if (backend == null) throw StateError('No player to set the track on');
+    await backend.waitForTracksReady();
+    if (sessionToken != _playbackSessionToken) return;
+    if (_currentResolution?.externalSubtitles.isNotEmpty ?? false) {
+      await _externalSubsLoaded;
+      if (sessionToken != _playbackSessionToken) return;
+    }
+    await _applyStoredTrackSelections(sessionToken);
   }
 
   void _waitAndDisableSubtitles(int sessionToken, {bool force = false}) {

@@ -210,13 +210,15 @@ void main() {
     });
 
     test('a remux hands out only the selected or requested embedded track', () {
-      List<int?> handedOut(Map<String, dynamic> subtitle, {int? requested}) =>
-          siloPlanSubtitles(
-            plan: _plan(subtitle),
-            source: source,
-            baseUrl: _base,
-            requestedStreamIndex: requested,
-          ).externalSubtitles.map((s) => s.streamIndex).toList();
+      List<int?> handedOut(
+        Map<String, dynamic> subtitle, {
+        int? requested,
+      }) => siloPlanSubtitles(
+        plan: _plan(subtitle),
+        source: source,
+        baseUrl: _base,
+        requestedStreamIndex: requested,
+      ).externalSubtitles.map((s) => s.streamIndex).toList();
 
       expect(handedOut({'mode': 'off'}), [4, 5]);
       expect(handedOut({'mode': 'off'}, requested: 2), [4, 2, 5]);

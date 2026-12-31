@@ -1356,9 +1356,11 @@ class SessionRepository {
     } catch (_) {}
   }
 
+  /// [siloControl] is a command from Silo's playback control lane: a track
+  /// pick holds for this playback only, and what can't be applied throws.
   Future<void> _handleRemoteCommand(
     ServerWebSocketMessage event, {
-    bool remembersTrack = true,
+    bool siloControl = false,
   }) async {
     switch (event) {
       case PlayMessage():
@@ -1377,7 +1379,13 @@ class SessionRepository {
           final generation = _remoteVolumeGeneration;
           final result = _remoteVolumeFlight.then((_) async {
             if (generation == _remoteVolumeGeneration) {
-              await _handleGeneralCommandMessage(event);
+              await _handleGeneralCommandMessage(
+                event,
+                siloControl: siloControl,
+              );
+            } else if (siloControl) {
+              // Playback changed while this waited its turn.
+              throw const SiloCommandRejected('not_playing');
             }
           });
           // A failed setter shouldn't block the next adjustment.
@@ -1386,7 +1394,7 @@ class SessionRepository {
         } else {
           await _handleGeneralCommandMessage(
             event,
-            remembersTrack: remembersTrack,
+            siloControl: siloControl,
           );
         }
       default:
@@ -1416,6 +1424,17 @@ class SessionRepository {
   Future<void> _handleSiloControlCommand(
     ServerWebSocketMessage message,
   ) async {
+    // A seek or volume with no player yet would be dropped; refuse it
+    // rather than report it applied.
+    final hasPlayer =
+        GetIt.instance.isRegistered<PlaybackManager>() &&
+        GetIt.instance<PlaybackManager>().backend != null;
+    if (!hasPlayer &&
+        ((message is GeneralCommandMessage && message.name == 'SetVolume') ||
+            (message is PlaystateMessage &&
+                message.command.toLowerCase() == 'seek'))) {
+      throw const SiloCommandRejected('not_playing');
+    }
     // In a watch party the room's controls take pause and resume, and a
     // guest of a host-only room can't: say so rather than `completed`.
     // Only that room's interceptor refuses; a cast or SyncPlay one
@@ -1428,17 +1447,9 @@ class SessionRepository {
         GetIt.instance<SiloWatchPartyManager>().blocksTransport) {
       throw StateError('Transport belongs to the watch party');
     }
-    // A volume with no player yet would be dropped; refuse it rather
-    // than report it applied.
-    if (message is GeneralCommandMessage &&
-        message.name == 'SetVolume' &&
-        (!GetIt.instance.isRegistered<PlaybackManager>() ||
-            GetIt.instance<PlaybackManager>().backend == null)) {
-      throw StateError('No player to set the volume of');
-    }
     // An administrator's track pick is for this session only, not the
-    // viewer's saved choice for the series.
-    await _handleRemoteCommand(message, remembersTrack: false);
+    // viewer's saved choice for the item or the series.
+    await _handleRemoteCommand(message, siloControl: true);
   }
 
   @visibleForTesting
@@ -1851,7 +1862,7 @@ class SessionRepository {
 
   Future<void> _handleGeneralCommandMessage(
     GeneralCommandMessage message, {
-    bool remembersTrack = true,
+    bool siloControl = false,
   }) async {
     final manager = GetIt.instance<PlaybackManager>();
     switch (message.name.toLowerCase()) {
@@ -1862,10 +1873,15 @@ class SessionRepository {
         }
       case 'setvolume':
         final raw = message.arguments['Volume'];
-        if (raw != null) {
-          final volume = _normalizeVolume(raw);
-          if (volume != null) await _setLocalVolume(manager, volume);
+        final volume = raw == null ? null : _normalizeVolume(raw);
+        if (volume == null) {
+          if (siloControl) throw const SiloCommandRejected('invalid_payload');
+          return;
         }
+        if (siloControl && manager.backend == null) {
+          throw const SiloCommandRejected('not_playing');
+        }
+        await _setLocalVolume(manager, volume);
       case 'mute':
         await _setRemoteMuted(manager, true);
       case 'unmute':
@@ -1898,10 +1914,7 @@ class SessionRepository {
       case 'setaudiostreamindex':
         final index = _parseIntArg(message.arguments, 'Index');
         if (index != null) {
-          await manager.changeAudioTrack(
-            index,
-            userInitiated: remembersTrack,
-          );
+          await manager.changeAudioTrack(index, sessionOnly: siloControl);
         }
       case 'setsubtitlestreamindex':
         final index = _parseIntArg(message.arguments, 'Index');
@@ -1909,13 +1922,10 @@ class SessionRepository {
           return;
         }
         if (index < 0) {
-          await manager.disableSubtitles(userInitiated: remembersTrack);
+          await manager.disableSubtitles(sessionOnly: siloControl);
           return;
         }
-        await manager.changeSubtitleTrack(
-          index,
-          userInitiated: remembersTrack,
-        );
+        await manager.changeSubtitleTrack(index, sessionOnly: siloControl);
       case 'setrepeatmode':
         final mode = message.arguments['RepeatMode'];
         if (mode != null) {

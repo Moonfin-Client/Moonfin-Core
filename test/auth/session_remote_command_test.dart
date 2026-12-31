@@ -22,6 +22,7 @@ import 'package:moonfin/auth/store/credential_store.dart';
 import 'package:moonfin/data/services/download_notification_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:moonfin/data/services/silo_playback_control_socket.dart';
 import 'package:moonfin/data/services/socket_handler.dart';
 import 'package:moonfin/data/services/remote_search_session.dart';
 import 'package:moonfin/playback/native_apple_player_backend.dart';
@@ -252,25 +253,27 @@ class _RecordingManager extends Fake implements PlaybackManager {
     seeks.add(position);
   }
 
-  /// Each track change, with whether it was the viewer's own pick.
+  /// Each track change, with whether it held for this playback only.
   final trackChanges = <(String, int, bool)>[];
 
   @override
   Future<void> changeAudioTrack(
     int streamIndex, {
     bool userInitiated = true,
-  }) async => trackChanges.add(('audio', streamIndex, userInitiated));
+    bool sessionOnly = false,
+  }) async => trackChanges.add(('audio', streamIndex, sessionOnly));
 
   @override
   Future<void> changeSubtitleTrack(
     int streamIndex, {
     bool userInitiated = true,
     bool refreshStreams = false,
-  }) async => trackChanges.add(('subtitle', streamIndex, userInitiated));
+    bool sessionOnly = false,
+  }) async => trackChanges.add(('subtitle', streamIndex, sessionOnly));
 
   @override
-  Future<void> disableSubtitles({bool userInitiated = true}) async =>
-      trackChanges.add(('subtitle', -1, userInitiated));
+  Future<void> disableSubtitles({bool sessionOnly = false}) async =>
+      trackChanges.add(('subtitle', -1, sessionOnly));
 }
 
 void main() {
@@ -1646,23 +1649,46 @@ void main() {
       await sendSilo('SetSubtitleStreamIndex', {'Index': '4'});
       await sendSilo('SetSubtitleStreamIndex', {'Index': '-1'});
       expect(manager.trackChanges, [
-        ('audio', 2, false),
-        ('subtitle', 4, false),
-        ('subtitle', -1, false),
+        ('audio', 2, true),
+        ('subtitle', 4, true),
+        ('subtitle', -1, true),
       ]);
     });
 
     test('a Jellyfin remote\'s track pick still is', () async {
       await sendGeneral('SetAudioStreamIndex', args: {'Index': '2'});
       await sendGeneral('SetSubtitleStreamIndex', args: {'Index': '-1'});
-      expect(manager.trackChanges, [('audio', 2, true), ('subtitle', -1, true)]);
+      expect(manager.trackChanges, [('audio', 2, false), ('subtitle', -1, false)]);
     });
+
+    Matcher rejectedAs(String error) => throwsA(
+      isA<SiloCommandRejected>().having((e) => e.error, 'error', error),
+    );
 
     test('a volume before the player exists is refused, not dropped', () async {
       manager.backend = null;
       await expectLater(
         sendSilo('SetVolume', {'Volume': '40'}),
-        throwsStateError,
+        rejectedAs('not_playing'),
+      );
+    });
+
+    test('a seek before the player exists is refused, not dropped', () async {
+      manager.backend = null;
+      await expectLater(
+        repository.handleSiloControlCommandForTest(
+          PlaystateMessage(command: 'Seek', seekPositionTicks: 300000000),
+        ),
+        rejectedAs('not_playing'),
+      );
+      expect(manager.calls, isEmpty);
+    });
+
+    test('a volume it can\'t read is refused as an invalid payload', () async {
+      manager.backend = _VolumeBackend();
+      await expectLater(
+        sendSilo('SetVolume', {'Volume': 'loud'}),
+        rejectedAs('invalid_payload'),
       );
     });
 

@@ -36,6 +36,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   final bool runtimeTrackSelection;
   final shownTracks = <int>[];
   int disableCalls = 0;
+  bool failSubtitle = false;
 
   @override
   Duration get position => const Duration(minutes: 10);
@@ -68,6 +69,8 @@ class _TestBackend extends Fake implements PlayerBackend {
   @override
   bool get canRenderBitmapSubtitles => true;
   @override
+  bool get supportsDirectPlayAudioSwitch => true;
+  @override
   bool get requiresStartupMediaReadyCheck => false;
   @override
   bool get nativelyHandlesStartPosition => true;
@@ -94,6 +97,7 @@ class _TestBackend extends Fake implements PlayerBackend {
     bool isExternalSubtitle = false,
     String? externalSubtitleUrl,
   }) async {
+    if (failSubtitle) throw StateError('No such track');
     shownTracks.add(trackId);
   }
 
@@ -354,6 +358,45 @@ void main() {
 
       expect(manager.subtitleStreamIndex, -1);
       expect(backend.shownTracks, isEmpty);
+    });
+  });
+
+  group('a session-only pick', () {
+    test('plays without saving a choice or carrying to the next item',
+        () async {
+      final (manager, backend, saved) = await _playing();
+      addTearDown(manager.dispose);
+      final audioSaved = <int?>[];
+      manager
+        ..onAudioTrackChanged = ((_, index) => audioSaved.add(index))
+        ..onAudioTrackSelected = ((_, index) => audioSaved.add(index));
+
+      await manager.changeAudioTrack(1, sessionOnly: true);
+      await manager.changeSubtitleTrack(4, sessionOnly: true);
+      expect(manager.audioStreamIndex, 1);
+      expect(manager.subtitleStreamIndex, 4);
+      expect(backend.shownTracks, isNotEmpty);
+      await manager.disableSubtitles(sessionOnly: true);
+      expect(manager.subtitleStreamIndex, -1);
+
+      expect(saved, isEmpty);
+      expect(audioSaved, isEmpty);
+      expect(manager.lastExplicitAudioIndex, isNull);
+      expect(manager.lastExplicitSubtitleEnabled, isNull);
+      expect(manager.lastExplicitSubtitleLanguage, isNull);
+    });
+
+    test('that fails throws and keeps the track that was on', () async {
+      final (manager, backend, _) = await _playing(selected: 3);
+      addTearDown(manager.dispose);
+      await pumpEventQueue();
+      backend.failSubtitle = true;
+
+      await expectLater(
+        manager.changeSubtitleTrack(4, sessionOnly: true),
+        throwsStateError,
+      );
+      expect(manager.subtitleStreamIndex, 3);
     });
   });
 

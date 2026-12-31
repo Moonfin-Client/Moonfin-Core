@@ -50,6 +50,7 @@ class _FakeLane {
     String session = 's1',
     Map<String, Object?>? payload,
     String? reason,
+    int? deadlineMs,
   }) => sockets.last.add(
     jsonEncode({
       'type': 'command',
@@ -58,6 +59,7 @@ class _FakeLane {
       'name': name,
       'payload': ?payload,
       'reason': ?reason,
+      'deadline_ms': ?deadlineMs,
     }),
   );
 
@@ -147,6 +149,7 @@ void main() {
   SiloPlaybackControlSocket build({
     SiloPlaybackLifecycle? playingNow,
     SiloStreamIndexResolver? streamIndex,
+    Duration commandTimeout = const Duration(seconds: 45),
   }) =>
       SiloPlaybackControlSocket(
         lifecycle: lifecycle.stream,
@@ -179,6 +182,7 @@ void main() {
         playedHere: (_) => playedHere,
         closeGrace: const Duration(seconds: 2),
         retryDelay: (_) => const Duration(milliseconds: 20),
+        commandTimeout: commandTimeout,
       );
 
   setUp(() async {
@@ -432,6 +436,146 @@ void main() {
       'Pause',
       'Unpause',
     ]);
+  });
+
+  test('a command is acknowledged while the one before it runs', () async {
+    final pausing = Completer<void>();
+    handler = (message) async {
+      if ((message as PlaystateMessage).command == 'Pause') {
+        await pausing.future;
+      }
+      handled.add(message);
+    };
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('pause', id: 'p');
+    lane.command('unpause', id: 'u');
+    await lane.next((f) => f['type'] == 'ack' && f['command_id'] == 'u');
+    expect(lane.of('result'), isEmpty);
+
+    pausing.complete();
+    await lane.next((f) => f['type'] == 'result' && f['command_id'] == 'u');
+  });
+
+  test('a stop doesn\'t wait behind a command still running', () async {
+    final stuck = Completer<void>();
+    addTearDown(() {
+      if (!stuck.isCompleted) stuck.complete();
+    });
+    handler = (message) async {
+      if ((message as PlaystateMessage).command == 'Pause') {
+        await stuck.future;
+      }
+      handled.add(message);
+    };
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('pause', id: 'p');
+    lane.command('stop', id: 's', reason: 'Maintenance');
+    final result = await lane.next(
+      (f) => f['type'] == 'result' && f['command_id'] == 's',
+    );
+
+    expect(result['status'], 'completed');
+    expect(stoppedWithReason, ['s1|Maintenance']);
+  });
+
+  test('a command that can\'t finish by its deadline is answered timeout, '
+      'and the next one runs', () async {
+    final stuck = Completer<void>();
+    addTearDown(() {
+      if (!stuck.isCompleted) stuck.complete();
+    });
+    handler = (message) async {
+      if ((message as PlaystateMessage).command == 'Pause') {
+        await stuck.future;
+      }
+      handled.add(message);
+    };
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('pause', id: 'p', deadlineMs: 1000);
+    lane.command('unpause', id: 'u');
+    final timedOut = await lane.next(
+      (f) => f['type'] == 'result' && f['command_id'] == 'p',
+    );
+    expect(timedOut['status'], 'rejected');
+    expect(timedOut['error'], 'timeout');
+
+    final next = await lane.next(
+      (f) => f['type'] == 'result' && f['command_id'] == 'u',
+    );
+    expect(next['status'], 'completed');
+
+    stuck.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(
+      lane.of('result').where((f) => f['command_id'] == 'p'),
+      hasLength(1),
+      reason: 'a command is answered once',
+    );
+  });
+
+  test('a command with no deadline is answered timeout after the '
+      'client\'s limit', () async {
+    socket.dispose();
+    socket = build(commandTimeout: const Duration(milliseconds: 200));
+    final stuck = Completer<void>();
+    addTearDown(() {
+      if (!stuck.isCompleted) stuck.complete();
+    });
+    handler = (_) => stuck.future;
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('pause');
+    final result = await lane.next((f) => f['type'] == 'result');
+
+    expect(result['error'], 'timeout');
+  });
+
+  test('a handler\'s rejection names its error', () async {
+    handler = (_) async => throw const SiloCommandRejected('not_playing');
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+
+    lane.command('pause');
+    final result = await lane.next((f) => f['type'] == 'result');
+
+    expect(result['status'], 'rejected');
+    expect(result['error'], 'not_playing');
+  });
+
+  test('a command stuck in an ended session holds up none of the next '
+      'session\'s', () async {
+    final stuck = Completer<void>();
+    addTearDown(() {
+      if (!stuck.isCompleted) stuck.complete();
+    });
+    handler = (message) async {
+      if ((message as PlaystateMessage).command == 'Pause') {
+        await stuck.future;
+      }
+      handled.add(message);
+    };
+    lifecycle.add(_playing);
+    await lane.next((f) => f['type'] == 'hello');
+    lane.command('pause', id: 'p');
+    await lane.next((f) => f['type'] == 'ack' && f['command_id'] == 'p');
+
+    lifecycle.add(_ended);
+    await _until(() => !socket.connected && socket.sessionId == null);
+    lifecycle.add(_change(_serverA, session: 's2'));
+    await lane.next((f) => f['type'] == 'hello' && f['session_id'] == 's2');
+
+    lane.command('unpause', id: 'u', session: 's2');
+    final result = await lane.next(
+      (f) => f['type'] == 'result' && f['command_id'] == 'u',
+    );
+    expect(result['status'], 'completed');
   });
 
   test('a stop that ends the session still sends its result', () async {
