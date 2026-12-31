@@ -12343,6 +12343,16 @@ class AppLocalizationsTe extends AppLocalizations {
   String get remoteNothingPlaying => 'ఈ సెషన్‌లో ఏదీ ప్లే కావడం లేదు';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'ఎంచుకున్న పరికరంలో ప్రసారం ప్రారంభించబడింది';
 
   @override

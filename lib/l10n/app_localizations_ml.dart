@@ -12396,6 +12396,16 @@ class AppLocalizationsMl extends AppLocalizations {
   String get remoteNothingPlaying => 'ഈ സെഷനിൽ ഒന്നും പ്ലേ ചെയ്യുന്നില്ല';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'തിരഞ്ഞെടുത്ത ഉപകരണത്തിൽ കാസ്റ്റിംഗ് ആരംഭിച്ചു';
 
   @override

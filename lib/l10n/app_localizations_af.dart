@@ -12271,6 +12271,16 @@ class AppLocalizationsAf extends AppLocalizations {
   String get remoteNothingPlaying => 'Niks speel op hierdie sessie nie';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Uitsaai het op geselekteerde toestel begin';
 
   @override

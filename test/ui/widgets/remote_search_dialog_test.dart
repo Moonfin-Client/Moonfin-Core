@@ -38,12 +38,22 @@ class _Api extends Fake implements SessionApi {
     messages.add((id, text));
   }
 
+  final terminated = <String>[];
+  Completer<void>? terminateBarrier;
+  @override
+  Future<void> terminateSession(String sessionId, {String? reason}) async {
+    terminated.add(sessionId);
+    await terminateBarrier?.future;
+  }
+
+  Object? sessionsError;
   @override
   Future<List<Map<String, dynamic>>> getSessions({
     String? controllableByUserId,
     int? activeWithinSeconds,
   }) async {
     sessionFetches++;
+    if (sessionsError case final error?) throw error;
     final snapshot = List<Map<String, dynamic>>.of(sessions);
     await sessionsBarrier?.future;
     return snapshot;
@@ -700,6 +710,103 @@ void main() {
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();
     expect(api.messages, [('tv', 'Dinner is ready')]);
+    await disposeRemote(tester);
+  });
+
+  Map<String, dynamic> idleSilo() => {
+    'Id': 'silo',
+    'DeviceId': 'silo',
+    'DeviceName': 'Chrome',
+    'Client': 'Silo Web',
+    'SupportsRemoteControl': true,
+    'SupportedCommands': ['DisplayMessage', 'SetVolume'],
+    sessionPlaystateCommandsKey: ['Stop'],
+    sessionCanTerminateKey: true,
+    'PlayState': {sessionReportsVolumeKey: false},
+  };
+
+  testWidgets('an idle session keeps the actions it advertises', (
+    tester,
+  ) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing playing on this session'), findsOneWidget);
+    for (final command in ['DisplayMessage', 'SetVolume', 'Stop']) {
+      expect(find.byKey(ValueKey('remote-$command')), findsOneWidget);
+    }
+    await tapCommand(tester, 'Stop');
+    await tester.pumpAndSettle();
+    expect(api.playCommands, ['Stop']);
+    await tapCommand(tester, 'Terminate');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('remote-Terminate-confirm')));
+    await tester.pumpAndSettle();
+    expect(api.terminated, ['silo']);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('terminate is offered only when the session advertises it', (
+    tester,
+  ) async {
+    api.sessions = [
+      {...idleSilo(), sessionCanTerminateKey: false},
+    ];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('remote-Terminate')), findsNothing);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('cancelling terminate sends nothing', (tester) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'Terminate');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(api.terminated, isEmpty);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('the message button waits while a command is busy', (
+    tester,
+  ) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    VoidCallback? messageTap() => tester
+        .widget<InkWell>(
+          find.descendant(
+            of: find.byKey(const ValueKey('remote-DisplayMessage')),
+            matching: find.byType(InkWell),
+          ),
+        )
+        .onTap;
+    final barrier = api.terminateBarrier = Completer<void>();
+    await tapCommand(tester, 'Terminate');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('remote-Terminate-confirm')));
+    await tester.pump();
+    expect(messageTap(), isNull);
+    barrier.complete();
+    await tester.pumpAndSettle();
+    expect(messageTap(), isNotNull);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('a listing that fails says so instead of showing none', (
+    tester,
+  ) async {
+    api.sessionsError = Exception('down');
+    await open(tester);
+    expect(find.text('Failed to load sessions'), findsOneWidget);
+    expect(find.text('No controllable sessions'), findsNothing);
     await disposeRemote(tester);
   });
 

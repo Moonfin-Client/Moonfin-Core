@@ -12256,6 +12256,16 @@ class AppLocalizationsEo extends AppLocalizations {
   String get remoteNothingPlaying => 'Nenio ludas en ĉi tiu sesio';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Ĵetado komenciĝis sur elektita aparato';
 
   @override

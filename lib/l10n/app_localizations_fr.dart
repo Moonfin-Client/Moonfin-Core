@@ -12415,6 +12415,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rien n\'est en cours de lecture sur cette session';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted =>
       'La diffusion a commencé sur l\'appareil sélectionné';
 

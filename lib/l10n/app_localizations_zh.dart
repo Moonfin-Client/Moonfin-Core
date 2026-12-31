@@ -11736,6 +11736,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remoteNothingPlaying => '此会话没有正在播放的内容';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => '已在选定设备上开始投屏';
 
   @override

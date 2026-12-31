@@ -12585,6 +12585,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get remoteNothingPlaying => 'Nic nie jest odtwarzane w tej sesji';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted =>
       'Rozpoczęło się przesyłanie na wybranym urządzeniu';
 

@@ -11753,6 +11753,16 @@ class AppLocalizationsYue extends AppLocalizations {
   String get remoteNothingPlaying => '此會話中沒有播放任何內容';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => '在選定的裝置上開始投射';
 
   @override

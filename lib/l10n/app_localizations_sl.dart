@@ -12391,6 +12391,16 @@ class AppLocalizationsSl extends AppLocalizations {
   String get remoteNothingPlaying => 'Na tej seji se nič ne predvaja';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Predvajanje se je začelo v izbrani napravi';
 
   @override

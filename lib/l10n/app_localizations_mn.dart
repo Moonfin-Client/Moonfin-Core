@@ -12279,6 +12279,16 @@ class AppLocalizationsMn extends AppLocalizations {
   String get remoteNothingPlaying => 'Энэ сесс дээр юу ч тоглоогүй';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Сонгосон төхөөрөмж дээр дамжуулж эхэлсэн';
 
   @override

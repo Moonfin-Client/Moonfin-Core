@@ -12443,6 +12443,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get remoteNothingPlaying => 'Δεν παίζει τίποτα σε αυτή τη συνεδρία';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Η μετάδοση ξεκίνησε σε επιλεγμένη συσκευή';
 
   @override

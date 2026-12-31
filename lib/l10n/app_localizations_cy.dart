@@ -12458,6 +12458,16 @@ class AppLocalizationsCy extends AppLocalizations {
   String get remoteNothingPlaying => 'Dim byd yn chwarae ar y sesiwn yma';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Dechreuodd y castio ar ddyfais a ddewiswyd';
 
   @override
