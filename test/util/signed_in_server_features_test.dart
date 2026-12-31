@@ -188,7 +188,7 @@ void main() {
 
     tearDown(() async => getIt.reset());
 
-    void activate(ServerType type, {bool? admin}) {
+    void activate(ServerType type, {bool? admin, String? userServerId}) {
       final factory = MediaServerClientFactory(deviceInfo: device);
       final client = factory.getClient(
         serverId: type.name,
@@ -204,7 +204,7 @@ void main() {
             PrivateUser(
               id: 'u1',
               name: 'Brady',
-              serverId: type.name,
+              serverId: userServerId ?? type.name,
               accessToken: 't',
               lastUsed: DateTime(2026),
               isAdministrator: admin,
@@ -229,6 +229,27 @@ void main() {
       expect(activeServerRemoteControlAvailable(), isFalse);
       await getIt.reset();
       activate(ServerType.silo);
+      expect(activeServerRemoteControlAvailable(), isFalse);
+    });
+
+    test("Silo hides it from another server's administrator", () {
+      activate(ServerType.silo, admin: true, userServerId: 'other');
+      expect(activeServerRemoteControlAvailable(), isFalse);
+    });
+
+    test('nothing offers it without a known active server', () {
+      getIt.registerSingleton<UserRepository>(
+        UserRepository()..setCurrentUser(
+          PrivateUser(
+            id: 'u1',
+            name: 'Brady',
+            serverId: 'silo',
+            accessToken: 't',
+            lastUsed: DateTime(2026),
+            isAdministrator: true,
+          ),
+        ),
+      );
       expect(activeServerRemoteControlAvailable(), isFalse);
     });
   });

@@ -27,6 +27,17 @@ class _Api extends Fake implements SessionApi {
     playCommands.add(command);
   }
 
+  final messages = <(String, String)>[];
+  @override
+  Future<void> sendMessage(
+    String id,
+    String text, {
+    String? header,
+    int? timeoutMs,
+  }) async {
+    messages.add((id, text));
+  }
+
   @override
   Future<List<Map<String, dynamic>>> getSessions({
     String? controllableByUserId,
@@ -672,6 +683,76 @@ void main() {
       await disposeRemote(tester);
     },
   );
+
+  testWidgets('a session that takes messages gets a composer', (tester) async {
+    api.sessions = [
+      playingTarget('tv', ['DisplayMessage']),
+    ];
+    await open(tester);
+    await tester.tap(find.text('Movie'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'DisplayMessage');
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('remote-message-text')),
+      '  Dinner is ready ',
+    );
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    expect(api.messages, [('tv', 'Dinner is ready')]);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('a session that never reports volume gets a setter, not a level', (
+    tester,
+  ) async {
+    final tv = playingTarget('tv', ['SetVolume']);
+    tv['PlayState'] = {sessionReportsVolumeKey: false};
+    api.sessions = [tv];
+    await open(tester);
+    await tester.tap(find.text('Movie'));
+    await tester.pumpAndSettle();
+    expect(volumeSlider(), findsNothing);
+    await tapCommand(tester, 'SetVolume');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set'));
+    await tester.pumpAndSettle();
+    expect(api.volumeArguments, ['50']);
+    await tester.pump(const Duration(seconds: 7));
+    expect(volumeSlider(), findsNothing);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('losing seek support drops an unfinished drag', (tester) async {
+    Map<String, dynamic> playing({required bool seek}) => {
+      ...target('tv', commands: const []),
+      'SupportsRemoteControl': true,
+      'NowPlayingItem': {'Name': 'Movie', 'RunTimeTicks': 600000000},
+      'PlayState': {'PositionTicks': 150000000},
+      sessionPlaystateCommandsKey: [if (seek) 'Seek', 'Stop'],
+    };
+    Finder seekSlider() => find.byWidgetPredicate(
+      (widget) => widget is Slider && widget.max == 1,
+    );
+    api.sessions = [playing(seek: true)];
+    await open(tester);
+    await tester.tap(find.text('Movie'));
+    await tester.pumpAndSettle();
+    tester.widget<Slider>(seekSlider()).onChanged!(0.9);
+    await tester.pump();
+    expect(tester.widget<Slider>(seekSlider()).value, 0.9);
+    api.sessions = [playing(seek: false)];
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(tester.widget<Slider>(seekSlider()).onChanged, isNull);
+    expect(tester.widget<Slider>(seekSlider()).value, 0.25);
+    api.sessions = [playing(seek: true)];
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(tester.widget<Slider>(seekSlider()).value, 0.25);
+    expect(api.playCommands, isEmpty);
+    await disposeRemote(tester);
+  });
 
   testWidgets('refreshed capabilities drop unsupported queued navigation', (
     tester,

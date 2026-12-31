@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:server_core/server_core.dart';
@@ -19,13 +21,16 @@ const _device = DeviceInfo(
 const _capabilitiesPath = '/api/v2/admin/sessions/command-capabilities';
 const _sessionsPath = '/api/v2/admin/sessions';
 
-SiloMediaServerClient _client(FixtureServer server) =>
+SiloMediaServerClient _client(
+  FixtureServer server, {
+  DateTime Function()? clock,
+}) =>
     SiloMediaServerClient(
         baseUrl: 'https://silo.example',
         deviceInfo: _device,
         platform: 'macOS',
         httpClientAdapter: server,
-        clock: () => _now,
+        clock: clock ?? () => _now,
       )
       ..session.setTokens(
         SiloTokens(
@@ -78,6 +83,44 @@ Map<String, dynamic> _row({
 
 Map<String, dynamic> _bodyOf(RequestOptions request) =>
     Map<String, dynamic>.from(request.data as Map);
+
+List<RequestOptions> _posts(FixtureServer server) =>
+    server.requests.where((r) => r.method == 'POST').toList();
+
+ResponseBody Function(RequestOptions) _listing(
+  List<Map<String, dynamic>> Function() rows,
+) =>
+    (_) => FixtureServer.json(
+      200,
+      jsonEncode({
+        'items': rows(),
+        'page': {'has_more': false},
+      }),
+    );
+
+/// A [FixtureServer] that holds answers to [heldPath] until [release].
+class _HeldServer extends FixtureServer {
+  _HeldServer(super.routes, this.heldPath);
+
+  final String heldPath;
+  final _held = Completer<void>();
+
+  void release() => _held.complete();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.uri.path == heldPath) {
+      requests.add(options);
+      await _held.future;
+      return routes[heldPath]!(options);
+    }
+    return super.fetch(options, requestStream, cancelFuture);
+  }
+}
 
 void main() {
   group('getSessions', () {
@@ -185,6 +228,95 @@ void main() {
       });
       final sessions = await _client(server).sessionApi.getSessions();
       expect(sessions.map((s) => s['Id']), ['s-1', 's-2']);
+    });
+
+    test('stops paging once Silo says there are no more', () async {
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['stop']),
+        _sessionsPath: (request) {
+          final cursor = request.uri.queryParameters['cursor'];
+          return FixtureServer.json(
+            200,
+            jsonEncode({
+              'items': [_row(id: cursor == null ? 's-1' : 's-2')],
+              'page': cursor == null
+                  ? {'has_more': true, 'next_cursor': 'c-1'}
+                  : {'has_more': false, 'next_cursor': 'c-2'},
+            }),
+          );
+        },
+      });
+      final sessions = await _client(server).sessionApi.getSessions();
+      expect(sessions.map((s) => s['Id']), ['s-1', 's-2']);
+      expect(
+        server.requests.where((r) => r.uri.path == _sessionsPath),
+        hasLength(2),
+      );
+    });
+
+    test('activeWithinSeconds leaves out sessions not updated since', () async {
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['stop']),
+        _sessionsPath: _listing(
+          () => [
+            {
+              ..._row(id: 'recent'),
+              'updated_at': _now
+                  .subtract(const Duration(seconds: 30))
+                  .toIso8601String(),
+            },
+            {
+              ..._row(id: 'idle'),
+              'updated_at': _now
+                  .subtract(const Duration(minutes: 10))
+                  .toIso8601String(),
+            },
+          ],
+        ),
+      });
+      final api = _client(server).sessionApi;
+      final active = await api.getSessions(activeWithinSeconds: 60);
+      expect(active.map((s) => s['Id']), ['recent']);
+      final all = await api.getSessions();
+      expect(all.map((s) => s['Id']), ['recent', 'idle']);
+    });
+
+    test("sessions name the server they're on", () async {
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['stop']),
+        _sessionsPath: _listing(() => [_row()]),
+      });
+      final session = (await _client(server).sessionApi.getSessions()).single;
+      expect(session['ServerId'], 'https://silo.example');
+    });
+
+    test('a refusal is not kept, so a later administrator sees all', () async {
+      var refuse = true;
+      final server = FixtureServer({
+        _capabilitiesPath: (_) => refuse
+            ? FixtureServer.problem(403, 'forbidden', 'Administrators only')
+            : _capabilities(['stop'])(RequestOptions()),
+        _sessionsPath: _listing(() => [_row()]),
+      });
+      final api = _client(server).sessionApi;
+      expect(await api.getSessions(), isEmpty);
+      refuse = false;
+      expect(await api.getSessions(), hasLength(1));
+    });
+
+    test('forget drops the kept capabilities', () async {
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['stop']),
+      });
+      final api = _client(server).sessionApi;
+      await api.commandCapabilities();
+      await api.commandCapabilities();
+      api.forget();
+      await api.commandCapabilities();
+      expect(
+        server.requests.where((r) => r.uri.path == _capabilitiesPath),
+        hasLength(2),
+      );
     });
 
     test('a login that is not an administrator sees none', () async {
@@ -337,6 +469,157 @@ void main() {
       expect(bodies[1]['sequence'], bodies[0]['sequence']);
       expect(bodies[2]['command_id'], isNot(bodies[0]['command_id']));
       expect(bodies[2]['sequence'], greaterThan(bodies[0]['sequence'] as int));
+    });
+
+    test('a retry keeps its identity across another command', () async {
+      var calls = 0;
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['pause', 'message']),
+        '$_sessionsPath/s-1/pause': (_) => ++calls == 1
+            ? FixtureServer.problem(503, 'unavailable', 'No reply')
+            : FixtureServer.json(200, '{}'),
+        '$_sessionsPath/s-1/message': _json({}, 202),
+      });
+      final api = _client(server).sessionApi;
+      await expectLater(
+        api.sendPlayStateCommand('s-1', 'Pause'),
+        throwsA(isA<DioException>()),
+      );
+      await api.sendMessage('s-1', 'Hello');
+      await api.sendPlayStateCommand('s-1', 'Pause');
+      final bodies = _posts(server).map(_bodyOf).toList();
+      expect(bodies[2]['command_id'], bodies[0]['command_id']);
+      expect(bodies[2]['sequence'], bodies[0]['sequence']);
+    });
+
+    test('a kept identity expires', () async {
+      var now = _now;
+      var calls = 0;
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['pause']),
+        '$_sessionsPath/s-1/pause': (_) => ++calls == 1
+            ? FixtureServer.problem(503, 'unavailable', 'No reply')
+            : FixtureServer.json(202, '{}'),
+      });
+      final api = _client(server, clock: () => now).sessionApi;
+      await expectLater(
+        api.sendPlayStateCommand('s-1', 'Pause'),
+        throwsA(isA<DioException>()),
+      );
+      now = now.add(SiloSessionApi.unsettledLifetime);
+      await api.sendPlayStateCommand('s-1', 'Pause');
+      final bodies = _posts(server).map(_bodyOf).toList();
+      expect(bodies[1]['command_id'], isNot(bodies[0]['command_id']));
+    });
+
+    test('a play state change since the failure drops kept identities', () async {
+      var paused = false;
+      var calls = 0;
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['pause']),
+        _sessionsPath: _listing(() => [_row(paused: paused)]),
+        '$_sessionsPath/s-1/pause': (_) => ++calls == 1
+            ? FixtureServer.problem(503, 'unavailable', 'No reply')
+            : FixtureServer.json(202, '{}'),
+      });
+      final api = _client(server).sessionApi;
+      await api.getSessions();
+      await expectLater(
+        api.sendPlayStateCommand('s-1', 'Pause'),
+        throwsA(isA<DioException>()),
+      );
+      paused = true;
+      await api.getSessions();
+      await api.sendPlayStateCommand('s-1', 'Pause');
+      final bodies = _posts(server).map(_bodyOf).toList();
+      expect(bodies[1]['command_id'], isNot(bodies[0]['command_id']));
+    });
+
+    test('commands to one session reach Silo in order', () async {
+      final server = _HeldServer({
+        _capabilitiesPath: _capabilities(['pause', 'stop']),
+        '$_sessionsPath/s-1/pause': _json({}, 202),
+        '$_sessionsPath/s-1/stop': _json({}, 202),
+      }, '$_sessionsPath/s-1/pause');
+      final api = _client(server).sessionApi;
+      final pause = api.sendPlayStateCommand('s-1', 'Pause');
+      final stop = api.sendPlayStateCommand('s-1', 'Stop');
+      while (_posts(server).isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(_posts(server).map((r) => r.uri.path.split('/').last), ['pause']);
+      server.release();
+      await Future.wait([pause, stop]);
+      final posts = _posts(server);
+      expect(posts.map((r) => r.uri.path.split('/').last), ['pause', 'stop']);
+      expect(
+        _bodyOf(posts[1])['sequence'] as int,
+        greaterThan(_bodyOf(posts[0])['sequence'] as int),
+      );
+    });
+
+    test('stale refusals give up after a few allocations', () async {
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['pause']),
+        '$_sessionsPath/s-1/pause': (request) => ResponseBody.fromString(
+          jsonEncode({'status': 409, 'title': 'stale'}),
+          409,
+          headers: {
+            Headers.contentTypeHeader: ['application/problem+json'],
+            'X-Silo-Latest-Sequence': [
+              '${(_bodyOf(request)['sequence'] as int) + 10}',
+            ],
+          },
+        ),
+      });
+      await expectLater(
+        _client(server).sessionApi.sendPlayStateCommand('s-1', 'Pause'),
+        throwsA(isA<DioException>()),
+      );
+      expect(_posts(server), hasLength(SiloSessionApi.maxStaleRetries + 1));
+    });
+
+    test('a player that refuses the command is reported', () async {
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['set_volume']),
+        '$_sessionsPath/s-1/set_volume': _json({
+          'outcome': 'applied',
+          'delivery': 'rejected',
+        }, 202),
+      });
+      await expectLater(
+        _client(server).sessionApi.sendGeneralCommand(
+          's-1',
+          'SetVolume',
+          arguments: {'Volume': '40'},
+        ),
+        throwsA(
+          isA<SiloCommandRejected>().having(
+            (e) => e.action,
+            'action',
+            'set_volume',
+          ),
+        ),
+      );
+    });
+
+    test('terminate needs the action and sends only a reason', () async {
+      final server = FixtureServer({
+        _capabilitiesPath: _capabilities(['stop', 'terminate']),
+        '$_sessionsPath/s-1/terminate': _json({'authority_revoked': true}),
+      });
+      await _client(server).sessionApi.terminate('s-1', reason: 'Bedtime');
+      expect(_bodyOf(_posts(server).single), {'reason': 'Bedtime'});
+
+      final without = FixtureServer({
+        _capabilitiesPath: _capabilities(['stop']),
+      });
+      await expectLater(
+        _client(without).sessionApi.terminate('s-1'),
+        throwsUnsupportedError,
+      );
+      expect(_posts(without), isEmpty);
     });
   });
 }

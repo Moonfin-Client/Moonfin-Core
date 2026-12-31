@@ -30,6 +30,14 @@ class SiloSessionCommandCapabilities {
     actions: {},
   );
 
+  /// [none], for a login Silo refused. It isn't kept, so a switch to an
+  /// administrator sees their actions straight away. Not const, so it stays
+  /// a distinct instance from [none].
+  static final _refused = SiloSessionCommandCapabilities(
+    available: false,
+    actions: const {},
+  );
+
   /// Whether sequenced commands can be dispatched from this server.
   final bool available;
 
@@ -69,6 +77,8 @@ class SiloSessionApi implements SessionApi {
        _random = random ?? Random.secure(),
        _capabilities = SiloKeptReads(
          lifetime: capabilitiesLifetime,
+         keep: (answer) =>
+             !identical(answer, SiloSessionCommandCapabilities._refused),
          clock: clock,
        );
 
@@ -93,13 +103,36 @@ class SiloSessionApi implements SessionApi {
   /// The header a stale refusal carries the session's latest sequence in.
   static const latestSequenceHeader = 'x-silo-latest-sequence';
 
-  /// The most sessions one listing reads (pages of [_pageSize]).
-  static const _maxPages = 5;
+  /// How many stale refusals one command allocates past before giving up.
+  static const maxStaleRetries = 3;
+
+  /// How long a command whose outcome is unknown keeps its identity for a
+  /// retry of the same intent.
+  static const unsettledLifetime = Duration(minutes: 2);
+
   static const _pageSize = 100;
 
   final SiloKeptReads<String, SiloSessionCommandCapabilities> _capabilities;
   final _lastSequence = <String, int>{};
-  final _unsettled = <String, ({String intent, _CommandIdentity identity})>{};
+
+  /// Per session, each intent whose last send left its outcome unknown.
+  final _unsettled = <String, Map<String, _CommandIdentity>>{};
+
+  /// Per session, whether the last listing showed it paused.
+  final _lastPaused = <String, bool>{};
+
+  /// Per session, the send in flight, so commands reach Silo in the order
+  /// their sequences were allocated.
+  final _sending = <String, Future<void>>{};
+
+  /// Forgets what the previous login or profile was told: its actions, and
+  /// the command identities it kept.
+  void forget() {
+    _capabilities.forget();
+    _lastSequence.clear();
+    _unsettled.clear();
+    _lastPaused.clear();
+  }
 
   /// `GET /admin/sessions/command-capabilities`. A login that isn't an
   /// administrator (403) and a server without it (404) have none.
@@ -113,7 +146,7 @@ class SiloSessionApi implements SessionApi {
           ? SiloSessionCommandCapabilities.none
           : SiloSessionCommandCapabilities.fromJson(json);
     } on DioException catch (error) {
-      if (_isRefusal(error)) return SiloSessionCommandCapabilities.none;
+      if (_isRefusal(error)) return SiloSessionCommandCapabilities._refused;
       rethrow;
     }
   }, refresh: refresh);
@@ -123,6 +156,10 @@ class SiloSessionApi implements SessionApi {
   @override
   Future<void> reportCapabilities(Map<String, dynamic> capabilities) async {}
 
+  /// Every live session, read page by page until Silo says there are no
+  /// more. Only an administrator gets any, and an administrator controls
+  /// every session, so [controllableByUserId] leaves none out.
+  /// [activeWithinSeconds] keeps the sessions Silo updated that recently.
   @override
   Future<List<Map<String, dynamic>>> getSessions({
     String? controllableByUserId,
@@ -134,7 +171,7 @@ class SiloSessionApi implements SessionApi {
     final seenCursors = <String>{};
     String? cursor;
     try {
-      for (var page = 0; page < _maxPages; page++) {
+      while (true) {
         final response = await _dio.get<dynamic>(
           _root,
           queryParameters: {'limit': _pageSize, 'cursor': ?cursor},
@@ -145,16 +182,37 @@ class SiloSessionApi implements SessionApi {
         }
         final pageInfo = asJsonMap(json?['page']);
         cursor = jsonText(pageInfo?['next_cursor']);
-        if (cursor == null || !seenCursors.add(cursor)) break;
+        final hasMore = pageInfo?['has_more'] != false;
+        if (!hasMore || cursor == null || !seenCursors.add(cursor)) break;
       }
     } on DioException catch (error) {
       if (_isRefusal(error)) return const [];
       rethrow;
     }
     final now = _clock();
-    return [
-      for (final row in rows) ?sessionFromSilo(row, capabilities, now: now),
-    ];
+    final activeSince = activeWithinSeconds == null
+        ? null
+        : now.subtract(Duration(seconds: activeWithinSeconds));
+    final sessions = <Map<String, dynamic>>[];
+    for (final row in rows) {
+      if (activeSince != null) {
+        final updated = DateTime.tryParse(jsonText(row['updated_at']) ?? '');
+        if (updated != null && updated.isBefore(activeSince)) continue;
+      }
+      final session = sessionFromSilo(row, capabilities, now: now);
+      if (session == null) continue;
+      _noteState(session['Id'] as String, row['is_paused'] == true);
+      sessions.add(session);
+    }
+    return sessions;
+  }
+
+  /// A session whose play state changed since the last listing took a
+  /// command, so its kept identities can't be retries any more.
+  void _noteState(String sessionId, bool isPaused) {
+    final previous = _lastPaused[sessionId];
+    _lastPaused[sessionId] = isPaused;
+    if (previous != null && previous != isPaused) _unsettled.remove(sessionId);
   }
 
   /// [row] from `GET /admin/sessions` in the shape Moonfin's remote reads, or
@@ -194,6 +252,9 @@ class SiloSessionApi implements SessionApi {
 
     return {
       'Id': id,
+      // The server's address: Silo's sessions name no server id, and the
+      // admin sheet only checks one is there.
+      'ServerId': _dio.options.baseUrl,
       // This device's own playback, as Moonfin knows its id, so the remote
       // leaves it out as it does on Jellyfin.
       'DeviceId': deviceId != null && deviceId == _ownDeviceId
@@ -227,6 +288,8 @@ class SiloSessionApi implements SessionApi {
       'PlayState': {
         'IsPaused': isPaused,
         'CanSeek': lane && capabilities.has(_seek),
+        // Silo's listing carries no volume, so a level shown would be a guess.
+        sessionReportsVolumeKey: false,
         if (position != null)
           'PositionTicks': (position * _ticksPerSecond).round(),
       },
@@ -315,35 +378,63 @@ class SiloSessionApi implements SessionApi {
   );
 
   /// `POST /admin/sessions/{id}/terminate`: ends the session and revokes its
-  /// playback, when `command-capabilities` lists `terminate`.
+  /// playback, when `command-capabilities` lists `terminate`. Unlike the
+  /// other actions it isn't sequenced: its body is only the reason, and
+  /// repeating it converges on the same revoked session.
   Future<void> terminate(String sessionId, {String? reason}) async {
+    final capabilities = await commandCapabilities();
+    if (!capabilities.has(_terminate)) {
+      throw UnsupportedError('Silo does not take $_terminate here');
+    }
     await _dio.post<dynamic>(
-      '$_root/${Uri.encodeComponent(sessionId)}/terminate',
+      '$_root/${Uri.encodeComponent(sessionId)}/$_terminate',
       data: {if (reason != null && reason.isNotEmpty) 'reason': reason},
     );
   }
 
-  /// Sends one sequenced [action]. Repeating a command whose answer left the
-  /// outcome unknown (a 5xx or no answer) sends the same identity, so Silo
-  /// replays its receipt instead of applying it twice. A stale refusal
-  /// raises the session's floor to the latest sequence and tries once more.
+  /// Sends one sequenced [action], after any command still on its way to
+  /// the same session. Repeating a command whose answer left the outcome
+  /// unknown (a 5xx or no answer) sends the same identity, so Silo replays
+  /// its receipt instead of applying it twice. A stale refusal raises the
+  /// session's floor to the latest sequence and allocates above it, up to
+  /// [maxStaleRetries] times. A receipt saying the player refused it throws
+  /// [SiloCommandRejected].
   Future<void> _send(
     String sessionId,
     String action, [
     Map<String, Object> body = const {},
-  ]) async {
+  ]) {
+    final previous = _sending[sessionId] ?? Future<void>.value();
+    final send = previous
+        .catchError((Object _) {})
+        .then((_) => _sendNow(sessionId, action, body));
+    final settled = send.catchError((Object _) {});
+    _sending[sessionId] = settled;
+    settled.then((_) {
+      if (identical(_sending[sessionId], settled)) _sending.remove(sessionId);
+    });
+    return send;
+  }
+
+  Future<void> _sendNow(
+    String sessionId,
+    String action,
+    Map<String, Object> body,
+  ) async {
     final capabilities = await commandCapabilities();
     if (!capabilities.has(action)) {
       throw UnsupportedError('Silo does not take $action here');
     }
     final intent = '$action ${jsonEncode(body)}';
-    final unsettled = _unsettled[sessionId];
-    var identity = unsettled != null && unsettled.intent == intent
-        ? unsettled.identity
+    final kept = _unsettled[sessionId]?.remove(intent);
+    var identity =
+        kept != null && _clock().difference(kept.at) < unsettledLifetime
+        ? kept
         : _allocate(sessionId);
-    for (var attempt = 0; ; attempt++) {
+    for (var stale = 0; ; stale++) {
+      final Response<dynamic> response;
       try {
-        await _dio.post<dynamic>(
+        response = await _dio.post<dynamic>(
           '$_root/${Uri.encodeComponent(sessionId)}/$action',
           data: {
             'command_id': identity.commandId,
@@ -351,38 +442,37 @@ class SiloSessionApi implements SessionApi {
             ...body,
           },
         );
-        _settle(sessionId, identity);
-        return;
       } on DioException catch (error) {
         final status = error.response?.statusCode;
         if (status == null || status >= 500) {
-          _unsettled[sessionId] = (intent: intent, identity: identity);
+          (_unsettled[sessionId] ??= {})[intent] = identity;
           rethrow;
         }
-        _settle(sessionId, identity);
         final latest = _latestSequenceOf(error);
-        if (status != 409 || latest == null || attempt > 0) rethrow;
+        if (status != 409 || latest == null || stale >= maxStaleRetries) {
+          rethrow;
+        }
         _observe(sessionId, latest);
         identity = _allocate(sessionId);
+        continue;
       }
+      final receipt = asJsonMap(response.data);
+      if (jsonText(receipt?['delivery']) == 'rejected') {
+        throw SiloCommandRejected(action);
+      }
+      return;
     }
   }
 
   _CommandIdentity _allocate(String sessionId) {
     final previous = _lastSequence[sessionId] ?? 0;
-    final sequence = max(previous + 1, _clock().millisecondsSinceEpoch);
+    final now = _clock();
+    final sequence = max(previous + 1, now.millisecondsSinceEpoch);
     if (sequence > maxSequence) {
       throw StateError("The session's command sequence is exhausted");
     }
     _lastSequence[sessionId] = sequence;
-    _unsettled.remove(sessionId);
-    return _CommandIdentity(_uuid(), sequence);
-  }
-
-  void _settle(String sessionId, _CommandIdentity identity) {
-    if (identical(_unsettled[sessionId]?.identity, identity)) {
-      _unsettled.remove(sessionId);
-    }
+    return _CommandIdentity(_uuid(), sequence, now);
   }
 
   void _observe(String sessionId, int latest) {
@@ -459,11 +549,26 @@ class SiloSessionApi implements SessionApi {
   static const _message = 'message';
   static const _seek = 'seek';
   static const _setVolume = 'set_volume';
+  static const _terminate = 'terminate';
 }
 
 class _CommandIdentity {
-  _CommandIdentity(this.commandId, this.sequence);
+  _CommandIdentity(this.commandId, this.sequence, this.at);
 
   final String commandId;
   final int sequence;
+
+  /// When it was allocated.
+  final DateTime at;
+}
+
+/// Silo delivered a command, and the player answered that it won't do it (a
+/// player without volume control, say).
+class SiloCommandRejected implements Exception {
+  SiloCommandRejected(this.action);
+
+  final String action;
+
+  @override
+  String toString() => 'The player refused $action';
 }

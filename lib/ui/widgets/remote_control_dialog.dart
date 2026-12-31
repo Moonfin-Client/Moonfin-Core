@@ -10,6 +10,8 @@ import '../../data/services/remote_command_queue.dart';
 import '../../data/services/remote_volume_sender.dart';
 import '../../l10n/app_localizations.dart';
 import '../util/error_message.dart';
+import 'adaptive/adaptive_dialog.dart';
+import 'adaptive/adaptive_slider.dart';
 import 'bounded_network_image.dart';
 import 'overlay_sheet.dart';
 import 'remote_search_sheet.dart';
@@ -369,6 +371,11 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
             _cancelNavigation();
             _cancelVolume();
           }
+          // A drag held while the session could seek can't be sent now.
+          if (_selectedSession == null ||
+              !_supportsPlayState(_selectedSession!, 'Seek')) {
+            _seekPosition = null;
+          }
         }
         if (!_appliedInitialSelection && widget.initialSessionId != null) {
           final initialSession = controllable
@@ -468,6 +475,53 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
         id,
         command,
         seekPositionTicks: seekTicks,
+      ),
+    );
+  }
+
+  Future<void> _showSendMessageDialog() async {
+    final id = _selectedSession?['Id']?.toString();
+    if (id == null) return;
+    final text = await showDialog<String>(
+      context: context,
+      builder: (_) => const _MessageComposer(),
+    );
+    if (!mounted || text == null || text.isEmpty) return;
+    await _run(() => _sessionApi.sendMessage(id, text, timeoutMs: 5000));
+  }
+
+  /// Sets the volume of a session whose server never reports it, starting
+  /// from the middle as nothing better is known.
+  void _showVolumeDialog() {
+    var volume = 50.0;
+    final l10n = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setInner) => AlertDialog.adaptive(
+          title: Text(l10n.adminSetVolume),
+          content: adaptiveSlider(
+            value: volume,
+            min: 0,
+            max: 100,
+            divisions: 100,
+            label: '${volume.round()}%',
+            onChanged: (v) => setInner(() => volume = v),
+          ),
+          actions: [
+            adaptiveDialogAction(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                _sendVolume('SetVolume', volume: volume.round());
+              },
+              child: Text(l10n.set),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -882,6 +936,17 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
       const SizedBox(height: 18),
       _buildVolumeRow(theme, l10n, isMuted, volumeLevel, supportsSetVolume),
       const SizedBox(height: 14),
+      if (_supportsCommand(session, 'DisplayMessage')) ...[
+        Center(
+          child: _ControlButton(
+            key: const ValueKey('remote-DisplayMessage'),
+            icon: Icons.message_outlined,
+            label: l10n.adminSendMessage,
+            onTap: _showSendMessageDialog,
+          ),
+        ),
+        const SizedBox(height: 14),
+      ],
       if (_supportsPlayState(session, 'Stop')) _buildStopButton(theme, l10n),
     ];
   }
@@ -1021,10 +1086,10 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
             padding: EdgeInsets.zero,
           ),
           child: Slider(
-            value: (_seekPosition ?? positionTicks / runtimeTicks).clamp(
-              0.0,
-              1.0,
-            ),
+            value:
+                ((canSeek ? _seekPosition : null) ??
+                        positionTicks / runtimeTicks)
+                    .clamp(0.0, 1.0),
             onChanged: canSeek
                 ? (v) => setState(() => _seekPosition = v)
                 : null,
@@ -1117,7 +1182,13 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
         : _supportsCommand(session, 'ToggleMute')
         ? 'ToggleMute'
         : null;
-    if (!supportsSetVolume) {
+    // A session whose server never reports volume gets a one-shot setter
+    // rather than a slider showing a level nobody knows.
+    final setVolumeOnce =
+        supportsSetVolume &&
+        volumeLevel == null &&
+        session['PlayState']?[sessionReportsVolumeKey] == false;
+    if (!supportsSetVolume || setVolumeOnce) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -1143,6 +1214,15 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
               label: l10n.sessionVolumeUp,
               onTap: () => _sendVolume('VolumeUp'),
             ),
+          if (setVolumeOnce) ...[
+            const SizedBox(width: 8),
+            _ControlButton(
+              key: const ValueKey('remote-SetVolume'),
+              icon: Icons.tune_rounded,
+              label: l10n.adminSetVolume,
+              onTap: _showVolumeDialog,
+            ),
+          ],
         ],
       );
     }
@@ -1295,12 +1375,56 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
   }
 }
 
+/// Asks for a message to show on another device, and returns its text.
+class _MessageComposer extends StatefulWidget {
+  const _MessageComposer();
+
+  @override
+  State<_MessageComposer> createState() => _MessageComposerState();
+}
+
+class _MessageComposerState extends State<_MessageComposer> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog.adaptive(
+      title: Text(l10n.adminSendMessage),
+      content: TextField(
+        key: const ValueKey('remote-message-text'),
+        controller: _controller,
+        autofocus: true,
+        maxLines: 3,
+        decoration: InputDecoration(hintText: l10n.adminMessageTextHint),
+      ),
+      actions: [
+        adaptiveDialogAction(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: Text(l10n.send),
+        ),
+      ],
+    );
+  }
+}
+
 class _ControlButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
   const _ControlButton({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,

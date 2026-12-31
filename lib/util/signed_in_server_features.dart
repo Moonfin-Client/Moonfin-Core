@@ -106,15 +106,19 @@ bool activeServerSupports(bool Function(FeatureDetector features) feature) =>
 
 /// Whether remote control is offered for the active server: it has it
 /// ([FeatureDetector.supportsRemoteControl]), and the signed-in user is an
-/// administrator where only they can use it (Silo).
+/// administrator of that same server where only they can use it (Silo).
 bool activeServerRemoteControlAvailable() {
-  if (!activeServerSupports((f) => f.supportsRemoteControl)) return false;
-  if (!activeServerSupports((f) => !f.remoteControlNeedsAdmin)) {
-    final getIt = GetIt.instance;
-    return getIt.isRegistered<UserRepository>() &&
-        getIt<UserRepository>().currentUser?.isAdministrator == true;
-  }
-  return true;
+  final getIt = GetIt.instance;
+  final client = _itemServerClient(null);
+  if (client == null) return false;
+  final features = client.features;
+  if (!features.supportsRemoteControl) return false;
+  if (!features.remoteControlNeedsAdmin) return true;
+  if (!getIt.isRegistered<UserRepository>()) return false;
+  final user = getIt<UserRepository>().currentUser;
+  return user != null &&
+      user.isAdministrator &&
+      user.serverId == getIt<MediaServerClientFactory>().serverIdOf(client);
 }
 
 /// Whether [client]'s server can have the full Moonfin plugin at its root
