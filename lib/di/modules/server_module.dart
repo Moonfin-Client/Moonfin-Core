@@ -29,6 +29,9 @@ import '../../preference/user_preferences.dart';
 import '../../preview/preview_mode.dart';
 
 final _getIt = GetIt.instance;
+final _activeDownloadErrors = StreamController<String>.broadcast();
+Stream<String> get activeDownloadErrors => _activeDownloadErrors.stream;
+StreamSubscription<String>? _downloadErrorSub;
 
 // Keeps the platform's background task in step with the signed-in
 // account's auto-download service; null between accounts.
@@ -112,6 +115,7 @@ void setActiveServerClient(
     _getIt<SavedMediaPresence>().dispose();
     _getIt.unregister<SavedMediaPresence>();
   }
+  unawaited(_downloadErrorSub?.cancel());
   if (_getIt.isRegistered<DownloadService>()) {
     // Detach the replaced instance's app-lifetime listeners (preferences,
     // download coordinator); its in-flight downloads keep running.
@@ -123,6 +127,7 @@ void setActiveServerClient(
     _getIt<DownloadNotificationService>(),
   );
   _getIt.registerSingleton<DownloadService>(downloadService);
+  _downloadErrorSub = downloadService.errors.listen(_activeDownloadErrors.add);
 
   // Absent on the background isolates, which never draw a nav bar.
   if (_getIt.isRegistered<OfflineRepository>()) {
