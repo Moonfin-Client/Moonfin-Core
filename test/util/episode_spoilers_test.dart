@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
-import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/database/offline_database.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/offline/offline_catalog.dart';
+import 'package:moonfin/data/offline/offline_image_api.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/home/home_row_card_image.dart';
@@ -20,9 +22,46 @@ class _ImageApi extends Fake implements ImageApi {
     int? maxHeight,
     String? tag,
   }) => '$itemId w=$maxWidth h=$maxHeight';
+
+  @override
+  String getBackdropImageUrl(
+    String itemId, {
+    int? maxWidth,
+    int? index,
+    String? tag,
+  }) => '$itemId backdrop w=$maxWidth';
+
+  @override
+  String getBannerImageUrl(String itemId, {int? maxWidth, String? tag}) =>
+      '$itemId banner w=$maxWidth';
+
+  @override
+  String getThumbImageUrl(String itemId, {int? maxWidth, String? tag}) =>
+      '$itemId thumb w=$maxWidth';
 }
 
-AggregatedItem _item({String type = 'Episode', bool played = false}) =>
+class _Catalog extends Fake implements OfflineCatalog {
+  @override
+  OfflineEntry? byId(String itemId) =>
+      itemId == 'e1' ? OfflineEntry(_Row(), const {}) : null;
+}
+
+class _Row extends Fake implements DownloadedItem {
+  @override
+  String? get posterPath => '/own.jpg';
+  @override
+  String? get backdropPath => '/own-wide.jpg';
+  @override
+  String? get thumbPath => '/own-thumb.jpg';
+  @override
+  String? get seriesId => null;
+}
+
+AggregatedItem _item({
+  String type = 'Episode',
+  bool played = false,
+  Map<String, dynamic> extra = const {},
+}) =>
     AggregatedItem(
       id: 'e1',
       serverId: 's',
@@ -33,6 +72,7 @@ AggregatedItem _item({String type = 'Episode', bool played = false}) =>
         'SeriesPrimaryImageTag': 'st',
         'ImageTags': const {'Primary': 't'},
         'UserData': {'Played': played},
+        ...extra,
       },
     );
 
@@ -97,6 +137,51 @@ void main() {
       resolvePrimaryImageUrl(_item(), api, maxHeight: 300, maxWidth: 500),
       'e1 w=24 h=24',
     );
+  });
+
+  test("an episode's own backdrop and banner are blurred too", () async {
+    await hide();
+    String? url(ImageType type, Map<String, dynamic> extra) =>
+        resolveRowImageUrl(
+          _item(extra: extra),
+          _ImageApi(),
+          200,
+          type,
+          false,
+          1,
+        );
+    const own = {
+      'ImageTags': <String, String>{},
+      'BackdropImageTags': ['b'],
+    };
+    const shows = {
+      'ParentBackdropItemId': 'show',
+      'ParentBackdropImageTags': ['b'],
+    };
+    expect(url(ImageType.thumb, own), 'e1 backdrop w=24');
+    expect(
+      url(ImageType.banner, const {
+        'ImageTags': {'Banner': 'n'},
+      }),
+      'e1 banner w=24',
+    );
+    expect(carouselBackdropUrl(_item(extra: own), _ImageApi()), endsWith('=24'));
+    // The show's gives nothing away.
+    expect(
+      carouselBackdropUrl(_item(extra: shows), _ImageApi()),
+      'show backdrop w=1280',
+    );
+  });
+
+  test("a download's sharp picture never stands in for a blurred one", () {
+    final api = OfflineImageApi(_Catalog(), _ImageApi());
+    const size = spoilerStillSize;
+    expect(api.getPrimaryImageUrl('e1', maxHeight: 300), '/own.jpg');
+    expect(api.getPrimaryImageUrl('e1', maxHeight: size), 'e1 w=null h=24');
+    expect(api.getBackdropImageUrl('e1', maxWidth: 300), '/own-wide.jpg');
+    expect(api.getBackdropImageUrl('e1', maxWidth: size), 'e1 backdrop w=24');
+    expect(api.getThumbImageUrl('e1', maxWidth: 300), '/own-thumb.jpg');
+    expect(api.getThumbImageUrl('e1', maxWidth: size), 'e1 thumb w=24');
   });
 
   test('the show poster a home card stands in with stays sharp', () async {

@@ -125,7 +125,7 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
     if (item.backdropImageTags.isNotEmpty) {
       return api.getBackdropImageUrl(
         item.id,
-        maxWidth: maxWidth,
+        maxWidth: stillSize(item, maxWidth),
         tag: item.backdropImageTags.first,
       );
     }

@@ -1,3 +1,8 @@
+/// The width or height a picture that has to stay blurred is asked for at. A
+/// server that can't send one this small answers with an empty URL rather
+/// than the sharp picture.
+const blurredImageSize = 24;
+
 abstract class ImageApi {
   String getPrimaryImageUrl(
     String itemId, {

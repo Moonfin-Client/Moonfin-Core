@@ -82,7 +82,7 @@ String? spotlightLandscapeImageUrl(
   if (item.backdropImageTags.isNotEmpty && !item.id.startsWith('tmdb:')) {
     return imageApi.getBackdropImageUrl(
       item.id,
-      maxWidth: maxWidth,
+      maxWidth: stillSize(item, maxWidth),
       tag: item.backdropImageTags.first,
     );
   }

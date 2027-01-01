@@ -50,7 +50,11 @@ String? navWideArtUrl(AggregatedItem item, {int maxWidth = 480}) {
     );
   }
   if (item.backdropImageTags.firstOrNull case final tag?) {
-    return api.getBackdropImageUrl(item.id, maxWidth: maxWidth, tag: tag);
+    return api.getBackdropImageUrl(
+      item.id,
+      maxWidth: stillSize(item, maxWidth),
+      tag: tag,
+    );
   }
   final parentBackdropId = item.parentBackdropItemId;
   if (parentBackdropId != null) {

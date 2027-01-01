@@ -1100,7 +1100,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
                 .getChapterImageUrl(
                   item.id,
                   index: i,
-                  maxWidth: stillSize(item, 480),
+                  maxWidth: 480,
                   tag: tag,
                 ),
             _ => '',

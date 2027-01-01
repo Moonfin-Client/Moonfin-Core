@@ -369,14 +369,14 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       if (bannerTag != null) {
         return api.getBannerImageUrl(
           item.id,
-          maxWidth: maxWidth,
+          maxWidth: stillSize(item, maxWidth),
           tag: bannerTag,
         );
       }
       if (item.backdropImageTags.isNotEmpty) {
         return api.getBackdropImageUrl(
           item.id,
-          maxWidth: maxWidth,
+          maxWidth: stillSize(item, maxWidth),
           tag: item.backdropImageTags.first,
         );
       }
@@ -392,7 +392,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     if (_vm.imageType == ImageType.thumb && item.backdropImageTags.isNotEmpty) {
       return api.getBackdropImageUrl(
         item.id,
-        maxWidth: maxWidth,
+        maxWidth: stillSize(item, maxWidth),
         tag: item.backdropImageTags.first,
       );
     }

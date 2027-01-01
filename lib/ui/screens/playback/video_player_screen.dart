@@ -5170,7 +5170,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   String? _currentItemDescription() {
     final item = _queue.currentItem;
     if (item is AggregatedItem) {
-      if (hidesEpisodeSpoilers(item, _prefs)) return null;
       return _firstNonEmptyText([item.overview, item.tagline]);
     }
     if (item is Map) {
@@ -8331,7 +8330,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       final url = imageApi.getChapterImageUrl(
         item.id,
         index: i,
-        maxWidth: stillSize(item, 400),
+        maxWidth: 400,
         tag: tag,
       );
       return url.isEmpty ? null : url;

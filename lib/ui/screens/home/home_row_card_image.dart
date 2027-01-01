@@ -48,7 +48,7 @@ String? carouselBackdropUrl(AggregatedItem item, ImageApi imageApi) {
   if (item.backdropImageTags.isNotEmpty) {
     return imageApi.getBackdropImageUrl(
       item.id,
-      maxWidth: 1280,
+      maxWidth: stillSize(item, 1280),
       tag: item.backdropImageTags.first,
     );
   }
@@ -149,7 +149,7 @@ String? _resolveLandscapeImageUrl(
   if (item.backdropImageTags.isNotEmpty) {
     return imageApi.getBackdropImageUrl(
       item.id,
-      maxWidth: maxW,
+      maxWidth: stillSize(item, maxW),
       tag: item.backdropImageTags.first,
     );
   }
@@ -455,7 +455,7 @@ String? resolveRowImageUrl(
     if (itemBannerTag != null) {
       return imageApi.getBannerImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: itemBannerTag,
       );
     }
@@ -469,7 +469,7 @@ String? resolveRowImageUrl(
     if (item.backdropImageTags.isNotEmpty) {
       return imageApi.getBackdropImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: item.backdropImageTags.first,
       );
     }
@@ -514,7 +514,7 @@ String? resolveRowImageUrl(
     if (item.backdropImageTags.isNotEmpty) {
       return imageApi.getBackdropImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: item.backdropImageTags.first,
       );
     }

@@ -849,7 +849,7 @@ class _SearchScreenState extends State<SearchScreen>
       if (item.backdropImageTags.isNotEmpty) {
         return api.getBackdropImageUrl(
           item.id,
-          maxWidth: maxWidth,
+          maxWidth: stillSize(item, maxWidth),
           tag: item.backdropImageTags.first,
         );
       }

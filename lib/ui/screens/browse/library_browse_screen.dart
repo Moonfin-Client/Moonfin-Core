@@ -762,7 +762,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         if (item.backdropImageTags.isNotEmpty) {
           return api.getBackdropImageUrl(
             item.id,
-            maxWidth: landscapeMaxW,
+            maxWidth: stillSize(item, landscapeMaxW),
             tag: item.backdropImageTags.first,
           );
         }
@@ -772,14 +772,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         if (itemBannerTag != null) {
           return api.getBannerImageUrl(
             item.id,
-            maxWidth: landscapeMaxW,
+            maxWidth: stillSize(item, landscapeMaxW),
             tag: itemBannerTag,
           );
         }
         if (item.backdropImageTags.isNotEmpty) {
           return api.getBackdropImageUrl(
             item.id,
-            maxWidth: landscapeMaxW,
+            maxWidth: stillSize(item, landscapeMaxW),
             tag: item.backdropImageTags.first,
           );
         }
@@ -809,14 +809,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (itemBannerTag != null) {
         return api.getBannerImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: itemBannerTag,
         );
       }
       if (item.backdropImageTags.isNotEmpty) {
         return api.getBackdropImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: item.backdropImageTags.first,
         );
       }
@@ -851,14 +851,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (itemBannerTag != null) {
         return api.getBannerImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: itemBannerTag,
         );
       }
       if (item.backdropImageTags.isNotEmpty) {
         return api.getBackdropImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: item.backdropImageTags.first,
         );
       }
@@ -899,7 +899,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (item.backdropImageTags.isNotEmpty) {
         return api.getBackdropImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: item.backdropImageTags.first,
         );
       }
@@ -939,7 +939,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       if (item.backdropImageTags.isNotEmpty) {
         return api.getBackdropImageUrl(
           item.id,
-          maxWidth: landscapeMaxW,
+          maxWidth: stillSize(item, landscapeMaxW),
           tag: item.backdropImageTags.first,
         );
       }
@@ -979,7 +979,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (item.backdropImageTags.isNotEmpty) {
       return api.getBackdropImageUrl(
         item.id,
-        maxWidth: landscapeMaxW,
+        maxWidth: stillSize(item, landscapeMaxW),
         tag: item.backdropImageTags.first,
       );
     }

@@ -14,6 +14,10 @@ class OfflineImageApi implements ImageApi {
 
   OfflineEntry? _entry(String itemId) => _catalog.byId(itemId);
 
+  /// A download's picture is full size, so one that has to stay blurred can't
+  /// come from it.
+  static bool _blurred(int? size) => size == spoilerStillSize;
+
   @override
   String getPrimaryImageUrl(
     String itemId, {
@@ -23,10 +27,7 @@ class OfflineImageApi implements ImageApi {
   }) {
     final entry = _entry(itemId);
     final own = entry?.row.posterPath;
-    // A download's picture is full size, so a still that has to stay blurred
-    // can't come from it.
-    final blurred =
-        maxWidth == spoilerStillSize || maxHeight == spoilerStillSize;
+    final blurred = _blurred(maxWidth) || _blurred(maxHeight);
     if (own != null && own.isNotEmpty && !blurred) return own;
     // Episodes and tracks fall back to their series/album poster.
     final parentId =
@@ -53,15 +54,16 @@ class OfflineImageApi implements ImageApi {
     String? tag,
   }) {
     final entry = _entry(itemId);
+    final blurred = _blurred(maxWidth);
     final backdrop = entry?.row.backdropPath;
-    if (backdrop != null && backdrop.isNotEmpty) return backdrop;
+    if (backdrop != null && backdrop.isNotEmpty && !blurred) return backdrop;
     final seriesId = entry?.row.seriesId;
     if (seriesId != null) {
       final parent = _entry(seriesId)?.row.backdropPath;
       if (parent != null && parent.isNotEmpty) return parent;
     }
     final poster = entry?.row.posterPath;
-    if (poster != null && poster.isNotEmpty) return poster;
+    if (poster != null && poster.isNotEmpty && !blurred) return poster;
     return _network.getBackdropImageUrl(
       itemId,
       maxWidth: maxWidth,
@@ -91,10 +93,11 @@ class OfflineImageApi implements ImageApi {
   @override
   String getThumbImageUrl(String itemId, {int? maxWidth, String? tag}) {
     final entry = _entry(itemId);
+    final blurred = _blurred(maxWidth);
     final thumb = entry?.row.thumbPath;
-    if (thumb != null && thumb.isNotEmpty) return thumb;
+    if (thumb != null && thumb.isNotEmpty && !blurred) return thumb;
     final backdrop = entry?.row.backdropPath;
-    if (backdrop != null && backdrop.isNotEmpty) return backdrop;
+    if (backdrop != null && backdrop.isNotEmpty && !blurred) return backdrop;
     final seriesId = entry?.row.seriesId;
     if (seriesId != null) {
       final parentRow = _entry(seriesId)?.row;

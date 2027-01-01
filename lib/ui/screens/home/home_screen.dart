@@ -7695,7 +7695,7 @@ class HomeRowListState extends State<HomeRowList>
     if (item.backdropImageTags.isNotEmpty) {
       return imageApi.getBackdropImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: item.backdropImageTags.first,
       );
     }
