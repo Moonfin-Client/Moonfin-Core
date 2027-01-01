@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:collection/collection.dart';
 import '../../../widgets/bidi_text.dart';
 import '../../../widgets/baked_gradient.dart';
+import '../../../widgets/focused_item_hud.dart';
 import '../../../widgets/offline_aware_image.dart';
 import '../../../widgets/anime_marker_badge.dart';
 import '../../../widgets/separated_wrap.dart';
@@ -19,6 +20,7 @@ import 'package:server_core/server_core.dart';
 import '../../../mixins/focus_state_mixin.dart';
 
 import '../../../../data/models/aggregated_item.dart';
+import '../../../../data/viewmodels/focused_item_notifier.dart';
 import '../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../preference/detail_section_layout.dart';
@@ -89,6 +91,7 @@ import '../item_detail_screen.dart'
 import 'modern_landscape_layout.dart';
 import 'modern_portrait_layout.dart';
 import 'widgets/details_tab_bar.dart';
+import 'widgets/pinned_grid_header.dart';
 import 'widgets/season_card.dart';
 import 'widgets/up_next_card.dart';
 import '../../../../data/viewmodels/seerr_media_detail_view_model.dart';
@@ -949,6 +952,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               context,
               titles,
               firstFocusNode: _moviesFirstFocusNode,
+              memberDetails: true,
             ),
           ),
         if (hasCast) cast,
@@ -1124,11 +1128,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
 
         return [
           if (moviesList.isNotEmpty)
-            _ModernTab('movies', l10n.movies, (context, item) => _mediaGrid(context, moviesList, firstFocusNode: _moviesFirstFocusNode, onItemLongPress: _showCollectionItemMenu)),
+            _ModernTab('movies', l10n.movies, (context, item) => _mediaGrid(context, moviesList, firstFocusNode: _moviesFirstFocusNode, onItemLongPress: _showCollectionItemMenu, memberDetails: true)),
           if (seriesList.isNotEmpty)
-            _ModernTab('series', l10n.series, (context, item) => _mediaGrid(context, seriesList, firstFocusNode: _seriesFirstFocusNode, onItemLongPress: _showCollectionItemMenu)),
+            _ModernTab('series', l10n.series, (context, item) => _mediaGrid(context, seriesList, firstFocusNode: _seriesFirstFocusNode, onItemLongPress: _showCollectionItemMenu, memberDetails: true)),
           if (otherItems.isNotEmpty)
-            _ModernTab('other', l10n.other, (context, item) => _mediaGrid(context, otherItems, firstFocusNode: _otherFirstFocusNode, onItemLongPress: _showCollectionItemMenu)),
+            _ModernTab('other', l10n.other, (context, item) => _mediaGrid(context, otherItems, firstFocusNode: _otherFirstFocusNode, onItemLongPress: _showCollectionItemMenu, memberDetails: true)),
           if (hasCast) _ModernTab('cast', l10n.castMembers, _boxSetCastTab),
           if (hasCrew) _ModernTab('crew', l10n.crewSection, _boxSetCrewTab),
           if (hasStudios) studios,
@@ -3625,13 +3629,27 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   /// Movies/Shows/Other tabs. Columns scale to width, d-pad uses default geometric
   /// traversal, the top row escapes up to the tab bar, and cards scroll into
   /// view on focus so rows below the fold stay reachable.
+  ///
+  /// [memberDetails] keeps the details of the card with focus or the pointer
+  /// at the top of a collection's grid on TV and desktop, as a Library page
+  /// does.
   Widget _mediaGrid(
     BuildContext context,
     List<AggregatedItem> items, {
     FocusNode? firstFocusNode,
     void Function(AggregatedItem item)? onItemLongPress,
+    bool memberDetails = false,
   }) {
     if (items.isEmpty) return const SizedBox.shrink();
+    final focusedMember = memberDetails &&
+            (PlatformDetection.isTV || PlatformDetection.useDesktopUi)
+        ? _vm.focusedMember
+        : null;
+    final detailsHeight = focusedMember == null
+        ? 0.0
+        : FocusedItemHud.heightFor(
+            widget.prefs.get(UserPreferences.showRatingLabels),
+          );
     const cardRatio = 2 / 3;
     final focusColor =
         Color(widget.prefs.get(UserPreferences.focusColor).colorValue);
@@ -3692,12 +3710,24 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                       onLongPress: isSeerrItem || onItemLongPress == null
                           ? null
                           : () => onItemLongPress(entry),
-                      onFocus: () => Scrollable.ensureVisible(
-                        cellContext,
-                        alignment: 0.5,
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOut,
-                      ),
+                      onFocus: () {
+                        focusedMember?.show(entry);
+                        Scrollable.ensureVisible(
+                          cellContext,
+                          alignment: _revealAlignment(
+                            cellContext,
+                            detailsHeight,
+                          ),
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOut,
+                        );
+                      },
+                      onHoverStart: focusedMember == null
+                          ? null
+                          : () => focusedMember.show(entry),
+                      onHoverEnd: focusedMember == null
+                          ? null
+                          : () => focusedMember.show(null),
                       onKeyEvent: topRow
                           ? (node, event) {
                               if (event is KeyDownEvent &&
@@ -3753,13 +3783,65 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         if (focused && mounted) {
           widget.onToggleNavbar?.call(false);
         } else if (!focused && mounted) {
+          focusedMember?.show(null);
           widget.onToggleNavbar?.call(true);
         }
       },
       child: Padding(
         padding: const EdgeInsets.only(bottom: 32),
-        child: grid,
+        child: focusedMember == null
+            ? grid
+            : _memberDetails(focusedMember, detailsHeight, grid),
       ),
+    );
+  }
+
+  /// Where a card lines up when it takes focus: the middle of the page, or
+  /// with the details pinned [pinned] tall at the top, the middle of the part
+  /// under them, so they don't cover the top of the card.
+  static double _revealAlignment(BuildContext card, double pinned) {
+    if (pinned <= 0) return 0.5;
+    final viewport = Scrollable.maybeOf(card)?.position.viewportDimension;
+    final height = card.size?.height;
+    if (viewport == null || height == null) return 0.5;
+    final room = viewport - height;
+    if (room <= 0) return 0;
+    final top = pinned + max(0.0, (viewport - pinned - height) / 2);
+    return (top / room).clamp(0.0, 1.0);
+  }
+
+  /// [grid] under the Library page's details of the member [member] holds,
+  /// [height] tall, pinned to the top once the page scrolls past them.
+  Widget _memberDetails(
+    FocusedItemNotifier member,
+    double height,
+    Widget grid,
+  ) {
+    final showLabels = widget.prefs.get(UserPreferences.showRatingLabels);
+    return PinnedGridHeader(
+      height: height,
+      header: ValueListenableBuilder(
+        valueListenable: member,
+        builder: (context, focused, _) => FocusedItemHud(
+          item: focused.item,
+          title: switch (focused.item) {
+            final item? => formatInlineTitle(
+              item.name,
+              item.originalTitle,
+              widget.prefs.get(UserPreferences.libraryOriginalTitleMode),
+            ),
+            null => '',
+          },
+          ratings: focused.ratings,
+          enableAdditionalRatings: widget.prefs.get(
+            UserPreferences.enableAdditionalRatings,
+          ),
+          enabledRatings: widget.prefs.get(UserPreferences.enabledRatings),
+          showLabels: showLabels,
+          showBadges: widget.prefs.get(UserPreferences.showRatingBadges),
+        ),
+      ),
+      child: grid,
     );
   }
 

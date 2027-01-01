@@ -37,11 +37,11 @@ import '../../widgets/bottom_nav/bottom_navbar.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
+import '../../widgets/focused_item_hud.dart';
 import '../../widgets/media_card.dart';
 import '../../widgets/merged_copy_picker.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/quick_return_wrapper.dart';
-import '../../widgets/rating_display.dart';
 import '../../widgets/staggered_build.dart';
 import '../detail/item_detail_screen.dart';
 import '../detail/playlist_sort_filter_bar.dart';
@@ -51,7 +51,6 @@ import '../../widgets/local_search_field.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/error_message.dart';
-import '../../widgets/marquee_text.dart';
 
 Color get _navyBackground => AppColorScheme.background;
 Color get _jellyfinBlue => AppColorScheme.accent;
@@ -1128,7 +1127,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     }
     return ValueListenableBuilder(
       valueListenable: _vm.focused,
-      builder: (context, focused, _) => _FocusedItemHud(
+      builder: (context, focused, _) => FocusedItemHud(
         item: focused.item,
         title: switch (focused.item) {
           final item? => _title(item),
@@ -2611,166 +2610,6 @@ class _LibraryHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _FocusedItemHud extends StatelessWidget {
-  final AggregatedItem? item;
-  final String title;
-  final Map<String, double> ratings;
-  final bool enableAdditionalRatings;
-  final String enabledRatings;
-  final bool showLabels;
-  final bool showBadges;
-
-  const _FocusedItemHud({
-    this.item,
-    required this.title,
-    this.ratings = const {},
-    this.enableAdditionalRatings = false,
-    this.enabledRatings = 'tomatoes,stars',
-    this.showLabels = true,
-    this.showBadges = true,
-  });
-
-  static double heightFor(bool showLabels) =>
-      (showLabels ? 105.0 : 86.0) * _desktopUiScaleFactor();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: heightFor(showLabels),
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 200),
-        child: item == null
-            ? const SizedBox.shrink(key: ValueKey('empty'))
-            : Column(
-                key: ValueKey(item!.id),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  MarqueeText(
-                    text: title,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  // The HUD's height is fixed, so these rows shrink to fit a
-                  // narrow panel instead of wrapping out of it.
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: _MetadataRow(item: item!),
-                  ),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: RatingsRow(
-                      ratings: ratings,
-                      communityRating: item!.communityRating,
-                      criticRating: item!.criticRating,
-                      personalRating: item!.personalRating,
-                      enableAdditionalRatings: enableAdditionalRatings,
-                      enabledRatings: enabledRatings,
-                      showLabels: showLabels,
-                      showBadges: showBadges,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
-class _MetadataRow extends StatelessWidget {
-  final AggregatedItem item;
-
-  const _MetadataRow({required this.item});
-
-  @override
-  Widget build(BuildContext context) {
-    final children = <Widget>[];
-
-    if (item.productionYear != null) {
-      children.add(_infoText('${item.productionYear}'));
-    }
-
-    if (item.type != 'Series') {
-      final rt = item.runtime;
-      if (rt != null && rt > Duration.zero) {
-        final h = rt.inHours;
-        final m = rt.inMinutes % 60;
-        final timeStr = h > 0 ? '${h}h ${m}m' : '${m}m';
-        children.add(_infoText(timeStr));
-      }
-    }
-
-    if (item.type == 'Series' && item.status != null) {
-      final continuing = item.status == 'Continuing';
-      children.add(
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: continuing
-                ? const Color(0xFF22C55E)
-                : const Color(0xFFEF4444),
-            borderRadius: AppRadius.circular(4),
-          ),
-          child: Text(
-            continuing ? 'Continuing' : 'Ended',
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (item.officialRating != null && item.type != 'Playlist') {
-      children.add(
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: Colors.white.withAlpha(38),
-            borderRadius: AppRadius.circular(4),
-          ),
-          child: Text(
-            item.officialRating!,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: children,
-    );
-  }
-
-  Widget _infoText(String text) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
-        color: Colors.white.withAlpha(179),
-      ),
     );
   }
 }

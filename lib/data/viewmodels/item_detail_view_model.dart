@@ -37,6 +37,7 @@ import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/seerr/seerr_api_models.dart';
 import 'seerr_media_detail_view_model.dart';
+import 'focused_item_notifier.dart';
 import 'book_browse_view_model.dart';
 import '../utils/split_audiobooks.dart';
 import '../models/upcoming_episode_info.dart';
@@ -216,8 +217,11 @@ List<AggregatedItem> seerrMissingCollectionItems({
         rawData: {
           'Id': tmdbId,
           'Name': part.title ?? part.name ?? '',
+          'OriginalTitle': part.originalTitle,
           'Type': 'Movie',
           'Overview': part.overview,
+          // A film not out yet has no votes, and a score of 0 to match.
+          if ((part.voteAverage ?? 0) > 0) 'CommunityRating': part.voteAverage,
           'PosterPath': part.posterPath,
           'BackdropPath': part.backdropPath,
           'PremiereDate': releaseDate,
@@ -563,8 +567,26 @@ class ItemDetailViewModel extends ChangeNotifier {
   List<AggregatedItem> _missingCollectionItems = const [];
   List<AggregatedItem> get missingCollectionItems => _missingCollectionItems;
 
+  /// The collection member a card has focus or the pointer on, and its
+  /// ratings, for the details over a collection's grid, drawn as a Library
+  /// page draws its focused item.
+  FocusedItemNotifier get focusedMember =>
+      _focusedMember ??= FocusedItemNotifier(
+        GetIt.instance<UserPreferences>(),
+        _mdbListRepository,
+        resolveClient: _client,
+      );
+  FocusedItemNotifier? _focusedMember;
+
   // --- Collection grid pagination state ---
   static const _collectionPageSize = 50;
+
+  /// The original title, year, runtime, age rating and ratings are for the
+  /// details over the grid. Ratings past these come from MDBList, which finds
+  /// the TMDB id on its own behind a cache, so the grid doesn't carry
+  /// ProviderIds.
+  static const _collectionGridFields =
+      'PrimaryImageAspectRatio,BasicSyncInfo,People,OriginalTitle,CommunityRating,CriticRating,OfficialRating,ProductionYear,RunTimeTicks';
 
   /// Items fetched so far for the grid (startIndex).
   int _collectionFetchedCount = 0;
@@ -2418,7 +2440,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       parentId: itemId,
       startIndex: _collectionFetchedCount,
       limit: _collectionPageSize,
-      fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+      fields: _collectionGridFields,
     );
     if (_isDisposed || load != _collectionLoad) return;
     final newItems = _mapItems((data['Items'] as List?) ?? []);
@@ -3759,6 +3781,7 @@ class ItemDetailViewModel extends ChangeNotifier {
     _seerr?.removeListener(_onSeerrChanged);
     _seerr?.dispose();
     _seerr = null;
+    _focusedMember?.dispose();
     super.dispose();
   }
 }

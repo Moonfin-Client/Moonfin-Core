@@ -52,6 +52,27 @@ void main() {
       expect(item.rawData['PosterPath'], '/p.jpg');
     });
 
+    test('carry the original title and Seerr score, and no score before '
+        'anyone has voted', () {
+      final missing = seerrMissingCollectionItems(
+        parts: const [
+          SeerrDiscoverItem(
+            id: 604,
+            title: 'Missing Sequel',
+            originalTitle: 'Suite manquante',
+            voteAverage: 7.2,
+          ),
+          SeerrDiscoverItem(id: 605, title: 'Not Out Yet', voteAverage: 0),
+        ],
+        libraryTmdbIds: const {},
+        blockNsfw: true,
+      );
+
+      expect(missing.first.originalTitle, 'Suite manquante');
+      expect(missing.first.communityRating, 7.2);
+      expect(missing.last.communityRating, isNull);
+    });
+
     test('drops adult titles only while the NSFW filter is on', () {
       const parts = [
         SeerrDiscoverItem(id: 1, title: 'Fine'),

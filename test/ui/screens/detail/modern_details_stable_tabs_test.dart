@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,14 +7,18 @@ import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
+import 'package:moonfin/data/viewmodels/focused_item_notifier.dart';
 import 'package:moonfin/data/viewmodels/item_detail_view_model.dart';
 import 'package:moonfin/data/viewmodels/seerr_media_detail_view_model.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/ui/widgets/logo_view.dart';
+import 'package:moonfin/ui/widgets/focused_item_hud.dart';
+import 'package:moonfin/ui/widgets/media_card.dart';
 import 'package:moonfin/ui/widgets/navigation_layout.dart';
 import 'package:moonfin/ui/widgets/offline_aware_image.dart';
 import 'package:moonfin/ui/widgets/rating_display.dart';
@@ -23,6 +28,7 @@ import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/detail/item_detail_screen.dart';
 import 'package:moonfin/ui/screens/detail/modern/modern_detail_content.dart';
+import 'package:moonfin/ui/screens/detail/modern/widgets/pinned_grid_header.dart';
 import 'package:moonfin/ui/screens/detail/modern/widgets/details_tab_bar.dart';
 import 'package:moonfin/ui/widgets/skeleton/skeleton_home_row.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -46,6 +52,7 @@ class MockPlaybackManager extends Mock implements PlaybackManager {}
 class MockQueueService extends Mock implements QueueService {}
 class MockSeerrMediaDetailViewModel extends Mock
     implements SeerrMediaDetailViewModel {}
+class MockMdbListRepository extends Mock implements MdbListRepository {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -58,6 +65,12 @@ void main() {
   late MockImageApi imageApi;
   late MockUserRepository userRepo;
   late MockOfflineRepository offlineRepo;
+  late MockMdbListRepository mdbList;
+  late FocusedItemNotifier focusedMember;
+
+  setUpAll(() => registerFallbackValue(
+        AggregatedItem(id: 'fallback', serverId: 'server-1', rawData: const {}),
+      ));
 
   setUp(() async {
     await GetIt.instance.reset();
@@ -167,6 +180,9 @@ void main() {
     when(() => vm.searchesYouTubeForTrailer).thenReturn(false);
     when(() => vm.isRatingMutationInProgress).thenReturn(false);
     when(() => vm.contextSeasonId).thenReturn(null);
+    mdbList = MockMdbListRepository();
+    focusedMember = FocusedItemNotifier(prefs, mdbList);
+    when(() => vm.focusedMember).thenReturn(focusedMember);
   });
 
   tearDown(() {
@@ -906,5 +922,274 @@ void main() {
 
     expect(find.text('Arcane'), findsWidgets);
     verifyNever(() => itemsApi.getItem(any()));
+  });
+  group('the details over a collection\'s grid', () {
+    setUp(() {
+      // A focused card scrolls the page, which asks for the next page.
+      when(() => vm.loadMoreCollectionItems()).thenAnswer((_) async {});
+      when(() => vm.loadMorePlaylistItems()).thenAnswer((_) async {});
+    });
+
+    AggregatedItem alien({
+      String id = 'movie-1',
+      String name = 'Alien',
+      Map<String, Object?> extra = const {},
+    }) =>
+        AggregatedItem(
+          id: id,
+          serverId: 'server-1',
+          rawData: {
+            'Id': id,
+            'Name': name,
+            'Type': 'Movie',
+            'ProductionYear': 1979,
+            'RunTimeTicks': 70200000000,
+            'OfficialRating': '15',
+            'CommunityRating': 8.5,
+            ...extra,
+          },
+        );
+
+    List<AggregatedItem> films(int count) => [
+          for (var i = 0; i < count; i++)
+            if (i == 0) alien() else alien(id: 'movie-$i', name: 'Film $i'),
+        ];
+
+    Finder inHud(Finder finder) =>
+        find.descendant(of: find.byType(FocusedItemHud), matching: finder);
+
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    Future<void> focusFirstCard(WidgetTester tester) async {
+      tester.widget<MediaCard>(find.byType(MediaCard).first).focusNode!.requestFocus();
+      await settle(tester);
+    }
+
+    testWidgets('show the focused title as a Library page does', (tester) async {
+      when(() => vm.collectionItems).thenReturn([alien()]);
+      await openCollection(tester);
+
+      expect(find.byType(PinnedGridHeader), findsOneWidget);
+      expect(inHud(find.text('Alien')), findsNothing);
+
+      await focusFirstCard(tester);
+
+      expect(inHud(find.text('Alien')), findsOneWidget);
+      expect(inHud(find.text('1979')), findsOneWidget);
+      expect(inHud(find.text('1h 57m')), findsOneWidget);
+      expect(inHud(find.text('15')), findsOneWidget);
+      final row = tester.widget<RatingsRow>(inHud(find.byType(RatingsRow)));
+      expect(row.communityRating, 8.5);
+    });
+
+    testWidgets('draw the ratings by the Details Page settings, as a Library page does', (tester) async {
+      await prefs.set(UserPreferences.showRatingLabels, false);
+      await prefs.set(UserPreferences.homeRowsShowRatingLabels, true);
+      await prefs.set(UserPreferences.enabledRatings, 'tomatoes,stars');
+      await prefs.set(UserPreferences.homeRowsEnabledRatings, 'stars');
+      when(() => vm.collectionItems).thenReturn([alien()]);
+      await openCollection(tester);
+      await focusFirstCard(tester);
+
+      final row = tester.widget<RatingsRow>(inHud(find.byType(RatingsRow)));
+      expect(row.showLabels, isFalse);
+      expect(row.enabledRatings, 'tomatoes,stars');
+    });
+
+    testWidgets('add the MDBList ratings once they arrive', (tester) async {
+      await prefs.set(UserPreferences.enableAdditionalRatings, true);
+      when(
+        () => mdbList.getRatingsForItem(
+          any(),
+          episodeRatingsEnabled: any(named: 'episodeRatingsEnabled'),
+        ),
+      ).thenAnswer((_) async => {'tomatoes': 98.0});
+      when(() => vm.collectionItems).thenReturn([alien()]);
+      await openCollection(tester);
+
+      await focusFirstCard(tester);
+
+      final row = tester.widget<RatingsRow>(inHud(find.byType(RatingsRow)));
+      expect(row.ratings, {'tomatoes': 98.0});
+    });
+
+    testWidgets('line up with the left edge of a full grid', (tester) async {
+      when(() => vm.collectionItems).thenReturn(films(12));
+      await openCollection(tester);
+      await focusFirstCard(tester);
+
+      final gridLeft = tester.getTopLeft(find.byType(MediaCard).first).dx;
+      expect(tester.getTopLeft(inHud(find.text('Alien'))).dx, gridLeft);
+      expect(tester.getTopLeft(inHud(find.byType(RatingsRow))).dx, gridLeft);
+    });
+
+    testWidgets('stay at the top of the page once the grid scrolls past them', (tester) async {
+      when(() => vm.collectionItems).thenReturn(films(40));
+      await openCollection(tester);
+      await focusFirstCard(tester);
+      for (var i = 0; i < 4; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await settle(tester);
+      }
+
+      final page = find
+          .ancestor(
+            of: find.byType(PinnedGridHeader),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      expect(
+        tester.getTopLeft(find.byType(FocusedItemHud)).dy,
+        tester.getTopLeft(page).dy,
+      );
+      expect(focusedMember.value.item?.id, isNot('movie-1'));
+      expect(inHud(find.text(focusedMember.value.item!.name)), findsOneWidget);
+    });
+
+    testWidgets('keep a focused card clear of them in a short window', (tester) async {
+      tester.view.physicalSize = const Size(800, 500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await prefs.set(
+        UserPreferences.desktopUiScale,
+        DesktopUiScale.greatGrandparents,
+      );
+      when(() => vm.collectionItems).thenReturn(films(40));
+      await openCollection(tester);
+      await focusFirstCard(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await settle(tester);
+      }
+
+      final details = tester.getRect(find.byType(FocusedItemHud));
+      expect(focusedMember.value.item?.id, isNot('movie-1'));
+      expect(primaryFocus!.rect.top, greaterThanOrEqualTo(details.bottom));
+    });
+
+    testWidgets('show in a collection that is only in Seerr', (tester) async {
+      when(() => vm.isSeerrOnly).thenReturn(true);
+      when(() => vm.missingCollectionItems).thenReturn([
+        AggregatedItem(
+          id: '348',
+          serverId: 'seerr',
+          rawData: const {
+            'Id': '348',
+            'Name': 'Alien',
+            'Type': 'Movie',
+            'ProductionYear': 1979,
+          },
+        ),
+      ]);
+      await openCollection(tester);
+      await focusFirstCard(tester);
+
+      expect(inHud(find.text('Alien')), findsOneWidget);
+    });
+
+    testWidgets('clear once focus leaves the grid', (tester) async {
+      when(() => vm.collectionItems).thenReturn([alien()]);
+      await openCollection(tester);
+      await focusFirstCard(tester);
+      expect(inHud(find.text('Alien')), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await settle(tester);
+      await tester.pump();
+
+      expect(primaryFocus?.debugLabel, startsWith('tab_'));
+      expect(focusedMember.value.item, isNull);
+      expect(inHud(find.text('Alien')), findsNothing);
+    });
+
+    testWidgets('show the title under the pointer, and clear when it leaves, as a Library page does', (tester) async {
+      // Tall enough for the grid to be on screen under the pointer.
+      tester.view.physicalSize = const Size(1600, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      when(() => vm.collectionItems).thenReturn([alien()]);
+      await openCollection(tester);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+
+      await mouse.moveTo(tester.getCenter(find.byType(MediaCard).first));
+      await settle(tester);
+      expect(inHud(find.text('Alien')), findsOneWidget);
+
+      await mouse.moveTo(const Offset(1, 1));
+      await settle(tester);
+      expect(focusedMember.value.item, isNull);
+    });
+
+    testWidgets('draw ratings for a title missing from the library without asking the server for it', (tester) async {
+      final itemsApi = MockItemsApi();
+      when(() => mediaClient.itemsApi).thenReturn(itemsApi);
+      await prefs.set(UserPreferences.enableAdditionalRatings, true);
+      when(
+        () => mdbList.getRatingsForItem(
+          any(),
+          episodeRatingsEnabled: any(named: 'episodeRatingsEnabled'),
+        ),
+      ).thenAnswer((_) async => null);
+      when(() => vm.collectionItems).thenReturn(const []);
+      when(() => vm.missingCollectionItems).thenReturn([
+        AggregatedItem(
+          id: '348',
+          serverId: 'seerr',
+          rawData: const {
+            'Id': '348',
+            'Name': 'Alien',
+            'Type': 'Movie',
+            'ProductionYear': 1979,
+            'ProviderIds': {'Tmdb': '348'},
+          },
+        ),
+      ]);
+      await prefs.set(UserPreferences.seerrShowMissingCollectionItems, true);
+      await openCollection(tester);
+
+      await focusFirstCard(tester);
+
+      expect(inHud(find.text('Alien')), findsOneWidget);
+      expect(inHud(find.text('1979')), findsOneWidget);
+      verify(
+        () => mdbList.getRatingsForItem(
+          any(that: isA<AggregatedItem>().having((i) => i.tmdbId, 'tmdbId', '348')),
+          episodeRatingsEnabled: any(named: 'episodeRatingsEnabled'),
+        ),
+      ).called(1);
+      verifyNever(() => itemsApi.getItem(any(), fields: any(named: 'fields')));
+    });
+
+    testWidgets('are left off on a phone, which has no focus or pointer to follow', (tester) async {
+      PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+      when(() => vm.collectionItems).thenReturn([alien()]);
+      await openCollection(tester);
+
+      expect(find.byType(PinnedGridHeader), findsNothing);
+    });
+
+    testWidgets('stay off the other grids on a detail page', (tester) async {
+      when(() => vm.item).thenReturn(alien());
+      when(() => vm.similar).thenReturn([
+        AggregatedItem(
+          id: 'similar-1',
+          serverId: 'server-1',
+          rawData: const {'Id': 'similar-1', 'Name': 'Aliens', 'Type': 'Movie'},
+        ),
+      ]);
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Similar'));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(selectedTabLabel(tester), 'Similar');
+      expect(find.byType(MediaCard), findsWidgets);
+      expect(find.byType(PinnedGridHeader), findsNothing);
+    });
   });
 }
