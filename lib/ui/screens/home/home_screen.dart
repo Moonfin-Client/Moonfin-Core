@@ -6695,9 +6695,14 @@ class HomeRowListState extends State<HomeRowList>
             cardTitle = item.seriesName ?? item.name;
             if (isRowsV2 && effectiveV2Focused) {
               cardSubtitle = null;
-              final row2Text = episodeInfo != null
+              final showsRow3 = look.details != HomeRowDetails.off;
+              final episodeLine = episodeInfo != null
                   ? '$episodeInfo - ${item.name}'
                   : item.name;
+              // Without the details line, the time left has only this one.
+              final row2Text = showsRow3
+                  ? episodeLine
+                  : withTimeLeft(episodeLine, timeLeft)!;
               final row3Text = homeRowModernMetadataLine(item, timeLeft: timeLeft);
               final glow = ThemeRegistry.active.textGlow.isNotEmpty;
               final baseTextStyle =
@@ -6727,7 +6732,7 @@ class HomeRowListState extends State<HomeRowList>
                     overflow: TextOverflow.ellipsis,
                     style: subtitleStyle,
                   ),
-                  if (look.details != HomeRowDetails.off) ...[
+                  if (showsRow3) ...[
                     const SizedBox(height: 2),
                     Text(
                       row3Text,

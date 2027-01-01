@@ -28,6 +28,19 @@ void main() {
       label(runtime: 45 * minute, position: 45 * minute - 10 * second),
       '1m left',
     );
+    // Part of a second still counts as time left.
+    expect(
+      label(runtime: 45 * minute, position: 44 * minute - second ~/ 2),
+      '2m left',
+    );
+    expect(
+      label(runtime: 45 * minute, position: 44 * minute),
+      '1m left',
+    );
+    expect(
+      label(runtime: 45 * minute, position: 45 * minute - second ~/ 2),
+      '1m left',
+    );
   });
 
   test('has nothing to say without a resume point or a runtime', () {

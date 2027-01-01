@@ -13,7 +13,9 @@ String? timeLeftLabel(AppLocalizations l10n, AggregatedItem item) {
   // Under a minute isn't worth a runtime either, see formatRuntimeShort.
   if (runtime.inMinutes <= 0) return null;
   // Rounded up, so the last minute reads "1m left" rather than "0m left".
-  final minutes = ((runtime - position).inSeconds + 59) ~/ 60;
+  final minutes =
+      ((runtime - position).inMicroseconds / Duration.microsecondsPerMinute)
+          .ceil();
   if (minutes <= 0) return null;
   if (minutes < 60) return l10n.guideMinutesLeft(minutes);
   final h = minutes ~/ 60;
