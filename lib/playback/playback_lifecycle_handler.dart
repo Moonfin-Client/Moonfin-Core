@@ -339,9 +339,17 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
       try {
         final cleanupSucceeded = await staleClaim.cleanup;
-        if (_inBackground || _screenLocked) {
+        // After a failed stop on Android TV, the scheduled one tries again.
+        if ((_inBackground || _screenLocked) &&
+            (isAppleTv || cleanupSucceeded)) {
           // Gone again. The next return or unlock starts it.
-          _staleVideoClaim ??= staleClaim;
+          final newer = _staleVideoClaim;
+          // A second stop during a slow first one was refused, so its claim
+          // would never reopen the video.
+          if (newer == null ||
+              (!isAppleTv && identical(newer.item, staleClaim.item))) {
+            _staleVideoClaim = staleClaim;
+          }
           // It's stopped already, and a second stop would save no position.
           if (identical(_videoStopItem, staleClaim.item)) {
             _cancelVideoStop();
