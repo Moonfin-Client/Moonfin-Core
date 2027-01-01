@@ -123,6 +123,11 @@ class _BookReaderScreenState extends State<BookReaderScreen>
   Uri? _fallbackExternalUri;
   bool _overlayVisible = true;
   bool _overlayAutoHide = true;
+  bool _screenReaderOn = WidgetsBinding
+      .instance
+      .platformDispatcher
+      .accessibilityFeatures
+      .accessibleNavigation;
   Timer? _overlayHideTimer;
   bool _overlayHovered = false;
   final FocusNode _comicFocusNode = FocusNode(debugLabel: 'comic reader');
@@ -493,6 +498,24 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     if (state == AppLifecycleState.resumed && !_loading && !_loadingContent) {
       _refreshItem();
     }
+  }
+
+  /// A screen reader turned on mid-book gets the bars back, and turned off
+  /// lets them hide again.
+  @override
+  void didChangeAccessibilityFeatures() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final reading = MediaQuery.accessibleNavigationOf(context);
+      if (reading == _screenReaderOn) return;
+      _screenReaderOn = reading;
+      if (reading && !_overlayVisible) {
+        _setOverlayVisible(true);
+      } else {
+        _scheduleOverlayHide();
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _onEpubRelocated(EpubJsLocation location) {
@@ -1410,6 +1433,11 @@ class _BookReaderScreenState extends State<BookReaderScreen>
         }
         return KeyEventResult.ignored;
       }
+    } else if (isSelect && _useEpubJs && !_keyboardIsOnBars) {
+      // Enter does the same on a keyboard, except on the bars, where it
+      // presses the button it's on.
+      _toggleOverlay();
+      return KeyEventResult.handled;
     }
 
     if (key == LogicalKeyboardKey.arrowRight) {
@@ -1889,21 +1917,35 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     }
   }
 
-  /// The comic reader's bars hide after a few seconds, like the photo
-  /// player's, so they don't cover the bottom of the page. They stay while the
+  /// The eye button that keeps the bars up is only in the comic and PDF
+  /// controls, so books don't follow it. epub.js shows the page a while after
+  /// the bars, which wait for it. The chapter reader keeps its bars, since on
+  /// desktop a tap on its text can't bring them back.
+  ///
+  /// None of them hide while a screen reader is on, since it can't find
+  /// controls that are gone or the spot that brings them back.
+  bool get _overlayHidesItself =>
+      !MediaQuery.accessibleNavigationOf(context) &&
+      switch (_mode) {
+        _ReaderMode.epub => _useEpubJs && _epubSectionCount > 0,
+        _ReaderMode.comic || _ReaderMode.pdf => _overlayAutoHide,
+        _ => false,
+      };
+
+  /// The reader's bars hide after a few seconds, like the photo player's, so
+  /// they don't cover the top and bottom of the page. They stay while the
   /// mouse is over them or a finger is down on them, and the eye button in the
-  /// controls bar keeps them up for good.
+  /// comic and PDF controls keeps them up for good.
   void _scheduleOverlayHide() {
     _overlayHideTimer?.cancel();
-    if ((_mode != _ReaderMode.comic && _mode != _ReaderMode.pdf) ||
-        !_overlayAutoHide ||
+    if (!_overlayHidesItself ||
         !_overlayVisible ||
         _overlayHovered ||
         _searchVisible) {
       return;
     }
     _overlayHideTimer = Timer(const Duration(seconds: 4), () {
-      if (!mounted || !_overlayVisible || !_overlayAutoHide) return;
+      if (!mounted || !_overlayVisible || !_overlayHidesItself) return;
       // Leave the bars up under the contents sheet, and try again later.
       if (ModalRoute.of(context)?.isCurrent == false) {
         _scheduleOverlayHide();
@@ -1929,13 +1971,25 @@ class _BookReaderScreenState extends State<BookReaderScreen>
     }
   }
 
-  /// Any press on a TV remote keeps the bars up, wherever focus is in them.
-  /// This runs ahead of the focus tree and never claims the key.
+  /// Any press on a TV remote keeps the bars up, wherever focus is in them. On
+  /// a keyboard only Tab and the keys used on a book's bars do, since the rest
+  /// turn pages. This runs ahead of the focus tree and never claims the key.
   bool _onAnyKey(KeyEvent event) {
-    if (PlatformDetection.isTV && _overlayVisible) {
+    if (_overlayVisible &&
+        (PlatformDetection.isTV ||
+            (_mode == _ReaderMode.epub &&
+                (event.logicalKey == LogicalKeyboardKey.tab ||
+                    _keyboardIsOnBars)))) {
       _scheduleOverlayHide();
     }
     return false;
+  }
+
+  bool get _keyboardIsOnBars {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    return focused?.findAncestorWidgetOfExactType<ReaderTopBar>() != null ||
+        focused?.findAncestorWidgetOfExactType<ReaderSearchBar>() != null ||
+        focused?.findAncestorWidgetOfExactType<ReaderBottomBar>() != null;
   }
 
   /// On TV, Back hides the comic reader's bars, whether or not they'd hide by
@@ -4440,30 +4494,37 @@ class _BookReaderScreenState extends State<BookReaderScreen>
               top: 0,
               left: 0,
               right: 0,
-              child: IgnorePointer(
-                ignoring: !_overlayVisible,
-                child: AnimatedOpacity(
-                  opacity: _overlayVisible ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 250),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ReaderTopBar(
-                        title: title,
-                        subtitle: _currentEpubTitle(),
-                        contentsFocusNode: _epubContentsFocusNode,
-                        pageColors: chromeColors,
-                        onBack: () => Navigator.of(context).pop(),
-                        onContents: _openContentsHub,
-                        onSettings: _openReaderSettings,
-                        onBookmark: _addCurrentBookmark,
-                        hasBookmarks: _bookmarks.isNotEmpty,
-                        showSettings: true,
-                        onSearch: _toggleSearch,
+              child: _holdOverlayWhileUsed(
+                // Hidden bars would keep the keyboard, and the slider would
+                // take the arrow keys that turn pages.
+                ExcludeFocus(
+                  excluding: !_overlayVisible,
+                  child: IgnorePointer(
+                    ignoring: !_overlayVisible,
+                    child: AnimatedOpacity(
+                      opacity: _overlayVisible ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 250),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ReaderTopBar(
+                            title: title,
+                            subtitle: _currentEpubTitle(),
+                            contentsFocusNode: _epubContentsFocusNode,
+                            pageColors: chromeColors,
+                            onBack: () => Navigator.of(context).pop(),
+                            onContents: _openContentsHub,
+                            onSettings: _openReaderSettings,
+                            onBookmark: _addCurrentBookmark,
+                            hasBookmarks: _bookmarks.isNotEmpty,
+                            showSettings: true,
+                            onSearch: _toggleSearch,
+                          ),
+                          if (_searchVisible) _buildSearchBar(chromeColors),
+                        ],
                       ),
-                      if (_searchVisible) _buildSearchBar(chromeColors),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -4473,39 +4534,45 @@ class _BookReaderScreenState extends State<BookReaderScreen>
                 bottom: 0,
                 left: 0,
                 right: 0,
-                child: IgnorePointer(
-                  ignoring: !_overlayVisible,
-                  child: AnimatedOpacity(
-                    opacity: _overlayVisible ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 250),
-                    // The slider runs through the whole book, so a book that
-                    // is one long chapter gets one too.
-                    child: ReaderBottomBar(
-                      pageColors: chromeColors,
-                      accent: _readerAccent,
-                      leftLabel: _currentEpubTitle() ?? '',
-                      rightLabel: epubMinutes > 0
-                          ? '~${l10n.minutesShort(epubMinutes)}'
-                          : null,
-                      captionLabel: fraction == null
-                          ? null
-                          : '${(fraction * 100).round()}%',
-                      value: (fraction ?? 0) * 100,
-                      min: 0,
-                      max: 100,
-                      onPrev: _currentEpubChapter > 0
-                          ? () => _loadEpubChapter(_currentEpubChapter - 1)
-                          : null,
-                      onNext: _currentEpubChapter < chapterCount - 1
-                          ? () => _loadEpubChapter(_currentEpubChapter + 1)
-                          : null,
-                      onChanged: fraction == null
-                          ? null
-                          : (value) =>
-                                setState(() => _epubScrubFraction = value / 100),
-                      onChangeEnd: fraction == null
-                          ? null
-                          : (value) => _goToEpubFraction(value / 100),
+                child: _holdOverlayWhileUsed(
+                  ExcludeFocus(
+                    excluding: !_overlayVisible,
+                    child: IgnorePointer(
+                      ignoring: !_overlayVisible,
+                      child: AnimatedOpacity(
+                        opacity: _overlayVisible ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 250),
+                        // The slider runs through the whole book, so a book that
+                        // is one long chapter gets one too.
+                        child: ReaderBottomBar(
+                          pageColors: chromeColors,
+                          accent: _readerAccent,
+                          leftLabel: _currentEpubTitle() ?? '',
+                          rightLabel: epubMinutes > 0
+                              ? '~${l10n.minutesShort(epubMinutes)}'
+                              : null,
+                          captionLabel: fraction == null
+                              ? null
+                              : '${(fraction * 100).round()}%',
+                          value: (fraction ?? 0) * 100,
+                          min: 0,
+                          max: 100,
+                          onPrev: _currentEpubChapter > 0
+                              ? () => _loadEpubChapter(_currentEpubChapter - 1)
+                              : null,
+                          onNext: _currentEpubChapter < chapterCount - 1
+                              ? () => _loadEpubChapter(_currentEpubChapter + 1)
+                              : null,
+                          onChanged: fraction == null
+                              ? null
+                              : (value) => setState(
+                                  () => _epubScrubFraction = value / 100,
+                                ),
+                          onChangeEnd: fraction == null
+                              ? null
+                              : (value) => _goToEpubFraction(value / 100),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -4583,8 +4650,9 @@ class _BookReaderScreenState extends State<BookReaderScreen>
       _searchField.clear();
       _pdfSearcher?.resetTextSearch();
       if (_useEpubJs) _epubJs.clearHit();
-      _scheduleOverlayHide();
     }
+    // Opening search stops the timer that the press on its button started.
+    _scheduleOverlayHide();
   }
 
   void _runPdfSearch(String query) {
@@ -5008,6 +5076,7 @@ class _BookReaderScreenState extends State<BookReaderScreen>
               _epubSectionCount = sections;
               _epubBookRtl = rtl;
             });
+            _scheduleOverlayHide();
             _showEpubMarks();
           },
           onRelocated: _onEpubRelocated,

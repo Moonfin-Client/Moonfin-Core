@@ -192,12 +192,16 @@
     turn(rtl() ? dir < 0 : dir > 0);
   }
 
+  // What Enter presses or types into, so it can't also toggle the bars.
+  var ENTER_TARGETS = 'a, button, input, select, textarea, summary, [contenteditable]';
+
   function onKey(e) {
     var k = e.key;
     if (k === 'ArrowRight' || k === 'Right') turnToward(1);
     else if (k === 'ArrowLeft' || k === 'Left') turnToward(-1);
     else if (k === 'PageDown' || (k === ' ' && !e.shiftKey)) turn(true);
     else if (k === 'PageUp' || (k === ' ' && e.shiftKey)) turn(false);
+    else if (k === 'Enter' && !(e.target && e.target.closest && e.target.closest(ENTER_TARGETS))) send({ type: 'toggle' });
     else return;
     e.preventDefault();
   }
