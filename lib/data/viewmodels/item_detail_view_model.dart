@@ -3195,6 +3195,12 @@ class ItemDetailViewModel extends ChangeNotifier {
 
   Future<void> _loadFeatures() async {
     final parts = _loadAdditionalParts();
+    // Skips a round trip on most films, which have no extras to list.
+    if (_item?.specialFeatureCount == 0) {
+      _features = await parts;
+      notifyListeners();
+      return;
+    }
     try {
       final items = await _client.itemsApi.getSpecialFeatures(itemId);
       final mapped = _mapItems(items).where((item) => item.id != itemId).toList()
