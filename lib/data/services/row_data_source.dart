@@ -3369,6 +3369,11 @@ class RowDataSource {
 
       final candidatesMap = <String, Map<String, dynamic>>{};
       final futures = <Future<void>>[];
+      const genreSearchLimit = 40;
+      // Set when this build's genre search found every match. The filler
+      // searches the same genres again, so it could then only return films
+      // already in the pool.
+      List<Map<String, dynamic>>? completeGenrePool;
 
       // Fetch candidates matching genres in parallel
       if (genres.isNotEmpty) {
@@ -3390,7 +3395,7 @@ class RowDataSource {
                 includeItemTypes: types,
                 genres: genres,
                 recursive: true,
-                limit: 40,
+                limit: genreSearchLimit,
                 fields: 'Genres,Tags,People,UserData,OfficialRating,ProductionYear,CommunityRating,Studios',
                 enableTotalRecordCount: false,
               ),
@@ -3399,6 +3404,23 @@ class RowDataSource {
               for (final response in responses) ..._rawItems(response),
             ];
             _cacheRecommendations(cacheKey, items);
+            // A library that fails is left out of the responses, and its
+            // matches with it. Plex may send fewer items than asked for while
+            // its total counts more, and Jellyfin, not asked to count, sends
+            // the page's length as its total, so a page has to be short and
+            // hold every match its server counted.
+            final everyLibraryAnswered =
+                responses.length == (parentIds?.length ?? 1);
+            if (everyLibraryAnswered &&
+                responses.every((response) {
+                  final shown = _rawItems(response).length;
+                  final total = response['TotalRecordCount'];
+                  return shown < genreSearchLimit &&
+                      total is num &&
+                      total <= shown;
+                })) {
+              completeGenrePool = items;
+            }
             for (final item in items) {
               final id = item['Id']?.toString() ?? '';
               if (id.isNotEmpty) candidatesMap[id] = item;
@@ -3536,9 +3558,15 @@ class RowDataSource {
         try {
           final fallbackCacheKey =
               '$serverId:$scope:fallback:${types.join(",")}:${genres.join(",")}';
+          final completePool = completeGenrePool;
           final List<Map<String, dynamic>> items;
           if (_recommendationCache.containsKey(fallbackCacheKey)) {
             items = _recommendationCache[fallbackCacheKey]!;
+          } else if (completePool != null) {
+            // Kept as the filler's answer, since a later build reading the
+            // genre pool from the cache can't tell that it was complete.
+            items = completePool;
+            _cacheRecommendations(fallbackCacheKey, items);
           } else {
             final responses = await _searchLibraries(
               parentIds,
