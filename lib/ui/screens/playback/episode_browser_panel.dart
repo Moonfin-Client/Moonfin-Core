@@ -35,6 +35,7 @@ class EpisodeBrowserPanel extends StatefulWidget {
 }
 
 class _EpisodeBrowserPanelState extends State<EpisodeBrowserPanel> {
+  final _prefs = GetIt.instance<UserPreferences>();
   final _tabsFocus = FocusNode(debugLabel: 'EpisodeBrowserTabs');
   final _placeholderFocus = FocusNode(debugLabel: 'EpisodeBrowserPlaceholder');
   final _rowFocus = <String, FocusNode>{};
@@ -140,7 +141,10 @@ class _EpisodeBrowserPanelState extends State<EpisodeBrowserPanel> {
           Expanded(
             child: episodes == null || episodes.isEmpty
                 ? _placeholder(l10n, episodes)
-                : _list(episodes),
+                : ListenableBuilder(
+                    listenable: _prefs,
+                    builder: (_, _) => _list(episodes),
+                  ),
           ),
         ],
       ),
@@ -167,8 +171,8 @@ class _EpisodeBrowserPanelState extends State<EpisodeBrowserPanel> {
 
   Widget _list(List<AggregatedItem> episodes) {
     final seasonId = _browser.selectedSeasonId;
-    final hideOverview =
-        GetIt.instance<UserPreferences>().effectiveHideDetailsMediaDescription;
+    final hideOverview = _prefs.effectiveHideDetailsMediaDescription;
+    final seriesArt = _prefs.effectiveDetailUseSeriesThumbnails;
     return ListView.builder(
       key: ValueKey(seasonId),
       controller: _scrollFor(seasonId, episodes),
@@ -179,7 +183,12 @@ class _EpisodeBrowserPanelState extends State<EpisodeBrowserPanel> {
         final episode = episodes[index];
         return PlayerMediaRow(
           item: episode,
-          imageUrl: episodeStillUrl(widget.imageApi, episode, maxWidth: 360),
+          imageUrl: episodeBrowserImageUrl(
+            widget.imageApi,
+            episode,
+            maxWidth: 360,
+            useSeriesThumbnails: seriesArt,
+          ),
           isPlaying: episode.id == _browser.playing.id,
           showOverview: !hidesMediaDescription(
             itemType: episode.type,

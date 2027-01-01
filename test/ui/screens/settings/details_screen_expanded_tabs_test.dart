@@ -22,7 +22,7 @@ void main() {
   });
 
   testWidgets(
-    'Expanded Tabs disappears when switching from Modern to Marquee',
+    'Expanded Tabs follows the details style while player thumbnails stay available',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final store = PreferenceStore();
@@ -47,6 +47,10 @@ void main() {
       tester.view.physicalSize = const Size(1000, 6000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      final dispatcher = tester.binding.platformDispatcher;
+      dispatcher.localesTestValue = const [Locale('en', 'GB')];
+      addTearDown(dispatcher.clearLocalesTestValue);
+      final l10n = lookupAppLocalizations(const Locale('en', 'GB'));
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -55,9 +59,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final expandedTabs = find.text(
-        lookupAppLocalizations(const Locale('en')).expandedTabs,
-      );
+      final expandedTabs = find.text(l10n.expandedTabs);
       expect(expandedTabs, findsOneWidget);
 
       await prefs.set(
@@ -66,6 +68,41 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(expandedTabs, findsNothing);
+
+      await prefs.set(
+        UserPreferences.detailScreenStyle,
+        DetailScreenStyle.spotlight,
+      );
+      await tester.pumpAndSettle();
+      for (final locale in const [
+        Locale('en', 'GB'),
+        Locale('hr'),
+        Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+      ]) {
+        dispatcher.localesTestValue = [locale];
+        await tester.pumpAndSettle();
+        final labels = lookupAppLocalizations(locale);
+        expect(find.text(labels.seriesThumbnailsDescription), findsNothing);
+        expect(
+          find.text(labels.detailUseSeriesThumbnailsSubtitle),
+          findsNothing,
+        );
+        expect(find.text(labels.seriesThumbnails), findsNothing);
+        expect(
+          find.text('${labels.player} · ${labels.seriesThumbnails}'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('劇集數'), findsNothing);
+      }
+
+      dispatcher.localesTestValue = const [Locale('en', 'GB')];
+      await prefs.set(
+        UserPreferences.detailScreenStyle,
+        DetailScreenStyle.classic,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.detailUseSeriesThumbnails), findsOneWidget);
+      expect(find.text(l10n.detailUseSeriesThumbnailsSubtitle), findsOneWidget);
     },
   );
 }

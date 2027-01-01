@@ -8,6 +8,7 @@ import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/episode_browser.dart';
 import 'package:moonfin/ui/screens/playback/episode_browser_panel.dart';
+import 'package:moonfin/ui/screens/playback/player_media_row.dart';
 import 'package:moonfin/ui/theme/app_theme.dart';
 import 'package:moonfin/ui/widgets/sliding_pill_tabs.dart';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -34,6 +35,9 @@ class _ItemsApi implements ItemsApi {
               'Name': 'Chapter $number',
               'Overview': 'What happens in chapter $number.',
               'SeriesId': 'series',
+              'ImageTags': {'Primary': 'still-$number'},
+              if (number == 1) 'SeriesThumbImageTag': 'landscape',
+              if (number == 2) 'SeriesPrimaryImageTag': 'poster',
               'ParentIndexNumber': 2,
               'IndexNumber': number,
             },
@@ -57,6 +61,18 @@ class _Client implements MediaServerClient {
 }
 
 class _ImageApi implements ImageApi {
+  @override
+  String getPrimaryImageUrl(
+    String itemId, {
+    int? maxWidth,
+    int? maxHeight,
+    String? tag,
+  }) => 'https://example.test/$itemId/primary/$tag/$maxWidth';
+
+  @override
+  String getThumbImageUrl(String itemId, {int? maxWidth, String? tag}) =>
+      'https://example.test/$itemId/thumb/$tag/$maxWidth';
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -154,6 +170,41 @@ void main() {
     await tester.tap(find.text('Chapter 3'));
 
     expect(picked.map((episode) => episode.id), ['s2-e2', 's2-e3']);
+  });
+
+  Iterable<String?> images(WidgetTester tester) => tester
+      .widgetList<PlayerMediaRow>(find.byType(PlayerMediaRow))
+      .map((row) => row.imageUrl);
+
+  const seriesThumbnails = [
+    'https://example.test/series/thumb/landscape/360',
+    'https://example.test/series/primary/poster/360',
+    null,
+  ];
+
+  testWidgets('updates stills when preferences sync with the list open', (
+    tester,
+  ) async {
+    await pump(tester);
+    final stills = [
+      for (var n = 1; n <= 3; n++) 'https://example.test/s2-e$n/primary/still-$n/360',
+    ];
+    expect(images(tester), stills);
+
+    await prefs.set(UserPreferences.detailUseSeriesThumbnails, true);
+    await tester.pump();
+    expect(images(tester), seriesThumbnails);
+    await prefs.set(UserPreferences.detailUseSeriesThumbnails, false);
+    await tester.pump();
+    expect(images(tester), stills);
+  });
+
+  testWidgets('series thumbnails never fall back to an episode still', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.detailUseSeriesThumbnails, true);
+    await pump(tester);
+    expect(images(tester), seriesThumbnails);
   });
 
   testWidgets('leaves the descriptions out when spoilers are hidden', (
