@@ -1077,7 +1077,9 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     final batch = downloadService?.batchProgressFor(item.id);
 
     if (progress != null && !progress.isComplete && progress.error == null) {
-      final label = progress.isFinalizing
+      final label = progress.isPreparing
+          ? l10n.preparingDownload((progress.progress * 100).toInt())
+          : progress.isFinalizing
           ? l10n.finalizingDownload
           : progress.isQueued
           ? l10n.queuedDownload

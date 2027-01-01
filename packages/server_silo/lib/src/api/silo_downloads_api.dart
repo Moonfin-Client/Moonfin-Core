@@ -440,9 +440,14 @@ class SiloDownloadsApi implements ServerDownloadsApi {
 
   /// A short-lived link for a browser (`POST /direct-download/links`): it
   /// carries its own credential (`dl`, five minutes), since a browser
-  /// download sends no headers. Original files only.
+  /// download sends no headers. Original files only, so nothing is
+  /// prepared first.
   @override
-  Future<Uri?> browserDownloadUrl(ServerDownloadRequest request) async {
+  Future<Uri?> browserDownloadUrl(
+    ServerDownloadRequest request, {
+    void Function(ServerDownloadPreparation preparation)? onPreparing,
+    bool Function()? isCancelled,
+  }) async {
     final fileId = request.mediaSourceId;
     if (!request.original || fileId == null || fileId.isEmpty) return null;
     final response = await _dio.post<dynamic>(

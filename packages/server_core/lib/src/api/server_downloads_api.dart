@@ -7,7 +7,7 @@
 /// tells it when the file is on the device ([downloadFinished]) or gone again
 /// ([downloadsRemoved]). Everything else (the transfer engines, storage,
 /// offline catalog) stays the same.
-abstract interface class ServerDownloadsApi {
+abstract interface class ServerDownloadsApi implements BrowserDownloadsApi {
   /// Registers the download of [request]'s item with the server and answers
   /// the file to fetch once the server has it ready.
   ///
@@ -28,11 +28,6 @@ abstract interface class ServerDownloadsApi {
   /// Whether the server makes converted downloads capped at [maxVideoBitrate]
   /// (bit/s) for this account.
   Future<bool> convertsDownloadsAt(int maxVideoBitrate);
-
-  /// A link a browser can open to download [request]'s item, for the web
-  /// build, where downloads go through the browser and carry no headers.
-  /// Null when the server has none for this request.
-  Future<Uri?> browserDownloadUrl(ServerDownloadRequest request);
 
   /// The file of [ticket] is complete on the device.
   Future<void> downloadFinished(ServerDownloadTicket ticket);
@@ -58,6 +53,26 @@ abstract interface class ServerDownloadsApi {
   Future<void> downloadsRemoved(Iterable<String> itemIds);
 }
 
+/// A server that hands a browser the file to save for a download, for the
+/// web build, where downloads go through the browser and carry no headers.
+abstract interface class BrowserDownloadsApi {
+  /// A link a browser can open to download [request]'s item. Null when the
+  /// server has none for this request.
+  ///
+  /// A server that makes the file first answers once it's ready: until then
+  /// [onPreparing] hears how far along it is, and [isCancelled] is asked
+  /// between checks. Once it answers true the wait ends with
+  /// [ServerDownloadCancelled].
+  ///
+  /// Throws [ServerDownloadRefused] when the server won't make the file,
+  /// with its reason.
+  Future<Uri?> browserDownloadUrl(
+    ServerDownloadRequest request, {
+    void Function(ServerDownloadPreparation preparation)? onPreparing,
+    bool Function()? isCancelled,
+  });
+}
+
 /// A client that offers [ServerDownloadsApi].
 abstract interface class ServerDownloadsProvider {
   ServerDownloadsApi get serverDownloads;
@@ -71,6 +86,7 @@ class ServerDownloadRequest {
     this.mediaSourceId,
     this.maxVideoBitrate,
     this.maxWidth,
+    this.audioBitrate,
   });
 
   /// The movie or episode.
@@ -87,6 +103,10 @@ class ServerDownloadRequest {
 
   /// Width cap in pixels, or null for the original file.
   final int? maxWidth;
+
+  /// Audio bitrate per track in bits per second, or null for the original
+  /// file or the server's choice.
+  final int? audioBitrate;
 
   /// Whether this asks for the original file rather than a converted one.
   bool get original => maxVideoBitrate == null;
@@ -168,7 +188,7 @@ class ServerDownloadRefused implements Exception {
   String toString() => message;
 }
 
-/// How far the server has got making a converted file.
+/// How far the server has got making a file, converted or copied whole.
 class ServerDownloadPreparation {
   const ServerDownloadPreparation({
     this.progress,

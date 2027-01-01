@@ -43,6 +43,8 @@ import 'legacy_download_engine.dart';
 import 'media3_transmux_downloader.dart';
 import 'media_server_client_factory.dart';
 import 'media_store_service.dart';
+import 'moonbase_downloads_api.dart';
+import 'plugin_sync_service.dart';
 import 'storage_path_service.dart';
 import 'web_download_helper.dart';
 
@@ -59,6 +61,10 @@ class DownloadProgress {
   /// concurrency slot. The placeholder stays listed until the real transfer
   /// progress replaces it, so UIs can show (and cancel) the waiting item.
   final bool isQueued;
+
+  /// True while the server makes the file the browser will save (Moonbase's
+  /// one-file download). [progress] is then how far the server has got.
+  final bool isPreparing;
 
   /// Queued or transferring: neither finished nor failed.
   bool get isInFlight => !isComplete && error == null;
@@ -84,6 +90,7 @@ class DownloadProgress {
     this.error,
     this.quality = DownloadQuality.original,
     this.isQueued = false,
+    this.isPreparing = false,
     this.etaSeconds,
     this.totalBytes = 0,
     this.bytesPerSecond,
@@ -106,6 +113,7 @@ class DownloadProgress {
     error: error,
     quality: quality,
     isQueued: isQueued,
+    isPreparing: isPreparing,
     etaSeconds: clearRate ? null : (etaSeconds ?? this.etaSeconds),
     totalBytes: totalBytes,
     bytesPerSecond: clearRate ? null : bytesPerSecond,
@@ -114,7 +122,8 @@ class DownloadProgress {
   /// True while the transfer has effectively finished but the file is still
   /// being moved to its final location and validated. Progress is clamped to
   /// 0.99 during this window, so without this the UI looks stuck at 99%.
-  bool get isFinalizing => !isComplete && error == null && progress >= 0.99;
+  bool get isFinalizing =>
+      !isComplete && error == null && !isPreparing && progress >= 0.99;
 }
 
 /// Progress of the batch started from one series, season or collection page.
@@ -1919,6 +1928,223 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
         : null;
   }
 
+  /// Moonbase's one-file download, when the server's Moonbase offers it.
+  /// Only the browser asks for it: the apps keep their own transfers, which
+  /// save each subtitle as a file beside the film.
+  BrowserDownloadsApi? get _moonbaseDownloads {
+    final sync = GetIt.instance.isRegistered<PluginSyncService>()
+        ? GetIt.instance<PluginSyncService>()
+        : null;
+    if (sync == null || !sync.preparedDownloadsSupported) return null;
+    return MoonbaseDownloadsApi(_client);
+  }
+
+  /// Ends when the browser download Moonbase is making now has its file.
+  Future<void> _browserPreparation = Future.value();
+
+  /// The cancel token of each browser download Moonbase is making, apart
+  /// from [_cancelTokens], which [cancelAll] empties.
+  final Map<String, CancelToken> _browserPreparations = {};
+
+  /// Item kinds Moonbase makes one file of: Jellyfin's videos. Music and
+  /// books keep the server's own download, which is already the whole file.
+  static const _oneFileTypes = {
+    'Movie',
+    'Episode',
+    'Video',
+    'MusicVideo',
+    'Trailer',
+  };
+
+  /// Saves [item] in the browser through [save]: Silo's server-made file,
+  /// [moonbase]'s one file with every audio track and subtitle, or else the
+  /// server's usual download.
+  @visibleForTesting
+  Future<void> downloadInBrowser(
+    AggregatedItem item, {
+    required DownloadQuality quality,
+    String? mediaSourceId,
+    int? audioStreamIndex,
+    BrowserDownloadsApi? moonbase,
+    required void Function(String url, String fileName) save,
+  }) async {
+    // The browser takes it from here, so a season's "Downloading 2/3" counts
+    // it as done.
+    void handOff(String url, String fileName) {
+      save(url, fileName);
+      _completedCount++;
+      notifyListeners();
+    }
+
+    // A second press while the server makes the file would start a second
+    // job that the first one's Cancel can't reach.
+    if (_browserPreparations.containsKey(item.id)) return;
+    final serverDownloads = _serverDownloads;
+    bool oneFile(AggregatedItem it) =>
+        serverDownloads == null &&
+        moonbase != null &&
+        _oneFileTypes.contains(it.type);
+    // Before the item loads, so Cancel reaches an episode still loading.
+    var reserved = oneFile(item)
+        ? _reserveBrowserPreparation(item, quality)
+        : null;
+    try {
+      final fullItem = withPreferredMediaSource(
+        await _ensureFullItem(item),
+        mediaSourceId,
+      );
+      if (reserved?.isCancelled ?? false) return;
+      if (serverDownloads != null) {
+        final link = await serverDownloads.browserDownloadUrl(
+          _serverDownloadRequest(
+            fullItem,
+            quality,
+            mediaSourceId: mediaSourceId,
+          ),
+        );
+        if (link == null) {
+          throw const ServerDownloadRefused(
+            'This server offers only the original file to a browser.',
+          );
+        }
+        handOff(link.toString(), _buildFileName(fullItem, quality));
+        return;
+      }
+      final fileName = _buildFileName(fullItem, quality);
+      // Built now, so it carries the token of the person who pressed
+      // Download even if the account changes while Moonbase makes the file.
+      final usualDownload = _buildDownloadUrl(
+        item.id,
+        fullItem,
+        quality,
+        audioStreamIndex: audioStreamIndex,
+      );
+      if (reserved == null && oneFile(fullItem)) {
+        reserved = _reserveBrowserPreparation(fullItem, quality);
+      }
+      if (reserved != null) {
+        final link = await prepareBrowserDownload(
+          fullItem,
+          quality,
+          moonbase!,
+          mediaSourceId: mediaSourceId,
+          cancelToken: reserved,
+        );
+        if (link != null) {
+          handOff(link.toString(), p.setExtension(fileName, '.mkv'));
+          return;
+        }
+        // Moonbase can answer that it has nothing to make after Cancel.
+        if (reserved.isCancelled) return;
+      }
+      handOff(usualDownload, fileName);
+    } on ServerDownloadCancelled {
+      // Cancelled while the server made the file: nothing to save.
+    } catch (e) {
+      _emitError('Download failed: ${item.name} (${e.toString()})');
+    } finally {
+      if (reserved != null) _releaseBrowserPreparation(item.id, reserved);
+    }
+  }
+
+  /// Lists [item] as Queued with a cancel token before anything else is
+  /// asked, so Cancel and Cancel All reach it from the first moment.
+  CancelToken _reserveBrowserPreparation(
+    AggregatedItem item,
+    DownloadQuality quality,
+  ) {
+    final cancelToken = CancelToken();
+    _cancelTokens[item.id] = cancelToken;
+    _browserPreparations[item.id] = cancelToken;
+    _activeDownloads[item.id] = DownloadProgress(
+      itemId: item.id,
+      fileName: item.name,
+      quality: quality,
+      isQueued: true,
+    );
+    notifyListeners();
+    // The button is free again at once, though the server hears of the
+    // cancel only at its next check.
+    unawaited(
+      cancelToken.whenCancel.then(
+        (_) => _releaseBrowserPreparation(item.id, cancelToken),
+      ),
+    );
+    return cancelToken;
+  }
+
+  void _releaseBrowserPreparation(String itemId, CancelToken cancelToken) {
+    if (!identical(_browserPreparations[itemId], cancelToken)) return;
+    _browserPreparations.remove(itemId);
+    if (identical(_cancelTokens[itemId], cancelToken)) {
+      _cancelTokens.remove(itemId);
+    }
+    _activeDownloads.remove(itemId);
+    notifyListeners();
+  }
+
+  /// Has [server] make the one file [item] is saved as in the browser, and
+  /// answers its link, or null to save the server's usual download instead.
+  ///
+  /// While the server makes it, the item's download shows how far it got
+  /// and can be cancelled ([cancelDownload]), which ends this with
+  /// [ServerDownloadCancelled]. A refusal or a failure answers null, with a
+  /// notice on [errors]. [cancelToken] is one [_reserveBrowserPreparation]
+  /// already listed for [item].
+  @visibleForTesting
+  Future<Uri?> prepareBrowserDownload(
+    AggregatedItem item,
+    DownloadQuality quality,
+    BrowserDownloadsApi server, {
+    String? mediaSourceId,
+    CancelToken? cancelToken,
+  }) async {
+    final token = cancelToken ?? _reserveBrowserPreparation(item, quality);
+    void show(DownloadProgress progress) {
+      if (!identical(_browserPreparations[item.id], token)) return;
+      _activeDownloads[item.id] = progress;
+      notifyListeners();
+    }
+
+    // Moonbase makes one file per person at a time and refuses a second
+    // with `busy`, so a season's episodes take turns.
+    final previous = _browserPreparation;
+    final turn = Completer<void>();
+    _browserPreparation = turn.future;
+    try {
+      await previous;
+      if (token.isCancelled) throw const ServerDownloadCancelled();
+      return await server.browserDownloadUrl(
+        _serverDownloadRequest(item, quality, mediaSourceId: mediaSourceId),
+        onPreparing: (preparation) => show(
+          DownloadProgress(
+            itemId: item.id,
+            fileName: item.name,
+            quality: quality,
+            // Waiting for a free conversion slot on the server.
+            isQueued: preparation.queuePosition != null,
+            isPreparing: preparation.queuePosition == null,
+            progress: preparation.progress ?? 0,
+            etaSeconds: preparation.remainingSeconds,
+          ),
+        ),
+        isCancelled: () => token.isCancelled,
+      );
+    } on ServerDownloadCancelled {
+      rethrow;
+    } catch (e) {
+      // A refusal that lands after a cancel must not save the usual
+      // download in its place.
+      if (token.isCancelled) throw const ServerDownloadCancelled();
+      debugPrint('[Download] No one-file download of ${item.name}: $e');
+      _emitError(currentAppLocalizations().oneFileDownloadUnavailable(item.name));
+      return null;
+    } finally {
+      turn.complete();
+      _releaseBrowserPreparation(item.id, token);
+    }
+  }
+
   ServerDownloadRequest _serverDownloadRequest(
     AggregatedItem item,
     DownloadQuality quality, {
@@ -1929,6 +2155,7 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     mediaSourceId: mediaSourceId ?? _primaryMediaSourceId(item),
     maxVideoBitrate: quality.videoBitRate,
     maxWidth: quality.maxWidth,
+    audioBitrate: quality.audioBitRate,
   );
 
   /// Tells the server the device no longer holds [itemIds]. Best effort: the
@@ -2436,43 +2663,14 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
       );
     }
     if (PlatformDetection.isWeb) {
-      try {
-        final fullItem = withPreferredMediaSource(
-          await _ensureFullItem(item),
-          mediaSourceId,
-        );
-        final serverDownloads = _serverDownloads;
-        if (serverDownloads != null) {
-          final link = await serverDownloads.browserDownloadUrl(
-            _serverDownloadRequest(
-              fullItem,
-              quality,
-              mediaSourceId: mediaSourceId,
-            ),
-          );
-          if (link == null) {
-            throw const ServerDownloadRefused(
-              'This server offers only the original file to a browser.',
-            );
-          }
-          triggerBrowserDownload(
-            link.toString(),
-            _buildFileName(fullItem, quality),
-          );
-          return;
-        }
-        final url = _buildDownloadUrl(
-          item.id,
-          fullItem,
-          quality,
-          audioStreamIndex: audioStreamIndex,
-        );
-        final fileName = _buildFileName(fullItem, quality);
-        triggerBrowserDownload(url, fileName);
-      } catch (e) {
-        _emitError('Download failed: ${item.name} (${e.toString()})');
-      }
-      return;
+      return downloadInBrowser(
+        item,
+        quality: quality,
+        mediaSourceId: mediaSourceId,
+        audioStreamIndex: audioStreamIndex,
+        moonbase: _moonbaseDownloads,
+        save: triggerBrowserDownload,
+      );
     }
     if (_cancelAllRequested) {
       if (_canClearCancelAllGate()) {

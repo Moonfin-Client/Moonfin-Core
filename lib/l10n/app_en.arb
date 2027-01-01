@@ -2208,6 +2208,24 @@
     "@queuedDownload": {
         "description": "Status label for a download waiting in the queue for a free download slot"
     },
+    "preparingDownload": "Preparing {percent}%",
+    "@preparingDownload": {
+        "description": "Status label while the server makes the one file a browser download saves, with every audio track and subtitle",
+        "placeholders": {
+            "percent": {
+                "type": "int"
+            }
+        }
+    },
+    "oneFileDownloadUnavailable": "{name}: the server couldn't make one file with every audio track and subtitle, so the browser saves its usual download.",
+    "@oneFileDownloadUnavailable": {
+        "description": "Notice when a browser download falls back to the server's usual file, which can leave out audio tracks and subtitles",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
     "queuedMoreCount": "{count, plural, =1{1 more queued} other{{count} more queued}}",
     "@queuedMoreCount": {
         "description": "Row under the active downloads list standing in for queued items not shown individually",

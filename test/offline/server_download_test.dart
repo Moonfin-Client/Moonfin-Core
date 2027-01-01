@@ -179,7 +179,11 @@ class _Registry implements ServerDownloadsApi {
       maxVideoBitrate <= (convertsUpTo ?? -1);
 
   @override
-  Future<Uri?> browserDownloadUrl(ServerDownloadRequest request) async => null;
+  Future<Uri?> browserDownloadUrl(
+    ServerDownloadRequest request, {
+    void Function(ServerDownloadPreparation preparation)? onPreparing,
+    bool Function()? isCancelled,
+  }) async => null;
 
   @override
   Future<void> downloadFinished(ServerDownloadTicket ticket) async =>
