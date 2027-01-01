@@ -114,6 +114,41 @@ void main() {
       expect(uhd.requestedSeasons, {1});
     });
 
+    test('a title reset on cancellation frees stale processing seasons', () {
+      final info = SeerrMediaInfo(
+        status: SeerrMediaStatus.unknown,
+        status4k: SeerrMediaStatus.unknown,
+        seasons: const [
+          SeerrSeasonAvailability(seasonNumber: 1, status: 3, status4k: 2),
+        ],
+        requests: [
+          _request(id: 1, status: SeerrRequest.statusDeclined, seasons: [1]),
+        ],
+      );
+      for (final track in [_track(info), _track(info, is4k: true)]) {
+        expect(track.isInFlight, isFalse);
+        expect(track.requestableSeasons([1]), [1]);
+        expect(track.seasonStatus, isEmpty);
+      }
+    });
+
+    test('seasons in progress are taken only on their own quality track', () {
+      const info = SeerrMediaInfo(
+        seasons: [
+          SeerrSeasonAvailability(
+            seasonNumber: 1,
+            status: SeerrMediaStatus.pending,
+          ),
+          SeerrSeasonAvailability(
+            seasonNumber: 2,
+            status4k: SeerrMediaStatus.processing,
+          ),
+        ],
+      );
+      expect(_track(info).unavailableOrRequestedSeasons, {1});
+      expect(_track(info, is4k: true).unavailableOrRequestedSeasons, {2});
+    });
+
     test('unavailableOrRequestedSeasons includes seasons available in library',
         () {
       final info = SeerrMediaInfo(

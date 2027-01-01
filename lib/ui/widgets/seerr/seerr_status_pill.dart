@@ -21,16 +21,8 @@ List<SeerrStatusTrack> seerrStatusTracks(
   return [(state.hd, 'HD'), (uhd, l10n.uhd4k)];
 }
 
-String seerrStatusLabel(SeerrQualityStatus q, AppLocalizations l10n) {
-  if (q.isFullyAvailable) return l10n.seerrAvailableStatus;
-  if (q.isPartiallyAvailable) return l10n.partiallyAvailable;
-  if (q.isProcessing) return l10n.seerrRequestedStatus;
-  if (q.isPending) return l10n.pendingStatus;
-  if (q.isBlacklisted) return l10n.blocklistedStatus;
-  if (q.isDeleted) return l10n.deletedStatus;
-  if (q.hasExistingRequest) return l10n.seerrRequestedStatus;
-  return l10n.notRequestedStatus;
-}
+String seerrStatusLabel(SeerrQualityStatus q, AppLocalizations l10n) =>
+    seerrMediaStatusLabel(q.displayStatus, l10n);
 
 /// The label for a bare status number, such as a recommended title carries.
 String seerrMediaStatusLabel(int? status, AppLocalizations l10n) =>
@@ -106,11 +98,9 @@ class SeerrStatusPills extends StatelessWidget {
 /// reads as requested, like [seerrStatusLabel] says, and a track Seerr knows
 /// nothing about is gray.
 Color seerrPillColor(SeerrQualityStatus track) {
-  if (track.status > SeerrMediaStatus.unknown) {
-    return seerrStatusColor(track.status);
-  }
-  return track.hasExistingRequest
-      ? seerrStatusColor(SeerrMediaStatus.processing)
+  final status = track.displayStatus;
+  return status > SeerrMediaStatus.unknown
+      ? seerrStatusColor(status)
       : AppColors.seerrNotRequested;
 }
 

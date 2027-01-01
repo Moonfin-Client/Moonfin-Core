@@ -32,6 +32,22 @@ SeerrQualityStatus _track({
 
 void main() {
   group('seerrStatusIsNoteworthy', () {
+    test('a season alone can give each track a visible badge', () {
+      const state = SeerrMediaDetailState(
+        tv: SeerrTvDetails(id: 1, mediaInfo: SeerrMediaInfo(seasons: [
+          SeerrSeasonAvailability(seasonNumber: 1, status: 2, status4k: 3),
+        ])),
+      );
+      final l10n = AppLocalizationsEn();
+      expect(seerrStatusTracks(state, l10n), hasLength(2));
+      expect(seerrStatusIsNoteworthy(state.hd), isTrue);
+      expect(seerrStatusIsNoteworthy(state.uhd), isTrue);
+      expect(seerrStatusLabel(state.hd, l10n), l10n.pendingStatus);
+      expect(seerrPillColor(state.hd), AppColorScheme.statusPending);
+      expect(seerrStatusLabel(state.uhd, l10n), l10n.seerrRequestedStatus);
+      expect(seerrPillColor(state.uhd), AppColorScheme.statusRequested);
+    });
+
     test('stays quiet about an HD copy you already have', () {
       expect(seerrStatusIsNoteworthy(_track(is4k: false, status: 5)), isFalse);
     });

@@ -11,6 +11,7 @@ import 'seerr_advanced_request_options.dart';
 import 'seerr_quota_row.dart';
 import 'seerr_request_action.dart';
 import 'seerr_status_dot.dart';
+import 'seerr_status_pill.dart';
 import 'seerr_tv_controls.dart';
 import '../track_selector_dialog.dart';
 
@@ -63,13 +64,29 @@ void showSeerrSeasonRequestDialog(
   BuildContext context,
   SeerrMediaDetailViewModel vm,
   int season,
-) => showSeerrRequestDialog(
-  context: context,
-  vm: vm,
-  is4k: false,
-  qualityToggle: true,
-  season: season > 0 ? season : null,
-);
+) {
+  final state = vm.state;
+  final hd = vm.canRequest && !state.hd.hasUnscopedStatus;
+  final uhd = vm.canRequest4k && !state.uhd.hasUnscopedStatus;
+  if (!hd && !uhd) {
+    // Older servers can omit the seasons an open request covers. A tap
+    // should explain the status instead of opening a disabled form.
+    final track = vm.canRequest ? state.hd : state.uhd;
+    if (track.hasUnscopedStatus) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(seerrStatusLabel(track, AppLocalizations.of(context)))),
+      );
+    }
+    return;
+  }
+  showSeerrRequestDialog(
+    context: context,
+    vm: vm,
+    is4k: !hd,
+    qualityToggle: hd && uhd,
+    season: season > 0 ? season : null,
+  );
+}
 
 /// Picks what to request before submitting it: which seasons for a series, and
 /// the server and profile overrides for the viewers allowed to set them.
@@ -247,14 +264,31 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
   late final List<int> _seasonNumbers =
       seerrSeasonNumbersOf(widget.seasons, widget.numberOfSeasons);
 
-  int get _seasonsNeeded {
-    if (!widget.isTv) return 0;
-    if (_allSeasons) {
-      final total = _seasonNumbers.length;
-      return (total - _quality.unavailableOrRequestedSeasons.length)
-          .clamp(1, total);
-    }
-    return _selectedSeasons.length;
+  // Re-evaluate the selection after a poll or a change of quality. A
+  // special or an out-of-catalog season never reduces the quota needed.
+  List<int> get _eligible => _quality.requestableSeasons(_seasonNumbers);
+
+  List<int> get _chosen => _allSeasons
+      ? _eligible
+      : _eligible.where(_selectedSeasons.contains).toList();
+
+  // A fully available continuing show can still request future seasons.
+  // Some servers keep the approved record after the library catches up.
+  bool get _sendAll =>
+      widget.isTv &&
+      _allSeasons &&
+      (!_quality.hasRequestInProgress ||
+          (widget.isContinuing && _quality.isFullyAvailable));
+
+  bool get _hasChoice {
+    if (widget.isTv && !_allSeasons && _chosen.isEmpty) return false;
+    return seerrCanRequestTrack(
+      _quality,
+      isTv: widget.isTv,
+      isContinuing: widget.isContinuing,
+      hasUnrequestedSeasons:
+          _seasonNumbers.isEmpty ? null : _eligible.isNotEmpty,
+    );
   }
 
   bool get _quotaBlocked {
@@ -264,27 +298,22 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
     final remaining = detail.remaining;
     if (remaining == null) return false;
     // TV quota counts seasons, movie quota counts one movie per request.
-    final needed = widget.isTv ? _seasonsNeeded : 1;
+    final chosen = widget.isTv ? _chosen.length : 0;
+    final needed = chosen > 0 ? chosen : 1;
     return needed > remaining;
   }
 
   void _submit() {
-    if (_submitting || _quotaBlocked) {
+    if (_submitting || !_hasChoice || _quotaBlocked) {
       return;
-    }
-
-    List<int>? seasons;
-    if (widget.isTv && !_allSeasons) {
-      seasons = _selectedSeasons.toList()..sort();
-      if (seasons.isEmpty) return;
     }
 
     _submitting = true;
 
     widget.vm.submitRequest(
       is4k: _is4k,
-      seasons: seasons,
-      allSeasons: widget.isTv && _allSeasons,
+      seasons: widget.isTv && !_sendAll ? _chosen : null,
+      allSeasons: _sendAll,
       profileId: _advanced.effectiveProfileId,
       rootFolder: _advanced.effectiveRootFolderPath,
       serverId: _advanced.effectiveServerId,
@@ -380,7 +409,7 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
               primary: true,
               primaryColor: const Color(0xFF6366F1),
               busy: _submitting,
-              onPressed: _quotaBlocked || _submitting ? null : _submit,
+              onPressed: _quotaBlocked || _submitting || !_hasChoice ? null : _submit,
             ),
           ),
         ],
@@ -542,7 +571,7 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
     final l10n = AppLocalizations.of(context);
     final seasonNumbers = _seasonNumbers;
     final quality = _quality;
-    final unselectable = quality.unavailableOrRequestedSeasons;
+    final eligible = _eligible.toSet();
     final available = quality.availableSeasons;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -564,8 +593,8 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
               spacing: 8,
               runSpacing: 8,
               children: seasonNumbers.map((seasonNumber) {
-                final taken = unselectable.contains(seasonNumber);
-                final selected = _selectedSeasons.contains(seasonNumber);
+                final taken = !eligible.contains(seasonNumber);
+                final selected = !taken && _selectedSeasons.contains(seasonNumber);
                 return SeerrChoiceChip(
                   label: l10n.seasonChip(seasonNumber),
                   selected: selected,

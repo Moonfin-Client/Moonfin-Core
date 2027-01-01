@@ -26,12 +26,16 @@ class _FakeSeerr extends Fake implements SeerrRepository {
   _FakeSeerr({
     this.externalTvdbId,
     this.mediaInfo,
+    this.quota = const SeerrQuota(),
     this.matches = const [],
     this.lookupError,
   });
 
   final int? externalTvdbId;
   final SeerrMediaInfo? mediaInfo;
+  final SeerrQuota quota;
+  List<int>? sentSeasons;
+  bool? sentAll;
   final List<SeerrSonarrSeries> matches;
 
   /// What the lookup throws, if anything.
@@ -57,6 +61,9 @@ class _FakeSeerr extends Fake implements SeerrRepository {
   @override
   Future<SeerrUser> getCurrentUser() async =>
       SeerrUser(id: 1, permissions: SeerrPermission.request);
+
+  @override
+  Future<SeerrQuota> getUserQuota(int userId) async => quota;
 
   @override
   Future<(SeerrTvDetails, bool)> getTvDetailsWithWatchlist(int tmdbId) async =>
@@ -86,6 +93,8 @@ class _FakeSeerr extends Fake implements SeerrRepository {
     int? tvdbId,
   }) async {
     requested = true;
+    sentSeasons = seasons;
+    sentAll = allSeasons;
     requestedTvdbId = tvdbId;
     return const SeerrRequest(
       id: 1,
@@ -111,8 +120,11 @@ Future<SeerrMediaDetailViewModel> _loadedVm(_FakeSeerr seerr) async {
 
 Future<void> _pumpDialog(
   WidgetTester tester,
-  SeerrMediaDetailViewModel vm,
-) async {
+  SeerrMediaDetailViewModel vm, {
+  int count = 1,
+  int? season,
+  bool continuing = false,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -125,7 +137,9 @@ Future<void> _pumpDialog(
               isTv: true,
               is4k: false,
               seasons: const [],
-              numberOfSeasons: 1,
+              numberOfSeasons: count,
+              season: season,
+              isContinuing: continuing,
             ),
           ),
         ),
@@ -145,6 +159,97 @@ DioException _lookupHttpError(int status) {
 }
 
 void main() {
+  testWidgets('a season tap explains a title-only request without a dead end', (tester) async {
+    final seerr = _FakeSeerr(
+      externalTvdbId: 474933,
+      mediaInfo: const SeerrMediaInfo(status: 3),
+    );
+    final vm = await _loadedVm(seerr);
+    addTearDown(vm.dispose);
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: Builder(builder: (context) => TextButton(
+        onPressed: () => showSeerrSeasonRequestDialog(context, vm, 1),
+        child: const Text('Season 1'),
+      ))),
+    ));
+    await tester.tap(find.text('Season 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Requested'), findsOneWidget);
+    expect(find.byType(SeerrRequestDialog), findsNothing);
+    expect(seerr.requested, isFalse);
+  });
+
+  testWidgets('Request More still submits for an available continuing show', (tester) async {
+    final seerr = _FakeSeerr(
+      externalTvdbId: 474933,
+      mediaInfo: const SeerrMediaInfo(
+        status: SeerrMediaStatus.available,
+        seasons: [SeerrSeasonAvailability(seasonNumber: 1, status: 5)],
+        requests: [
+          SeerrRequest(id: 1, status: SeerrRequest.statusApproved, type: 'tv'),
+        ],
+      ),
+    );
+    final vm = await _loadedVm(seerr);
+    addTearDown(vm.dispose);
+    await _pumpDialog(tester, vm, continuing: true);
+    await tester.tap(find.text('Submit Request'));
+    await tester.pumpAndSettle();
+    expect(seerr.sentAll, isTrue);
+    expect(seerr.sentSeasons, isNull);
+  });
+
+  testWidgets('All Seasons sends only the unclaimed numbers', (tester) async {
+    final seerr = _FakeSeerr(
+      externalTvdbId: 474933,
+      mediaInfo: const SeerrMediaInfo(status: 4, seasons: [
+        SeerrSeasonAvailability(seasonNumber: 1, status: 5),
+        SeerrSeasonAvailability(seasonNumber: 2, status: 3),
+      ]),
+    );
+    final vm = await _loadedVm(seerr);
+    addTearDown(vm.dispose);
+    await _pumpDialog(tester, vm, count: 3);
+    await tester.tap(find.text('Submit Request'));
+    await tester.pumpAndSettle();
+    expect(seerr.sentAll, isFalse);
+    expect(seerr.sentSeasons, [3]);
+  });
+
+  testWidgets('a preselected season in progress cannot be sent again', (tester) async {
+    final seerr = _FakeSeerr(
+      externalTvdbId: 474933,
+      mediaInfo: const SeerrMediaInfo(status: 3, seasons: [
+        SeerrSeasonAvailability(seasonNumber: 1, status: 3),
+      ]),
+    );
+    final vm = await _loadedVm(seerr);
+    addTearDown(vm.dispose);
+    await _pumpDialog(tester, vm, season: 1);
+    await tester.tap(find.text('Submit Request'));
+    await tester.pumpAndSettle();
+    expect(seerr.requested, isFalse);
+  });
+
+  testWidgets('specials and missing numbers do not lower the quota cost', (tester) async {
+    final seerr = _FakeSeerr(
+      externalTvdbId: 474933,
+      mediaInfo: const SeerrMediaInfo(status: 3, seasons: [
+        SeerrSeasonAvailability(seasonNumber: 0, status: 3),
+        SeerrSeasonAvailability(seasonNumber: 8, status: 5),
+      ]),
+      quota: const SeerrQuota(tv: SeerrQuotaDetail(limit: 1, remaining: 1)),
+    );
+    final vm = await _loadedVm(seerr);
+    addTearDown(vm.dispose);
+    await _pumpDialog(tester, vm, count: 2);
+    await tester.tap(find.text('Submit Request'));
+    await tester.pumpAndSettle();
+    expect(seerr.requested, isFalse);
+  });
+
   group('needsSeriesMatch', () {
     test('asks for a match when TMDB has no TVDB id for the series', () async {
       final vm = await _loadedVm(_FakeSeerr());
