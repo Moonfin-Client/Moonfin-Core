@@ -26,6 +26,7 @@ import '../home/home_backdrop.dart';
 import '../home/home_row_prefetch.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/focus/grid_focus_node_mixin.dart';
+import '../../../util/focus/grid_paging.dart';
 import '../../../util/focus/grid_section_target.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/safe_side_padding.dart';
@@ -82,21 +83,6 @@ const _kChevronScrollStep = 480.0;
 /// Row height of the songs list, which the letter jump multiplies out because
 /// that list has no grid geometry to read.
 const _kSongRowHeight = 56.0;
-
-/// One line of the grid, across whichever axis it scrolls.
-typedef GridGeometry = ({
-  int perLine,
-  double lineExtent,
-  double lineSpacing,
-  double leadingPad,
-});
-
-/// Leading edge of the line holding [index], in the scroll view's own
-/// coordinates.
-double gridLineStart(GridGeometry geometry, int index) =>
-    geometry.leadingPad +
-    (index ~/ geometry.perLine) *
-        (geometry.lineExtent + geometry.lineSpacing);
 
 bool _isCompact(BuildContext context) =>
     !PlatformDetection.isTV &&
@@ -308,11 +294,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
   LibraryBrowseState? _lastState;
 
+  /// Counts the lists shown so far, so a page asked of one that has since been
+  /// replaced isn't carried out on the next.
+  int _gridReloads = 0;
+
   void _onChanged() {
     // A new sort or filter starts over at the top. The grid stayed up through
     // the reload, so its scroll and remembered card belong to the old list.
     if (_lastState == LibraryBrowseState.loading &&
         _vm.state == LibraryBrowseState.ready) {
+      _gridReloads++;
       if (_scrollController.hasClients) _scrollController.jumpTo(0);
       if (lastFocusedGridIndex != null) lastFocusedGridIndex = 0;
       // A new list that starts like the old one still needs the grid's focus
@@ -477,6 +468,36 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         curve: Curves.easeOutCubic,
       ),
     );
+  }
+
+  /// [focusIndexOf] maps a grid position to its focus node index.
+  void _pageGrid(
+    int position,
+    int direction, {
+    required int itemCount,
+    int Function(int position)? focusIndexOf,
+  }) {
+    final geometry = _gridGeometry;
+    if (geometry == null) return;
+    final reloads = _gridReloads;
+    final moved = pageGrid(
+      context,
+      controller: _scrollController,
+      geometry: geometry,
+      fromIndex: position,
+      direction: direction,
+      itemCount: itemCount,
+      focusNodeFor: (index) {
+        if (reloads != _gridReloads) return null;
+        final focusIndex = focusIndexOf?.call(index) ?? index;
+        final node = getGridItemFocusNode(focusIndex);
+        // Items arriving in the same frame restore focus to the last card that
+        // had it, which would undo the page.
+        if (_isShown(node)) lastFocusedGridIndex = focusIndex;
+        return node;
+      },
+    );
+    if (!moved && direction > 0 && _vm.hasMore) _vm.loadMore();
   }
 
   bool _isJumpingToLetter = false;
@@ -1840,6 +1861,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                       onTvDown:
                           focusCard(index + crossAxisCount) ??
                           (_vm.hasMore ? _vm.loadMore : null),
+                      onPage: (direction) => _pageGrid(
+                        index,
+                        direction,
+                        itemCount: itemsToDisplay.length,
+                        focusIndexOf: (position) =>
+                            indexInItems[itemsToDisplay[position].id] ??
+                            position,
+                      ),
                     ),
                   );
                 }, childCount: itemsToDisplay.length),
@@ -1921,6 +1950,7 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     bool paginateOnEdge = true,
     VoidCallback? onTvUp,
     VoidCallback? onTvDown,
+    void Function(int direction)? onPage,
   }) {
     // Section headers throw off the uniform row maths in _scrollToGridRow, so a
     // grouped card asks the viewport to reveal it and needs its own context.
@@ -1956,7 +1986,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             ? null
             : () {
                 _onItemFocused(item);
-                if (onCardFocused != null) {
+                if (takePagedFocus(getGridItemFocusNode(index))) {
+                  // Paging already scrolled to it.
+                } else if (onCardFocused != null) {
                   onCardFocused();
                 } else if (revealContext == null) {
                   _scrollToGridRow(positionInSection);
@@ -1974,6 +2006,11 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         onHoverStart: isMobile ? null : () => _onItemFocused(item),
         onHoverEnd: isMobile ? null : () => _vm.focused.show(null),
         onKeyEvent: (_, event) {
+          final pageDirection = event.pageDirection;
+          if (pageDirection != 0 && onPage != null) {
+            onPage(pageDirection);
+            return KeyEventResult.handled;
+          }
           if (event.isActionable &&
               event.logicalKey.isLeftKey &&
               positionInSection % crossAxisCount == 0 &&
@@ -2232,6 +2269,15 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
                         onHoverStart: () => _onItemFocused(item),
                         onHoverEnd: () => _vm.focused.show(null),
                         onKeyEvent: (_, event) {
+                          final pageDirection = event.pageDirection;
+                          if (pageDirection != 0) {
+                            _pageGrid(
+                              index,
+                              pageDirection,
+                              itemCount: items.length,
+                            );
+                            return KeyEventResult.handled;
+                          }
                           if (event.isActionable &&
                               event.logicalKey.isLeftKey &&
                               index < rowCount &&
