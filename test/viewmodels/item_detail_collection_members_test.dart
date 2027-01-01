@@ -17,6 +17,11 @@ class _ItemsApi extends Mock implements ItemsApi {}
 
 class _PluginSyncService extends Mock implements PluginSyncService {}
 
+/// The original title, year, runtime, age rating and ratings are for the
+/// details over the grid, so a page without them would leave those empty.
+const _gridFields =
+    'PrimaryImageAspectRatio,BasicSyncInfo,People,OriginalTitle,CommunityRating,CriticRating,OfficialRating,ProductionYear,RunTimeTicks';
+
 void main() {
   setUpAll(() => registerFallbackValue(_Client()));
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -53,7 +58,7 @@ void main() {
         parentId: 'boxset-1',
         startIndex: 0,
         limit: any(named: 'limit'),
-        fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+        fields: _gridFields,
       ),
     ).thenAnswer(
       (_) async => {
@@ -167,7 +172,7 @@ void main() {
         parentId: 'boxset-1',
         startIndex: 0,
         limit: any(named: 'limit'),
-        fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+        fields: _gridFields,
       ),
     ).thenAnswer((_) async => {'Items': page, 'TotalRecordCount': 120});
     when(
@@ -175,7 +180,7 @@ void main() {
         parentId: 'boxset-1',
         startIndex: 50,
         limit: any(named: 'limit'),
-        fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+        fields: _gridFields,
       ),
     ).thenThrow(Exception('offline'));
 
@@ -202,7 +207,7 @@ void main() {
       parentId: 'boxset-1',
       startIndex: 50,
       limit: any(named: 'limit'),
-      fields: 'PrimaryImageAspectRatio,BasicSyncInfo,People',
+      fields: _gridFields,
     );
     verify(secondPage).called(1);
 
