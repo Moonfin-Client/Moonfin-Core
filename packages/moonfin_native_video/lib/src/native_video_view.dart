@@ -78,6 +78,7 @@ class _NativeVideoViewState extends State<NativeVideoView> {
   MethodChannel? _channel;
   _SurfaceState? _surface;
   int? _releaseWid;
+  StreamSubscription<bool>? _playingSub;
   Future<void> _pendingOp = Future<void>.value();
 
   NativePlayer get _native => widget.player.platform as NativePlayer;
@@ -149,6 +150,22 @@ class _NativeVideoViewState extends State<NativeVideoView> {
   void _onPlatformViewCreated(int viewId) {
     _channel = MethodChannel('moonfin/native_video_$viewId');
     _channel!.setMethodCallHandler(_handleMethodCall);
+  }
+
+  /// A paused video lets go of the screen, so the TV's screensaver and sleep
+  /// timer can start.
+  void _followPlaying() {
+    unawaited(_playingSub?.cancel());
+    _playingSub = widget.player.stream.playing.listen(_setKeepScreenOn);
+    _setKeepScreenOn(widget.player.state.playing);
+  }
+
+  void _setKeepScreenOn(bool playing) {
+    unawaited(
+      _channel
+          ?.invokeMethod<void>('setKeepScreenOn', playing)
+          .catchError((_) {}),
+    );
   }
 
   Future<dynamic> _handleMethodCall(MethodCall call) async {
@@ -237,6 +254,9 @@ class _NativeVideoViewState extends State<NativeVideoView> {
   @override
   void didUpdateWidget(NativeVideoView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.player != widget.player && _channel != null) {
+      _followPlaying();
+    }
     final hasSurface = _surface != null;
     if (!hasSurface) return;
 
@@ -284,6 +304,8 @@ class _NativeVideoViewState extends State<NativeVideoView> {
     _surface = null;
     _releaseWid = null;
 
+    unawaited(_playingSub?.cancel());
+    _playingSub = null;
     _channel?.setMethodCallHandler(null);
     _channel = null;
 
@@ -323,6 +345,8 @@ class _NativeVideoViewState extends State<NativeVideoView> {
               creationParamsCodec: const StandardMessageCodec(),
             )
               ..addOnPlatformViewCreatedListener(params.onPlatformViewCreated)
+              // Only once the native side listens, or the first call is lost.
+              ..addOnPlatformViewCreatedListener((_) => _followPlaying())
               ..create();
           },
         ),

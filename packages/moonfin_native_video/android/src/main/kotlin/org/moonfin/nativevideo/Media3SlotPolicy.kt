@@ -114,4 +114,11 @@ object Media3SlotPolicy {
     fun shouldTick(playWhenReady: Boolean, playbackState: Int): Boolean =
         playWhenReady &&
             (playbackState == Player.STATE_BUFFERING || playbackState == Player.STATE_READY)
+
+    /**
+     * Whether a view keeps the screen on by itself. Previews never do, so
+     * browsing doesn't hold off the screensaver.
+     */
+    fun shouldKeepScreenOn(isMain: Boolean, playWhenReady: Boolean, playbackState: Int): Boolean =
+        isMain && shouldTick(playWhenReady, playbackState)
 }

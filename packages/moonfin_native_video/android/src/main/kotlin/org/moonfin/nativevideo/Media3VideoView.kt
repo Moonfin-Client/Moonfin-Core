@@ -956,10 +956,6 @@ class Media3VideoView(
         container.setBackgroundColor(Color.BLACK)
         container.clipChildren = true
         container.clipToPadding = true
-        // Hold the screen awake while a real player surface is attached so the
-        // OS screensaver cannot interrupt playback if the wakelock lapses.
-        // Previews stay excluded so browsing does not keep the screen on.
-        container.keepScreenOn = role == "main"
         val videoLayoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -2084,6 +2080,7 @@ class Media3VideoView(
         startupCodecGate.block(frameTiming.generationToken)
         lastPlaybackPositionMs = player.currentPosition
         isPlayerReleased = true
+        syncKeepScreenOn()
         isDisposed = true
         releaseBufferAhead()
         cancelPendingRetime()
@@ -7433,8 +7430,24 @@ class Media3VideoView(
         ticker = null
     }
 
+    /**
+     * Hold the screen awake while the main player plays, so the OS screensaver
+     * cannot interrupt playback if the wakelock lapses. A paused or finished
+     * video lets go of it, or the TV could never start its screensaver or
+     * sleep.
+     */
+    private fun syncKeepScreenOn() {
+        containerView.keepScreenOn = !isPlayerReleased &&
+            Media3SlotPolicy.shouldKeepScreenOn(
+                isMain = role == "main",
+                playWhenReady = player.playWhenReady,
+                playbackState = player.playbackState,
+            )
+    }
+
     // Platform views keep their ticker. The host's follows its playback.
     fun syncTicker() {
+        syncKeepScreenOn()
         if (!isHeadlessHost) return
         if (!isPlayerReleased &&
             Media3SlotPolicy.shouldTick(player.playWhenReady, player.playbackState)

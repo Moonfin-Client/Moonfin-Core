@@ -58,9 +58,6 @@ class NativeVideoView(
 
     init {
         surfaceView.setZOrderMediaOverlay(true)
-        // Hold the screen awake while the video surface is attached so the OS
-        // screensaver cannot interrupt playback if the wakelock lapses.
-        surfaceView.keepScreenOn = true
         surfaceView.holder.addCallback(this)
         channel.setMethodCallHandler(this)
     }
@@ -97,6 +94,13 @@ class NativeVideoView(
                 cancelDeferredRelease()
                 val ref = (call.arguments as? Number)?.toLong() ?: 0L
                 deleteGlobalObjectRef(ref)
+                result.success(null)
+            }
+            // Hold the screen awake while the video plays so the OS screensaver
+            // cannot interrupt it if the wakelock lapses. mpv's state is only
+            // known on the Dart side.
+            "setKeepScreenOn" -> {
+                surfaceView.keepScreenOn = call.arguments as? Boolean ?: false
                 result.success(null)
             }
             else -> result.notImplemented()
