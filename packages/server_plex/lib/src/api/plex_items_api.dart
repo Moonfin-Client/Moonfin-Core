@@ -741,6 +741,7 @@ class PlexItemsApi implements ItemsApi {
     DateTime? nextUpDateCutoff,
     String? enableImageTypes,
     int? imageTypeLimit,
+    bool? enableRewatching,
   }) async {
     if (seriesId != null) {
       final container = await plexContainer(

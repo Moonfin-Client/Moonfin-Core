@@ -393,6 +393,12 @@ class _HomeRowTogglesScreenState extends State<HomeRowTogglesScreen> {
                     icon: Icons.merge_type,
                     onChanged: _pushPersonalizationSync,
                   ),
+                  SwitchPreferenceTile(
+                    preference: UserPreferences.enableRewatchingNextUp,
+                    title: l10n.enableRewatchingNextUp,
+                    icon: Icons.replay,
+                    onChanged: _pushPersonalizationSync,
+                  ),
                   EnumPreferenceTile<ContinueWatchingDefaultAction>(
                     preference: UserPreferences.continueWatchingDefaultAction,
                     title: l10n.continueWatchingDefaultAction,

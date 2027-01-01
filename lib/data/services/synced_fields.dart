@@ -202,6 +202,7 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('showLibrariesIndividually', UserPreferences.showLibrariesIndividually, SyncCodec.boolean),
   SyncedField('shuffleContentType', UserPreferences.shuffleContentType, SyncCodec.text),
   SyncedField('mergeContinueWatchingNextUp', UserPreferences.mergeContinueWatchingNextUp, SyncCodec.boolean),
+  SyncedField('enableRewatchingNextUp', UserPreferences.enableRewatchingNextUp, SyncCodec.boolean),
   SyncedField('continueWatchingDefaultAction', UserPreferences.continueWatchingDefaultAction, SyncCodec.enumName, enumValues: prefs.ContinueWatchingDefaultAction.values),
   SyncedField('mergeRecentRowsByType', UserPreferences.mergeRecentRowsByType, SyncCodec.boolean),
   SyncedField('hideWatchedInRecentRows', UserPreferences.hideWatchedInRecentRows, SyncCodec.boolean),

@@ -259,10 +259,13 @@ class RowDataSource {
   }
 
   Future<HomeRow> loadNextUp(String serverId, {int? startIndex}) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    final enableRewatching = prefs.get(UserPreferences.enableRewatchingNextUp);
     final request = _getNextUpWithFallback(
       startIndex: startIndex,
       limit: _defaultLimit,
       enableResumable: false,
+      enableRewatching: enableRewatching,
     );
     final recentlyPlayed = fetchSeriesLastPlayed(_client);
     final response = await request;
@@ -1287,9 +1290,12 @@ class RowDataSource {
   }
 
   Future<HomeRow> loadLibraryNextUp(String parentId, String serverId) async {
+    final prefs = GetIt.instance<UserPreferences>();
+    final enableRewatching = prefs.get(UserPreferences.enableRewatchingNextUp);
     final request = _getNextUpWithFallback(
       parentId: parentId,
       limit: _defaultLimit,
+      enableRewatching: enableRewatching,
     );
     final recentlyPlayed = fetchSeriesLastPlayed(_client);
     final response = await request;
@@ -2014,10 +2020,12 @@ class RowDataSource {
           limit: _defaultLimit,
         );
       case HomeRowType.nextUp:
+        final enableRewatching = prefs?.get(UserPreferences.enableRewatchingNextUp);
         response = await _getNextUpWithFallback(
           startIndex: currentOffset,
           limit: _defaultLimit,
           enableResumable: false,
+          enableRewatching: enableRewatching,
         );
       case HomeRowType.recentlyReleased:
         // A library's row grows the way its Latest row does: asked again for
@@ -2254,6 +2262,7 @@ class RowDataSource {
     int? startIndex,
     required int limit,
     bool? enableResumable,
+    bool? enableRewatching,
   }) async {
     try {
       final response = await _client.itemsApi
@@ -2266,6 +2275,7 @@ class RowDataSource {
             imageTypeLimit: _imageTypeLimit,
             enableResumable: enableResumable,
             nextUpDateCutoff: nextUpDateCutoff,
+            enableRewatching: enableRewatching,
           )
           .timeout(const Duration(seconds: 8));
       return response;
@@ -2280,6 +2290,7 @@ class RowDataSource {
             imageTypeLimit: _imageTypeLimit,
             enableResumable: enableResumable,
             nextUpDateCutoff: nextUpDateCutoff,
+            enableRewatching: enableRewatching,
           )
           .timeout(const Duration(seconds: 6));
       return response;
@@ -2294,6 +2305,7 @@ class RowDataSource {
         imageTypeLimit: _imageTypeLimit,
         enableResumable: enableResumable,
         nextUpDateCutoff: nextUpDateCutoff,
+        enableRewatching: enableRewatching,
       );
       return response;
     }
@@ -2344,6 +2356,7 @@ class RowDataSource {
     String? parentId,
     required int limit,
     bool? enableResumable,
+    bool? enableRewatching,
   }) async {
     try {
       final response = await _client.itemsApi
@@ -2355,6 +2368,7 @@ class RowDataSource {
             imageTypeLimit: _imageTypeLimit,
             enableResumable: enableResumable,
             nextUpDateCutoff: nextUpDateCutoff,
+            enableRewatching: enableRewatching,
           )
           .timeout(const Duration(seconds: 20));
       return response;
@@ -2369,6 +2383,7 @@ class RowDataSource {
               imageTypeLimit: _imageTypeLimit,
               enableResumable: enableResumable,
               nextUpDateCutoff: nextUpDateCutoff,
+              enableRewatching: enableRewatching,
             )
             .timeout(const Duration(seconds: 12));
         return response;

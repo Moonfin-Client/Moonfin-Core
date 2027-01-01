@@ -225,6 +225,7 @@ class _HomeShellState extends State<_HomeShell>
   bool _lastMultiServer = false;
   bool _lastMergeLibraries = false;
   bool _lastMergeContinueWatchingNextUp = false;
+  bool _lastEnableRewatchingNextUp = false;
   String _lastHiddenCW = '{}';
   String _lastHiddenNU = '{}';
   String _lastBlockedParentalRatings = '';
@@ -270,6 +271,9 @@ class _HomeShellState extends State<_HomeShell>
     _lastMergeLibraries = _userPrefs.effectiveMergeLibrariesByType;
     _lastMergeContinueWatchingNextUp = _userPrefs.get(
       UserPreferences.mergeContinueWatchingNextUp,
+    );
+    _lastEnableRewatchingNextUp = _userPrefs.get(
+      UserPreferences.enableRewatchingNextUp,
     );
     _lastHiddenCW = _userPrefs.get(UserPreferences.hiddenContinueWatchingItems);
     _lastHiddenNU = _userPrefs.get(UserPreferences.hiddenNextUpSeries);
@@ -434,6 +438,9 @@ class _HomeShellState extends State<_HomeShell>
     final currentMergeContinueWatchingNextUp = _userPrefs.get(
       UserPreferences.mergeContinueWatchingNextUp,
     );
+    final currentEnableRewatchingNextUp = _userPrefs.get(
+      UserPreferences.enableRewatchingNextUp,
+    );
     final currentBlocked = _userPrefs.get(
       UserPreferences.blockedParentalRatings,
     );
@@ -455,6 +462,7 @@ class _HomeShellState extends State<_HomeShell>
         currentMultiServer != _lastMultiServer ||
         currentMergeLibraries != _lastMergeLibraries ||
         currentMergeContinueWatchingNextUp != _lastMergeContinueWatchingNextUp ||
+        currentEnableRewatchingNextUp != _lastEnableRewatchingNextUp ||
         currentBlocked != _lastBlockedParentalRatings ||
         currentHiddenCW != _lastHiddenCW ||
         currentHiddenNU != _lastHiddenNU ||
@@ -473,6 +481,7 @@ class _HomeShellState extends State<_HomeShell>
       _lastMultiServer = currentMultiServer;
       _lastMergeLibraries = currentMergeLibraries;
       _lastMergeContinueWatchingNextUp = currentMergeContinueWatchingNextUp;
+      _lastEnableRewatchingNextUp = currentEnableRewatchingNextUp;
       _lastBlockedParentalRatings = currentBlocked;
       _lastHiddenCW = currentHiddenCW;
       _lastHiddenNU = currentHiddenNU;

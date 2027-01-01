@@ -245,6 +245,9 @@ class EmbyItemsApi implements ItemsApi {
     DateTime? nextUpDateCutoff,
     String? enableImageTypes,
     int? imageTypeLimit,
+    // Emby has no rewatching parameter on this endpoint, so it is accepted and
+    // ignored.
+    bool? enableRewatching,
   }) async {
     final userId = _getUserId();
     final response = await _dio.get(

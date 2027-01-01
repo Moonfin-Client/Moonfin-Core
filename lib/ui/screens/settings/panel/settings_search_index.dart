@@ -1267,6 +1267,11 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
       keywords: ['continue watching', 'next up'],
     ),
     rowToggles.leaf(
+      'pref_enable_rewatching_next_up',
+      l10n.enableRewatchingNextUp,
+      keywords: ['rewatching', 'next up'],
+    ),
+    rowToggles.leaf(
       'pref_continue_watching_default_action',
       l10n.continueWatchingDefaultAction,
       subtitle: l10n.continueWatchingDefaultActionDescription,

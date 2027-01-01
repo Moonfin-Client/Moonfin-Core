@@ -437,6 +437,8 @@ class MultiServerRepository {
   Future<HomeRow> getAggregatedNextUp({int limit = _defaultLimit}) async {
     final sessions = await getLoggedInServers();
     final perServer = (limit * 3).clamp(1, 100);
+    final prefs = GetIt.instance<UserPreferences>();
+    final enableRewatching = prefs.get(UserPreferences.enableRewatchingNextUp);
 
     final results = await _gatherPerServer(
       sessions,
@@ -448,6 +450,7 @@ class MultiServerRepository {
           imageTypeLimit: _imageTypeLimit,
           enableResumable: false,
           nextUpDateCutoff: nextUpDateCutoff,
+          enableRewatching: enableRewatching,
         );
         final recentlyPlayed = fetchSeriesLastPlayed(session.client);
         final response = await request;
