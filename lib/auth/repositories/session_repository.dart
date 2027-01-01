@@ -1083,6 +1083,7 @@ class SessionRepository {
       );
 
   Future<void> _destroyCurrentSession({required bool tokenKnownInvalid}) async {
+    clearDownloadErrorsForSignOut();
     _forgetUnrememberedPinOfActive();
     await _stopPlaybackForSessionChange(tokenKnownInvalid: tokenKnownInvalid);
     _remoteVolumeGeneration++;
