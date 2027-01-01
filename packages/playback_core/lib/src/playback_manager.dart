@@ -360,14 +360,22 @@ class PlaybackManager implements AudioOwnable {
   /// Consume the decision made when the event arrived. Time spent on the
   /// card and subsequent position updates can't turn a startup pulse into EOF.
   void releaseAutoNextSuppression() {
+    _releaseHeldEnd(unattended: true);
+  }
+
+  void _releaseHeldEnd({required bool unattended}) {
+    if (_isAutoNexting) return;
     final end = _heldEndPosition;
-    discardAutoNextSuppression();
-    if (end != null &&
-        !_waitingForMedia &&
-        !_isAutoNexting &&
-        !_isManualNexting) {
-      _handleCompletion(end);
+    if (end == null || _waitingForMedia || _isManualNexting) {
+      discardAutoNextSuppression();
+      return;
     }
+    // A queue edit can retire the card while the viewer is paused. Keep
+    // the owned EOF for Play, without keeping the card's suppression active.
+    suppressAutoNext = false;
+    _coordinatedNext = false;
+    if (_pausedByViewer) return;
+    _handleCompletion(end, unattended: unattended);
   }
 
   bool get _ownsHeldCompletion {
@@ -1918,6 +1926,8 @@ class PlaybackManager implements AudioOwnable {
       return;
     }
 
+    // A duplicate completion cannot release an EOF waiting for Play.
+    if (!suppressAutoNext && hasHeldPlaybackEnd) return;
     final backendEnd = _backendEndPosition;
     if (suppressAutoNext) {
       // A duplicate pulse cannot age out of the startup guard. A new event
@@ -1954,11 +1964,12 @@ class PlaybackManager implements AudioOwnable {
     }
   }
 
-  void _handleCompletion(Duration? end) {
+  void _handleCompletion(Duration? end, {bool unattended = true}) {
     if (!autoAdvanceEnabled &&
         queueService.repeatMode == RepeatMode.none &&
         !_isPreroll(queueService.currentItem)) {
       _logCompletion('stop');
+      _heldAutoNextCompletion = null;
       _isAutoNexting = true;
       _forgetMediaSource();
       final intent = _viewerIntentGeneration;
@@ -1969,9 +1980,20 @@ class PlaybackManager implements AudioOwnable {
       });
       return;
     }
+    if (!_canAdvanceAtEnd(end)) {
+      _heldAutoNextCompletion = null;
+      return;
+    }
+    _isAutoNexting = true;
+    _autoNext(
+      unattended: unattended,
+    ).whenComplete(() => _isAutoNexting = false);
+  }
+
+  bool _canAdvanceAtEnd(Duration? end) {
     if (end == null && _withinStartupWindow) {
       _logCompletion('too-soon');
-      return;
+      return false;
     }
     final pos = _lastKnownPosition > state.position
         ? _lastKnownPosition
@@ -1981,26 +2003,25 @@ class PlaybackManager implements AudioOwnable {
         ? _itemKnownDuration
         : (backendDuration > Duration.zero ? backendDuration : state.duration);
 
-    // Repeat can receive EOF before the last position tick. Keep the
-    // confirmed position for the stop report too, even if the player clock
-    // has reset while a card held the event.
+    // The file can end before the listed runtime or the last position tick.
+    // Keep the confirmed position even if the clock reset during the preview.
     final growing =
         (_currentResolution ?? _lastPlaybackResolution)?.declaredDuration !=
         null;
     if (end != null &&
         !growing &&
-        queueService.repeatMode != RepeatMode.none &&
+        (_ownsHeldCompletion || queueService.repeatMode != RepeatMode.none) &&
         !_isAudioLikeItem(queueService.currentItem)) {
       if (end > _lastKnownPosition) _lastKnownPosition = end;
     } else if (effectiveDuration <= Duration.zero) {
       _logCompletion('no-duration', effectiveDuration: effectiveDuration);
-      return;
+      return false;
     } else if (effectiveDuration - pos > const Duration(seconds: 5)) {
       // A growing recording only ends early when it stopped recording, and
       // reopening it would play the same end again.
       if (growing) {
         _logCompletion('not-near-end', effectiveDuration: effectiveDuration);
-        return;
+        return false;
       }
       // The player ran out of media early. That is starvation -- a server
       // transcode the client outran -- and it used to return here and do
@@ -2020,12 +2041,11 @@ class PlaybackManager implements AudioOwnable {
       } else {
         _logCompletion('not-near-end', effectiveDuration: effectiveDuration);
       }
-      return;
+      return false;
     }
 
     _logCompletion('auto-next', effectiveDuration: effectiveDuration);
-    _isAutoNexting = true;
-    _autoNext().whenComplete(() => _isAutoNexting = false);
+    return true;
   }
 
   /// The media position at a confirmed player end. This distinguishes a
@@ -3322,16 +3342,22 @@ class PlaybackManager implements AudioOwnable {
     );
   }
 
-  Future<void> _autoNext() async {
+  Future<void> _autoNext({required bool unattended}) async {
     final outgoingIntent = _viewerIntentGeneration;
     final current = _completionGuard();
-    if (await _maybeIntercept(TransportAction.next)) return;
-    if (outgoingIntent != _viewerIntentGeneration || current?.call() == false) {
-      return;
+    final held = _ownsHeldCompletion;
+    final intercepted = await _maybeIntercept(TransportAction.next);
+    if (outgoingIntent != _viewerIntentGeneration) return;
+    if (held) {
+      // Pause, seek or replacement can also arrive during interception.
+      if (!_ownsHeldCompletion) return;
+      if (!intercepted && _pausedByViewer) return;
+      _heldAutoNextCompletion = null;
     }
+    if (intercepted || current?.call() == false) return;
     _beginNewPlaybackSource('the queue advanced to another item');
     final intent = _viewerIntentGeneration;
-    final queueStart = _queueStartIntent(unattended: true);
+    final queueStart = _queueStartIntent(unattended: unattended);
     _requestReplacement(_queuedNextItem);
     _forgetMediaSource();
     await _stopAndReportCurrent(skipQueueChange: true);
@@ -4973,6 +4999,10 @@ class PlaybackManager implements AudioOwnable {
         revision != _pauseCommandRevision) {
       return;
     }
+    if (!suppressAutoNext && hasHeldPlaybackEnd) {
+      _releaseHeldEnd(unattended: false);
+      return;
+    }
     // A reconnect under way plays once it reopens; a stream that failed on a
     // lost connection is reopened where it was.
     if (_reconnecting) return;
@@ -5004,6 +5034,12 @@ class PlaybackManager implements AudioOwnable {
   int _pauseCommandRevision = 0;
   int get pauseCommandRevision => _pauseCommandRevision;
 
+  // A confirmed Still Watching prompt can release its own pause, but
+  // never an earlier viewer pause or another Pause sent over the prompt.
+  int? _promptPauseRevision;
+  bool get _pausedByViewer =>
+      _viewerPaused && _promptPauseRevision != _pauseCommandRevision;
+
   Future<void> pause() async {
     await _pause(forPrompt: false);
   }
@@ -5017,6 +5053,7 @@ class PlaybackManager implements AudioOwnable {
     final source = _viewerIntentGeneration;
     final wasPaused = _viewerPaused;
     final pausedAt = _viewerPausedAt;
+    if (forPrompt && !wasPaused) _promptPauseRevision = revision;
     bool ownsCommand() =>
         source == _viewerIntentGeneration && revision == _pauseCommandRevision;
     void restoreIntent() {

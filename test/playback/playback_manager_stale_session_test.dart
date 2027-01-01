@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:playback_core/playback_core.dart';
 
 class _TestBackend extends Fake implements PlayerBackend {
@@ -240,7 +241,9 @@ class _TestResolver extends MediaStreamResolver {
     offeredVideoCodecs.add(
       deviceProfile!['TranscodingProfiles'].first['VideoCodec'],
     );
-    final type = (mediaItem as Map<String, dynamic>)['Type'];
+    final type = mediaItem is AggregatedItem
+        ? mediaItem.type
+        : (mediaItem as Map<String, dynamic>)['Type'];
     final isLive = type == 'TvChannel' || type == 'LiveTvChannel';
     return StreamResolutionResult(
       streamUrl: 'https://example.test/session-$calls',
@@ -2610,6 +2613,141 @@ void main() {
   });
 
   group('video queue modes and held completion', () {
+    test(
+      'held EOF after restore trusts the file over a longer listing',
+      () async {
+        const length = Duration(minutes: 30);
+        final backend = _ClipBackend(length);
+        final service = _TestService();
+        final manager = _manager(backend, _TestResolver(), service);
+        addTearDown(manager.dispose);
+        final episode = AggregatedItem(
+          id: 'b',
+          serverId: 'server',
+          rawData: {
+            'Id': 'b',
+            'Type': 'Episode',
+            'RunTimeTicks':
+                (length + const Duration(seconds: 15)).inMicroseconds * 10,
+          },
+        );
+        final first = {'Id': 'a', 'Type': 'Episode'};
+        final last = {'Id': 'c', 'Type': 'Episode'};
+        await manager.playItems([first, episode, last], startIndex: 1);
+        manager.toggleShuffle();
+        if (manager.queueService.peekNext != first) {
+          manager.queueService.reorder(2, 1);
+        }
+        manager.state.setPosition(length - const Duration(seconds: 1));
+        manager.suppressAutoNext = true;
+        backend.finish();
+        expect(manager.hasHeldPlaybackEnd, isTrue);
+        backend.currentPosition = Duration.zero;
+        manager.toggleShuffle();
+        expect(manager.queueService.peekNext, same(last));
+        manager.releaseAutoNextSuppression();
+        await pumpEventQueue();
+        expect(manager.queueService.currentItem, same(last));
+        expect(backend.playedUrls, hasLength(2));
+        expect(backend.isPlaying, isTrue);
+        expect(service.lastStopPosition, length);
+      },
+    );
+
+    group('held EOF after Play Next', () {
+      const length = Duration(minutes: 30);
+      final first = {'Id': 'a', 'Type': 'Episode'};
+      final inserted = {'Id': 'c', 'Type': 'Episode'};
+      late _ClipBackend backend;
+      late PlaybackManager manager;
+
+      setUp(() async {
+        backend = _ClipBackend(length);
+        manager = _manager(backend, _TestResolver(), _TestService());
+        addTearDown(manager.dispose);
+        await manager.playItems([
+          first,
+          {'Id': 'b', 'Type': 'Episode'},
+        ]);
+        manager.state.setPosition(length);
+        manager.suppressAutoNext = true;
+        backend.finish();
+      });
+
+      void insertNext() {
+        manager.queueService.insertNext(inserted);
+        manager.releaseAutoNextSuppression();
+      }
+
+      for (final latePause in [false, true]) {
+        test('waits for Play (late Pause: $latePause)', () async {
+          if (!latePause) await manager.pause();
+          insertNext();
+          if (latePause) await manager.pause();
+          await pumpEventQueue();
+          backend.emitCompleted();
+          await pumpEventQueue();
+          expect(manager.viewerPaused, isTrue);
+          expect(backend.isPlaying, isFalse);
+          expect(backend.playedUrls, hasLength(1));
+          expect(manager.queueService.currentItem, same(first));
+
+          await manager.resume();
+          await pumpEventQueue();
+          expect(manager.queueService.currentItem, same(inserted));
+          expect(backend.playedUrls, hasLength(2));
+          expect(backend.isPlaying, isTrue);
+          expect(manager.bringupState.unattendedEpisodeTransition, isFalse);
+        });
+      }
+
+      test('Still Watching can release its own pause', () async {
+        expect(await manager.pauseForPrompt(), isTrue);
+        insertNext();
+        await pumpEventQueue();
+        expect(manager.queueService.currentItem, same(inserted));
+        expect(backend.isPlaying, isTrue);
+      });
+
+      test('intercepted Next stays with the coordinator', () async {
+        manager.setTransportInterceptor(
+          (action, {position}) async => action == TransportAction.next,
+        );
+        insertNext();
+        await pumpEventQueue();
+        expect(manager.hasHeldPlaybackEnd, isFalse);
+        expect(manager.queueService.currentItem, same(first));
+        expect(backend.playedUrls, hasLength(1));
+      });
+
+      for (final action in ['seek', 'stop', 'replace']) {
+        test('a later $action cancels the paused end', () async {
+          await manager.pause();
+          insertNext();
+          await pumpEventQueue();
+          expect(manager.hasHeldPlaybackEnd, isTrue);
+          switch (action) {
+            case 'seek':
+              await manager.seekTo(Duration.zero);
+            case 'stop':
+              await manager.stop();
+            case 'replace':
+              await manager.playItems([first, inserted], autoPlay: false);
+          }
+          expect(manager.hasHeldPlaybackEnd, isFalse);
+          if (action == 'stop') {
+            expect(manager.queueService.items, isEmpty);
+            return;
+          }
+          await manager.resume();
+          await pumpEventQueue();
+          expect(manager.queueService.currentItem, same(first));
+          expect(backend.playedUrls, hasLength(action == 'seek' ? 1 : 2));
+          expect(backend.isPlaying, isTrue);
+        });
+      }
+    });
+
     test('queue modes keep backend progress and repeated occurrences', () async {
       final backend = _TestBackend();
       final manager = _manager(backend, _TestResolver(), _TestService());
