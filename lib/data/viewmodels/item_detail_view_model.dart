@@ -217,8 +217,11 @@ List<AggregatedItem> seerrMissingCollectionItems({
         rawData: {
           'Id': tmdbId,
           'Name': part.title ?? part.name ?? '',
+          'OriginalTitle': part.originalTitle,
           'Type': 'Movie',
           'Overview': part.overview,
+          // A film not out yet has no votes, and a score of 0 to match.
+          if ((part.voteAverage ?? 0) > 0) 'CommunityRating': part.voteAverage,
           'PosterPath': part.posterPath,
           'BackdropPath': part.backdropPath,
           'PremiereDate': releaseDate,
