@@ -105,6 +105,17 @@ void main() {
     expect(router.canPop(), isTrue);
   });
 
+  testWidgets('a newer link wins over a Quick Connect link still opening', (
+    tester,
+  ) async {
+    final router = buildRouter();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    unawaited(openLinkedRoute(router, '/quick-connect?code=123456'));
+    unawaited(openLinkedRoute(router, '/item/1'));
+    await tester.pumpAndSettle();
+    expect(find.text('/item/1'), findsOneWidget);
+  });
+
   testWidgets('other links replace the stack', (tester) async {
     final router = buildRouter();
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));

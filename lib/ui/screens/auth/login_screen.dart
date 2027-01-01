@@ -154,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _quickConnectWebLink = false;
 
   /// Whether the server's Moonbase has a page for the code, which opens the
-  /// app on a phone. Null until it was asked, once per screen.
+  /// app on a phone. Null until it answered.
   bool? _quickConnectMoonbasePage;
   bool _tvKeyboardVisible = false;
 
@@ -1076,11 +1076,14 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
     configureServerDio(dio);
-    var found = false;
+    bool? found;
     try {
       final page = (await dio.get<String>(url)).data ?? '';
       // A proxy may answer any path with a page of its own.
       found = page.contains('moonfin://quickconnect');
+    } on DioException catch (e) {
+      // No answer at all says nothing about the page, so the next code asks again.
+      if (e.response != null) found = false;
     } catch (_) {
     } finally {
       dio.close();

@@ -370,6 +370,8 @@ final appRouter = GoRouter(
     GoRoute(
       path: Destinations.quickConnect,
       builder: (context, state) => QuickConnectLinkScreen(
+        // A second link starts over instead of showing the first one's result.
+        key: ValueKey(state.uri.toString()),
         code: state.uri.queryParameters['code'],
         serverId: state.uri.queryParameters['serverId'],
         address: state.uri.queryParameters['address'],

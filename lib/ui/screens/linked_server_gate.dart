@@ -11,6 +11,28 @@ import '../../l10n/app_localizations.dart';
 import '../navigation/deep_link_navigator.dart';
 import '../navigation/destinations.dart';
 
+/// The one of [servers] at [address]. A server at the same path wins, since
+/// one host can have several. For an address without a path the host and port
+/// are enough, since Emby's invite leaves out its `/emby` path.
+@visibleForTesting
+Server? savedServerAt(String? address, Iterable<Server> servers) {
+  final want = Uri.tryParse(address ?? '');
+  if (want == null || want.host.isEmpty) return null;
+  String path(Uri uri) => uri.path.replaceFirst(RegExp(r'/+$'), '');
+  Server? sameHost;
+  for (final server in servers) {
+    final have = Uri.tryParse(server.address);
+    if (have == null ||
+        have.host.toLowerCase() != want.host.toLowerCase() ||
+        have.port != want.port) {
+      continue;
+    }
+    if (path(have) == path(want)) return server;
+    if (path(want).isEmpty) sameHost ??= server;
+  }
+  return sameHost;
+}
+
 /// Opens a link that carries a [code] on the server it is for. The link names
 /// the server by its own id (Jellyfin's or Emby's server id, the PMS machine
 /// id), which isn't the id the app saves servers under. On the signed-in
@@ -74,21 +96,9 @@ class _LinkedServerGateState extends State<LinkedServerGate> {
     return false;
   }
 
-  /// The saved server at [address], matched by host and port, since Emby's
-  /// invite leaves out its `/emby` path.
   static Server? _savedAt(String? address) {
-    final want = Uri.tryParse(address ?? '');
-    if (want == null || want.host.isEmpty) return null;
     if (!GetIt.instance.isRegistered<ServerRepository>()) return null;
-    for (final server in GetIt.instance<ServerRepository>().servers) {
-      final have = Uri.tryParse(server.address);
-      if (have != null &&
-          have.host.toLowerCase() == want.host.toLowerCase() &&
-          have.port == want.port) {
-        return server;
-      }
-    }
-    return null;
+    return savedServerAt(address, GetIt.instance<ServerRepository>().servers);
   }
 
   void _switchTo(Server server) {
@@ -105,6 +115,8 @@ class _LinkedServerGateState extends State<LinkedServerGate> {
       'code': ?widget.code,
       'serverId': server.id,
       'userId': user.id,
+      // For signing in by hand when the switch is refused.
+      'address': ?widget.address,
     }.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}');
     navigateWhenReady('${widget.route}?${query.join('&')}');
   }

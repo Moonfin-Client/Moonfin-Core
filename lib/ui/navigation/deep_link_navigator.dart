@@ -215,6 +215,8 @@ Future<void> openLinkedRoute(GoRouter router, String route) async {
   }
   router.go(Destinations.home);
   await WidgetsBinding.instance.endOfFrame;
+  // A newer link opened meanwhile.
+  if (link != _latestLink) return;
   unawaited(router.push(route));
 }
 
