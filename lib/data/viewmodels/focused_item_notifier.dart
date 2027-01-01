@@ -12,12 +12,8 @@ typedef FocusedItem = ({AggregatedItem? item, Map<String, double> ratings});
 class FocusedItemNotifier extends ValueNotifier<FocusedItem> {
   /// [resolveClient] is the server a title without a TMDB id is looked up
   /// on, the active one unless the page's items are on a server of their own.
-  FocusedItemNotifier(
-    this._prefs,
-    this._mdbList, {
-    MediaServerClient? resolveClient,
-  }) : _resolveClient = resolveClient,
-       super((item: null, ratings: const {}));
+  FocusedItemNotifier(this._prefs, this._mdbList, {this._resolveClient})
+    : super((item: null, ratings: const {}));
 
   final UserPreferences _prefs;
   final MdbListRepository _mdbList;
