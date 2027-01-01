@@ -1,4 +1,5 @@
 import AVFoundation
+import MediaAccessibility
 import MediaPlayer
 import UIKit
 import QuartzCore
@@ -429,6 +430,42 @@ final class RunnerTests: XCTestCase {
     }
 
     @MainActor
+    func testSystemCaptionStyleReplacesTheAppStyleUntilItIsAppliedAgain() {
+        let overlay = SubtitleOverlay(frame: CGRect(x: 0, y: 0, width: 800, height: 400))
+        overlay.look(fontPath: robotoRegular, boldFontPath: robotoBold)
+        overlay.show([cue("System")])
+        XCTAssertEqual(font(overlay.caption).familyName, "Roboto")
+        overlay.applySystemCaptionStyle()
+        XCTAssertNotEqual(font(overlay.caption).familyName, "Roboto")
+        overlay.look(fontPath: robotoRegular, boldFontPath: robotoBold)
+        XCTAssertEqual(font(overlay.caption).familyName, "Roboto")
+    }
+
+    @MainActor
+    func testSystemEdgeStylesUseTheOutlineOrTheShadow() {
+        func overlay(_ edge: MACaptionAppearanceTextEdgeStyle) -> SubtitleOverlay {
+            let overlay = SubtitleOverlay(frame: CGRect(x: 0, y: 0, width: 800, height: 400))
+            // Start from the opposite look, so a style that changes nothing fails.
+            overlay.look(strokeColor: edge == .uniform ? 0 : 0xFF000000,
+                         shadowColor: 0xCC000000)
+            overlay.applyTextEdgeStyle(edge)
+            overlay.show([cue("Edge")])
+            return overlay
+        }
+        func outlined(_ overlay: SubtitleOverlay) -> Bool {
+            overlay.outline.attributedText!.attribute(
+                .strokeWidth, at: 0, effectiveRange: nil) != nil
+        }
+        XCTAssertTrue(outlined(overlay(.uniform)))
+        XCTAssertNil(shadow(overlay(.uniform).outline))
+        XCTAssertFalse(outlined(overlay(.none)))
+        XCTAssertNil(shadow(overlay(.none).caption))
+        XCTAssertGreaterThan(shadow(overlay(.raised).caption)?.shadowOffset.height ?? 0, 0)
+        XCTAssertLessThan(shadow(overlay(.depressed).caption)?.shadowOffset.height ?? 0, 0)
+        XCTAssertGreaterThan(shadow(overlay(.dropShadow).caption)?.shadowBlurRadius ?? 0, 0)
+    }
+
+    @MainActor
     func testSecondaryPicksUpThePrimaryShadowAndFont() {
         let f = OverlayPair()
         f.primary.look(shadowColor: 0xCC000000, fontPath: robotoRegular, boldFontPath: robotoBold)
@@ -436,6 +473,29 @@ final class RunnerTests: XCTestCase {
         f.secondary.show([cue("Secondary")])
         XCTAssertEqual(font(f.secondary.caption).familyName, "Roboto")
         XCTAssertNotNil(shadow(f.secondary.outline))
+    }
+
+    @MainActor
+    func testSecondaryShrinksBelowTheUsualFloorInTheSystemStyle() {
+        let canvas = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let (primary, secondary) = (SubtitleOverlay(frame: canvas), SubtitleOverlay(frame: canvas))
+        func size(_ fontSize: Double?) -> CGFloat {
+            secondary.applySecondaryStyle(from: primary, fontSize: fontSize, textColor: nil)
+            secondary.show([cue("Secondary")])
+            return font(secondary.caption).pointSize
+        }
+        XCTAssertEqual(size(9), 24, accuracy: 0.01)
+        primary.applySystemCaptionStyle()
+        // Half of a system size of 75%.
+        XCTAssertEqual(size(9), 9 / 24 * 55, accuracy: 0.01)
+        // Positioned captions are drawn by overlays of their own.
+        secondary.show([cue("Top", alignment: 8), cue("Bottom", alignment: 2)])
+        XCTAssertFalse(secondary.groups.isEmpty)
+        for group in secondary.groups {
+            XCTAssertEqual(font(group.caption).pointSize, 9 / 24 * 55, accuracy: 0.01)
+        }
+        primary.style(fontSize: 24)
+        XCTAssertEqual(size(9), 24, accuracy: 0.01)
     }
 
     @MainActor

@@ -127,20 +127,21 @@ Future<void> syncSecondarySubtitleStyle(
   PlaybackManager manager,
   UserPreferences prefs,
 ) {
-  final primarySize = SubtitleStyle.forResolution(
-    prefs,
-    manager.currentResolution,
-  ).fontSize;
+  final style = SubtitleStyle.forResolution(prefs, manager.currentResolution);
   final adjustment = prefs
       .get(UserPreferences.secondarySubtitleSizeAdjustment)
       .clamp(-50.0, 50.0);
-  final adjustedSize = primarySize * (1 + adjustment / 100);
-  final isApple =
-      manager.backend is AetherBackend || manager.backend is NativeApplePlayerBackend;
+  final adjustedSize = style.fontSize * (1 + adjustment / 100);
+  // The system style only takes the ratio to the primary size from this, which
+  // the limits would change.
+  final limited =
+      !style.useSystemStyle &&
+      (manager.backend is AetherBackend ||
+          manager.backend is NativeApplePlayerBackend);
   return manager.configureSecondarySubtitleStyle(
     fontSize: adjustment == 0
         ? null
-        : (isApple ? adjustedSize.clamp(12.0, 48.0).toDouble() : adjustedSize),
+        : (limited ? adjustedSize.clamp(12.0, 48.0).toDouble() : adjustedSize),
     verticalOffset: PlaybackManager.clampSecondarySubtitleOffset(
       prefs.get(UserPreferences.secondarySubtitleOffsetPosition),
     ),
@@ -187,6 +188,10 @@ class SubtitleStyle {
   /// Empty for the player's own font.
   final String fontFamily;
 
+  /// Whether the Apple TV's own caption style replaces everything here but the
+  /// offset. Only the native Apple TV player reads it.
+  final bool useSystemStyle;
+
   const SubtitleStyle({
     required this.textColor,
     required this.backgroundColor,
@@ -199,6 +204,7 @@ class SubtitleStyle {
     this.shadowOffset = 0,
     this.shadowBlur = 0,
     this.fontFamily = '',
+    this.useSystemStyle = false,
   });
 
   /// Reads the appearance for whatever [resolution] is putting on screen.
@@ -257,6 +263,7 @@ class SubtitleStyle {
       shadowOffset: get(UserPreferences.subtitlesShadowOffset) * 0.02,
       shadowBlur: get(UserPreferences.subtitlesShadowBlur) * 0.02,
       fontFamily: get(UserPreferences.subtitlesFont),
+      useSystemStyle: get(UserPreferences.subtitlesSystemStyle),
     );
   }
 
@@ -273,7 +280,8 @@ class SubtitleStyle {
       other.shadowColor == shadowColor &&
       other.shadowOffset == shadowOffset &&
       other.shadowBlur == shadowBlur &&
-      other.fontFamily == fontFamily;
+      other.fontFamily == fontFamily &&
+      other.useSystemStyle == useSystemStyle;
 
   @override
   int get hashCode => Object.hash(
@@ -288,5 +296,6 @@ class SubtitleStyle {
     shadowOffset,
     shadowBlur,
     fontFamily,
+    useSystemStyle,
   );
 }

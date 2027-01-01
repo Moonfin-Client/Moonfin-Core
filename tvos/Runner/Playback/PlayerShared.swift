@@ -333,8 +333,10 @@ struct SubtitleMenuModel {
 
     func appearanceFields(secondary: Bool) -> [String] {
         if secondary { return ["sizeAdjustment", "textColor", "verticalOffset"] }
-        return (values["showPrimaryAppearance"] as? Bool ?? true)
-            ? ["primaryFontSize", "primaryVerticalOffset"] : []
+        guard values["showPrimaryAppearance"] as? Bool ?? true else { return [] }
+        // The system's caption style sets the size itself.
+        return values["useSystemStyle"] as? Bool == true
+            ? ["primaryVerticalOffset"] : ["primaryFontSize", "primaryVerticalOffset"]
     }
 
     func title(of field: String) -> String {

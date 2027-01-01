@@ -333,7 +333,8 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
             shadowOffset: (args["shadowOffset"] as? NSNumber)?.doubleValue,
             shadowBlur: (args["shadowBlur"] as? NSNumber)?.doubleValue,
             fontPath: args["fontPath"] as? String,
-            boldFontPath: args["boldFontPath"] as? String)
+            boldFontPath: args["boldFontPath"] as? String,
+            useSystemStyle: (args["useSystemStyle"] as? Bool) == true)
         vc?.baseSubtitlePos = player.baseSubtitlePos
         vc?.reapplySubtitleClearance()
     }

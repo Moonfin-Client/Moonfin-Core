@@ -95,6 +95,17 @@ void main() {
     expect(style.verticalOffset, 0.20);
   });
 
+  test('the system style is off until chosen and counts as a change', () async {
+    final prefs = await _prefs();
+    final before = SubtitleStyle.resolve(prefs, isHdr: false);
+    expect(before.useSystemStyle, isFalse);
+
+    await prefs.set(UserPreferences.subtitlesSystemStyle, true);
+    final after = SubtitleStyle.resolve(prefs, isHdr: false);
+    expect(after.useSystemStyle, isTrue);
+    expect(after, isNot(before));
+  });
+
   test('the outline, shadow and font are shared by SDR and HDR', () async {
     final prefs = await _prefs();
     final plain = SubtitleStyle.resolve(prefs, isHdr: false);
