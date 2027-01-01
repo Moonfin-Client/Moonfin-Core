@@ -187,6 +187,7 @@ class Media3PlayerBackend extends PlayerBackend
   int _volumeBoostLevel = 0;
   bool _skipSilenceEnabled = false;
   RepeatMode _repeatMode = RepeatMode.none;
+  bool _sourceIsAudio = false;
   bool _completed = false;
   SubtitleRendererMode _requestedSubtitleRendererMode =
       SubtitleRendererMode.native;
@@ -499,7 +500,9 @@ class Media3PlayerBackend extends PlayerBackend
       case 'volumeBoost':
         _volumeBoostLevel = (_toInt(map['level']).clamp(0, 10)).toInt();
       case 'repeatModeChanged':
-        _repeatMode = _repeatModeFromWire(map['repeatMode']?.toString());
+        if (_sourceIsAudio) {
+          _repeatMode = _repeatModeFromWire(map['repeatMode']?.toString());
+        }
       case 'tunnelingDiscontinuity':
         _diag(
           'Media3: tunneling discontinuity at ${_position.inMilliseconds}ms',
@@ -1371,6 +1374,7 @@ class Media3PlayerBackend extends PlayerBackend
     _setSubtitleLoading(false);
     _currentUrl = url;
     final mediaType = payload['mediaType']?.toString() ?? 'video';
+    _sourceIsAudio = mediaType == 'audio';
     final container = payload['container']?.toString();
     final videoRangeType = payload['videoRangeType']?.toString();
     final normalizationGainDb = (payload['normalizationGainDb'] as num?)
@@ -1534,7 +1538,7 @@ class Media3PlayerBackend extends PlayerBackend
       'preview': isPreview,
     });
     await _invoke<void>('setRepeatMode', {
-      'mode': _repeatModeToWire(_repeatMode),
+      'mode': _repeatModeToWire(_sourceIsAudio ? _repeatMode : RepeatMode.none),
     });
     await _invoke<void>('setSpeed', {'speed': _playbackSpeed});
     await _invoke<void>('setVolume', {'volume': _volume});
@@ -2002,8 +2006,12 @@ class Media3PlayerBackend extends PlayerBackend
   }
 
   Future<void> setRepeatMode(RepeatMode mode) async {
-    _repeatMode = mode;
-    await _invoke<void>('setRepeatMode', {'mode': _repeatModeToWire(mode)});
+    if (_sourceIsAudio) _repeatMode = mode;
+    // The native video slot contains one source, not the Dart queue. Let it
+    // report the end so PlaybackManager can advance or restart the occurrence.
+    await _invoke<void>('setRepeatMode', {
+      'mode': _repeatModeToWire(_sourceIsAudio ? mode : RepeatMode.none),
+    });
   }
 
   Future<void> setSkipSilence(bool enabled) async {

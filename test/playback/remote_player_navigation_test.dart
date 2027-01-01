@@ -59,7 +59,14 @@ class _Manager extends PlaybackManager {
   @override
   Future<void> nextInQueue() async => advances++;
   @override
-  Future<void> nextInQueueAsFinished() => nextInQueue();
+  Future<bool> nextInQueueAsFinished({
+    Object? expectedSuccessor,
+    bool unattended = false,
+  }) async {
+    await nextInQueue();
+    return true;
+  }
+
   @override
   Future<void> stop({bool userInitiated = true}) async {}
 }
