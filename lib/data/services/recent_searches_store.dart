@@ -7,15 +7,18 @@ class RecentSearchesStore {
   final PreferenceStore _store;
 
   /// Whose searches these are. Each person has their own list, since the
-  /// search page shows it to whoever is signed in.
+  /// search page shows it to whoever is signed in. The server counts too, as
+  /// one restored from another's backup has the same user ids.
+  final String? Function()? _activeServerId;
   final String? Function()? _activeUserId;
 
-  RecentSearchesStore(this._store, {this._activeUserId});
+  RecentSearchesStore(this._store, {this._activeServerId, this._activeUserId});
 
-  String get _key {
-    final userId = _activeUserId?.call() ?? '';
-    return userId.isEmpty ? _storageKey : '${_storageKey}_$userId';
-  }
+  String get _key => [
+    _storageKey,
+    _activeServerId?.call() ?? '',
+    _activeUserId?.call() ?? '',
+  ].where((part) => part.isNotEmpty).join('_');
 
   List<String> get recent {
     final values = _store.getStringList(_key) ?? const <String>[];
@@ -59,6 +62,11 @@ class RecentSearchesStore {
     }
 
     await _store.setStringList(_key, next);
+  }
+
+  bool contains(String query) {
+    final key = query.trim().toLowerCase();
+    return recent.any((value) => value.toLowerCase() == key);
   }
 
   Future<void> remove(String query) async {

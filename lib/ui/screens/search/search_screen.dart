@@ -306,6 +306,11 @@ class _SearchScreenState extends State<SearchScreen>
       widget.remoteSearch?.close();
     }
     _lastSearchText = _searchController.text;
+    // An emptied field starts another search.
+    if (_lastSearchText.trim().isEmpty) {
+      _keptQuery = null;
+      _unfinishedSearch = null;
+    }
     _vm.searchDebounced(_searchController.text);
     if (mounted) setState(() {});
   }
@@ -345,29 +350,51 @@ class _SearchScreenState extends State<SearchScreen>
   /// Results show while typing, so most searches end by opening one after a
   /// few letters. Its title is what the viewer will recognize later, so that's
   /// kept in place of what they typed.
-  void _rememberOpened(String title) {
-    _keptQuery = _searchController.text.trim();
-    unawaited(_saveRecentSearch(title, replacing: _vm.query));
-  }
+  void _rememberOpened(String title) => _keepSearch(title);
 
   /// The text in the field that's already in the recent searches, as typed or
   /// as the title it led to.
   String? _keptQuery;
 
-  /// Leaving the field keeps what was typed, as submitting it does. Going back
-  /// to finish a search that way replaces its first letters.
+  /// The line this search added for text that may still be the start of it.
+  /// Finishing the search replaces that line, and never one that was there
+  /// before.
+  String? _unfinishedSearch;
+
+  /// Whether [_unfinishedSearch] is only there because focus left the field.
+  bool _keptOnLeaving = false;
+
+  /// Keeps [entry], the text in the field or the title it led to.
+  void _keepSearch(String entry, {bool onLeaving = false}) {
+    final typed = _searchController.text.trim();
+    final unfinished = _unfinishedSearch;
+    final finishes =
+        unfinished != null &&
+        typed.toLowerCase().startsWith(unfinished.toLowerCase());
+    final isNew =
+        typed == unfinished || !_recentSearchesStore.contains(typed);
+    _keptQuery = typed;
+    _unfinishedSearch = entry == typed && isNew ? typed : null;
+    _keptOnLeaving = onLeaving;
+    unawaited(
+      _saveRecentSearch(entry, replacing: finishes ? unfinished : null),
+    );
+  }
+
+  /// Leaving the field keeps what was typed, as submitting it does.
   void _onFieldLeft() {
     if (_fieldNode.hasFocus) return;
     final query = _searchController.text.trim();
-    final kept = _keptQuery;
-    if (query.isEmpty || query == kept) return;
-    _keptQuery = query;
-    unawaited(
-      _saveRecentSearch(
-        query,
-        replacing: kept != null && query.startsWith(kept) ? kept : null,
-      ),
-    );
+    if (query.isEmpty || query == _keptQuery) return;
+    _keepSearch(query, onLeaving: true);
+  }
+
+  /// The field's X gives up on what was typed. Tab reaches it by leaving the
+  /// field, so what that kept goes too.
+  void _clearField() {
+    final unfinished = _keptOnLeaving ? _unfinishedSearch : null;
+    _searchController.clear();
+    if (unfinished != null) unawaited(_removeRecentSearch(unfinished));
   }
 
   Future<void> _removeRecentSearch(String query) async {
@@ -395,12 +422,17 @@ class _SearchScreenState extends State<SearchScreen>
     _onSearchSubmitted(query);
   }
 
-  /// Kids Mode leaves them out, since they can be a grown-up's.
+  /// Kids Mode leaves them out, here and on the TV keyboard, since they can be
+  /// a grown-up's.
+  List<String> get _shownRecentSearches =>
+      _userPreferences.get(UserPreferences.kidsModeEnabled)
+      ? const []
+      : _recentSearches;
+
   bool get _showsRecentSearches =>
-      _recentSearches.isNotEmpty &&
+      _shownRecentSearches.isNotEmpty &&
       _searchController.text.trim().isEmpty &&
-      _vm.state == SearchState.idle &&
-      !_userPreferences.get(UserPreferences.kidsModeEnabled);
+      _vm.state == SearchState.idle;
 
   bool _focusRecentSearches() =>
       _showsRecentSearches &&
@@ -415,8 +447,7 @@ class _SearchScreenState extends State<SearchScreen>
       offset: trimmed.length,
     );
     _vm.searchImmediate(trimmed);
-    _keptQuery = trimmed;
-    unawaited(_saveRecentSearch(trimmed));
+    _keepSearch(trimmed);
 
     if (PlatformDetection.isTV) {
       _focusTabsAfterResults = true;
@@ -635,7 +666,7 @@ class _SearchScreenState extends State<SearchScreen>
     if (!isFinal) return;
 
     if (query.isNotEmpty) {
-      unawaited(_saveRecentSearch(query));
+      _keepSearch(query);
     }
 
     if (mounted) {
@@ -1082,7 +1113,7 @@ class _SearchScreenState extends State<SearchScreen>
                                 isFocused: searchHasFocus,
                                 inputPurpose: InputPurpose.search,
                                 suggestionsBuilder: _fetchKeyboardSuggestions,
-                                recentSuggestions: _recentSearches,
+                                recentSuggestions: _shownRecentSearches,
                                 keyboardStyle: _userPreferences.get(
                                   UserPreferences.keyboardStyle,
                                 ),
@@ -1160,7 +1191,7 @@ class _SearchScreenState extends State<SearchScreen>
                                         color: searchIconColor,
                                         size: 20,
                                       ),
-                                      onPressed: _searchController.clear,
+                                      onPressed: _clearField,
                                       visualDensity: VisualDensity.compact,
                                     ),
                                   if (VoiceSearchController.isSupported)
@@ -1193,7 +1224,7 @@ class _SearchScreenState extends State<SearchScreen>
         if (!_showsRecentSearches) return const SizedBox.shrink();
         return RecentSearchesList(
           key: _recentSearchesKey,
-          searches: _recentSearches,
+          searches: _shownRecentSearches,
           onPick: _pickRecentSearch,
           onRemove: _removeRecentSearch,
           onClear: _clearRecentSearches,

@@ -484,6 +484,7 @@ Future<void> configureDependencies() async {
   getIt.registerLazySingleton<RecentSearchesStore>(
     () => RecentSearchesStore(
       preferenceStore,
+      activeServerId: () => getIt<SessionRepository>().activeServerId,
       activeUserId: () => getIt<SessionRepository>().activeUserId,
     ),
   );

@@ -23,6 +23,25 @@ void main() {
     expect(recents.recent, isEmpty);
   });
 
+  test('the same user id on another server is someone else', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final store = PreferenceStore();
+    await store.init();
+    var server = 'home';
+    final recents = RecentSearchesStore(
+      store,
+      activeServerId: () => server,
+      activeUserId: () => 'ana',
+    );
+
+    await recents.add('alien');
+    server = 'copy';
+    expect(recents.recent, isEmpty);
+    await recents.clear();
+    server = 'home';
+    expect(recents.recent, ['alien']);
+  });
+
   test('an opened title takes the place of the letters typed for it', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final store = PreferenceStore();

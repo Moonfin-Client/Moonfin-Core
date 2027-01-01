@@ -17,7 +17,8 @@ class RecentSearchesList extends StatefulWidget {
   /// Up from the first search.
   final VoidCallback onExitUp;
 
-  /// Left from any search. Returns whether something took focus.
+  /// Left from any search, right in a right-to-left language. Returns whether
+  /// something took focus.
   final bool Function() onExitLeft;
 
   const RecentSearchesList({
@@ -40,6 +41,7 @@ class RecentSearchesListState extends State<RecentSearchesList> {
   final _searchNodes = <FocusNode>[];
   final _removeNodes = <FocusNode>[];
   final _clearNode = FocusNode(debugLabel: 'recent_searches_clear');
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -72,12 +74,21 @@ class RecentSearchesListState extends State<RecentSearchesList> {
     for (final node in [..._searchNodes, ..._removeNodes, _clearNode]) {
       node.dispose();
     }
+    _scroll.dispose();
     super.dispose();
   }
 
   bool focusFirst() {
     if (widget.searches.isEmpty) return false;
-    _searchNodes.first.requestFocus();
+    if (_scroll.hasClients && _scroll.offset > 0) {
+      // Scrolled away, the first search may not be built to take focus yet.
+      _scroll.jumpTo(0);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchNodes.first.requestFocus();
+      });
+    } else {
+      _searchNodes.first.requestFocus();
+    }
     return true;
   }
 
@@ -87,6 +98,7 @@ class RecentSearchesListState extends State<RecentSearchesList> {
     final isTV = PlatformDetection.isTV;
     final fontSize = isTV ? 20.0 : 16.0;
     final count = widget.searches.length;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -94,6 +106,7 @@ class RecentSearchesListState extends State<RecentSearchesList> {
         // The search field's own width, so the list lines up under it.
         constraints: BoxConstraints(maxWidth: isTV ? 820 : 640),
         child: ListView(
+          controller: _scroll,
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
           keyboardDismissBehavior: PlatformDetection.isMobile
               ? ScrollViewKeyboardDismissBehavior.onDrag
@@ -113,7 +126,7 @@ class RecentSearchesListState extends State<RecentSearchesList> {
                 ),
               ),
             ),
-            for (var i = 0; i < count; i++) _row(l10n, i, count, fontSize),
+            for (var i = 0; i < count; i++) _row(l10n, i, count, fontSize, isRtl),
             const SizedBox(height: 8),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -123,8 +136,8 @@ class RecentSearchesListState extends State<RecentSearchesList> {
                 onPressed: widget.onClear,
                 onNavigateUp: _searchNodes[count - 1].requestFocus,
                 onNavigateDown: () {},
-                onNavigateLeft: widget.onExitLeft,
-                onNavigateRight: () {},
+                onNavigateLeft: isRtl ? () {} : widget.onExitLeft,
+                onNavigateRight: isRtl ? widget.onExitLeft : () {},
                 child: Builder(
                   builder: (context) => Text(
                     l10n.clearAll,
@@ -142,7 +155,13 @@ class RecentSearchesListState extends State<RecentSearchesList> {
     );
   }
 
-  Widget _row(AppLocalizations l10n, int i, int count, double fontSize) {
+  Widget _row(
+    AppLocalizations l10n,
+    int i,
+    int count,
+    double fontSize,
+    bool isRtl,
+  ) {
     final query = widget.searches[i];
     VoidCallback up(List<FocusNode> column) =>
         i == 0 ? widget.onExitUp : column[i - 1].requestFocus;
@@ -159,8 +178,12 @@ class RecentSearchesListState extends State<RecentSearchesList> {
             onPressed: () => widget.onPick(query),
             onNavigateUp: up(_searchNodes),
             onNavigateDown: down(_searchNodes),
-            onNavigateLeft: widget.onExitLeft,
-            onNavigateRight: _removeNodes[i].requestFocus,
+            onNavigateLeft: isRtl
+                ? _removeNodes[i].requestFocus
+                : widget.onExitLeft,
+            onNavigateRight: isRtl
+                ? widget.onExitLeft
+                : _removeNodes[i].requestFocus,
             child: Builder(
               builder: (context) => Row(
                 children: [
@@ -197,8 +220,8 @@ class RecentSearchesListState extends State<RecentSearchesList> {
             onPressed: () => widget.onRemove(query),
             onNavigateUp: up(_removeNodes),
             onNavigateDown: down(_removeNodes),
-            onNavigateLeft: _searchNodes[i].requestFocus,
-            onNavigateRight: () {},
+            onNavigateLeft: isRtl ? () {} : _searchNodes[i].requestFocus,
+            onNavigateRight: isRtl ? _searchNodes[i].requestFocus : () {},
             child: Builder(
               builder: (context) => Icon(
                 Icons.close,
