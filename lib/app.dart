@@ -23,7 +23,6 @@ import 'data/services/achievements_service.dart';
 import 'data/services/cast/cast_service.dart';
 import 'data/services/connectivity_service.dart';
 import 'data/services/remove_watched_service.dart';
-import 'data/services/download_service.dart';
 import 'data/services/seerr_notification_service.dart';
 import 'data/services/plugin_sync_service.dart';
 import 'data/services/access_schedule_service.dart';
@@ -58,6 +57,7 @@ import 'ui/screens/watch_party/silo_watch_party_screen.dart';
 import 'watch_party/moonbase_watch_party_api.dart';
 import 'watch_party/watch_party_rooms_service.dart';
 import 'ui/widgets/offline_banner.dart';
+import 'ui/widgets/download_error_listener.dart';
 import 'ui/widgets/playback/playback_tab_title.dart';
 import 'ui/widgets/times_up_gate.dart';
 import 'ui/widgets/settings/settings_panel.dart';
@@ -341,7 +341,9 @@ class _MoonfinAppState extends State<MoonfinApp> {
                               child: Stack(
                                 children: [
                                   _ConnectivityListener(
-                                    child: child ?? const SizedBox.shrink(),
+                                    child: DownloadErrorListener(
+                                      child: child ?? const SizedBox.shrink(),
+                                    ),
                                   ),
                                   const Align(
                                     alignment: Alignment.topCenter,
@@ -1249,7 +1251,6 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
   bool _serverMessagesCheckScheduled = false;
   bool _serverMessagesPopupOpen = false;
   StreamSubscription<SyncPlayUiEvent>? _syncPlayEventsSub;
-  StreamSubscription<String>? _downloadErrorSub;
   StreamSubscription<ChatThread>? _chatMessageSub;
   StreamSubscription<AchievementUnlocks>? _unlockSub;
   StreamSubscription<SeerrNotificationEvent>? _seerrNotificationSub;
@@ -1297,11 +1298,6 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
         );
       }
     }
-    if (GetIt.instance.isRegistered<DownloadService>()) {
-      _downloadErrorSub = GetIt.instance<DownloadService>().errors.listen(
-        _handleDownloadError,
-      );
-    }
     if (GetIt.instance.isRegistered<AchievementsService>()) {
       final achievements = GetIt.instance<AchievementsService>();
       _chatMessageSub = achievements.incomingMessages.listen(
@@ -1315,7 +1311,6 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _syncPlayEventsSub?.cancel();
-    _downloadErrorSub?.cancel();
     _chatMessageSub?.cancel();
     _unlockSub?.cancel();
     _seerrNotificationSub?.cancel();
@@ -1418,18 +1413,6 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
           ),
         );
     }
-  }
-
-  void _handleDownloadError(String message) {
-    if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 5),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   bool _onPlayerRoute() {
