@@ -68,6 +68,12 @@ void main() {
     expect(inline(441), 4);
   });
 
+  // Three with one circle grown take 2 * 8 + 200 + 54 + 52 = 322.
+  test('the Modern hero holds three buttons at 360 and eight at 680', () {
+    expect(inline(360), 3);
+    expect(inline(680), 8);
+  });
+
   test('a larger UI scale fits fewer inline buttons', () {
     // Four at 1.3 take 3 * 10.4 + 260 + 70.2 + 2 * 67.6 = 496.6.
     expect(inline(450, scale: 1.3), 3);

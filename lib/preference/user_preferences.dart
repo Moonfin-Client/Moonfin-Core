@@ -172,7 +172,6 @@ class UserPreferences extends ChangeNotifier {
     _repairMediaBarContentType();
     _repairMediaBarSourceType();
     _migrateDefaultAudioLanguagePreference();
-    _migrateSeerrPreferenceKeys();
     _migrateThemeMediaBarLayout();
     _migrateSeerrRowsVisibility();
     _enforceMediaQueuingAlwaysOn();
@@ -249,17 +248,6 @@ class UserPreferences extends ChangeNotifier {
       await _store.remove(_legacyTvOfflineDownloadsKey);
     }
     return write;
-  }
-
-  // Carry over the pre-rename jellyseerr* preference keys to their seerr* names.
-  void _migrateSeerrPreferenceKeys() {
-    const legacyBlockNsfw = 'jellyseerrBlockNsfw';
-    if (_store.containsKey(legacyBlockNsfw)) {
-      final value = _store.get(
-        Preference(key: legacyBlockNsfw, defaultValue: false),
-      );
-      _setIfMissing(seerrBlockNsfw, value);
-    }
   }
 
   // The media bar's tree used to share the screens layout switch. Its value
@@ -579,6 +567,8 @@ class UserPreferences extends ChangeNotifier {
     // Per account but never synced: Mine or Everyone on the Recordings
     // screen, which only means something for that user on that server.
     'pref_livetv_recordings_scope',
+    // Per account but never synced: the Favorites tab last open here.
+    'favorites_last_tab',
     // Newly synced settings. Anything that goes to the server profile has to be stored
     // per server and user, or one server's value is read back on the next.
     'all_genres_image_type',
@@ -718,6 +708,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_detail_screen_style',
     'pref_detail_original_title_mode',
     'pref_library_original_title_mode',
+    'pref_playlists_group_by_type',
     'pref_library_style',
     'pref_book_library_style',
     'pref_music_library_style',
@@ -946,7 +937,6 @@ class UserPreferences extends ChangeNotifier {
     'pref_personal_rating_style',
     'pref_personal_rating_intervals',
     'tmdbApiKey',
-    'seerrBlockNsfw',
     'seerrShowMissingCollectionItems',
     'enabledRatings',
     'homeRowsEnableAdditionalRatings',
@@ -1038,12 +1028,26 @@ class UserPreferences extends ChangeNotifier {
     return pref;
   }
 
+  /// The active account's key for each setting. A row of cards reads settings
+  /// hundreds of times while it builds, and putting the key together is most
+  /// of what a read costs.
+  final _scopedKeys = <String, String>{};
+  String? _scopeSuffix;
+  String _scopedServerId = '';
+  String _scopedUserId = '';
+
   Preference<T>? _scopedPreference<T>(Preference<T> pref) {
-    final scopeSuffix = _activeProfileScopeSuffix();
-    if (scopeSuffix == null) {
-      return null;
+    final serverId = _store.getString(_lastServerIdPreferenceKey) ?? '';
+    final userId = _store.getString(_lastUserIdPreferenceKey) ?? '';
+    if (serverId != _scopedServerId || userId != _scopedUserId) {
+      _scopedServerId = serverId;
+      _scopedUserId = userId;
+      _scopeSuffix = _profileScopeSuffix(serverId, userId);
+      _scopedKeys.clear();
     }
-    return pref.withKey('${pref.key}_$scopeSuffix');
+    final suffix = _scopeSuffix;
+    if (suffix == null) return null;
+    return pref.withKey(_scopedKeys[pref.key] ??= '${pref.key}_$suffix');
   }
 
   /// [get] for an account that may not be the last-used one, with the same
@@ -1128,6 +1132,11 @@ class UserPreferences extends ChangeNotifier {
     await _store.set(pref, value);
     notifyListeners();
   }
+
+  /// [set] without telling the listeners, for a value only one screen reads.
+  /// Telling them reloads the libraries and looks for settings to sync.
+  Future<void> setQuietly<T>(Preference<T> pref, T value) =>
+      _store.set(getEffectivePreference(pref), value);
 
   /// set pref if it doesn't exist, scoped to the active profile
   void _setIfMissing<T>(Preference<T> pref, T value) {
@@ -2965,7 +2974,7 @@ class UserPreferences extends ChangeNotifier {
   /// never.
   static final sleepAfterIdle = Preference(
     key: 'pref_sleep_after_idle',
-    defaultValue: 0,
+    defaultValue: 60,
   );
 
   static final screensaverDimming = Preference(
@@ -3363,14 +3372,11 @@ class UserPreferences extends ChangeNotifier {
     values: PlaybackEnginePreference.values,
   );
 
-  /// Which player video plays through on iOS and Apple TV. Belongs to the
-  /// device rather than the account, so it isn't synced. Apple TV keeps the
-  /// native player it always had unless the viewer switches.
+  /// Which player video plays through on iOS, Apple TV and macOS. Belongs to
+  /// the device rather than the account, so it isn't synced.
   static final applePlayerUi = EnumPreference(
     key: 'pref_apple_player_ui',
-    defaultValue: PlatformDetection.isAppleTV
-        ? ApplePlayerUi.native
-        : ApplePlayerUi.flutter,
+    defaultValue: ApplePlayerUi.native,
     values: ApplePlayerUi.values,
   );
 
@@ -4635,10 +4641,11 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: 0.0,
   );
 
-  /// Hides the live preview above the phone's settings list.
-  static final settingsPreviewHidden = Preference(
-    key: 'pref_settings_preview_hidden',
-    defaultValue: false,
+  /// How much of a phone's screen the settings sheet covered when it was last
+  /// let go with its list showing.
+  static final settingsSheetShare = Preference(
+    key: 'pref_settings_sheet_share',
+    defaultValue: 0.52,
   );
 
   static final pluginSyncEnabled = Preference(
@@ -4964,8 +4971,9 @@ class UserPreferences extends ChangeNotifier {
     values: ImageType.values,
   );
 
-  static EnumPreference<FavoriteTypeFilter> favoriteTypeFilter = EnumPreference(
-    key: 'favorites_type_filter',
+  /// The tab the Favorites page opens on. It stays at all until one is picked.
+  static final lastFavoritesTab = EnumPreference(
+    key: 'favorites_last_tab',
     defaultValue: FavoriteTypeFilter.all,
     values: FavoriteTypeFilter.values,
   );
@@ -4977,11 +4985,6 @@ class UserPreferences extends ChangeNotifier {
 
   static final seerrEnabled = Preference(
     key: 'seerr_enabled',
-    defaultValue: false,
-  );
-
-  static final seerrBlockNsfw = Preference(
-    key: 'seerrBlockNsfw',
     defaultValue: false,
   );
 

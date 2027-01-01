@@ -92,21 +92,51 @@ String? _currentOriginalLanguage(PlaybackManager manager) {
   return currentItem is AggregatedItem ? currentItem.originalLanguage : null;
 }
 
-/// The audio picked for the item about to play only counts for its subtitles.
-/// The audio selector is handed that pick directly.
+/// The audio settled for the item about to play only counts for its subtitles,
+/// which are picked after it. The audio selector is handed a pick directly.
 SessionTrackChoices _sessionTrackChoices(
   PlaybackManager manager, {
-  required bool includeExplicitAudio,
+  required bool includeSettledAudio,
 }) => SessionTrackChoices(
-  explicitAudioIndex: includeExplicitAudio && manager.audioSelectionExplicit
-      ? manager.audioStreamIndex
-      : null,
+  explicitAudioIndex: includeSettledAudio ? manager.audioStreamIndex : null,
   audioLanguage: manager.lastExplicitAudioLanguage,
   audioIndex: manager.lastExplicitAudioIndex,
   audioTitle: manager.lastExplicitAudioTitle,
   subtitleLanguage: manager.lastExplicitSubtitleLanguage,
   subtitleEnabled: manager.lastExplicitSubtitleEnabled,
 );
+
+/// Has [manager] start each item on the audio and subtitles the viewer's
+/// settings call for.
+@visibleForTesting
+void wireTrackSelectors(PlaybackManager manager, UserPreferences prefs) {
+  manager.audioTrackSelector = (audioStreams, explicitIndex, serverIndex) {
+    if (explicitIndex != null) return explicitIndex;
+
+    return selectPlaybackAudioIndex(
+      audioStreams: audioStreams,
+      prefs: prefs,
+      seriesId: _currentSeriesId(manager),
+      originalLanguage: _currentOriginalLanguage(manager),
+      serverAudioIndex: serverIndex,
+      session: _sessionTrackChoices(manager, includeSettledAudio: false),
+    );
+  };
+
+  manager
+      .subtitleTrackSelector = (subtitleStreams, audioStreams, explicitIndex) {
+    if (explicitIndex != null) return explicitIndex;
+
+    return selectPlaybackSubtitleIndex(
+      subtitleStreams: subtitleStreams,
+      audioStreams: audioStreams,
+      prefs: prefs,
+      seriesId: _currentSeriesId(manager),
+      originalLanguage: _currentOriginalLanguage(manager),
+      session: _sessionTrackChoices(manager, includeSettledAudio: true),
+    );
+  };
+}
 
 /// Why this client refuses to direct play [resolution], or null when it does
 /// not. Named rather than boolean because a client-side refusal leaves the
@@ -409,12 +439,9 @@ void registerPlaybackModule() {
     // though on macOS media_kit itself stays for trailers and theme music.
     iosBackend = AetherBackend(prefs);
     _getIt.registerSingleton<AetherBackend>(iosBackend);
-    if (PlatformDetection.isIOS) {
-      // Backs the native player option, which plays video through the player
-      // the Apple TV app uses. It sits idle until a video picks it.
-      nativeApplePlayerBackend = NativeApplePlayerBackend(prefs);
-      _getIt.registerSingleton<NativeApplePlayerBackend>(nativeApplePlayerBackend);
-    }
+    // Backs the native player. It sits idle until a video picks it.
+    nativeApplePlayerBackend = NativeApplePlayerBackend(prefs);
+    _getIt.registerSingleton<NativeApplePlayerBackend>(nativeApplePlayerBackend);
   } else {
     backend = MediaKitPlayerBackend(prefs);
     _getIt.registerSingleton<MediaKitPlayerBackend>(backend);
@@ -450,6 +477,8 @@ void registerPlaybackModule() {
     // interlaced video as a black picture.
     ..deinterlaceLiveTvOnServer =
         PlatformDetection.isApple || PlatformDetection.isAppleTV;
+  manager.onTransportInterceptorChanged = () =>
+      unawaited(pipService.setInGroup(manager.hasTransportInterceptor));
   // A launch that hangs goes quiet in the network log, since the stall sits
   // between requests. The bringup phases bracket every stage of a start, so
   // the last phase in a report names the stage that never finished.
@@ -695,31 +724,7 @@ void registerPlaybackModule() {
   final audioArbiter = PlaybackArbiter();
   _getIt.registerSingleton<PlaybackArbiter>(audioArbiter);
   manager.setAudioArbiter(audioArbiter);
-  manager.audioTrackSelector = (audioStreams, explicitIndex) {
-    if (explicitIndex != null) return explicitIndex;
-
-    return selectPlaybackAudioIndex(
-      audioStreams: audioStreams,
-      prefs: prefs,
-      seriesId: _currentSeriesId(manager),
-      originalLanguage: _currentOriginalLanguage(manager),
-      session: _sessionTrackChoices(manager, includeExplicitAudio: false),
-    );
-  };
-
-  manager
-      .subtitleTrackSelector = (subtitleStreams, audioStreams, explicitIndex) {
-    if (explicitIndex != null) return explicitIndex;
-
-    return selectPlaybackSubtitleIndex(
-      subtitleStreams: subtitleStreams,
-      audioStreams: audioStreams,
-      prefs: prefs,
-      seriesId: _currentSeriesId(manager),
-      originalLanguage: _currentOriginalLanguage(manager),
-      session: _sessionTrackChoices(manager, includeExplicitAudio: true),
-    );
-  };
+  wireTrackSelectors(manager, prefs);
 
   _getIt.registerSingleton<PlaybackManager>(manager);
 
@@ -870,9 +875,10 @@ void _onItemStopped(
     }
     removeWatched.onItemStopped(item.id);
   }
-  // Plex sends no user data events, so the new resume point and watched state
-  // have to be asked for. Plex items don't name their server, so one without
-  // an id belongs to the active client.
+  // Plex sends no user data events, and the other servers' event is lost when
+  // the socket is down, so the new resume point and watched state are asked
+  // for. Plex items don't name their server, so one without an id belongs to
+  // the active client.
   if (!_getIt.isRegistered<MediaServerClientFactory>() ||
       !_getIt.isRegistered<MediaServerClient>()) {
     return;
@@ -880,15 +886,13 @@ void _onItemStopped(
   final client = _getIt<MediaServerClientFactory>().clientForServerOrActive(
     item.serverId,
   );
-  if (client.serverType == ServerType.plex) {
-    unawaited(
-      userDataSync.refreshFromServer(client, [
-        item.id,
-        ?item.seasonId,
-        ?item.seriesId,
-      ]),
-    );
-  }
+  unawaited(
+    userDataSync.refreshFromServer(client, [
+      item.id,
+      ?item.seasonId,
+      ?item.seriesId,
+    ]),
+  );
 }
 
 Future<void> _ensureResolverForItem(dynamic item) async {

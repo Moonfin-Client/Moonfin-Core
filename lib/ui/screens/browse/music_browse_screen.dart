@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import '../../widgets/offline_aware_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -8,23 +6,23 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:server_core/server_core.dart';
 
 import '../../../data/models/aggregated_item.dart';
-import '../../../data/services/background_service.dart';
 import '../../../data/services/row_data_source.dart';
 import '../../../data/viewmodels/music_browse_view_model.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../ui/mixins/focus_state_mixin.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/focus/focusable_toolbar_button.dart';
 import '../../widgets/focus/request_initial_focus.dart';
-import '../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../widgets/music/music_navigation.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../util/home_row_title_localizer.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/skeleton/skeleton_music_browse.dart';
+import 'browse_backdrop.dart';
 
 Color get _navyBackground => AppColorScheme.background;
 
@@ -47,11 +45,8 @@ class MusicBrowseScreen extends StatefulWidget {
 
 class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
   late final MusicBrowseViewModel _vm;
-  final _backgroundService = GetIt.instance<BackgroundService>();
   final _prefs = GetIt.instance<UserPreferences>();
-  StreamSubscription<String?>? _backgroundSub;
-  String? _backdropUrl;
-  Timer? _backdropDebounce;
+  final _backdrop = BrowseBackdropController();
   bool _initialBackdropApplied = false;
   late final bool _inPreview = inSettingsPreview(context);
 
@@ -65,18 +60,13 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
     );
     _vm.addListener(_onChanged);
     _vm.load();
-    if (!_inPreview) {
-      _backgroundSub = _backgroundService.backgroundStream.listen((url) {
-        if (mounted) setState(() => _backdropUrl = url);
-      });
-    }
+    if (!_inPreview) _backdrop.share(inherit: false);
     _prefs.addListener(_onChanged);
   }
 
   @override
   void dispose() {
-    _backgroundSub?.cancel();
-    _backdropDebounce?.cancel();
+    _backdrop.dispose();
     _vm.removeListener(_onChanged);
     _prefs.removeListener(_onChanged);
     _vm.dispose();
@@ -92,34 +82,15 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
       final featured = _vm.featuredItem;
       if (featured != null) {
         _initialBackdropApplied = true;
-        if (_inPreview) {
-          _backdropUrl = _backgroundService
-              .backdropUrlsFor(featured)
-              .firstOrNull;
-        } else {
-          _backgroundService.setBackground(
-            featured,
-            context: BlurContext.browsing,
-          );
-        }
+        _backdrop.show(featured);
       }
     }
     setState(() {});
   }
 
   void _onItemFocused(AggregatedItem item) {
-    _vm.setFocusedItem(item);
-    _setBackdrop(item);
-  }
-
-  // Debounced so sweeping the mouse or holding a d-pad direction across cards
-  // doesnt thrash the shared background service with every card in between.
-  void _setBackdrop(AggregatedItem item) {
-    _backdropDebounce?.cancel();
-    _backdropDebounce = Timer(const Duration(milliseconds: 250), () {
-      if (!mounted) return;
-      _backgroundService.setBackground(item, context: BlurContext.browsing);
-    });
+    _vm.focusedItem.value = item;
+    _backdrop.show(item);
   }
 
   void _onItemTap(AggregatedItem item) {
@@ -152,21 +123,15 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
     final isMobile = PlatformDetection.useMobileUi;
     final isDesktop = PlatformDetection.useDesktopUi;
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
-    final hasBackdrop = !isMobile && !hideBackdrops && _backdropUrl != null;
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
         children: [
-          if (hasBackdrop)
-            Positioned.fill(
-              child: FullscreenBackdropSwitcher(
-                imageUrl: _backdropUrl!,
-                duration: BackgroundService.transitionDuration,
-              ),
-            ),
           Positioned.fill(
-            child: Container(
-              color: _navyBackground.withAlpha(hasBackdrop ? 140 : 191),
+            child: BrowseBackdrop(
+              url: _backdrop,
+              enabled: !isMobile && !hideBackdrops,
+              shadeAlpha: 140,
             ),
           ),
           Row(
@@ -181,7 +146,6 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
             children: [
               _MusicHeader(
                 libraryName: _vm.libraryName,
-                focusedItem: _vm.focusedItem,
                 vm: _vm,
                 onFilterTap: () => _showFilterDialog(context),
               ),
@@ -212,7 +176,7 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
                                           imageUrl: _vm.getMusicImageUrl(featured),
                                           subtitle: _vm.getMusicSubtitle(featured),
                                           onFocused: () => _onItemFocused(featured),
-                                          onHover: () => _setBackdrop(featured),
+                                          onHover: () => _backdrop.show(featured),
                                         ),
                                       if (!isDesktop)
                                         MusicCategoryBar(
@@ -234,7 +198,7 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
                                   getSubtitle: _vm.getMusicSubtitle,
                                   getImageUrl: _vm.getMusicImageUrl,
                                   onFocused: _onItemFocused,
-                                  onHovered: _setBackdrop,
+                                  onHovered: _backdrop.show,
                                   onTap: _onItemTap,
                                   onLoadMore: () => _vm.loadMoreForRow(index - 1),
                                   onSeeAll: _seeAllForRow(row.id),
@@ -258,13 +222,11 @@ class _MusicBrowseScreenState extends State<MusicBrowseScreen> {
 
 class _MusicHeader extends StatelessWidget {
   final String libraryName;
-  final AggregatedItem? focusedItem;
   final MusicBrowseViewModel vm;
   final VoidCallback onFilterTap;
 
   const _MusicHeader({
     required this.libraryName,
-    this.focusedItem,
     required this.vm,
     required this.onFilterTap,
   });
@@ -291,11 +253,14 @@ class _MusicHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPad = MediaQuery.of(context).padding.top;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        _horizontalPadding,
-        topPad + 8,
-        _horizontalPadding,
-        4,
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(
+          _horizontalPadding,
+          topPad + 8,
+          _horizontalPadding,
+          4,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,41 +313,43 @@ class _MusicHeader extends StatelessWidget {
               Expanded(
                 child: SizedBox(
                   height: 56,
-                  child: focusedItem != null
-                      ? Builder(
-                          builder: (context) {
-                            final subtitle = _getHeaderSubtitle(focusedItem!, vm);
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  focusedItem!.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.1,
-                                    color: AppColorScheme.onSurface,
-                                  ),
-                                ),
-                                if (subtitle != null)
-                                  Text(
-                                    subtitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      height: 1.1,
-                                      color: AppColorScheme.onSurface.withAlpha(179),
-                                    ),
-                                  ),
-                              ],
-                            );
-                          }
-                        )
-                      : const SizedBox.shrink(),
+                  child: ValueListenableBuilder(
+                    valueListenable: vm.focusedItem,
+                    builder: (context, focusedItem, _) {
+                      if (focusedItem == null) {
+                        return const SizedBox.shrink();
+                      }
+                      final subtitle = _getHeaderSubtitle(focusedItem, vm);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            focusedItem.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              height: 1.1,
+                              color: AppColorScheme.onSurface,
+                            ),
+                          ),
+                          if (subtitle != null)
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14,
+                                height: 1.1,
+                                color: AppColorScheme.onSurface.withAlpha(179),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -430,11 +397,14 @@ class _MusicHeroState extends State<_MusicHero> with FocusStateMixin {
     final focusColor = this.focusColor;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        _horizontalPadding,
-        isMobile ? 4 : 8,
-        _horizontalPadding,
-        isMobile ? 8 : 12,
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(
+          _horizontalPadding,
+          isMobile ? 4 : 8,
+          _horizontalPadding,
+          isMobile ? 8 : 12,
+        ),
       ),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -704,7 +674,10 @@ class _MusicCategoryBarState extends State<MusicCategoryBar>
         clipBehavior: Clip.none,
         padding:
             widget.padding ??
-            EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 8),
+            withSafeSides(
+              context,
+              EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 8),
+            ),
         child: Row(
           children: [
             for (var i = 0; i < entries.length; i++) ...[
@@ -1035,11 +1008,9 @@ class _MusicItemRowState extends State<_MusicItemRow> with AutomaticKeepAliveCli
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            _horizontalPadding,
-            16,
-            _horizontalPadding,
-            8,
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(_horizontalPadding, 16, _horizontalPadding, 8),
           ),
           child: Row(
             children: [
@@ -1082,7 +1053,10 @@ class _MusicItemRowState extends State<_MusicItemRow> with AutomaticKeepAliveCli
             controller: _scrollController,
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            padding: EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 12),
+            padding: withSafeSides(
+              context,
+              EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 12),
+            ),
             itemCount: widget.items.length,
             separatorBuilder: (_, _) => const SizedBox(width: _cardSpacing),
             itemBuilder: (_, i) {

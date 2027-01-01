@@ -178,7 +178,7 @@ String _normalizeShuffleContentType(String contentType) {
   final normalized = contentType.trim().toLowerCase();
   return switch (normalized) {
     'movies' || 'movie' => 'movies',
-    'shows' || 'show' || 'tvshows' || 'tvshow' || 'series' => 'shows',
+    'shows' || 'show' || 'tvshows' || 'tvshow' || 'series' || 'tv' => 'shows',
     _ => 'both',
   };
 }

@@ -496,6 +496,7 @@ class _AlbumsRow extends StatelessWidget {
             watchedBehavior: watchedBehavior,
             itemType: album.type,
             focusNode: index == 0 ? firstItemFocusNode : null,
+            playItem: album,
             onKeyEvent: onItemKeyEvent == null
                 ? null
                 : (_, event) => onItemKeyEvent!(index, event),

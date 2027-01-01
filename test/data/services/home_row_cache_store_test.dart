@@ -72,6 +72,54 @@ void main() {
     expect(rows?.map((r) => r.id), ['fresh']);
   });
 
+  group('saving again', () {
+    File file() => File('${support.path}/home_rows_cache.json');
+
+    // Deleted between saves, so the file only comes back if it was written.
+    Future<bool> writesAgain(List<HomeRow> first, List<HomeRow> second) async {
+      await store.write('key', first);
+      file().deleteSync();
+      await store.write('key', second);
+      return file().existsSync();
+    }
+
+    test('rows fetched again with the same content are not rewritten', () async {
+      expect(
+        await writesAgain(
+          [_row('resume', HomeRowType.resume)],
+          [_row('resume', HomeRowType.resume)],
+        ),
+        isFalse,
+      );
+    });
+
+    test('an item that changed is written', () async {
+      final row = _row('resume', HomeRowType.resume);
+      final item = row.items.single;
+      final watched = row.copyWith(
+        items: [
+          AggregatedItem(
+            id: item.id,
+            serverId: item.serverId,
+            rawData: {
+              ...item.rawData,
+              'UserData': {'Played': true},
+            },
+          ),
+        ],
+      );
+
+      expect(await writesAgain([row], [watched]), isTrue);
+    });
+
+    test('the same rows in another order are written', () async {
+      final a = _row('a', HomeRowType.latestMedia);
+      final b = _row('b', HomeRowType.latestMedia);
+
+      expect(await writesAgain([a, b], [b, a]), isTrue);
+    });
+  });
+
   test('a home that loaded empty drops its saved rows', () async {
     await store.write('key', [_row('resume', HomeRowType.resume)]);
 

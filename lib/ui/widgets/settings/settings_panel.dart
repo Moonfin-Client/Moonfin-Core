@@ -36,6 +36,21 @@ class SettingsPanel extends StatelessWidget {
   /// the panel pops its root. A handler returns true when it used the press.
   static final backHandlers = <bool Function()>[];
 
+  static bool _hidesScreen = false;
+  static final _staleBehind = <Element>{};
+
+  /// Rebuilds the widget at [context] now, or once Settings closes when it
+  /// hides the screen behind it, so flipping a switch doesn't rebuild what
+  /// nobody can see.
+  static void rebuildWhenVisible(BuildContext context) {
+    final element = context as Element;
+    if (_hidesScreen) {
+      _staleBehind.add(element);
+    } else {
+      element.markNeedsBuild();
+    }
+  }
+
   const SettingsPanel({
     super.key,
     required this.child,
@@ -51,6 +66,7 @@ class SettingsPanel extends StatelessWidget {
     FocusManager.instance.primaryFocus?.unfocus();
     final l10n = AppLocalizations.of(context);
     isOpenNotifier.value = true;
+    _hidesScreen = content is FullScreenSettingsContent;
     final navigatorKey = GlobalKey();
     final future = showGeneralDialog<void>(
       context: context,
@@ -72,6 +88,10 @@ class SettingsPanel extends StatelessWidget {
       },
     );
     return future.whenComplete(() {
+      _hidesScreen = false;
+      _staleBehind
+        ..where((element) => element.mounted).forEach(rebuildWhenVisible)
+        ..clear();
       isOpenNotifier.value = false;
     });
   }
@@ -94,7 +114,7 @@ class SettingsPanel extends StatelessWidget {
         : (screenWidth - 16).clamp(320.0, 420.0);
     final panelCorner = fullWidth ? 0.0 : 16.0;
     final glass = AppColorScheme.isGlass;
-    final frostedForTv = appleTv && !glass;
+    final seeThrough = (glass || appleTv) && !fullScreen;
     final surface = Theme.of(context).colorScheme.surface;
     final Widget body = SizedBox(
       width: panelWidth,
@@ -106,14 +126,16 @@ class SettingsPanel extends StatelessWidget {
       ),
     );
     Widget content;
-    if (glass) {
+    if (fullScreen) {
+      content = body;
+    } else if (glass) {
       content = GlassSurface(
         cornerRadius: panelCorner,
         reinforced: true,
         fallbackColor: Colors.transparent,
         child: body,
       );
-    } else if (frostedForTv) {
+    } else if (seeThrough) {
       final sigma = GlassSettings.capSigma(32);
       final panel = DecoratedBox(
         decoration: BoxDecoration(
@@ -150,7 +172,7 @@ class SettingsPanel extends StatelessWidget {
     return Align(
       alignment: Alignment.centerRight,
       child: Material(
-        color: (glass || frostedForTv) ? Colors.transparent : surface,
+        color: seeThrough ? Colors.transparent : surface,
         borderRadius: BorderRadius.horizontal(
           left: Radius.circular(panelCorner),
         ),
@@ -236,6 +258,23 @@ class _SettingsNavigatorState extends State<_SettingsNavigator> {
   }
 }
 
+/// Slides a settings page in while the one it covers fades out, since the pages
+/// can be see-through.
+Widget settingsPageTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) => FadeTransition(
+  opacity: ReverseAnimation(secondaryAnimation),
+  child: SlideTransition(
+    position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(
+      CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+    ),
+    child: child,
+  ),
+);
+
 extension SettingsPush on BuildContext {
   /// [previewPath] is the screen's place in Settings when it isn't the tile
   /// that opened it, as with a search result. Pass [autofocus] false for a
@@ -262,16 +301,7 @@ extension SettingsPush on BuildContext {
             ),
             transitionDuration: const Duration(milliseconds: 160),
             reverseTransitionDuration: const Duration(milliseconds: 130),
-            transitionsBuilder: (context, anim, _, child) {
-              final slide =
-                  Tween<Offset>(
-                    begin: const Offset(1.0, 0.0),
-                    end: Offset.zero,
-                  ).animate(
-                    CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
-                  );
-              return SlideTransition(position: slide, child: child);
-            },
+            transitionsBuilder: settingsPageTransition,
           ),
         )
         .then((_) {

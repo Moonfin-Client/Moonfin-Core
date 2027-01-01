@@ -154,6 +154,36 @@ void main() {
       expect(index.length, 0);
     });
 
+    test('tokens in an older index are read out and never saved', () async {
+      await cacheDir.create(recursive: true);
+      final file = File('${cacheDir.path}/${ImageCacheIndex.indexFileName}');
+      await file.writeAsString(
+        jsonEncode({
+          'v': ImageCacheIndex.formatVersion,
+          'next': 2,
+          'e': [
+            [1, 'http://s/a?api_key=secret', null, 'a.jpg', null, 0, 0, 9],
+          ],
+        }),
+      );
+      final index = ImageCacheIndex(directory: cacheDir);
+      await index.open();
+      expect((await index.get('http://s/a'))?.relativePath, 'a.jpg');
+
+      await index.insert(
+        CacheObject(
+          'http://s/b?w=1&X-Plex-Token=secret',
+          key: 'http://s/b?w=1',
+          relativePath: 'b.jpg',
+          validTill: DateTime(2030),
+        ),
+      );
+      await index.flush();
+      final saved = await file.readAsString();
+      expect(saved, isNot(contains('secret')));
+      expect(saved, contains('http://s/b?w=1'));
+    });
+
     test('a leftover temp file is ignored', () async {
       final index = ImageCacheIndex(directory: cacheDir);
       await index.open();

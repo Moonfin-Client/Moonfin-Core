@@ -66,12 +66,11 @@ end
 # --- AetherEngine ---
 # AETHER_LOCAL=1 wires the sibling checkout (../../AetherEngine) for
 # development, otherwise the pinned remote revision is used. That's a
-# revision of the fork, which carries client certificate support, a frame
-# timing fix and the Dolby Vision FEL curve fold that upstream doesn't ship.
-# An engine bump is a deliberate change rather than
-# something a resolve should pick up on its own.
+# revision of the fork, which carries client certificate support and turns on
+# the Dolby Vision FEL curve fold. An engine bump is a deliberate change rather
+# than something a resolve should pick up on its own.
 aether_remote_url = 'https://github.com/RadicalMuffinMan/AetherEngine'
-aether_revision = '22179bb90bb688c704a1a4c72c2eadb893779785'
+aether_revision = '59b77d1dc5d307fb3cb6a03cb0f6c182a1b773db'
 aether_local_path = File.expand_path(File.join(project_dir, '..', '..', 'AetherEngine'))
 use_local_aether = ENV['AETHER_LOCAL'] == '1'
 
@@ -171,11 +170,11 @@ end
 
 target.build_configurations.each do |config|
   config.build_settings['SWIFT_OBJC_BRIDGING_HEADER'] ||= 'Runner/Runner-Bridging-Header.h'
-  config.build_settings['TVOS_DEPLOYMENT_TARGET'] = '18.0'
+  config.build_settings['TVOS_DEPLOYMENT_TARGET'] = '17.4'
 end
 
 project.build_configurations.each do |config|
-  config.build_settings['TVOS_DEPLOYMENT_TARGET'] = '18.0'
+  config.build_settings['TVOS_DEPLOYMENT_TARGET'] = '17.4'
 end
 
 project.save

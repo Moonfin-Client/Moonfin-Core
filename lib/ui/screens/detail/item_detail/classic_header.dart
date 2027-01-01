@@ -96,11 +96,9 @@ class _HeaderSection extends StatelessWidget {
     final logo = isEpisode
         ? null
         : detailLogoRef(item, visibility, seriesLogoFor: const {});
-    final origSubtitle = detailOriginalTitleLine(
-      prefs,
-      item,
-      hasLogo: logo != null,
-    );
+    final origSubtitle =
+        item.partOfBook ??
+        detailOriginalTitleLine(prefs, item, hasLogo: logo != null);
 
     final infoColumn = Column(
       crossAxisAlignment: isMobile
@@ -210,6 +208,7 @@ class _HeaderSection extends StatelessWidget {
         if (RatingsRow.forDetailScreen(
           item: item,
           extraRatings: viewModel.ratings,
+          ratingPages: viewModel.ratingPages,
           prefs: prefs,
         )
             case final ratings?) ...[
@@ -218,7 +217,7 @@ class _HeaderSection extends StatelessWidget {
         ],
         if (detailTagline(item, visibility) case final tagline?) ...[
           const SizedBox(height: 6),
-          Text(
+          BidiText(
             tagline,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: AppColorScheme.accentTitles

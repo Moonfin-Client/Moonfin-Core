@@ -8,20 +8,20 @@ import 'package:server_core/server_core.dart' hide ImageType;
 
 import '../../../data/models/aggregated_item.dart';
 import '../../../auth/repositories/user_repository.dart';
-import '../../../data/services/background_service.dart';
 import '../../../data/services/log_service.dart';
 import '../../../data/utils/genre_browse_utils.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
+import '../../../util/safe_side_padding.dart';
 import '../../navigation/destinations.dart';
 import '../../widgets/focus/request_initial_focus.dart';
-import '../../widgets/fullscreen_backdrop_switcher.dart';
 import '../../widgets/genre_grid_card.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
 import '../../../l10n/app_localizations.dart';
+import 'browse_backdrop.dart';
 
 Color get _navyBackground => AppColorScheme.background;
 const _horizontalPadding = 60.0;
@@ -47,9 +47,7 @@ class LibraryGenresScreen extends StatefulWidget {
 class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
   final _client = GetIt.instance<MediaServerClient>();
   final _prefs = GetIt.instance<UserPreferences>();
-  final _backgroundService = GetIt.instance<BackgroundService>();
-  StreamSubscription<String?>? _backgroundSub;
-  String? _backdropUrl;
+  final _backdrop = BrowseBackdropController();
 
   List<GenreCardData> _genres = [];
   bool _isLoading = true;
@@ -85,10 +83,7 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
     super.initState();
     _lastGroupCollections =
         _prefs.get(UserPreferences.groupItemsIntoCollections);
-    _backgroundSub = _backgroundService.backgroundStream.listen((url) {
-      if (mounted) setState(() => _backdropUrl = url);
-    });
-    _backdropUrl = _backgroundService.currentUrl;
+    _backdrop.share();
     _prefs.addListener(_onChanged);
     _load();
   }
@@ -96,7 +91,7 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
   @override
   void dispose() {
     _disposed = true;
-    _backgroundSub?.cancel();
+    _backdrop.dispose();
     _prefs.removeListener(_onChanged);
     super.dispose();
   }
@@ -406,21 +401,15 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
   Widget _buildContent(BuildContext context) {
     final isMobile = _isCompact(context);
     final hideBackdrops = _prefs.get(UserPreferences.hideBackdropsInLibraries);
-    final hasBackdrop = !isMobile && !hideBackdrops && _backdropUrl != null;
     return Scaffold(
       backgroundColor: _navyBackground,
       body: Stack(
         children: [
-          if (hasBackdrop)
-            Positioned.fill(
-              child: FullscreenBackdropSwitcher(
-                imageUrl: _backdropUrl!,
-                duration: BackgroundService.transitionDuration,
-              ),
-            ),
           Positioned.fill(
-            child: Container(
-              color: _navyBackground.withAlpha(hasBackdrop ? 140 : 191),
+            child: BrowseBackdrop(
+              url: _backdrop,
+              enabled: !isMobile && !hideBackdrops,
+              shadeAlpha: 140,
             ),
           ),
           Column(
@@ -476,11 +465,9 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
                 .clamp(minColumns, maxColumns);
 
         return GridView.builder(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            20,
-            horizontalPadding,
-            32,
+          padding: withSafeSides(
+            context,
+            EdgeInsets.fromLTRB(horizontalPadding, 20, horizontalPadding, 32),
           ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
@@ -520,13 +507,11 @@ class _LibraryGenresScreenState extends State<LibraryGenresScreen> {
                 );
                 showContextMenu(context, aggregatedItem, onChanged: () => setState(() {}));
               },
-              onHover: isMobile
+              onHighlight: isMobile
                   ? null
-                  : (hovering) {
-                      final backgroundUrl = genre.backdropUrl ?? genre.imageUrl;
-                      if (hovering && backgroundUrl != null) {
-                        _backgroundService.setBackgroundUrl(backgroundUrl);
-                      }
+                  : () {
+                      final url = genre.backdropUrl ?? genre.imageUrl;
+                      if (url != null) _backdrop.showUrl(url);
                     },
             );
           },
@@ -558,11 +543,14 @@ class _GenresHeader extends StatelessWidget {
         ? _mobileHorizontalPadding
         : _horizontalPadding * desktopScale;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        horizontalPadding,
-        topPadding,
-        horizontalPadding,
-        8,
+      padding: withSafeSides(
+        context,
+        EdgeInsets.fromLTRB(
+          horizontalPadding,
+          topPadding,
+          horizontalPadding,
+          8,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

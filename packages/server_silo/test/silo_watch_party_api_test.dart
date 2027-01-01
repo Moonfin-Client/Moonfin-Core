@@ -246,6 +246,16 @@ void main() {
     expect(server.requests.map((r) => r.method), ['POST', 'DELETE']);
   });
 
+  test('playing a title now is a PUT of the room\'s selection', () async {
+    const path = '/api/v2/watch-together/rooms/r1/selection';
+    final server = FixtureServer({
+      path: (_) => FixtureServer.json(200, jsonEncode({'room': _snapshot})),
+    });
+    await _client(server).watchPartyApi.select('r1', '42');
+    expect(server.requests.single.method, 'PUT');
+    expect(server.requests.single.data, {'content_id': '42'});
+  });
+
   test('joins with a code, an invite link or its token', () async {
     final server = FixtureServer({
       '/api/v2/watch-together/join': (_) => FixtureServer.json(

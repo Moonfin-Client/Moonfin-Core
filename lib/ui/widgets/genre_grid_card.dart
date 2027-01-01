@@ -4,6 +4,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../preference/user_preferences.dart';
 import '../../util/artwork_request_size.dart';
+import 'bidi_text.dart';
 import 'bounded_network_image.dart';
 import 'marquee_text.dart';
 import '../../util/focus/dpad_keys.dart';
@@ -47,7 +48,9 @@ class GenreGridCard extends StatefulWidget {
   final GenreCardData genre;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
-  final ValueChanged<bool>? onHover;
+
+  /// Called when the mouse or the focus reaches the card.
+  final VoidCallback? onHighlight;
   final bool centerTitle;
   final Color? focusColor;
   final bool cardFocusExpansion;
@@ -57,7 +60,7 @@ class GenreGridCard extends StatefulWidget {
     required this.genre,
     required this.onTap,
     this.onLongPress,
-    this.onHover,
+    this.onHighlight,
     this.centerTitle = false,
     this.focusColor,
     this.cardFocusExpansion = true,
@@ -102,14 +105,14 @@ class _GenreGridCardState extends State<GenreGridCard> with FocusStateMixin {
       cursor: SystemMouseCursors.click,
       onEnter: (_) {
         setHovered(true);
-        widget.onHover?.call(true);
+        widget.onHighlight?.call();
       },
-      onExit: (_) {
-        setHovered(false);
-        widget.onHover?.call(false);
-      },
+      onExit: (_) => setHovered(false),
       child: Focus(
-        onFocusChange: (focused) => setFocused(focused),
+        onFocusChange: (focused) {
+          setFocused(focused);
+          if (focused) widget.onHighlight?.call();
+        },
         onKeyEvent: (_, event) {
           if (widget.onLongPress != null) {
             final handlerResult = _selectKeyHandler.handleKeyEvent(
@@ -224,7 +227,7 @@ class _GenreGridCardState extends State<GenreGridCard> with FocusStateMixin {
                                     text: widget.genre.name,
                                     style: titleStyle,
                                   )
-                                : Text(
+                                : BidiText(
                                     widget.genre.name,
                                     maxLines: titleMaxLines,
                                     overflow: TextOverflow.ellipsis,
@@ -240,7 +243,7 @@ class _GenreGridCardState extends State<GenreGridCard> with FocusStateMixin {
                                       text: '${widget.genre.itemCount} items',
                                       style: subtitleStyle,
                                     )
-                                  : Text(
+                                  : BidiText(
                                       '${widget.genre.itemCount} items',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,

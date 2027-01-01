@@ -63,71 +63,76 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
               });
 
             return RequestInitialFocus(
-              child: ListView(
-                controller: _scrollController,
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  20,
-                  20,
-                  20 + MediaQuery.paddingOf(context).bottom,
-                ),
-                children: [
-                  _SectionHeader(l10n.customThemeTitle, topPadding: 0),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.customThemeSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(
-                        alpha: 0.74,
+              // The cards paint on the nearest Material, which would otherwise be
+              // the whole page, title bar included.
+              child: Material(
+                type: MaterialType.transparency,
+                child: ListView(
+                  controller: _scrollController,
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    20,
+                    20,
+                    20 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  children: [
+                    _SectionHeader(l10n.customThemeTitle, topPadding: 0),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.customThemeSubtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.74,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  if (sync.hasThemeLayoutSnapshot) ...[
-                    _restoreLayoutTile(l10n, sync),
-                    const SizedBox(height: 16),
-                  ],
-                  for (var i = 0; i < themes.length; i++) ...[
-                    // Keyed so focus stays with its theme when the restore
-                    // tile comes or goes above it.
-                    Row(
-                      key: ValueKey(themes[i].id),
-                      children: [
-                        Expanded(
-                          child: _ThemePreviewCard(
-                            themeId: themes[i].id,
-                            title: _titleForTheme(l10n, themes[i]),
-                            subtitle: _subtitleForTheme(l10n, themes[i]),
-                            selected: selectedThemeId == themes[i].id,
-                            stripes: [
-                              themes[i].colors.background,
-                              themes[i].colors.surface,
-                              themes[i].colors.accent,
-                              // Matches the Store swatch, so a theme looks the
-                              // same before and after saving.
-                              themes[i].borders.focusBorder.color,
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        // Beside the card rather than in it, so Right reaches it.
-                        Visibility(
-                          visible: selectedThemeId != themes[i].id,
-                          maintainSize: true,
-                          maintainAnimation: true,
-                          maintainState: true,
-                          child: Builder(
-                            builder: (button) => FocusableButton(
-                              onPressed: () => _preview(button, themes[i]),
-                              child: Text(l10n.themePreview),
+                    const SizedBox(height: 20),
+                    if (sync.hasThemeLayoutSnapshot) ...[
+                      _restoreLayoutTile(l10n, sync),
+                      const SizedBox(height: 16),
+                    ],
+                    for (var i = 0; i < themes.length; i++) ...[
+                      // Keyed so focus stays with its theme when the restore
+                      // tile comes or goes above it.
+                      Row(
+                        key: ValueKey(themes[i].id),
+                        children: [
+                          Expanded(
+                            child: _ThemePreviewCard(
+                              themeId: themes[i].id,
+                              title: _titleForTheme(l10n, themes[i]),
+                              subtitle: _subtitleForTheme(l10n, themes[i]),
+                              selected: selectedThemeId == themes[i].id,
+                              stripes: [
+                                themes[i].colors.background,
+                                themes[i].colors.surface,
+                                themes[i].colors.accent,
+                                // Matches the Store swatch, so a theme looks the
+                                // same before and after saving.
+                                themes[i].borders.focusBorder.color,
+                              ],
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    if (i != themes.length - 1) const SizedBox(height: 16),
+                          const SizedBox(width: 12),
+                          // Beside the card rather than in it, so Right reaches it.
+                          Visibility(
+                            visible: selectedThemeId != themes[i].id,
+                            maintainSize: true,
+                            maintainAnimation: true,
+                            maintainState: true,
+                            child: Builder(
+                              builder: (button) => FocusableButton(
+                                onPressed: () => _preview(button, themes[i]),
+                                child: Text(l10n.themePreview),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (i != themes.length - 1) const SizedBox(height: 16),
+                    ],
                   ],
-                ],
+                ),
               ),
             );
           },

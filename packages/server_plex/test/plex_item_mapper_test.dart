@@ -218,6 +218,56 @@ void main() {
     );
   });
 
+  group('the default audio', () {
+    Object? defaultOf(List<Map<String, dynamic>> streams) {
+      final movie = plexItemToJellyfin({
+        'ratingKey': '1715',
+        'type': 'movie',
+        'title': 'Movie',
+        'Media': [
+          {
+            'id': 3720,
+            'Part': [
+              {'Stream': streams},
+            ],
+          },
+        ],
+      });
+      final source = (movie['MediaSources'] as List).single as Map;
+      return source['DefaultAudioStreamIndex'];
+    }
+
+    test('is the track Plex selected, not the one the file flags', () {
+      expect(
+        defaultOf([
+          {'id': 1, 'index': 0, 'streamType': 1, 'selected': true},
+          {'id': 2, 'index': 1, 'streamType': 2, 'default': true},
+          {'id': 3, 'index': 2, 'streamType': 2, 'selected': true},
+          {'id': 4, 'index': 3, 'streamType': 3, 'selected': true},
+        ]),
+        2,
+      );
+    });
+
+    test('goes by the id of a track without an index, as the streams do', () {
+      expect(
+        defaultOf([
+          {'id': 9001, 'streamType': 2, 'selected': true},
+        ]),
+        9001,
+      );
+    });
+
+    test('is left out when Plex selected none', () {
+      expect(
+        defaultOf([
+          {'id': 2, 'index': 1, 'streamType': 2, 'default': true},
+        ]),
+        isNull,
+      );
+    });
+  });
+
   group('video details', () {
     Map<String, dynamic> video(Map<String, dynamic> stream) {
       final item = plexItemToJellyfin({
@@ -335,13 +385,24 @@ void main() {
   });
 
   test('turns a library section into a view', () {
-    expect(plexSectionToView({'key': '2', 'type': 'show', 'title': 'TV'}), {
+    final view = plexSectionToView({
+      'key': '2',
+      'type': 'show',
+      'title': 'TV',
+      'updatedAt': 1792104622,
+    });
+    expect(view, {
       'Id': 'section-2',
       'Name': 'TV',
       'Type': 'CollectionFolder',
       'CollectionType': 'tvshows',
       'IsFolder': true,
-      'ImageTags': <String, dynamic>{},
+      'PrimaryImageAspectRatio': 16 / 9,
+      'ImageTags': {
+        'Primary':
+            '/library/sections/2/composite/1792104622'
+            '?width=1280&height=720&media=art',
+      },
     });
   });
 
@@ -426,5 +487,23 @@ void main() {
         'ImageTag': '/library/media/1773/chapterImages/2',
       },
     ]);
+  });
+
+  test('marks a smart collection regardless of how Plex encodes the flag', () {
+    Map<String, dynamic> collection([Object? smart]) => plexItemToJellyfin({
+      'ratingKey': '10',
+      'type': 'collection',
+      'title': 'Recent',
+      'smart': ?smart,
+    });
+
+    expect(collection('1')['IsSmart'], isTrue);
+    expect(collection(1)['IsSmart'], isTrue);
+    expect(collection(true)['IsSmart'], isTrue);
+
+    expect(collection(), isNot(contains('IsSmart')));
+    expect(collection('0'), isNot(contains('IsSmart')));
+    expect(collection(0), isNot(contains('IsSmart')));
+    expect(collection(false), isNot(contains('IsSmart')));
   });
 }

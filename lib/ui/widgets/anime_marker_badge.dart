@@ -123,112 +123,113 @@ class _AnimeMarkerBadgeState extends State<AnimeMarkerBadge> {
       return widget.leading ?? const SizedBox.shrink();
     }
 
-    final l10n = AppLocalizations.of(context);
-    final scale = widget.scale;
-    final marker = _marker;
-
-    if (marker == null || !marker.isNoteworthy) {
-      // The server knows this show but hasnt fetched its table yet, so the markers really
-      // are coming. A series that matched nothing isnt pending and stays quiet.
-      if (_pending) {
-        return Padding(
-          padding: widget.padding,
-          child: _Pill(
-            label: l10n.animeMarkerPending,
-            color: const Color(0xFF8B949E),
-            scale: scale,
-            filled: widget.filled,
-          ),
-        );
-      }
-
-      return widget.leading ?? const SizedBox.shrink();
-    }
-
-    final pills = <Widget>[
-      if (marker.kind case final kind?)
-        switch (kind) {
-          AnimeEpisodeKind.filler => _Pill(
-            label: l10n.animeMarkerFiller,
-            color: const Color(0xFFE53935),
-            scale: scale,
-            filled: widget.filled,
-          ),
-          AnimeEpisodeKind.mixed => _Pill(
-            label: l10n.animeMarkerMixed,
-            color: const Color(0xFFD29922),
-            scale: scale,
-            filled: widget.filled,
-          ),
-          AnimeEpisodeKind.animeCanon => _Pill(
-            label: l10n.animeMarkerAnimeCanon,
-            color: const Color(0xFF3FB950),
-            scale: scale,
-            filled: widget.filled,
-          ),
-          AnimeEpisodeKind.mangaCanon => _Pill(
-            label: l10n.animeMarkerMangaCanon,
-            color: const Color(0xFF58A6FF),
-            scale: scale,
-            filled: widget.filled,
-          ),
-        },
-      if (marker.recap)
-        _Pill(
-          label: l10n.animeMarkerRecap,
-          color: const Color(0xFFFFA726),
-          scale: scale,
-          filled: widget.filled,
-        ),
-      if (marker.audio case final audio?)
-        animeAudioPill(l10n, audio, scale, filled: widget.filled),
-    ];
+    final pills = animeMarkerPills(
+      AppLocalizations.of(context),
+      _marker,
+      pending: _pending,
+    );
+    if (pills.isEmpty) return widget.leading ?? const SizedBox.shrink();
 
     return Padding(
       padding: widget.padding,
       child: Wrap(
-        spacing: 4 * scale,
-        runSpacing: 2 * scale,
+        spacing: 4 * widget.scale,
+        runSpacing: 2 * widget.scale,
         crossAxisAlignment: WrapCrossAlignment.center,
-        children: [?widget.leading, ...pills],
+        children: [
+          if (!_pending) ?widget.leading,
+          for (final pill in pills)
+            _Pill(
+              label: pill.label,
+              color: pill.color,
+              scale: widget.scale,
+              filled: widget.filled,
+            ),
+        ],
       ),
     );
   }
 }
 
-/// The subbed/dubbed pill, shared by the episode badge and the season badge.
+typedef AnimePill = ({String label, Color color});
+
+/// What [AnimeMarkerBadge] says about an episode. [pending] means the server
+/// knows this show but hasnt fetched its table yet, so the markers really are
+/// coming. A series that matched nothing isnt pending and stays quiet.
+List<AnimePill> animeMarkerPills(
+  AppLocalizations l10n,
+  AnimeEpisodeMarker? marker, {
+  required bool pending,
+}) {
+  if (marker == null || !marker.isNoteworthy) {
+    return [
+      if (pending)
+        (label: l10n.animeMarkerPending, color: const Color(0xFF8B949E)),
+    ];
+  }
+  return [
+    if (marker.kind case final kind?)
+      switch (kind) {
+        AnimeEpisodeKind.filler => (
+          label: l10n.animeMarkerFiller,
+          color: const Color(0xFFE53935),
+        ),
+        AnimeEpisodeKind.mixed => (
+          label: l10n.animeMarkerMixed,
+          color: const Color(0xFFD29922),
+        ),
+        AnimeEpisodeKind.animeCanon => (
+          label: l10n.animeMarkerAnimeCanon,
+          color: const Color(0xFF3FB950),
+        ),
+        AnimeEpisodeKind.mangaCanon => (
+          label: l10n.animeMarkerMangaCanon,
+          color: const Color(0xFF58A6FF),
+        ),
+      },
+    if (marker.recap)
+      (label: l10n.animeMarkerRecap, color: const Color(0xFFFFA726)),
+    if (marker.audio case final audio?) _audioPill(l10n, audio),
+  ];
+}
+
+AnimePill _audioPill(AppLocalizations l10n, AnimeAudioKind audio) {
+  final short =
+      GetIt.instance<AnimeMarkerRepository>().labelStyle ==
+      AnimeAudioLabelStyle.short;
+
+  return switch (audio) {
+    AnimeAudioKind.subbed => (
+      label: short ? l10n.animeMarkerSubbedShort : l10n.animeMarkerSubbed,
+      color: const Color(0xFF1F6FEB),
+    ),
+    AnimeAudioKind.dubbed => (
+      label: short ? l10n.animeMarkerDubbedShort : l10n.animeMarkerDubbed,
+      color: const Color(0xFF238636),
+    ),
+    AnimeAudioKind.subbedAndDubbed => (
+      label: short
+          ? l10n.animeMarkerSubbedAndDubbedShort
+          : l10n.animeMarkerSubbedAndDubbed,
+      color: const Color(0xFF8957E5),
+    ),
+  };
+}
+
+/// The subbed/dubbed pill of a season or a standalone item.
 Widget animeAudioPill(
   AppLocalizations l10n,
   AnimeAudioKind audio,
   double scale, {
   bool filled = false,
 }) {
-  final short =
-      GetIt.instance<AnimeMarkerRepository>().labelStyle ==
-      AnimeAudioLabelStyle.short;
-
-  return switch (audio) {
-    AnimeAudioKind.subbed => _Pill(
-      label: short ? l10n.animeMarkerSubbedShort : l10n.animeMarkerSubbed,
-      color: const Color(0xFF1F6FEB),
-      scale: scale,
-      filled: filled,
-    ),
-    AnimeAudioKind.dubbed => _Pill(
-      label: short ? l10n.animeMarkerDubbedShort : l10n.animeMarkerDubbed,
-      color: const Color(0xFF238636),
-      scale: scale,
-      filled: filled,
-    ),
-    AnimeAudioKind.subbedAndDubbed => _Pill(
-      label: short
-          ? l10n.animeMarkerSubbedAndDubbedShort
-          : l10n.animeMarkerSubbedAndDubbed,
-      color: const Color(0xFF8957E5),
-      scale: scale,
-      filled: filled,
-    ),
-  };
+  final pill = _audioPill(l10n, audio);
+  return _Pill(
+    label: pill.label,
+    color: pill.color,
+    scale: scale,
+    filled: filled,
+  );
 }
 
 /// A subbed/dubbed pill for a whole season, for the season list.

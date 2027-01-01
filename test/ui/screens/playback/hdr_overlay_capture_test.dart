@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/playback/hdr_overlay_channel.dart';
+import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/ui/screens/playback/hdr_overlay_capture.dart';
 
 void main() {
@@ -28,5 +29,23 @@ void main() {
       findsNothing,
     );
     expect(find.byKey(const Key('chrome')), findsOneWidget);
+  });
+
+  testWidgets('the zoom mode is sent on mount and on each change', (
+    tester,
+  ) async {
+    final sent = <ZoomMode>[];
+    Widget view(ZoomMode mode) => HdrVideoGeometry(
+      onGeometry: (_) {},
+      onDetached: () {},
+      zoomMode: mode,
+      onZoomMode: sent.add,
+    );
+
+    await tester.pumpWidget(view(ZoomMode.autoCrop));
+    await tester.pumpWidget(view(ZoomMode.autoCrop));
+    await tester.pumpWidget(view(ZoomMode.stretch));
+
+    expect(sent, [ZoomMode.autoCrop, ZoomMode.stretch]);
   });
 }

@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.it_nomads.fluttersecurestorage.FlutterSecureStoragePlugin
 import dev.fluttercommunity.plus.device_info.DeviceInfoPlusPlugin
 import dev.fluttercommunity.plus.packageinfo.PackageInfoPlugin
 import io.flutter.FlutterInjector
@@ -64,14 +65,14 @@ class WatchNextWorker(
                     loader.ensureInitializationComplete(applicationContext, null)
                 }
 
-                // Registering every plugin would pull in audio_service, which
-                // binds its media service as soon as it attaches and boots the
-                // whole app headless. Only what the refresh reads is attached.
+                // Only what the refresh reads is attached.
                 val flutterEngine = FlutterEngine(applicationContext, null, false)
                 engine = flutterEngine
                 flutterEngine.plugins.add(SharedPreferencesPlugin())
                 flutterEngine.plugins.add(PackageInfoPlugin())
                 flutterEngine.plugins.add(DeviceInfoPlusPlugin())
+                // The saved sign-in's tokens.
+                flutterEngine.plugins.add(FlutterSecureStoragePlugin())
 
                 MethodChannel(
                     flutterEngine.dartExecutor.binaryMessenger,

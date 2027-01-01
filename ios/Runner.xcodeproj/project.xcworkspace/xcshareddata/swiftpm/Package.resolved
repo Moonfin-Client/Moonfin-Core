@@ -14,7 +14,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/RadicalMuffinMan/AetherEngine",
       "state" : {
-        "revision" : "22179bb90bb688c704a1a4c72c2eadb893779785"
+        "revision" : "59b77d1dc5d307fb3cb6a03cb0f6c182a1b773db"
       }
     },
     {
@@ -75,8 +75,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/superuser404notfound/FFmpegBuild",
       "state" : {
-        "revision" : "6169df99e21e80fb20cbda6ec79c634366a28dd0",
-        "version" : "3.19.2"
+        "revision" : "a3f67010553d887dbd92d27f928d03007f941391",
+        "version" : "4.4.0"
       }
     },
     {
@@ -174,8 +174,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/superuser404notfound/LibDovi",
       "state" : {
-        "revision" : "caff700968700467c089a3f38c8b4180620518b5",
-        "version" : "2.2.0"
+        "revision" : "7af1242159484b6954aec4a8d7ced1ede10acc2c",
+        "version" : "2.3.0"
       }
     },
     {

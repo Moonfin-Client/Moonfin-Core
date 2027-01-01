@@ -811,7 +811,9 @@ void main() {
   });
 
   group('DeviceProfileBuilder AVC reference frames', () {
-    List<String> refFrameCaps(Map<String, dynamic> profile) => [
+    List<(String, {bool required})> refFrameCaps(
+      Map<String, dynamic> profile,
+    ) => [
       for (final codecProfile
           in (profile['CodecProfiles'] as List<dynamic>)
               .cast<Map<String, dynamic>>())
@@ -820,16 +822,23 @@ void main() {
               in (codecProfile['Conditions'] as List<dynamic>)
                   .cast<Map<String, dynamic>>())
             if (condition['Property'] == 'RefFrames')
-              condition['Value'] as String,
+              (
+                condition['Value'] as String,
+                required: condition['IsRequired'] as bool,
+              ),
     ];
 
-    test('players keep the width based caps by default', () {
+    test('players keep the width based caps by default, which let through a '
+        "video whose count the server doesn't know", () {
       final profile = DeviceProfileBuilder.build(
         supportsAvc: true,
         avcMainLevel: 51,
       );
 
-      expect(refFrameCaps(profile), ['12', '4']);
+      expect(refFrameCaps(profile), [
+        ('12', required: false),
+        ('4', required: false),
+      ]);
     });
 
     test('a player without the limit sends no cap, so a 1080p encode with '
@@ -2144,6 +2153,28 @@ void main() {
 
       expect(_videoProfileCondition(profile, 'mpeg4'), 'Equals');
     });
+
+    test('a decoder that shows no ASP B-frames keeps to Simple Profile', () {
+      List<String> conditions({required bool asp}) {
+        final profile = DeviceProfileBuilder.build(
+          supportsMpeg4: true,
+          supportsMpeg4Asp: asp,
+        );
+        final mpeg4 = (profile['CodecProfiles'] as List<dynamic>)
+            .cast<Map<dynamic, dynamic>>()
+            .firstWhere((p) => p['Type'] == 'Video' && p['Codec'] == 'mpeg4');
+        return [
+          for (final c in mpeg4['Conditions'] as List<dynamic>)
+            '${c['Condition']} ${c['Value']}',
+        ];
+      }
+
+      expect(conditions(asp: true), ['NotEquals none']);
+      expect(conditions(asp: false), [
+        'NotEquals none',
+        'EqualsAny Simple Profile|simple',
+      ]);
+    });
   });
 
   group('DeviceProfileBuilder direct play containers', () {
@@ -2226,14 +2257,6 @@ void main() {
         maxResolution: MaxVideoResolution.res1080p,
         universalAudioDecode: true,
         applyKnownDeviceDefects: false,
-        maxResolutionAvcWidth: 4096,
-        maxResolutionAvcHeight: 2160,
-        maxResolutionHevcWidth: 4096,
-        maxResolutionHevcHeight: 2160,
-        maxResolutionAv1Width: 4096,
-        maxResolutionAv1Height: 2160,
-        maxResolutionVc1Width: 4096,
-        maxResolutionVc1Height: 2160,
       ),
     };
 

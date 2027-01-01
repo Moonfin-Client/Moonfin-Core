@@ -26,6 +26,7 @@ import '../../widgets/focus/request_initial_focus.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
 import '../../widgets/settings/preference_tiles.dart';
 import '../../widgets/settings/settings_panel.dart';
+import '../../widgets/settings/settings_preview_scope.dart';
 import 'notification_settings_screen.dart';
 import 'settings_app_bar.dart';
 
@@ -242,8 +243,8 @@ class _SeerrConfigScreenState extends State<SeerrConfigScreen> {
 
   Future<void> _setBlockNsfw(bool value) async {
     await _seerrPrefs.setBlockNsfw(value);
-    if (!mounted) return;
-    setState(() {});
+    if (mounted) setState(() {});
+    await _pushSync();
   }
 
   /// Kept in [UserPreferences] alone. That is the store the profile sync
@@ -404,35 +405,13 @@ class _SeerrConfigScreenState extends State<SeerrConfigScreen> {
     return Column(
       children: [
         if (seerrAvailable)
-          TvFocusHighlight(
-            builder: (context, focused) => SwitchListTile.adaptive(
-              focusNode: _enableSeerrFocusNode,
-              secondary: Icon(
-                Icons.movie_filter,
-                color: focused ? AppColors.black.withValues(alpha: 0.54) : null,
-              ),
-              title: Text(
-                seerrBrand(l10n.enableSeerr),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: focused
-                      ? AppColors.black.withValues(alpha: 0.87)
-                      : AppColorScheme.onSurface,
-                ),
-              ),
-              subtitle: Text(
-                seerrBrand(l10n.showSeerrInNavigation),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: focused
-                      ? AppColors.black.withValues(alpha: 0.54)
-                      : AppColorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-              value: _seerrPrefs.enabled,
-              onChanged: _setSeerrEnabled,
-            ),
+          _SeerrSettingTile(
+            icon: Icons.movie_filter,
+            title: seerrBrand(l10n.enableSeerr),
+            subtitle: seerrBrand(l10n.showSeerrInNavigation),
+            focusNode: _enableSeerrFocusNode,
+            value: _seerrPrefs.enabled,
+            onChanged: _setSeerrEnabled,
           )
         else
           ListTile(
@@ -441,110 +420,46 @@ class _SeerrConfigScreenState extends State<SeerrConfigScreen> {
             subtitle: Text(seerrBrand(l10n.seerrUnavailable)),
           ),
         if (showSeerrSettings)
-          _SeerrLoginCard(
-            status: _seerrStatus,
-            statusLoading: _statusLoading,
-            plex:
-                GetIt.instance.isRegistered<MediaServerClient>() &&
-                GetIt.instance<MediaServerClient>().serverType ==
-                    ServerType.plex,
-            onSignIn: _signInToSeerr,
-            onSignOut: _signOutFromSeerr,
-            firstFocusNode: _accountCardFocusNode,
-            onMoveUp: () => _enableSeerrFocusNode.requestFocus(),
-          ),
-        if (showSeerrSettings)
-          TvFocusHighlight(
-            builder: (context, focused) => SwitchListTile.adaptive(
-              secondary: Icon(
-                Icons.visibility_off,
-                color: focused ? AppColors.black.withValues(alpha: 0.54) : null,
-              ),
-              title: Text(
-                l10n.nsfwFilter,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: focused
-                      ? AppColors.black.withValues(alpha: 0.87)
-                      : AppColorScheme.onSurface,
-                ),
-              ),
-              subtitle: Text(
-                l10n.hideAdultContent,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: focused
-                      ? AppColors.black.withValues(alpha: 0.54)
-                      : AppColorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-              value: _seerrPrefs.blockNsfw,
-              onChanged: _setBlockNsfw,
+          SettingsPreviewReporter(
+            describe: () => SettingsPreviewEntry(title: seerrBrand(l10n.seerr)),
+            child: _SeerrLoginCard(
+              status: _seerrStatus,
+              statusLoading: _statusLoading,
+              plex:
+                  GetIt.instance.isRegistered<MediaServerClient>() &&
+                  GetIt.instance<MediaServerClient>().serverType ==
+                      ServerType.plex,
+              onSignIn: _signInToSeerr,
+              onSignOut: _signOutFromSeerr,
+              firstFocusNode: _accountCardFocusNode,
+              onMoveUp: () => _enableSeerrFocusNode.requestFocus(),
             ),
           ),
         if (showSeerrSettings) ...[
-          TvFocusHighlight(
-            builder: (context, focused) => SwitchListTile.adaptive(
-              secondary: Icon(
-                Icons.video_collection_outlined,
-                color: focused ? AppColors.black.withValues(alpha: 0.54) : null,
-              ),
-              title: Text(
-                l10n.showMissingCollectionItems,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: focused
-                      ? AppColors.black.withValues(alpha: 0.87)
-                      : AppColorScheme.onSurface,
-                ),
-              ),
-              subtitle: Text(
-                l10n.showMissingCollectionItemsDesc,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: focused
-                      ? AppColors.black.withValues(alpha: 0.54)
-                      : AppColorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-              value: GetIt.instance<UserPreferences>().get(
-                UserPreferences.seerrShowMissingCollectionItems,
-              ),
-              onChanged: _setShowMissingCollectionItems,
-            ),
+          _SeerrSettingTile(
+            icon: Icons.visibility_off,
+            title: l10n.nsfwFilter,
+            subtitle: l10n.hideAdultContent,
+            value: _seerrPrefs.blockNsfw,
+            onChanged: _setBlockNsfw,
           ),
-          TvFocusHighlight(
-            builder: (context, focused) => SwitchListTile.adaptive(
-              secondary: Icon(
-                Icons.check_circle_outline,
-                color: focused ? AppColors.black.withValues(alpha: 0.54) : null,
-              ),
-              title: Text(
-                seerrBrand(l10n.showSeerrAvailabilityBadges),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: focused
-                      ? AppColors.black.withValues(alpha: 0.87)
-                      : AppColorScheme.onSurface,
-                ),
-              ),
-              subtitle: Text(
-                l10n.showSeerrAvailabilityBadgesDescription,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: focused
-                      ? AppColors.black.withValues(alpha: 0.54)
-                      : AppColorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-              value: _userPreferences.get(
-                UserPreferences.showSeerrAvailabilityBadges,
-              ),
-              onChanged: _setShowAvailabilityBadges,
+          _SeerrSettingTile(
+            icon: Icons.video_collection_outlined,
+            title: l10n.showMissingCollectionItems,
+            subtitle: l10n.showMissingCollectionItemsDesc,
+            value: _userPreferences.get(
+              UserPreferences.seerrShowMissingCollectionItems,
             ),
+            onChanged: _setShowMissingCollectionItems,
+          ),
+          _SeerrSettingTile(
+            icon: Icons.check_circle_outline,
+            title: seerrBrand(l10n.showSeerrAvailabilityBadges),
+            subtitle: l10n.showSeerrAvailabilityBadgesDescription,
+            value: _userPreferences.get(
+              UserPreferences.showSeerrAvailabilityBadges,
+            ),
+            onChanged: _setShowAvailabilityBadges,
           ),
           if (_userPreferences.get(UserPreferences.showSeerrAvailabilityBadges))
             EnumPreferenceTile<SeerrBadgeStyle>(
@@ -559,37 +474,12 @@ class _SeerrConfigScreenState extends State<SeerrConfigScreen> {
               onChanged: _pushSync,
             ),
           if (_syncService.notificationsOffered)
-            TvFocusHighlight(
-              builder: (context, focused) => ListTile(
-                leading: Icon(
-                  Icons.notifications_outlined,
-                  color: focused
-                      ? AppColors.black.withValues(alpha: 0.54)
-                      : null,
-                ),
-                title: Text(
-                  l10n.notificationsTitle,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: focused
-                        ? AppColors.black.withValues(alpha: 0.87)
-                        : AppColorScheme.onSurface,
-                  ),
-                ),
-                subtitle: Text(
-                  l10n.notificationsSeerrLink,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: focused
-                        ? AppColors.black.withValues(alpha: 0.54)
-                        : AppColorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.pushSettingsScreen(
-                  const NotificationSettingsScreen(),
-                ),
+            _SeerrSettingTile(
+              icon: Icons.notifications_outlined,
+              title: l10n.notificationsTitle,
+              subtitle: l10n.notificationsSeerrLink,
+              onTap: () => context.pushSettingsScreen(
+                const NotificationSettingsScreen(),
               ),
             ),
         ],
@@ -742,6 +632,78 @@ class _SeerrConfigScreenState extends State<SeerrConfigScreen> {
       ],
     );
   }
+}
+
+/// A switch with a [value], or a link to another page without one.
+class _SeerrSettingTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final FocusNode? focusNode;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final VoidCallback? onTap;
+
+  const _SeerrSettingTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.focusNode,
+    this.value,
+    this.onChanged,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => SettingsPreviewReporter(
+    describe: () => SettingsPreviewEntry(title: title, description: subtitle),
+    child: TvFocusHighlight(
+      builder: (context, focused) {
+        final leading = Icon(
+          icon,
+          color: focused ? AppColors.black.withValues(alpha: 0.54) : null,
+        );
+        final titleText = Text(
+          title,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: focused
+                ? AppColors.black.withValues(alpha: 0.87)
+                : AppColorScheme.onSurface,
+          ),
+        );
+        final subtitleText = Text(
+          subtitle,
+          style: TextStyle(
+            fontSize: 12,
+            color: focused
+                ? AppColors.black.withValues(alpha: 0.54)
+                : AppColorScheme.onSurface.withValues(alpha: 0.7),
+          ),
+        );
+        final value = this.value;
+        if (value == null) {
+          return ListTile(
+            focusNode: focusNode,
+            leading: leading,
+            title: titleText,
+            subtitle: subtitleText,
+            trailing: const Icon(Icons.chevron_right),
+            onTap: onTap,
+          );
+        }
+        return SwitchListTile.adaptive(
+          focusNode: focusNode,
+          secondary: leading,
+          title: titleText,
+          subtitle: subtitleText,
+          value: value,
+          onChanged: onChanged,
+        );
+      },
+    ),
+  );
 }
 
 class _SeerrLoginCard extends StatefulWidget {
@@ -1783,7 +1745,12 @@ class _SeerrReorderableTileState extends State<_SeerrReorderableTile> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SettingsPreviewReporter(
+    describe: () => SettingsPreviewEntry(title: widget.label),
+    child: _buildTile(context),
+  );
+
+  Widget _buildTile(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textColor = _focused
         ? AppColors.black.withValues(alpha: 0.87)

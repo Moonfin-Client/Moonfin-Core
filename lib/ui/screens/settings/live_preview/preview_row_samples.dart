@@ -19,6 +19,7 @@ class PreviewRowQuery {
   final HomeSectionType section;
   final LibrarySortBy sortBy;
   final SortDirection sortOrder;
+  final GenresRowItemFilter genresFilter;
   final bool multiServer;
   final String serverId;
 
@@ -26,6 +27,7 @@ class PreviewRowQuery {
     required this.section,
     required this.sortBy,
     required this.sortOrder,
+    required this.genresFilter,
     required this.multiServer,
     required this.serverId,
   });
@@ -36,12 +38,19 @@ class PreviewRowQuery {
       other.section == section &&
       other.sortBy == sortBy &&
       other.sortOrder == sortOrder &&
+      other.genresFilter == genresFilter &&
       other.multiServer == multiServer &&
       other.serverId == serverId;
 
   @override
-  int get hashCode =>
-      Object.hash(section, sortBy, sortOrder, multiServer, serverId);
+  int get hashCode => Object.hash(
+    section,
+    sortBy,
+    sortOrder,
+    genresFilter,
+    multiServer,
+    serverId,
+  );
 }
 
 enum PreviewRowStatus { loading, ready, failed }
@@ -292,6 +301,7 @@ class PreviewRowSamples extends ChangeNotifier {
       query.section,
       sortBy: query.sortBy,
       sortOrder: query.sortOrder,
+      genresFilter: query.genresFilter,
     );
     return rows.first;
   }

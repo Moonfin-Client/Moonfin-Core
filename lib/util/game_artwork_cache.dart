@@ -3,8 +3,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 
 import 'image_file_service.dart';
+import 'platform_detection.dart';
+import 'server_url.dart';
 
 /// Prefix for per-system game-artwork caches. Sharing the global media cache
 /// would let game browsing evict movie, TV, and music artwork.
@@ -31,6 +34,142 @@ String gameArtworkScope(String libraryId, String systemId) =>
 bool isGameArtworkCacheDirectoryName(String name) =>
     name == gameArtworkCacheKey || name.startsWith('$gameArtworkCacheKey-');
 
+/// Keeps a cache's index in the app's cache folder. Apple TV has no Application
+/// Support folder and won't let the app create one, so the default index never
+/// opens there and every image fails to save.
+@visibleForTesting
+class CacheFolderJsonRepository extends JsonCacheInfoRepository {
+  CacheFolderJsonRepository(String cacheKey) : super(databaseName: cacheKey);
+
+  @override
+  Future<bool> open() async {
+    path ??=
+        '${(await getApplicationCacheDirectory()).path}/$databaseName.json';
+    return super.open();
+  }
+}
+
+/// Keeps access tokens out of a cache's index. Cover URLs carry one, and the
+/// index it wraps would save it with every row.
+@visibleForTesting
+class TokenFreeCacheRepository implements CacheInfoRepository {
+  TokenFreeCacheRepository(this._inner, this._files);
+
+  final CacheInfoRepository _inner;
+  final FileSystem _files;
+
+  static CacheObject _clean(CacheObject object, {bool keepId = true}) =>
+      CacheObject(
+        withoutTokenParam(object.url),
+        key: withoutTokenParam(object.key),
+        id: keepId ? object.id : null,
+        relativePath: object.relativePath,
+        validTill: object.validTill,
+        eTag: object.eTag,
+        length: object.length,
+        touched: object.touched,
+      );
+
+  @override
+  Future<bool> open() async {
+    final opened = await _inner.open();
+    // Several rows can end on one key, such as one per sign in. The row used
+    // last stays and the others go with their files.
+    final rows = await _inner.getAllObjects();
+    final never = DateTime(0);
+    final kept = <String, CacheObject>{};
+    for (final row in rows) {
+      final key = withoutTokenParam(row.key);
+      final other = kept[key];
+      if (other == null ||
+          (row.touched ?? never).isAfter(other.touched ?? never)) {
+        kept[key] = row;
+      }
+    }
+    for (final row in rows) {
+      final keep = kept[withoutTokenParam(row.key)]!;
+      if (identical(row, keep)) continue;
+      await _inner.delete(row.id!);
+      if (row.relativePath == keep.relativePath) continue;
+      try {
+        final file = await _files.createFile(row.relativePath);
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+    // Rows from before tokens were left out move to the keys covers have now,
+    // so they aren't downloaded again.
+    for (final row in kept.values) {
+      final clean = _clean(row, keepId: false);
+      if (clean.url == row.url && clean.key == row.key) continue;
+      await _inner.delete(row.id!);
+      await _inner.insert(clean, setTouchedToNow: false);
+    }
+    return opened;
+  }
+
+  @override
+  Future<CacheObject?> get(String key) => _inner.get(withoutTokenParam(key));
+
+  @override
+  Future<CacheObject> insert(
+    CacheObject cacheObject, {
+    bool setTouchedToNow = true,
+  }) => _inner.insert(_clean(cacheObject), setTouchedToNow: setTouchedToNow);
+
+  @override
+  Future<int> update(CacheObject cacheObject, {bool setTouchedToNow = true}) =>
+      _inner.update(_clean(cacheObject), setTouchedToNow: setTouchedToNow);
+
+  @override
+  Future<dynamic> updateOrInsert(CacheObject cacheObject) =>
+      _inner.updateOrInsert(_clean(cacheObject));
+
+  @override
+  Future<bool> exists() => _inner.exists();
+
+  @override
+  Future<int> delete(int id) => _inner.delete(id);
+
+  @override
+  Future<int> deleteAll(Iterable<int> ids) => _inner.deleteAll(ids);
+
+  @override
+  Future<List<CacheObject>> getAllObjects() => _inner.getAllObjects();
+
+  @override
+  Future<List<CacheObject>> getObjectsOverCapacity(int capacity) =>
+      _inner.getObjectsOverCapacity(capacity);
+
+  @override
+  Future<List<CacheObject>> getOldObjects(Duration maxAge) =>
+      _inner.getOldObjects(maxAge);
+
+  @override
+  Future<bool> close() => _inner.close();
+
+  @override
+  Future<void> deleteDataFile() => _inner.deleteDataFile();
+}
+
+Config _gameArtworkConfig(String cacheKey, int maxObjects) {
+  // The index and file system the cache picks for this platform when it's
+  // given none.
+  final stock = Config(cacheKey);
+  return Config(
+    cacheKey,
+    stalePeriod: const Duration(days: 14),
+    maxNrOfCacheObjects: maxObjects,
+    fileService: BoundedImageFileService(http.Client()),
+    fileSystem: stock.fileSystem,
+    repo: TokenFreeCacheRepository(
+      PlatformDetection.isAppleTV
+          ? CacheFolderJsonRepository(cacheKey)
+          : stock.repo,
+      stock.fileSystem,
+    ),
+  );
+}
+
 final Map<String, BaseCacheManager> _gameArtworkCacheManagers =
     <String, BaseCacheManager>{};
 
@@ -42,12 +181,7 @@ BaseCacheManager gameArtworkCacheManagerForScope(String scope) {
   return _gameArtworkCacheManagers.putIfAbsent(
     cacheKey,
     () => CacheManager(
-      Config(
-        cacheKey,
-        stalePeriod: const Duration(days: 14),
-        maxNrOfCacheObjects: gameArtworkCacheMaxObjectsPerSystem,
-        fileService: BoundedImageFileService(http.Client()),
-      ),
+      _gameArtworkConfig(cacheKey, gameArtworkCacheMaxObjectsPerSystem),
     ),
   );
 }
@@ -84,10 +218,5 @@ const gameSystemArtworkCacheKey = 'moonfin-game-systems';
 const gameSystemArtworkCacheBudgetBytes = 24 * 1024 * 1024;
 
 final BaseCacheManager gameSystemArtworkCacheManager = CacheManager(
-  Config(
-    gameSystemArtworkCacheKey,
-    stalePeriod: const Duration(days: 14),
-    maxNrOfCacheObjects: 300,
-    fileService: BoundedImageFileService(http.Client()),
-  ),
+  _gameArtworkConfig(gameSystemArtworkCacheKey, 300),
 );

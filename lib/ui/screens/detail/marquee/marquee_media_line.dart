@@ -47,6 +47,7 @@ class MarqueeMediaLine extends StatelessWidget {
     final audioIndex = highlightedAudioIndex(
       audioStreams: audio,
       seriesId: item.seriesId,
+      serverAudioIndex: source['DefaultAudioStreamIndex'],
       originalLanguage: item.originalLanguage,
       selectedIndex: vm.selectedAudioIndex,
     );

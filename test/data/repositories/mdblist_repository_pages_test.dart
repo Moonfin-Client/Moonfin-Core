@@ -1,0 +1,111 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
+import 'package:moonfin/data/repositories/mdblist_repository.dart';
+import 'package:moonfin/data/repositories/tmdb_repository.dart';
+import 'package:moonfin/data/services/plugin_sync_service.dart';
+import 'package:server_core/server_core.dart';
+
+class _Client extends Mock implements MediaServerClient {}
+
+class _Sync extends Mock implements PluginSyncService {}
+
+AggregatedItem _item(String type) => AggregatedItem(
+  id: 'item-1',
+  serverId: 'server-1',
+  rawData: {
+    'Type': type,
+    'ProviderIds': const {'Tmdb': '578'},
+  },
+);
+
+void main() {
+  late HttpServer server;
+  late MdbListRepository repository;
+
+  setUp(() async {
+    final sync = _Sync();
+    when(() => sync.currentDeviceProfile).thenReturn('desktop');
+    GetIt.instance.registerSingleton<PluginSyncService>(sync);
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) {
+      request.response
+        ..headers.contentType = ContentType.json
+        ..write(
+          jsonEncode({
+            'success': true,
+            'ratings': [
+              {'source': 'imdb', 'value': 8.1, 'url': '99'},
+              {'source': 'metacritic', 'value': 87, 'url': '/jaws'},
+              {'source': 'trakt', 'value': 80, 'url': null},
+              {'source': 'tomatoes', 'value': 97, 'url': '/m/jaws'},
+              // A page can come without a score.
+              {'source': 'popcorn', 'value': null, 'url': '/m/jaws'},
+            ],
+          }),
+        )
+        ..close();
+    });
+    final client = _Client();
+    when(() => client.serverType).thenReturn(ServerType.jellyfin);
+    when(() => client.baseUrl).thenReturn('http://127.0.0.1:${server.port}');
+    when(() => client.accessToken).thenReturn('token');
+    when(() => client.deviceInfo).thenReturn(
+      const DeviceInfo(
+        id: 'device',
+        name: 'Device',
+        appName: 'Moonfin',
+        appVersion: '1.0.0',
+      ),
+    );
+    repository = MdbListRepository(client, TmdbRepository(client));
+  });
+
+  tearDown(() async {
+    repository.dispose();
+    await server.close(force: true);
+    await GetIt.instance.reset();
+  });
+
+  test('keeps the page of each rating beside its score', () async {
+    expect(repository.ratingPagesFor(_item('Movie')), isEmpty);
+
+    final ratings = await repository.getRatings(
+      tmdbId: '578',
+      mediaType: 'Movie',
+    );
+
+    expect(ratings, {
+      'imdb': 8.1,
+      'metacritic': 87,
+      'trakt': 80,
+      'tomatoes': 97,
+    });
+    expect(repository.ratingPagesFor(_item('Movie')), {
+      'imdb': '99',
+      'metacritic': '/jaws',
+      'tomatoes': '/m/jaws',
+      'tomatoes_audience': '/m/jaws',
+    });
+    // The same TMDB number is another title among the shows.
+    expect(repository.ratingPagesFor(_item('Series')), isEmpty);
+    expect(repository.ratingPagesFor(_item('BoxSet')), isEmpty);
+  });
+
+  test('drops the pages with the scores', () async {
+    await repository.getRatings(tmdbId: '578', mediaType: 'Movie');
+    for (var other = 1; other <= 64; other++) {
+      await repository.getRatings(tmdbId: '$other', mediaType: 'Movie');
+    }
+    expect(repository.ratingPagesFor(_item('Movie')), isEmpty);
+
+    await repository.getRatings(tmdbId: '578', mediaType: 'Movie');
+    expect(repository.ratingPagesFor(_item('Movie')), isNotEmpty);
+    repository.clearCache();
+    expect(repository.ratingPagesFor(_item('Movie')), isEmpty);
+  });
+}

@@ -110,8 +110,7 @@ class AutoDownloadWorker(
                     loader.ensureInitializationComplete(applicationContext, null)
                 }
 
-                // Only what the check touches. Never audio_service: it binds
-                // its media service on attach and boots the whole app.
+                // Only what the check touches.
                 val flutterEngine = FlutterEngine(applicationContext, null, false)
                 engine = flutterEngine
                 flutterEngine.plugins.add(SharedPreferencesPlugin())
@@ -122,7 +121,7 @@ class AutoDownloadWorker(
                 // these two.
                 flutterEngine.plugins.add(JniPlugin())
                 flutterEngine.plugins.add(JniFlutterPlugin())
-                // Token fallback while restoring the saved sign-in.
+                // The saved sign-in's tokens.
                 flutterEngine.plugins.add(FlutterSecureStoragePlugin())
                 // The Wi-Fi-only check.
                 flutterEngine.plugins.add(ConnectivityPlugin())

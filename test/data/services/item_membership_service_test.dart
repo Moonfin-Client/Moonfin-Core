@@ -271,6 +271,50 @@ void main() {
       expect(cachedAfter, isEmpty);
     });
 
+    test('skips smart collections without requesting their items', () async {
+      when(() => itemsApi.getAncestors('movie-1')).thenAnswer((_) async => []);
+
+      when(
+        () => itemsApi.getItems(
+          includeItemTypes: const ['BoxSet'],
+          recursive: true,
+          sortBy: 'SortName',
+          fields: 'BasicSyncInfo',
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'Items': [
+            {'Id': 'col-manual', 'Name': 'Manual Collection'},
+            {'Id': 'col-smart', 'Name': 'Smart Collection', 'IsSmart': true},
+          ],
+        },
+      );
+
+      when(
+        () => itemsApi.getItems(
+          parentId: 'col-manual',
+          fields: 'BasicSyncInfo',
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'Items': [
+            {'Id': 'movie-1'},
+          ],
+        },
+      );
+
+      final collections = await ItemMembershipService.instance
+          .getCollectionsContaining(_movie(id: 'movie-1'));
+
+      expect(collections.map((c) => c.collectionId), ['col-manual']);
+      verifyNever(
+        () => itemsApi.getItems(
+          parentId: 'col-smart',
+          fields: any(named: 'fields'),
+        ),
+      );
+    });
+
     test('evicts deleted playlists and collections on subsequent sync', () async {
       var playlistsResponse = [
         {'Id': 'pl-1', 'Name': 'The Hux List'},

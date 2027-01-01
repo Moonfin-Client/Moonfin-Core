@@ -143,6 +143,11 @@ class _StartupScreenState extends State<StartupScreen>
         : await session.restoreSession();
 
     if (!mounted) return;
+    // A sign-out along with Jellyfin Web already went to the server page.
+    if (GoRouter.of(context).routeInformationProvider.value.uri.path ==
+        Destinations.serverSelect) {
+      return;
+    }
 
     // Read the flag either way so a one-off failure doesn't carry over to the
     // next launch, but only warn when it cost the user something. A session

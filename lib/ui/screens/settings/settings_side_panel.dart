@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:file_picker/file_picker.dart';
@@ -53,6 +54,7 @@ import '../../../util/pin_code_util.dart';
 import '../../../util/personal_rating_intervals.dart';
 import '../../../util/signed_in_server_features.dart';
 import '../../widgets/pin_entry_dialog.dart';
+import '../../widgets/scroll_gutter.dart';
 import '../../widgets/kids_ask_dialog.dart';
 import '../../widgets/app_update_dialog.dart';
 
@@ -60,6 +62,7 @@ import '../../../auth/store/authentication_preferences.dart';
 import '../../../auth/store/client_certificate_store.dart';
 import '../../../auth/repositories/server_repository.dart';
 import '../../../data/services/client_certificate_service.dart';
+import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/server_url.dart';
 import '../../../auth/repositories/session_repository.dart';
 import '../../../l10n/app_localizations.dart';
@@ -92,8 +95,12 @@ import '../../widgets/settings/clean_settings_typography.dart';
 import '../../widgets/settings/button_layout_list.dart';
 import '../../widgets/settings/preference_tiles.dart';
 import '../../widgets/settings/settings_panel.dart';
+import '../../widgets/settings/settings_category_row.dart';
 import '../../widgets/settings/settings_preview_scope.dart';
+import '../../widgets/settings/settings_sheet.dart';
+import '../../widgets/shuffle_options_dialog.dart';
 import '../../widgets/sliding_pill_tabs.dart';
+import '../../widgets/staggered_build.dart';
 import 'live_preview/settings_live_preview.dart';
 import '../../widgets/settings/settings_section_header.dart';
 import '../../widgets/bottom_nav/bottom_nav_destinations.dart';
@@ -137,6 +144,7 @@ import '../watch_party/watch_together_route.dart';
 import '../../../watch_party/silo_watch_party_manager.dart';
 
 part 'panel/settings_panel_infra.dart';
+part 'panel/settings_panel_layout.dart';
 part 'panel/settings_search_field.dart';
 part 'panel/settings_search_index.dart';
 part 'panel/account_screen.dart';
@@ -234,31 +242,15 @@ Future<void> _openThemeEditor(BuildContext context) async {
   }
 }
 
-/// The largest text scale the category labels fit the strip's fixed height
-/// at. Past Large their descenders get cut off.
-final _pillMaxTextScale = DesktopUiScale.large.scaleFactor;
+const _pageRest = Duration(milliseconds: 150);
 
-/// The inspector's height at the default scale, split into the share its text
-/// takes, which grows with the user's scale, and its padding and gaps.
-const _inspectorTextHeight = 90.0;
-const _inspectorFixedHeight = 90.0;
-
-/// One pill segment of Settings and the page it opens in the list column.
+/// One category of Settings and the page it opens in the list.
 class _SettingsCategory {
   final String title;
   final String subtitle;
   final Widget Function() screen;
 
-  /// Off for a category whose settings never change the live preview, so the
-  /// phone gives that room to the list.
-  final bool preview;
-
-  const _SettingsCategory(
-    this.title,
-    this.subtitle,
-    this.screen, {
-    this.preview = true,
-  });
+  const _SettingsCategory(this.title, this.subtitle, this.screen);
 }
 
 /// A category page that is a short list of entries rather than settings:
@@ -284,10 +276,10 @@ class _SettingsEntryListScreen extends StatelessWidget {
   }
 }
 
-/// Settings with its live preview. The categories sit in the app's pill tabs,
-/// the chosen category's screens run in their own navigator in a list column,
-/// and the preview beside it (above it on a phone) redraws the screen the
-/// focused setting changes.
+/// Settings over its live preview. The preview fills the window with the
+/// screen the focused setting changes, and the settings float over it on a
+/// panel, or a sheet on an upright phone. The categories sit in one row and the
+/// chosen one's screens run in their own navigator under them.
 class SettingsSidePanel extends ConsumerStatefulWidget
     with FullScreenSettingsContent {
   const SettingsSidePanel({super.key});
@@ -297,30 +289,44 @@ class SettingsSidePanel extends ConsumerStatefulWidget
 }
 
 class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
-    with HingeAware {
+    with TickerProviderStateMixin, HingeAware {
   final _preview = SettingsPreviewController();
   final _listNavKey = GlobalKey<NavigatorState>();
   final _listScope = FocusScopeNode(debugLabel: 'SettingsListColumn');
-  final _pillFocus = FocusNode(debugLabel: 'SettingsCategoryPill');
+  final _categoryFocus = FocusNode(debugLabel: 'SettingsCategories');
   final _searchController = TextEditingController();
   final _searchFieldFocus = FocusNode(debugLabel: 'SettingsSearchField');
   final _searchTvFieldKey = GlobalKey<CustomTVTextFieldState>();
   final _scenesFocus = FocusNode(debugLabel: 'SettingsPreviewScenes');
+  final _hideFocus = FocusNode(debugLabel: 'SettingsHideButton');
 
-  /// The setting Right crossed to the scenes from, for Left and Back to
-  /// return to.
+  /// What focus crossed to the scenes from, for Left and Back to return to.
   FocusNode? _scenesReturnFocus;
   String _query = '';
+
+  /// Whether the settings are out of the way of the preview.
+  bool _hidden = false;
+
+  /// Whether a phone has its search field open in place of the header.
+  bool _searchOpen = false;
+
+  late final _sheetHeight = AnimationController.unbounded(vsync: this);
+
+  /// Where the sheet goes back to once the search closes.
+  double? _sheetBeforeSearch;
+
+  /// Kept while the panel rebuilds for a category, the search or where focus
+  /// is, none of which the preview shows, and built anew for a new layout.
+  Widget? _stage;
+  Object? _stageLayout;
+
+  Timer? _pageTimer;
   List<_SettingsCategory> _categories = const [];
   int _categoryIndex = 0;
   String? _shownCategory;
 
-  /// The category a search result belongs to while its screen is open, since
-  /// that screen sits on top of whichever tab the search started from.
-  _SettingsCategory? _searchedCategory;
-
-  /// On a TV the list can't take focus while the pill or search has it, so a
-  /// category screen's own initial focus doesn't pull the D-pad off the pill
+  /// On a TV the list can't take focus while the categories or search have it,
+  /// so a category screen's own initial focus doesn't pull the D-pad off them
   /// while categories are being browsed.
   bool _topBarFocused = PlatformDetection.useLeanbackUi;
 
@@ -406,38 +412,74 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     super.initState();
     SettingsPanel.backHandlers.add(_handleBack);
     _searchController.addListener(_onSearchChanged);
-    _pillFocus.addListener(_onPillFocusChanged);
+    _categoryFocus.addListener(_onCategoryFocusChanged);
     if (PlatformDetection.useDesktopUi) {
       // Attached to the node so it runs before the text field consumes the
       // key. Down leaves the field for the list, left and right stay caret
       // moves.
       _searchFieldFocus.onKeyEvent = _onDesktopSearchKey;
     }
-    if (!_phone) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _pillFocus.requestFocus();
+    if (_phone) {
+      _preview.inlineDetail = settingsPreviewInlineDetail;
+    } else {
+      _focusRowAfterPage();
+    }
+  }
+
+  /// A page's first tile asks for focus as the page builds and wins over any
+  /// request made in the same frame, so the row asks once that is settled.
+  void _focusRowAfterPage() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      scheduleMicrotask(() {
+        if (mounted) _categoryFocus.requestFocus();
       });
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _stage = null;
+    // An upright phone has a sheet to lower and no button to show them with.
+    if (_phone && MediaQuery.orientationOf(context) == Orientation.portrait) {
+      _hidden = false;
     }
   }
 
   @override
   void dispose() {
     SettingsPanel.backHandlers.remove(_handleBack);
+    _pageTimer?.cancel();
     _preview.dispose();
     _listScope.dispose();
-    _pillFocus.dispose();
+    _categoryFocus.dispose();
     _scenesFocus.dispose();
+    _hideFocus.dispose();
+    _sheetHeight.dispose();
     _searchController.dispose();
     _searchFieldFocus.dispose();
     super.dispose();
   }
 
-  /// Back leaves the scenes for the setting they were reached from, then
-  /// pops the list column, then (on a TV or desktop) returns to the category
-  /// pill, and only then lets the panel close.
+  /// Back shows hidden settings again, leaves the scenes for what they were
+  /// reached from, clears the search, pops the list, then (on a TV or desktop)
+  /// returns to the categories, and only then lets the panel close.
   bool _handleBack() {
-    if (_scenesFocus.hasFocus) {
+    if (_hidden) {
+      _toggleHidden();
+      return true;
+    }
+    if (_scenesFocus.hasFocus || _hideFocus.hasFocus) {
       _leaveScenes();
+      return true;
+    }
+    if (_searchOpen) {
+      _closeSearch();
+      return true;
+    }
+    if (_query.isNotEmpty) {
+      _searchController.clear();
+      _searchFieldFocus.requestFocus();
       return true;
     }
     final navigator = _listNavKey.currentState;
@@ -445,12 +487,40 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       navigator.pop();
       return true;
     }
-    if (!_phone && !_pillFocus.hasFocus) {
-      _pillFocus.requestFocus();
+    if (!_phone && !_categoryFocus.hasFocus) {
+      _categoryFocus.requestFocus();
       return true;
     }
     return false;
   }
+
+  void _toggleHidden() => setState(() => _hidden = !_hidden);
+
+  double get _sheetMaxHeight =>
+      MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).top - 8;
+
+  void _openSearch() {
+    _sheetBeforeSearch = _sheetHeight.value;
+    setState(() => _searchOpen = true);
+    _slideSheet(_sheetMaxHeight);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFieldFocus.requestFocus();
+    });
+  }
+
+  void _closeSearch() {
+    _searchFieldFocus.unfocus();
+    _searchController.clear();
+    setState(() => _searchOpen = false);
+    if (_sheetBeforeSearch case final height?) _slideSheet(height);
+    _sheetBeforeSearch = null;
+  }
+
+  void _slideSheet(double height) => _sheetHeight.animateTo(
+    height,
+    duration: const Duration(milliseconds: 260),
+    curve: Curves.easeOutCubic,
+  );
 
   void _onSearchChanged() {
     final query = _searchController.text.trim();
@@ -470,12 +540,17 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     });
   }
 
+  /// Down leaves the field for what was found, or the categories under it
+  /// while there's nothing to find.
+  void _leaveSearch() =>
+      _query.isEmpty ? _categoryFocus.requestFocus() : _enterList();
+
   KeyEventResult _onDesktopSearchKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
     if (event.logicalKey.isDownKey) {
-      _enterList();
+      _leaveSearch();
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -485,52 +560,94 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
-    if (event.logicalKey.isDownKey) {
-      _enterList();
+    final key = event.logicalKey;
+    if (key.isDownKey) {
+      _leaveSearch();
       return KeyEventResult.handled;
     }
-    if (event.logicalKey.isLeftKey) {
-      _pillFocus.requestFocus();
+    if (_rtl ? key.isLeftKey : key.isRightKey) {
+      if (event is KeyDownEvent) _enterScenes(_searchFieldFocus);
       return KeyEventResult.handled;
     }
-    return KeyEventResult.ignored;
+    // Nothing is above the field or before it.
+    return key.isUpKey || key.isLeftKey || key.isRightKey
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
 
-  /// Up past the top of a settings page climbs to the pill, and Right past a
-  /// setting's own controls crosses to the preview's scenes. Pickers
-  /// open over the list keep their own keys.
-  KeyEventResult _onListKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+  /// The Hide settings button ends the scenes' row.
+  KeyEventResult _onHideKey(FocusNode node, KeyEvent event) {
+    final key = event.logicalKey;
+    if (!key.isUpKey && !key.isDownKey && !key.isLeftKey && !key.isRightKey) {
       return KeyEventResult.ignored;
     }
-    final up = event.logicalKey.isUpKey;
-    // Only a fresh press crosses, so holding Right along a row stops at its
-    // end instead of running on into the scenes.
-    final right = event.logicalKey.isRightKey && event is KeyDownEvent;
-    if (!up && !right) return KeyEventResult.ignored;
-    final primary = FocusManager.instance.primaryFocus;
-    final primaryContext = primary?.context;
-    if (primary == null || primaryContext == null) {
-      return KeyEventResult.ignored;
-    }
-    if (ModalRoute.of(primaryContext) is! PageRoute) {
-      return KeyEventResult.ignored;
-    }
-    if (primary.focusInDirection(
-      up ? TraversalDirection.up : TraversalDirection.right,
-    )) {
-      return KeyEventResult.handled;
-    }
-    if (up) {
-      _pillFocus.requestFocus();
-    } else {
-      _scenesReturnFocus = primary;
+    if (event is KeyDownEvent && (_rtl ? key.isRightKey : key.isLeftKey)) {
       _scenesFocus.requestFocus();
     }
     return KeyEventResult.handled;
   }
 
+  /// The panes mirror right to left, which puts the scenes on the left of the
+  /// screen.
+  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
+
+  /// Up past the top of a settings page climbs to the categories, and the key
+  /// pointing at the preview crosses to its scenes once past a setting's own
+  /// controls. Pickers open over the list keep their own keys.
+  KeyEventResult _onListKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final up = key.isUpKey;
+    final rtl = _rtl;
+    // Only a fresh press crosses, so holding the key along a row stops at its
+    // end instead of running on into the scenes.
+    final across =
+        (rtl ? key.isLeftKey : key.isRightKey) && event is KeyDownEvent;
+    if (!up && !across) return KeyEventResult.ignored;
+    final primary = FocusManager.instance.primaryFocus;
+    final primaryContext = primary?.context;
+    if (primary == null || primaryContext == null) {
+      return KeyEventResult.ignored;
+    }
+    // A page with nothing to focus holds focus itself, and would say it moved.
+    final empty =
+        primary is FocusScopeNode && primary.traversalDescendants.isEmpty;
+    if (!empty && ModalRoute.of(primaryContext) is! PageRoute) {
+      return KeyEventResult.ignored;
+    }
+    // A text field moves its caret with these.
+    if (primaryContext.findAncestorWidgetOfExactType<EditableText>() != null) {
+      return KeyEventResult.ignored;
+    }
+    if (!empty &&
+        primary.focusInDirection(
+          up
+              ? TraversalDirection.up
+              : rtl
+              ? TraversalDirection.left
+              : TraversalDirection.right,
+        )) {
+      return KeyEventResult.handled;
+    }
+    if (up) {
+      _query.isEmpty
+          ? _categoryFocus.requestFocus()
+          : _searchFieldFocus.requestFocus();
+    } else {
+      _enterScenes(primary);
+    }
+    return KeyEventResult.handled;
+  }
+
+  void _enterScenes(FocusNode from) {
+    _scenesReturnFocus = from;
+    _scenesFocus.requestFocus();
+  }
+
   void _leaveScenes() {
+    if (_hidden) return;
     final back = _scenesReturnFocus;
     if (back != null && back.context?.mounted == true) {
       back.requestFocus();
@@ -539,15 +656,16 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     }
   }
 
-  /// The inspector speaks for the category while the pill has focus, since
+  /// The inspector speaks for the category while the row has focus, since
   /// nothing else on screen says what the category holds.
-  void _onPillFocusChanged() {
-    if (_pillFocus.hasFocus && _categoryIndex < _categories.length) {
+  void _onCategoryFocusChanged() {
+    if (_categoryFocus.hasFocus && _categoryIndex < _categories.length) {
       _describeCategory(_categories[_categoryIndex]);
     }
   }
 
   void _enterList() {
+    if (_pageTimer?.isActive ?? false) _showCategory(keepRow: false);
     if (_tv && _topBarFocused) setState(() => _topBarFocused = false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -561,30 +679,44 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
           primary.nextFocus();
         }
       });
+      WidgetsBinding.instance.ensureVisualUpdate();
     });
+    // On a still screen no frame is due, and the key would seem dead.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _selectCategory(int index) {
     if (index < 0 || index >= _categories.length) return;
-    if (index == _categoryIndex && _shownCategory == _categories[index].title) {
-      return;
-    }
-    final keepPill = _pillFocus.hasFocus;
+    final category = _categories[index];
+    if (index == _categoryIndex && _shownCategory == category.title) return;
     setState(() => _categoryIndex = index);
-    _showCategory(_categories[index]);
-    if (keepPill) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _pillFocus.requestFocus();
-      });
+    _shownCategory = category.title;
+    _describeCategory(category);
+    _pageTimer?.cancel();
+    // A page takes a TV several frames to build, so stepping along the row
+    // skips the ones in between.
+    if (_tv && _categoryFocus.hasFocus) {
+      _pageTimer = Timer(_pageRest, _showCategory);
+    } else {
+      _showCategory();
     }
   }
 
-  void _showCategory(_SettingsCategory category) {
+  void _showCategory({bool keepRow = true}) {
+    _pageTimer?.cancel();
     traceNextFrame('mf.settings.open');
-    _describeCategory(category);
-    _shownCategory = category.title;
+    final inRow = keepRow && _categoryFocus.hasFocus;
+    final category = _categories[_categoryIndex];
     final screen = category.screen();
     _listNavKey.currentState?.pushAndRemoveUntil(
+      _categoryRoute(category, screen),
+      (_) => false,
+    );
+    if (inRow) _focusRowAfterPage();
+  }
+
+  /// It comes and goes at once, and only moves for a page opened over it.
+  Route<void> _categoryRoute(_SettingsCategory category, Widget screen) =>
       PageRouteBuilder<void>(
         pageBuilder: (_, _, _) => SettingsPreviewPath(
           path: [category.title],
@@ -592,10 +724,8 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
         ),
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
-      ),
-      (_) => false,
-    );
-  }
+        transitionsBuilder: settingsPageTransition,
+      );
 
   /// The inspector speaks for the category until a setting takes focus.
   void _describeCategory(_SettingsCategory category) {
@@ -635,7 +765,6 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
               ),
             ],
           ),
-          preview: false,
         ),
       ];
     }
@@ -658,13 +787,11 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
               ),
             ],
           ),
-          preview: false,
         ),
       _SettingsCategory(
         l10n.account,
         l10n.settingsAccountSubtitle,
         () => const _AccountScreen(),
-        preview: false,
       ),
       _SettingsCategory(
         l10n.general,
@@ -688,20 +815,17 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
           l10n.storage,
           l10n.settingsStorageSubtitle,
           () => const DownloadSettingsScreen(),
-          preview: false,
         ),
       if (_integrationsOffered)
         _SettingsCategory(
           l10n.integrations,
           seerrBrand(l10n.settingsServicesSubtitle),
           () => const _ServicesScreen(),
-          preview: false,
         ),
       _SettingsCategory(
         l10n.aboutTitle,
         l10n.settingsAboutSubtitle,
         () => const _AboutCategoryScreen(),
-        preview: false,
       ),
     ];
   }
@@ -734,35 +858,14 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
     } else {
       _categoryIndex = _categoryIndex.clamp(0, _categories.length - 1);
       if (previous != null) {
-        final category = _categories[_categoryIndex];
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _showCategory(category);
+          if (mounted) _selectCategory(_categoryIndex);
         });
       }
     }
 
     final searching = _query.isNotEmpty && !kidsMode;
     final list = _buildListColumn(context, l10n, showAdmin, searching);
-    // The strip keeps a fixed height, so its labels stop growing at the scale
-    // that still fits it. It measures its labels once, so a new scale gets a
-    // fresh strip that measures them again.
-    final pill = MediaQuery.withClampedTextScaling(
-      maxScaleFactor: _pillMaxTextScale,
-      child: SlidingPillTabs(
-        key: ValueKey(MediaQuery.textScalerOf(context)),
-        labels: [for (final category in _categories) category.title],
-        selectedIndex: _categoryIndex,
-        onChanged: _selectCategory,
-        focusNode: _pillFocus,
-        alignment: _phone ? Alignment.centerLeft : Alignment.center,
-        onVerticalNavigation: (isUp) {
-          if (isUp || _phone) return false;
-          _enterList();
-          return true;
-        },
-        onExitRight: () => _searchFieldFocus.requestFocus(),
-      ),
-    );
     final search = _SettingsSearchField(
       controller: _searchController,
       focusNode: _searchFieldFocus,
@@ -773,9 +876,13 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
 
     return SettingsPreviewScope(
       controller: _preview,
-      child: _phone
-          ? _buildPhone(context, l10n, pill, search, list, searching)
-          : _buildWide(context, l10n, pill, search, list),
+      child: Material(
+        // Solid, so the GPU can skip everything behind it.
+        color: AppColorScheme.background.withValues(alpha: 1),
+        child: _phone
+            ? _buildTouch(context, l10n, search, list)
+            : _buildWide(context, l10n, search, list),
+      ),
     );
   }
 
@@ -800,12 +907,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                   _describeCategory(category);
                 }
               });
-              return MaterialPageRoute<void>(
-                builder: (_) => SettingsPreviewPath(
-                  path: [category.title],
-                  child: SettingsCategoryRoot(child: category.screen()),
-                ),
-              );
+              return _categoryRoute(category, category.screen());
             },
           ),
         ),
@@ -814,9 +916,9 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       ],
     );
     body = FocusScope(node: _listScope, child: body);
-    if (_tv) {
+    if (!_phone) {
       body = ExcludeFocus(
-        excluding: _topBarFocused,
+        excluding: _tv && _topBarFocused,
         child: Focus(
           canRequestFocus: false,
           skipTraversal: true,
@@ -825,17 +927,79 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
         ),
       );
     }
-    return body;
+    // The pages lie on the pane, which already has their background.
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        scaffoldBackgroundColor: Colors.transparent,
+        appBarTheme: theme.appBarTheme.copyWith(
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+        ),
+      ),
+      // From where the list ends up, since the panel it goes in may already
+      // have dealt with the keyboard.
+      child: Builder(
+        builder: (context) => MediaQuery.removePadding(
+          context: context,
+          removeLeft: true,
+          removeTop: true,
+          removeRight: true,
+          removeBottom: !_phone,
+          child: body,
+        ),
+      ),
+    );
+  }
+
+  /// The live preview, with its screen fitted into what [room] leaves it.
+  /// [layout] is everything [room] works from.
+  Widget _stageFor(
+    Object layout,
+    Rect Function(Size display, SettingsPreviewScene scene)? room,
+  ) {
+    if (_stage == null || _stageLayout != layout) {
+      _stageLayout = layout;
+      // A frame after the list, so opening Settings doesn't wait on both.
+      _stage = StaggeredBuild(
+        builder: (_) => ExcludeSemantics(child: SettingsLivePreview(room: room)),
+      );
+    }
+    return _stage!;
   }
 
   Widget _buildWide(
     BuildContext context,
     AppLocalizations l10n,
-    Widget pill,
     Widget search,
     Widget list,
   ) {
-    final topBar = Focus(
+    final window = MediaQuery.sizeOf(context);
+    final margin = _panelMargin + MediaQuery.paddingOf(context);
+    final panelWidth = _panelWidth(window.width);
+    final cardHeight =
+        MediaQuery.textScalerOf(context).scale(_cardHeight) + _panelGap;
+    final rtl = _rtl;
+    final startInset = rtl ? margin.right : margin.left;
+    final endInset = rtl ? margin.left : margin.right;
+    // Everything beside the panel starts here, counted from the panel's side.
+    final beside = startInset + panelWidth + _panelGap;
+    final hidden = _hidden;
+
+    Rect room(Size display, SettingsPreviewScene scene) {
+      if (hidden) return Offset.zero & display;
+      var top = margin.top + _sceneBarHeight + _panelGap;
+      var bottom = display.height - margin.bottom - cardHeight;
+      if (bottom - top < _minStageHeight) {
+        top = 0;
+        bottom = display.height;
+      }
+      return rtl
+          ? Rect.fromLTRB(0, top, display.width - beside, bottom)
+          : Rect.fromLTRB(beside, top, display.width, bottom);
+    }
+
+    final header = Focus(
       canRequestFocus: false,
       skipTraversal: true,
       onFocusChange: (focused) {
@@ -843,228 +1007,537 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
           setState(() => _topBarFocused = focused);
         }
       },
-      child: SizedBox(
-        height: 56,
-        child: Row(
-          children: [
-            // A TV leaves with its remote's Back, but desktop needs a way out.
-            if (!_tv) ...[
-              BackButton(
-                color: AppColorScheme.onSurface,
-                onPressed: _closeSettingsPanel,
-              ),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              l10n.settings,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-                color: AppColorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(width: 24),
-            Expanded(child: Center(child: pill)),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: 230,
-              child: _tv
-                  ? Focus(
-                      canRequestFocus: false,
-                      skipTraversal: true,
-                      onKeyEvent: _onTvSearchKey,
-                      child: search,
-                    )
-                  : search,
-            ),
-          ],
-        ),
-      ),
-    );
-
-    return Material(
-      color: AppColorScheme.background.withValues(alpha: 0.96),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(32, 20, 32, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              topBar,
-              const SizedBox(height: 18),
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      width: 440,
-                      child: ClipRRect(
-                        borderRadius: AppRadius.circular(20),
-                        child: ColoredBox(
-                          color: AppColorScheme.surface,
-                          child: list,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 24),
-                    Expanded(child: _buildPreviewPane(context)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// The live preview with the focused setting's description under it.
-  ///
-  /// [sideBySide] puts the description beside the preview, for a pane too
-  /// short to stack them without shrinking the preview to a thumbnail.
-  Widget _buildPreviewPane(BuildContext context, {bool sideBySide = false}) {
-    final preview = SettingsLivePreview(
-      sceneFocus: _tv ? _scenesFocus : null,
-      onLeaveScenes: _leaveScenes,
-      // Up climbs to the category pill and Down stays.
-      onScenesVertical: (isUp) {
-        if (isUp) _pillFocus.requestFocus();
-        return true;
-      },
-    );
-    Widget inspector({double? height, ScrollPhysics? physics}) => Container(
-      height: height,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-      decoration: BoxDecoration(
-        color: AppColorScheme.surface,
-        borderRadius: AppRadius.circular(18),
-      ),
-      child: SingleChildScrollView(
-        physics: physics,
-        child: const SettingsPreviewInspector(),
-      ),
-    );
-    if (sideBySide) {
-      return Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(flex: 3, child: preview),
-          const SizedBox(width: 16),
-          Expanded(flex: 2, child: inspector()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+            child: Row(
+              children: [
+                // A TV leaves with its remote's Back, but desktop needs a way
+                // out.
+                if (!_tv)
+                  CloseButton(
+                    color: AppColorScheme.onSurface,
+                    onPressed: _closeSettingsPanel,
+                  ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: panelWidth * 0.4),
+                  child: _title(l10n, 21),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: SizedBox(
+                      width: panelWidth * 0.54,
+                      child: _tv
+                          ? Focus(
+                              canRequestFocus: false,
+                              skipTraversal: true,
+                              onKeyEvent: _onTvSearchKey,
+                              child: search,
+                            )
+                          : search,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(9, 0, 9, 8),
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: settingsStripMaxTextScale,
+              child: SettingsCategoryRow(
+                labels: [for (final category in _categories) category.title],
+                selectedIndex: _categoryIndex,
+                onChanged: _selectCategory,
+                focusNode: _categoryFocus,
+                onExitEnd: () => _enterScenes(_categoryFocus),
+                onVerticalNavigation: (isUp) =>
+                    isUp ? _searchFieldFocus.requestFocus() : _enterList(),
+              ),
+            ),
+          ),
         ],
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      ),
+    );
+
+    return Stack(
       children: [
-        Expanded(child: preview),
-        const SizedBox(height: 16),
-        // A fixed height, so the preview above doesn't resize as
-        // descriptions get longer or shorter.
-        inspector(
-          height:
-              _inspectorFixedHeight +
-              MediaQuery.textScalerOf(context).scale(_inspectorTextHeight),
-          physics: const NeverScrollableScrollPhysics(),
+        Positioned.fill(
+          child: _stageFor((window, margin, rtl, hidden), room),
+        ),
+        PositionedDirectional(
+          start: startInset,
+          top: margin.top,
+          bottom: margin.bottom,
+          width: panelWidth,
+          child: _Hideable(
+            hidden: hidden,
+            child: _FloatingPane(
+              borderRadius: BorderRadius.circular(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  Expanded(child: list),
+                ],
+              ),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          start: beside,
+          end: endInset,
+          top: margin.top,
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: _buildSceneBar(),
+          ),
+        ),
+        PositionedDirectional(
+          start: beside,
+          end: endInset,
+          bottom: margin.bottom,
+          child: _Hideable(
+            hidden: hidden,
+            child: _FloatingPane(
+              borderRadius: BorderRadius.circular(18),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                child: SettingsPreviewInspector(),
+              ),
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildPhone(
-    BuildContext context,
-    AppLocalizations l10n,
-    Widget pill,
-    Widget search,
-    Widget list,
-    bool searching,
-  ) {
-    final prefs = GetIt.instance<UserPreferences>();
-    final previewHidden = prefs.get(UserPreferences.settingsPreviewHidden);
-    final category = _searchedCategory ?? _categories[_categoryIndex];
-    // An opened folding phone or a tablet on its side has the room desktop
-    // uses to keep the preview beside the list.
-    final size = MediaQuery.sizeOf(context);
-    final twoPane =
-        PlatformDetection.hasTabletSizedScreen(size) &&
-        size.width > size.height;
-    final head = [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: search),
-      if (_categories.length > 1)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: pill,
-        ),
-    ];
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: _closeSettingsPanel,
-          icon: const Icon(Icons.close),
-        ),
-        automaticallyImplyLeading: false,
-        title: Text(l10n.settings),
-      ),
-      // An opened folding phone keeps the clock in a screen corner, over the
-      // end of the search field.
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        // Half open like a laptop, the preview stands on the upper half and
-        // the settings lie on the lower one.
-        child: DeviceHinge.isLaptopPosture(context)
-            ? DeviceHinge.splitAtFold(
-                context,
-                topOffset: MediaQuery.paddingOf(context).top + kToolbarHeight,
-                upper: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: _buildPreviewPane(context, sideBySide: true),
-                ),
-                lower: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ...head,
-                    Expanded(child: list),
-                  ],
-                ),
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+  /// The scenes and Hide settings, as wide as they are or as there's room for.
+  Widget _buildSceneBar() => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: settingsStripMaxTextScale,
+    child: ListenableBuilder(
+      listenable: Listenable.merge([?SetupPreviewData.listenable]),
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, box) => SizedBox(
+          width: math.min(
+            box.maxWidth,
+            SettingsPreviewScenes.widthOf(context) +
+                _HideButton.widthOf(context) +
+                32,
+          ),
+          height: _sceneBarHeight,
+          child: _FloatingPane(
+            borderRadius: BorderRadius.circular(_sceneBarHeight / 2),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 4, 4, 4),
+              child: Row(
+                spacing: 8,
                 children: [
-                  ...head,
-                  if (twoPane)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(child: list),
-                            const SizedBox(width: 16),
-                            Expanded(child: _buildPreviewPane(context)),
-                          ],
-                        ),
-                      ),
-                    )
-                  else ...[
-                    if (!searching && category.preview)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                        child: _PhoneLivePreview(
-                          hidden: previewHidden,
-                          onToggle: () async {
-                            await prefs.set(
-                              UserPreferences.settingsPreviewHidden,
-                              !previewHidden,
-                            );
-                            if (mounted) setState(() {});
-                          },
-                        ),
-                      ),
-                    Expanded(child: list),
-                  ],
+                  Expanded(
+                    child: SettingsPreviewScenes(
+                      controller: _preview,
+                      focusNode: _scenesFocus,
+                      onExitStart: _leaveScenes,
+                      onExitEnd: _hideFocus.requestFocus,
+                      onVerticalNavigation: (_) => true,
+                    ),
+                  ),
+                  _HideButton(
+                    hidden: _hidden,
+                    focusNode: _hideFocus,
+                    onPressed: _toggleHidden,
+                    onKeyEvent: _onHideKey,
+                  ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _buildTouch(
+    BuildContext context,
+    AppLocalizations l10n,
+    Widget search,
+    Widget list,
+  ) {
+    final window = MediaQuery.sizeOf(context);
+    if (DeviceHinge.isLaptopPosture(context)) {
+      return _buildLaptop(context, l10n, search, list);
+    }
+    return window.width > window.height
+        ? _buildTouchPanel(context, l10n, search, list)
+        : _buildSheet(context, l10n, search, list);
+  }
+
+  Widget _closeButton(BuildContext context) => _RoundButton(
+    icon: Icons.close,
+    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+    onPressed: _closeSettingsPanel,
+  );
+
+  /// The open search field and its way out, which take the header's place.
+  Widget _searchRow(BuildContext context, Widget search) => Row(
+    spacing: 8,
+    children: [
+      Expanded(child: search),
+      _RoundButton(
+        icon: Icons.keyboard_arrow_up,
+        tooltip: MaterialLocalizations.of(context).cancelButtonLabel,
+        onPressed: _closeSearch,
+      ),
+    ],
+  );
+
+  Widget _searchButton(AppLocalizations l10n) => _RoundButton(
+    icon: Icons.search,
+    tooltip: l10n.settingsSearchHint,
+    onPressed: _openSearch,
+  );
+
+  Widget _touchHeader(BuildContext context, AppLocalizations l10n) => Row(
+    spacing: 8,
+    children: [
+      _closeButton(context),
+      Expanded(child: SettingsPreviewScenes(controller: _preview)),
+      _searchButton(l10n),
+    ],
+  );
+
+  Widget _categoryStrip() => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: settingsStripMaxTextScale,
+    child: SettingsCategoryStrip(
+      labels: [for (final category in _categories) category.title],
+      selectedIndex: _categoryIndex,
+      onChanged: _selectCategory,
+    ),
+  );
+
+  /// Where [scene]'s screen goes on a phone: across the display between its
+  /// side insets, from under the status bar down.
+  static Rect _phoneRoom(
+    Size display,
+    EdgeInsets safe,
+    SettingsPreviewScene scene,
+  ) {
+    final width = display.width - safe.horizontal;
+    final height = width / settingsPreviewAspect(scene);
+    // The player lies on its side, so it goes in the middle.
+    final top = scene == SettingsPreviewScene.player
+        ? safe.top + (display.height - safe.top - height) / 2
+        : safe.top;
+    return Rect.fromLTWH(safe.left, top, width, height);
+  }
+
+  /// Whether the preview should show the foot of its screen: where a details
+  /// page has everything but its backdrop, and Home a bar at the bottom.
+  bool _showsFoot() {
+    if (_preview.scene == SettingsPreviewScene.details) return true;
+    final key = _preview.focused?.prefKey;
+    return _preview.scene == SettingsPreviewScene.home &&
+        key != null &&
+        _drawnInNavbar(key) &&
+        previewNavbarPosition(_preview) == NavbarPosition.bottom;
+  }
+
+  /// An upright phone: the preview fills the screen and the settings lie on a
+  /// sheet that slides over it.
+  Widget _buildSheet(
+    BuildContext context,
+    AppLocalizations l10n,
+    Widget search,
+    Widget list,
+  ) {
+    final window = MediaQuery.sizeOf(context);
+    final safe = MediaQuery.paddingOf(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final prefs = GetIt.instance<UserPreferences>();
+    final maxHeight = _sheetMaxHeight;
+    if (_sheetHeight.value == 0) {
+      _sheetHeight.value =
+          window.height * prefs.get(UserPreferences.settingsSheetShare);
+    }
+    final foot =
+        safe.top +
+        (window.width - safe.horizontal) /
+            settingsPreviewAspect(SettingsPreviewScene.home);
+    // The sheet's round corners let what's behind them show.
+    final stageHeight = math.max(window.height, foot) + 24;
+
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+      child: _searchOpen
+          ? _searchRow(context, search)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _touchHeader(context, l10n),
+                if (_categories.length > 1) _categoryStrip(),
+              ],
+            ),
+    );
+
+    return Stack(
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: stageHeight,
+          // Slid rather than laid out again, so the preview keeps up with the
+          // finger.
+          child: ListenableBuilder(
+            listenable: _preview,
+            builder: (context, child) {
+              final player = _preview.scene == SettingsPreviewScene.player;
+              return TweenAnimationBuilder<double>(
+                tween: Tween(end: _showsFoot() ? 1 : 0),
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                child: child,
+                builder: (context, toFoot, child) => AnimatedBuilder(
+                  animation: _sheetHeight,
+                  child: child,
+                  builder: (context, child) {
+                    final sheet = _sheetHeight.value.clamp(0.0, maxHeight);
+                    return Transform.translate(
+                      offset: Offset(
+                        0,
+                        player
+                            ? -sheet / 2
+                            : toFoot * (window.height - sheet - foot),
+                      ),
+                      child: child,
+                    );
+                  },
+                ),
+              );
+            },
+            child: RepaintBoundary(
+              child: _stageFor(
+                (window, safe),
+                (display, scene) => _phoneRoom(window, safe, scene),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: _FloatingPane(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: SettingsSheet(
+              height: _sheetHeight,
+              maxHeight: maxHeight,
+              bottomInset: safe.bottom,
+              header: header,
+              body: Padding(
+                padding: EdgeInsets.only(bottom: keyboard),
+                child: MediaQuery.removeViewInsets(
+                  context: context,
+                  removeBottom: true,
+                  child: list,
+                ),
+              ),
+              lowered: const Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: SettingsPreviewInspector(compact: true),
+              ),
+              onRest: (height) {
+                if (_searchOpen || height < SettingsSheet.listHeight) return;
+                unawaited(
+                  prefs.set(
+                    UserPreferences.settingsSheetShare,
+                    height / window.height,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Everything but the scenes on a touch panel that doesn't slide.
+  Widget _buildTouchSettings(Widget header, Widget list) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: header),
+      if (!_searchOpen && _categories.length > 1)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: _categoryStrip(),
+        ),
+      Expanded(child: list),
+    ],
+  );
+
+  /// A phone or tablet on its side: the settings float beside the preview.
+  Widget _buildTouchPanel(
+    BuildContext context,
+    AppLocalizations l10n,
+    Widget search,
+    Widget list,
+  ) {
+    final window = MediaQuery.sizeOf(context);
+    final safe = MediaQuery.paddingOf(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final width = _panelWidth(window.width);
+    final rtl = _rtl;
+    final hidden = _hidden;
+    const margin = 12.0;
+    final start = (rtl ? safe.right : safe.left) + margin;
+    final hide = _HideButton(hidden: hidden, onPressed: _toggleHidden);
+    // A phone on its side has no height to spare for more than one row.
+    final short = window.height < 480;
+
+    Rect room(Size display, SettingsPreviewScene scene) {
+      if (hidden) return safe.deflateRect(Offset.zero & display);
+      final from = start + width + margin;
+      return rtl
+          ? Rect.fromLTRB(
+              safe.left,
+              safe.top,
+              display.width - from,
+              display.height - safe.bottom,
+            )
+          : Rect.fromLTRB(
+              from,
+              safe.top,
+              display.width - safe.right,
+              display.height - safe.bottom,
+            );
+    }
+
+    return Stack(
+      children: [
+        Positioned.fill(child: _stageFor((window, safe, rtl, hidden), room)),
+        PositionedDirectional(
+          start: start,
+          top: safe.top + margin,
+          bottom: math.max(safe.bottom, keyboard) + margin,
+          width: width,
+          child: _Hideable(
+            hidden: hidden,
+            child: _FloatingPane(
+              borderRadius: BorderRadius.circular(24),
+              child: MediaQuery.removeViewInsets(
+                context: context,
+                removeBottom: true,
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: _buildTouchSettings(
+                    _searchOpen
+                        ? _searchRow(context, search)
+                        : short
+                        ? _touchHeader(context, l10n)
+                        : Column(
+                            spacing: 8,
+                            children: [
+                              Row(
+                                spacing: 8,
+                                children: [
+                                  _closeButton(context),
+                                  Expanded(child: _title(l10n, 19)),
+                                  _searchButton(l10n),
+                                  hide,
+                                ],
+                              ),
+                              SettingsPreviewScenes(controller: _preview),
+                            ],
+                          ),
+                    list,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (hidden || short)
+          PositionedDirectional(
+            end: (rtl ? safe.left : safe.right) + margin,
+            top: safe.top + margin,
+            child: _FloatingPane(
+              borderRadius: BorderRadius.circular(SlidingPillTabs.height / 2),
+              child: hide,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _title(AppLocalizations l10n, double size) => Text(
+    l10n.settings,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      fontSize: size,
+      fontWeight: FontWeight.w700,
+      color: AppColorScheme.onSurface,
+    ),
+  );
+
+  /// Half open like a laptop, the preview stands on the upper half and the
+  /// settings lie on the lower one.
+  Widget _buildLaptop(
+    BuildContext context,
+    AppLocalizations l10n,
+    Widget search,
+    Widget list,
+  ) {
+    final safe = MediaQuery.paddingOf(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return DeviceHinge.splitAtFold(
+      context,
+      topOffset: 0,
+      upper: ListenableBuilder(
+        listenable: _preview,
+        builder: (context, _) {
+          final foot = _showsFoot();
+          return _stageFor((MediaQuery.sizeOf(context), safe, foot), (
+            display,
+            scene,
+          ) {
+            final room = _phoneRoom(display, safe, scene);
+            return foot ? room.translate(0, display.height - room.bottom) : room;
+          });
+        },
+      ),
+      lower: ScrollGutterSafeArea(
+        top: false,
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: _buildTouchSettings(
+              _searchOpen
+                  ? _searchRow(context, search)
+                  : Row(
+                      spacing: 10,
+                      children: [
+                        _closeButton(context),
+                        _title(l10n, 19),
+                        Expanded(
+                          child: SettingsPreviewScenes(controller: _preview),
+                        ),
+                        _searchButton(l10n),
+                      ],
+                    ),
+              list,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1083,26 +1556,14 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
       showThemeEditor: _showThemeEditorEntry,
       push: (screen) {
         final navigatorContext = _listNavKey.currentContext;
-        _searchController.clear();
+        _searchOpen ? _closeSearch() : _searchController.clear();
         if (navigatorContext == null) return;
-        final before = _searchedCategory;
-        final title = openingPath?.firstOrNull;
-        setState(() {
-          _searchedCategory = _categories
-              .where((c) => c.title == title)
-              .firstOrNull;
-        });
-        // Switching tabs removes the screen, which also completes this future.
         unawaited(
-          navigatorContext
-              .pushSettingsScreen(
-                screen,
-                returnFocus: _phone ? null : _pillFocus,
-                previewPath: openingPath,
-              )
-              .then((_) {
-                if (mounted) setState(() => _searchedCategory = before);
-              }),
+          navigatorContext.pushSettingsScreen(
+            screen,
+            returnFocus: _phone ? null : _categoryFocus,
+            previewPath: openingPath,
+          ),
         );
       },
       openAdmin: () {
@@ -1141,69 +1602,6 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel>
                 },
               ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-/// The phone's preview strip: the show/hide toggle ahead of the scenes, the
-/// mock screen at the phone's own proportions, and the touched setting spelled
-/// out beside it. Hidden leaves only the scenes row, so the toggle stays put.
-class _PhoneLivePreview extends StatelessWidget {
-  final bool hidden;
-  final VoidCallback onToggle;
-
-  const _PhoneLivePreview({required this.hidden, required this.onToggle});
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = context
-        .dependOnInheritedWidgetOfExactType<SettingsPreviewScope>()
-        ?.notifier;
-    if (controller == null) return const SizedBox.shrink();
-    final scenes = SettingsPreviewScenes(
-      controller: controller,
-      onSceneTap: hidden ? onToggle : null,
-      leading: IconButton(
-        tooltip: AppLocalizations.of(context).settingsLivePreview,
-        isSelected: !hidden,
-        visualDensity: VisualDensity.compact,
-        iconSize: 20,
-        icon: const Icon(Icons.visibility_off_outlined),
-        selectedIcon: const Icon(Icons.visibility_outlined),
-        onPressed: onToggle,
-      ),
-    );
-    if (hidden) return scenes;
-    final landscape = controller.scene == SettingsPreviewScene.player;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        scenes,
-        const SizedBox(height: 10),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 200),
-          child: landscape
-              ? const SizedBox(
-                  height: 168,
-                  child: Center(child: SettingsLivePreview(showHeader: false)),
-                )
-              : SizedBox(
-                  height: 250,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      SettingsLivePreview(showHeader: false),
-                      SizedBox(width: 14),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: SettingsPreviewInspector(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
         ),
       ],
     );

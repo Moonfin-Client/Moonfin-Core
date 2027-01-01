@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:moonfin/playback/quick_subtitle_toggle.dart';
 import 'package:moonfin/playback/rewind_subtitles.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:playback_core/playback_core.dart';
@@ -353,6 +354,41 @@ void main() {
 
       expect(manager.subtitleStreamIndex, -1);
       expect(backend.shownTracks, isEmpty);
+    });
+  });
+
+  group('QuickSubtitleToggle', () {
+    Future<bool> run(String _, Future<void> Function() action) async {
+      await action();
+      return true;
+    }
+
+    test('turns the track off and brings the same one back', () async {
+      final (manager, _, _) = await _playing(selected: 4);
+      addTearDown(manager.dispose);
+      final toggle = QuickSubtitleToggle(manager, prefs);
+      Future<int?> press() =>
+          toggle.press(streams: _streams, run: run, onNothingToPick: () {});
+
+      expect(await press(), -1);
+      expect(await press(), 4);
+    });
+
+    test('picks a track itself only with the setting on', () async {
+      final (manager, _, _) = await _playing();
+      addTearDown(manager.dispose);
+      final toggle = QuickSubtitleToggle(manager, prefs);
+      var nothing = 0;
+      Future<int?> press() => toggle.press(
+        streams: _streams,
+        run: run,
+        onNothingToPick: () => nothing++,
+      );
+
+      expect(await press(), isNull);
+      expect(nothing, 1);
+      await prefs.set(UserPreferences.quickSubtitleToggle, true);
+      expect(await press(), 3);
     });
   });
 }

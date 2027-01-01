@@ -1,4 +1,5 @@
 import 'package:playback_core/playback_core.dart';
+import 'package:server_core/server_core.dart';
 import 'package:server_silo/server_silo.dart';
 
 import 'silo_subtitles.dart';
@@ -215,7 +216,7 @@ const _warningReasons = {
 ///   track Silo chose (`selected_tracks.audio.index`, an audio ordinal) back
 ///   as Moonfin's index through the track map.
 /// - `sourceBitrate` from `source.bitrate_kbps`, and the video range from
-///   the file's video stream, else the recipe's.
+///   the file's video stream, else the recipe's. `videoCodec`: the recipe's.
 /// - `seeksThroughServer` when `timeline.can_seek_anywhere` is false (a
 ///   remux), and `reopenAfterPause` for a progressive remux.
 /// - Subtitles from the plan's `subtitle` block ([siloPlanSubtitles]): its
@@ -289,6 +290,7 @@ StreamResolutionResult siloPlanToResolution({
     mediaSourceId: '${plan['effective_media_file_id'] ?? mediaSource?['Id']}',
     playSessionId: sessionId,
     requestHeaders: {
+      if (onServer) ...serverStreamHeaders,
       if (auth != null && onServer) ...auth.headers,
       for (final e in ((stream['headers'] as Map?) ?? const {}).entries)
         '${e.key}': '${e.value}',
@@ -296,6 +298,7 @@ StreamResolutionResult siloPlanToResolution({
     playMethod: playMethod,
     container: stream['container'] as String? ?? source['container'] as String?,
     videoRangeType: _videoRangeType(streams, recipe),
+    videoCodec: recipe['video_codec'] as String?,
     mediaType: MediaStreamResolver.detectMediaType(streams, fallbackUrl: url),
     normalizationGainDb: MediaStreamResolver.extractNormalizationGainDb(
       streams,

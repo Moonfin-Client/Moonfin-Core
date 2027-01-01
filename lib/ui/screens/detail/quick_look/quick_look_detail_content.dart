@@ -13,6 +13,7 @@ import '../../../../preference/user_preferences.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../navigation/destinations.dart';
 import '../../../widgets/baked_gradient.dart';
+import '../../../widgets/bidi_text.dart';
 import '../../../widgets/focus/focusable_button.dart';
 import '../../../widgets/live_tv/incomplete_recording.dart';
 import '../../../widgets/rating_display.dart';
@@ -233,6 +234,7 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
     final ratings = RatingsRow.forDetailScreen(
       item: item,
       extraRatings: _vm.ratings,
+      ratingPages: _vm.ratingPages,
       prefs: widget.prefs,
       labels: false,
     );
@@ -283,7 +285,7 @@ class _QuickLookDetailContentState extends State<QuickLookDetailContent>
           ..._progress(item, l10n, landscape),
           if (tagline != null) ...[
             const SizedBox(height: 12),
-            Text(
+            BidiText(
               tagline,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
