@@ -263,6 +263,7 @@ void main() {
       addTearDown(manager.dispose);
       final resolvesAfterPlay = resolver.calls;
 
+      expect(manager.subtitleBurnedIntoVideo, isFalse);
       expect(manager.canShowSubtitleWithoutRestart(3), isTrue);
       await manager.showSubtitleBriefly(3);
 
@@ -281,6 +282,7 @@ void main() {
       );
       addTearDown(manager.dispose);
 
+      expect(manager.subtitleBurnedIntoVideo, isTrue);
       expect(manager.canShowSubtitleWithoutRestart(3), isFalse);
     });
 

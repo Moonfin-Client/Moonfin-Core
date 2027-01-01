@@ -22,6 +22,7 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/platform/pip_service.dart';
+import 'package:moonfin/playback/aether_backend.dart';
 import 'package:moonfin/playback/playback_lifecycle_handler.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
@@ -190,12 +191,29 @@ class _Manager extends PlaybackManager {
   PlaybackBringupState bringup = const PlaybackBringupState.idle();
   StreamResolutionResult? resolution;
   int? subtitleIndex;
+  int? briefSubtitleIndex;
 
   /// Each subtitle change, with -1 for off.
   final subtitleChanges = <int>[];
 
   @override
-  int? get subtitleStreamIndex => subtitleIndex;
+  int? get subtitleStreamIndex => briefSubtitleIndex ?? subtitleIndex;
+
+  @override
+  bool canShowSubtitleWithoutRestart(int streamIndex) => true;
+
+  @override
+  bool get briefSubtitleShowing => briefSubtitleIndex != null;
+
+  @override
+  Future<void> showSubtitleBriefly(int streamIndex) async {
+    briefSubtitleIndex = streamIndex;
+  }
+
+  @override
+  Future<void> endBriefSubtitle() async {
+    briefSubtitleIndex = null;
+  }
 
   @override
   Future<void> disableSubtitles() async {
@@ -1640,6 +1658,178 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('Audio Track'), findsOneWidget);
 
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (placement, focusDelay) in [
+    ('default', false),
+    ('first', false),
+    ('last', false),
+    ('first', true),
+    ('last', true),
+  ]) {
+    testWidgets(
+      'TV shows Audio focus after rewind (delay $placement, focused $focusDelay)',
+      (tester) async {
+        PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+        addTearDown(
+          () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+        );
+        final prefs = GetIt.instance<UserPreferences>();
+        await prefs.set(UserPreferences.applePlayerUi, ApplePlayerUi.flutter);
+        await prefs.set(UserPreferences.rewindSubtitles, true);
+        if (placement != 'default') {
+          final others = OsdButton.values
+              .where(
+                (button) =>
+                    button != OsdButton.audio &&
+                    button != OsdButton.subtitleDelay,
+              )
+              .map((button) => button.id);
+          await prefs.set(
+            UserPreferences.osdButtonOrderTv,
+            [
+              if (placement == 'first') ...['subtitleDelay', 'audio'],
+              ...others,
+              if (placement == 'last') ...['audio', 'subtitleDelay'],
+            ].join(','),
+          );
+        }
+        manager.setBackend(AetherBackend(prefs));
+        manager.resolution = const StreamResolutionResult(
+          streamUrl: 'http://server/movie',
+          mediaSourceId: 'source',
+          playMethod: StreamPlayMethod.directPlay,
+          mediaStreams: [
+            {
+              'Type': 'Subtitle',
+              'Index': 3,
+              'Codec': 'subrip',
+              'Language': 'eng',
+            },
+          ],
+        );
+        const start = Duration(minutes: 2);
+        manager.state.setDuration(const Duration(minutes: 20));
+        manager.state.setPosition(start);
+        await mountPlayer(tester);
+        final delay = find.byIcon(Icons.av_timer);
+        expect(delay, findsNothing);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.mediaRewind);
+        await tester.pumpAndSettle();
+        manager.state.setPosition(manager.seeks.single);
+        await tester.pumpAndSettle();
+        expect(delay, findsOneWidget);
+
+        final audio = find.byIcon(Icons.audiotrack_outlined);
+        final target = focusDelay ? delay : audio;
+        Focus.of(tester.element(target)).requestFocus();
+        await tester.pumpAndSettle();
+        expect(Focus.of(tester.element(target)).hasPrimaryFocus, isTrue);
+
+        manager.state.setPosition(start);
+        await tester.pumpAndSettle();
+        expect(manager.briefSubtitleShowing, isFalse);
+        expect(delay, findsNothing);
+        expect(Focus.of(tester.element(audio)).hasPrimaryFocus, isTrue);
+        final button = tester.widget<AnimatedContainer>(
+          find.ancestor(of: audio, matching: find.byType(AnimatedContainer)).first,
+        );
+        expect((button.decoration! as BoxDecoration).border, isNotNull);
+      },
+    );
+  }
+
+  testWidgets('the phone delay button adjusts the active track in one tap', (
+    tester,
+  ) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(844, 390);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final prefs = GetIt.instance<UserPreferences>();
+    await prefs.set(UserPreferences.applePlayerUi, ApplePlayerUi.flutter);
+    await prefs.set(
+      UserPreferences.playerTransportPosition,
+      PlayerTransportPosition.docked,
+    );
+    await prefs.set(
+      UserPreferences.osdButtonOrderMobile,
+      'speed,subtitles,audio,episodes,info',
+    );
+    const control = MethodChannel('moonfin/ios_aether_control');
+    const events = MethodChannel('moonfin/ios_aether_events');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final delays = <int>[];
+    messenger.setMockMethodCallHandler(control, (call) async {
+      if (call.method == 'setSubtitleDelay') {
+        delays.add(call.arguments['delayMs'] as int);
+      }
+      return null;
+    });
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    final backend = AetherBackend(prefs);
+    manager.setBackend(backend);
+    manager.subtitleIndex = 3;
+    manager.resolution = const StreamResolutionResult(
+      streamUrl: 'http://server/movie',
+      mediaSourceId: 'source',
+      playMethod: StreamPlayMethod.directPlay,
+      mediaStreams: [
+        {'Type': 'Subtitle', 'Index': 3, 'Codec': 'pgssub'},
+      ],
+    );
+    await mountPlayer(tester);
+    final delay = find.byIcon(Icons.av_timer).hitTestable();
+    final tracks = find.byIcon(Icons.subtitles_outlined).hitTestable();
+    expect(delay, findsOneWidget);
+    expect(find.bySemanticsLabel('Subtitle Delay'), findsOneWidget);
+    expect(tester.getCenter(delay).dx, greaterThan(tester.getCenter(tracks).dx));
+    expect(
+      tester.getCenter(delay).dx,
+      lessThan(tester.getCenter(find.byIcon(Icons.audiotrack_outlined)).dx),
+    );
+    await tester.tap(delay);
+    await tester.pumpAndSettle();
+    expect(find.text('Subtitle Track'), findsNothing);
+    expect(tracks, findsNothing);
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.byTooltip(l10n.delayPlusMs(100)));
+    await tester.pump();
+    expect(delays.last, 100);
+    expect(manager.subtitleChanges, isEmpty);
+    Navigator.of(tester.element(find.byType(Dialog))).pop();
+    await tester.pumpAndSettle();
+    expect(delay, findsOneWidget);
+
+    // A temporary rewind subtitle can end between drawing and tapping.
+    manager.subtitleIndex = null;
+    await tester.tap(delay);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    expect(delay, findsNothing);
+    manager.subtitleIndex = 3;
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(delay, findsOneWidget);
+    await tester.tap(delay);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    manager.setBackend(AetherBackend(prefs));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    expect(delays, [100]);
+
+    await prefs.set(UserPreferences.hiddenOsdButtonsMobile, 'subtitleDelay');
+    tester.view.physicalSize = const Size(844, 390);
+    await tester.pumpAndSettle();
+    expect(delay, findsNothing);
+    expect(tracks, findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

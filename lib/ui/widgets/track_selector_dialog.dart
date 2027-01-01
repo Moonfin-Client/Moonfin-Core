@@ -218,6 +218,7 @@ class TrackSelectorDialog {
     required String title,
     required List<TrackOption> options,
     int? selectedIndex,
+    bool focusFirst = false,
     int? dividerBefore,
     Widget? footer,
     bool useRootNavigator = true,
@@ -233,7 +234,7 @@ class TrackSelectorDialog {
       // list, so a long track list keeps the full height and the footer is
       // something you scroll down to instead of something in the way.
       // Every row is built up front. The remote can't move to a row that isn't
-      // there yet, and the selected one takes the focus whenever it's built.
+      // there yet.
       builder: (dialogCtx) => SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -251,8 +252,9 @@ class TrackSelectorDialog {
               _TrackRow(
                 option: option,
                 isSelected: selectedIndex == i,
-                autofocus:
-                    selectedIndex == i || (selectedIndex == null && i == 0),
+                autofocus: focusFirst || selectedIndex == null
+                    ? i == 0
+                    : selectedIndex == i,
                 onTap: () => Navigator.pop(dialogCtx, i),
               ),
             ],

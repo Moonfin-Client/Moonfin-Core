@@ -204,7 +204,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       ? GetIt.instance<MediaKitPlayerBackend>()
       : null;
   final _prefs = GetIt.instance<UserPreferences>();
-  late final _rewindSubtitles = RewindSubtitles(_manager, _prefs);
+  late final _rewindSubtitles = RewindSubtitles(
+    _manager,
+    _prefs,
+    onChanged: _syncSubtitleActive,
+  );
   // App lifetime and shared with the mini player, so minimizing does not
   // flip the display out of HDR while the video carries on in the bar.
   final _autoHdrSwitcher = VideoMiniPlayerController.instance.autoHdrSwitcher;
@@ -520,6 +524,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   );
   final _primaryPlayFocus = FocusNode(debugLabel: 'video_player_primary_play');
   final _kidsHomeFocus = FocusNode(debugLabel: 'video_player_kids_home');
+  final _tvButtonKeys = <OsdButton, GlobalKey>{};
   final _tvSecondaryFocus = FocusNode(debugLabel: 'video_player_tv_secondary');
   final _tvTransportLastFocus = FocusNode(
     debugLabel: 'video_player_tv_transport_last',
@@ -937,9 +942,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _screensaverPlayingSub = _state.playingStream.listen(
       _screensaverController.setPlaybackActive,
     );
-    if (PlatformDetection.useNativeVideoSurface) {
-      _subtitleActive = (_manager.subtitleStreamIndex ?? -1) >= 0;
-    }
+    _subtitleActive = (_manager.subtitleStreamIndex ?? -1) >= 0;
     _themeMusicService.setExternalAudioActive(true);
     _segmentService = _createSegmentService();
     _zoomMode = _prefs.get(UserPreferences.playerZoomMode);
@@ -4672,7 +4675,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   };
 
   void _syncSubtitleActive() {
-    if (!PlatformDetection.useNativeVideoSurface || !mounted) return;
+    if (!mounted) return;
     final active = (_manager.subtitleStreamIndex ?? -1) >= 0;
     if (active != _subtitleActive) {
       setState(() {
@@ -6420,6 +6423,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               extent: secondaryExtent,
               tooltip: l10n.subtitles,
             ),
+          if (shows(OsdButton.subtitleDelay) &&
+              TrackPicker.canAdjustSubtitleDelay(_manager))
+            OsdButton.subtitleDelay: _buildSubtitleDelayButton(
+              extent: secondaryExtent,
+              iconSize: secondaryIconSize,
+              label: l10n.subtitleDelay,
+            ),
           if (shows(OsdButton.audio))
             OsdButton.audio: _controlButton(
               Icons.audiotrack_outlined,
@@ -6554,19 +6564,19 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
             ),
         };
 
+        final visible = osdButtonLayout
+            .ordered(OsdButton.values, (button) => button.id, _prefs)
+            .where(byButton.containsKey)
+            .toList();
         final secondaryButtons = _wireTvSecondaryEnds([
-          for (final button in osdButtonLayout.ordered(
-            OsdButton.values,
-            (button) => button.id,
-            _prefs,
-          ))
-            ?byButton[button],
+          for (final button in visible) byButton[button]!,
         ]);
 
         final orderedSecondaryButtons = PlatformDetection.isTV
             ? List<Widget>.generate(
                 secondaryButtons.length,
                 (index) => FocusTraversalOrder(
+                  key: _tvButtonKeys.putIfAbsent(visible[index], GlobalKey.new),
                   order: NumericFocusOrder(index.toDouble()),
                   child: secondaryButtons[index],
                 ),
@@ -8090,6 +8100,43 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     );
   }
 
+  Widget _buildSubtitleDelayButton({
+    required double extent,
+    required double iconSize,
+    required String label,
+  }) {
+    final button = _controlButton(
+      OsdButton.subtitleDelay.icon,
+      size: iconSize,
+      extent: extent,
+      tooltip: label,
+      onPressed: () {
+        if (!TrackPicker.canAdjustSubtitleDelay(_manager)) {
+          _syncSubtitleActive();
+          return;
+        }
+        unawaited(
+          TrackPicker.showSubtitleDelay(
+            context,
+            manager: _manager,
+            clientFor: _clientForItem,
+            useRootNavigator: false,
+            onOpenChanged: _onSubtitleDelayOpenChanged,
+          ),
+        );
+      },
+    );
+    return PlatformDetection.useMobileUi
+        ? Semantics(label: label, child: button)
+        : button;
+  }
+
+  void _onSubtitleDelayOpenChanged(bool open) {
+    if (!mounted) return;
+    setState(() => _subtitleDelayOpen = open);
+    if (!open && _controlsVisible) _scheduleHide();
+  }
+
   void _showTrackSelector({
     required bool audio,
     bool secondary = false,
@@ -8109,13 +8156,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         onSubtitlesChanged: () {
           if (mounted) _syncSubtitleActive();
         },
-        // The controls sit over the subtitles, so they step aside while the
-        // delay is set and come back when it closes.
-        onSubtitleDelayOpenChanged: (open) {
-          if (!mounted) return;
-          setState(() => _subtitleDelayOpen = open);
-          if (!open && _controlsVisible) _scheduleHide();
-        },
+        onSubtitleDelayOpenChanged: _onSubtitleDelayOpenChanged,
       ),
     );
     _showControls();
@@ -9060,6 +9101,7 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
       _effectiveNode = FocusNode();
       _ownsNode = true;
     }
+    _focused = _effectiveNode.hasFocus;
     _effectiveNode.addListener(_onFocusChange);
   }
 
@@ -9069,6 +9111,8 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
     final newNode = widget.focusNode;
     final oldNode = old.focusNode;
     if (newNode != oldNode) {
+      // A neighboring button can disappear and make this one a row end.
+      final keepFocus = _effectiveNode.hasPrimaryFocus;
       _effectiveNode.removeListener(_onFocusChange);
       if (_ownsNode) {
         _effectiveNode.dispose();
@@ -9080,7 +9124,9 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
         _effectiveNode = FocusNode();
         _ownsNode = true;
       }
+      _focused = _effectiveNode.hasFocus;
       _effectiveNode.addListener(_onFocusChange);
+      if (keepFocus) _effectiveNode.requestFocus();
     }
   }
 

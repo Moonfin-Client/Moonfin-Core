@@ -60,6 +60,17 @@ class _DelayFooterState extends State<DelayFooter> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final reset = OutlinedButton(
+      autofocus: true,
+      onPressed: () {
+        setState(() => _delay = widget.resetDelay);
+        widget.onDelayChanged(widget.resetDelay);
+      },
+      style: OutlinedButton.styleFrom(
+        side: ThemeRegistry.active.borders.chipBorder,
+      ),
+      child: Text(l10n.reset, style: const TextStyle(color: Colors.white)),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
       child: Column(
@@ -90,38 +101,31 @@ class _DelayFooterState extends State<DelayFooter> {
             ],
           ),
           const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _stepButton(
-                l10n,
-                -_coarseStep,
-                Icons.remove_circle_outline,
-              ),
-              _stepButton(l10n, -_fineStep, Icons.remove),
-              const Spacer(),
-              OutlinedButton(
-                autofocus: true,
-                onPressed: () {
-                  setState(() => _delay = widget.resetDelay);
-                  widget.onDelayChanged(widget.resetDelay);
-                },
-                style: OutlinedButton.styleFrom(
-                  side: ThemeRegistry.active.borders.chipBorder,
-                ),
-                child: Text(
-                  l10n.reset,
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ),
-              const Spacer(),
-              _stepButton(l10n, _fineStep, Icons.add),
-              _stepButton(
-                l10n,
-                _coarseStep,
-                Icons.add_circle_outline,
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // Reserve a full tap target for each step on narrow phones.
+              final stacked = constraints.maxWidth < 320;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      _stepButton(
+                        l10n,
+                        -_coarseStep,
+                        Icons.remove_circle_outline,
+                      ),
+                      _stepButton(l10n, -_fineStep, Icons.remove),
+                      if (!stacked)
+                        Flexible(flex: 2, child: Center(child: reset)),
+                      _stepButton(l10n, _fineStep, Icons.add),
+                      _stepButton(l10n, _coarseStep, Icons.add_circle_outline),
+                    ],
+                  ),
+                  if (stacked) reset,
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -131,22 +135,24 @@ class _DelayFooterState extends State<DelayFooter> {
   Widget _stepButton(AppLocalizations l10n, double delta, IconData icon) {
     final ms = (delta.abs() * 1000).round();
     final label = delta < 0 ? l10n.delayMinusMs(ms) : l10n.delayPlusMs(ms);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          onPressed: () => _adjust(delta),
-          icon: AdaptiveIcon(icon, color: Colors.white, size: 28),
-          tooltip: label,
-        ),
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white54,
-            fontSize: AppTypography.fontSizeXs,
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            onPressed: () => _adjust(delta),
+            icon: AdaptiveIcon(icon, color: Colors.white, size: 28),
+            tooltip: label,
           ),
-        ),
-      ],
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: AppTypography.fontSizeXs,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

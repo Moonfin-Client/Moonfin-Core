@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:mocktail/mocktail.dart' show Mock, when;
 import 'package:moonfin/auth/models/user.dart';
 import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
@@ -12,6 +13,7 @@ import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/playback/subtitle_delay_panel.dart';
 import 'package:moonfin/ui/widgets/playback/track_picker.dart';
 import 'package:playback_core/playback_core.dart';
+import 'package:server_core/server_core.dart' show ItemsApi, MediaServerClient;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Backend extends Fake
@@ -78,7 +80,41 @@ class _Backend extends Fake
   }
 }
 
+class _Client extends Mock implements MediaServerClient {}
+
+class _Items extends Mock implements ItemsApi {}
+
+class _Users extends Fake implements UserRepository {
+  @override
+  User get currentUser => const PublicUser(
+    id: 'viewer',
+    name: 'Viewer',
+    serverId: 'server',
+    hasPassword: false,
+    canManageSubtitles: true,
+  );
+}
+
 class _Manager extends PlaybackManager {
+  int? chosen;
+
+  @override
+  bool subtitleBurnedIntoVideo = false;
+
+  @override
+  Future<void> changeSubtitleTrack(
+    int streamIndex, {
+    bool userInitiated = true,
+    bool refreshStreams = false,
+  }) async {
+    chosen = streamIndex;
+  }
+
+  @override
+  Future<void> disableSubtitles() async {
+    chosen = -1;
+  }
+
   _Manager(this._backend, {this.resolution, this.primaryIndex, this.secondaryIndex});
 
   final PlayerBackend _backend;
@@ -88,6 +124,9 @@ class _Manager extends PlaybackManager {
 
   @override
   int? get subtitleStreamIndex => primaryIndex;
+
+  @override
+  Future<int?> getSubtitleStreamIndexAsync() async => primaryIndex;
 
   @override
   int? get secondarySubtitleStreamIndex => secondaryIndex;
@@ -128,6 +167,7 @@ void main() {
     PlaybackManager manager, {
     bool secondary = false,
     bool audio = true,
+    MediaServerClient? client,
     ValueChanged<bool>? onDialogOpenChanged,
     ValueChanged<bool>? onSubtitleDelayOpenChanged,
   }) async {
@@ -135,18 +175,20 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () => TrackPicker.show(
-              context,
-              manager: manager,
-              audio: audio && !secondary,
-              secondary: secondary,
-              clientFor: (_) => throw UnimplementedError(),
-              onDialogOpenChanged: onDialogOpenChanged,
-              onSubtitleDelayOpenChanged: onSubtitleDelayOpenChanged,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => TrackPicker.show(
+                context,
+                manager: manager,
+                audio: audio && !secondary,
+                secondary: secondary,
+                clientFor: (_) => client ?? (throw UnimplementedError()),
+                onDialogOpenChanged: onDialogOpenChanged,
+                onSubtitleDelayOpenChanged: onSubtitleDelayOpenChanged,
+              ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
       ),
@@ -239,6 +281,109 @@ void main() {
     expect(backend.audioDelays, [0.0]);
   });
 
+  _Manager movieWithSubtitles() {
+    GetIt.instance.registerSingleton<UserRepository>(_Users());
+    final manager = _Manager(
+      _Backend(),
+      primaryIndex: 5,
+      resolution: const StreamResolutionResult(
+        streamUrl: 'https://host/stream',
+        mediaSourceId: 'source',
+        playMethod: StreamPlayMethod.directPlay,
+        mediaStreams: [
+          {'Type': 'Subtitle', 'Index': 5, 'DisplayTitle': 'English'},
+          {'Type': 'Subtitle', 'Index': 19, 'DisplayTitle': 'French'},
+        ],
+      ),
+    );
+    addTearDown(manager.dispose);
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 'movie',
+        serverId: 'server',
+        rawData: {
+          'Type': 'Movie',
+          'MediaSources': [{'Id': 'source'}],
+        },
+      ),
+    ]);
+    return manager;
+  }
+
+  testWidgets('a burned-in track has no local timing control', (tester) async {
+    final manager = movieWithSubtitles()..subtitleBurnedIntoVideo = true;
+    expect(TrackPicker.canAdjustSubtitleDelay(manager), isFalse);
+    await openPicker(tester, manager, audio: false);
+    expect(find.text(l10n.subtitleDelay), findsNothing);
+    expect(find.textContaining('French'), findsOneWidget);
+    expect(find.text(l10n.downloadSubtitlesLabel), findsOneWidget);
+  });
+
+  testWidgets('subtitle actions come first and track taps keep their IDs', (
+    tester,
+  ) async {
+    final manager = movieWithSubtitles();
+    await openPicker(tester, manager, audio: false);
+    final delay = find.text(l10n.subtitleDelay);
+    final download = find.text(l10n.downloadSubtitlesLabel);
+    final english = find.textContaining('English');
+    final french = find.textContaining('French');
+    final off = find.text(l10n.off);
+    double top(Finder row) => tester.getTopLeft(row).dy;
+    expect(top(delay), lessThan(top(download)));
+    for (final track in [english, french]) {
+      expect(top(download), lessThan(top(track)));
+      expect(top(track), lessThan(top(off)));
+    }
+    expect(
+      find.descendant(
+        of: find
+            .ancestor(of: english, matching: find.byType(GestureDetector))
+            .first,
+        matching: find.byIcon(Icons.check_circle),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(french);
+    await tester.pumpAndSettle();
+    expect(manager.chosen, 19);
+
+    await openPicker(tester, manager, audio: false);
+    await tester.tap(off);
+    await tester.pumpAndSettle();
+    expect(manager.chosen, -1);
+  });
+
+  testWidgets('Delay and Download are visible on a short screen', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 330));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final manager = movieWithSubtitles();
+    final client = _Client();
+    final items = _Items();
+    when(() => client.itemsApi).thenReturn(items);
+    when(
+      () => items.searchRemoteSubtitles(
+        'movie',
+        language: 'eng',
+        mediaSourceId: 'source',
+      ),
+    ).thenAnswer((_) async => [
+      {'Id': 'match', 'Name': 'English release'},
+    ]);
+
+    await openPicker(tester, manager, audio: false, client: client);
+    final delay = find.text(l10n.subtitleDelay);
+    final download = find.text(l10n.downloadSubtitlesLabel).hitTestable();
+    expect(delay.hitTestable(), findsOneWidget);
+    expect(Focus.of(tester.element(delay)).hasPrimaryFocus, isTrue);
+    expect(download, findsOneWidget);
+    await tester.tap(download);
+    await tester.pumpAndSettle();
+    expect(find.text('English release'), findsOneWidget);
+    expect(manager.chosen, isNull);
+  });
+
   testWidgets('the secondary subtitle delay opens in the subtitle delay panel', (
     tester,
   ) async {
@@ -271,6 +416,10 @@ void main() {
       onSubtitleDelayOpenChanged: opened.add,
     );
 
+    expect(
+      tester.getTopLeft(find.text(l10n.subtitleDelay)).dy,
+      lessThan(tester.getTopLeft(find.text(l10n.off)).dy),
+    );
     await tester.tap(find.text(l10n.subtitleDelay));
     await tester.pumpAndSettle();
     expect(opened, [true]);
@@ -283,6 +432,91 @@ void main() {
     Navigator.of(tester.element(find.byType(Dialog))).pop();
     await tester.pumpAndSettle();
     expect(opened, [true, false]);
+  });
+
+  testWidgets('a delay panel cannot change the next episode', (tester) async {
+    final backend = _Backend();
+    final manager = _Manager(backend, primaryIndex: 3);
+    addTearDown(manager.dispose);
+    manager.queueService.setQueue(['first']);
+    final opened = <bool>[];
+    await openPicker(
+      tester,
+      manager,
+      audio: false,
+      onSubtitleDelayOpenChanged: opened.add,
+    );
+    await tester.tap(find.text(l10n.subtitleDelay));
+    await tester.pumpAndSettle();
+
+    manager.queueService.addItems(['next']);
+    await tester.pumpAndSettle();
+    final panel = tester.widget<SubtitleDelayPanel>(find.byType(SubtitleDelayPanel));
+    panel.onDelayChanged(0.1);
+    expect(backend.subtitleDelays, [0.1]);
+
+    manager.queueService.next();
+    // A tap can land before the queue change has dismissed the dialog.
+    panel.onDelayChanged(0.2);
+    await tester.pumpAndSettle();
+    expect(backend.subtitleDelays, [0.1]);
+    expect(find.byType(SubtitleDelayPanel), findsNothing);
+    expect(opened, [true, false]);
+  });
+
+  testWidgets('replaying the same queue item invalidates the old delay', (
+    tester,
+  ) async {
+    final backend = _Backend();
+    final manager = _Manager(backend, primaryIndex: 3);
+    addTearDown(manager.dispose);
+    final item = Object();
+    manager.queueService.setQueue([item, item]);
+    await openPicker(tester, manager, audio: false);
+    await tester.tap(find.text(l10n.subtitleDelay));
+    await tester.pumpAndSettle();
+    final panel = tester.widget<SubtitleDelayPanel>(find.byType(SubtitleDelayPanel));
+
+    await manager.playFromQueue(1);
+    panel.onDelayChanged(0.1);
+    await tester.pumpAndSettle();
+    expect(backend.subtitleDelays, isEmpty);
+    expect(find.byType(SubtitleDelayPanel), findsNothing);
+  });
+
+  testWidgets('ending a session closes timing before the queue changes', (
+    tester,
+  ) async {
+    final manager = _Manager(_Backend(), primaryIndex: 3);
+    addTearDown(manager.dispose);
+    manager.queueService.setQueue(['finale']);
+    await openPicker(tester, manager, audio: false);
+    await tester.tap(find.text(l10n.subtitleDelay));
+    await tester.pumpAndSettle();
+    expect(find.byType(SubtitleDelayPanel), findsOneWidget);
+
+    await manager.nextInQueue();
+    await tester.pumpAndSettle();
+    expect(manager.queueService.currentItem, 'finale');
+    expect(find.byType(SubtitleDelayPanel), findsNothing);
+  });
+
+  testWidgets('a stream change closes timing when subtitles become burned in', (
+    tester,
+  ) async {
+    final manager = _Manager(_Backend(), primaryIndex: 3);
+    addTearDown(manager.dispose);
+    await openPicker(tester, manager, audio: false);
+    await tester.tap(find.text(l10n.subtitleDelay));
+    await tester.pumpAndSettle();
+    manager.beginPlaybackPreparation();
+    await tester.pumpAndSettle();
+    expect(find.byType(SubtitleDelayPanel), findsOneWidget);
+
+    manager.subtitleBurnedIntoVideo = true;
+    manager.cancelPlaybackPreparation();
+    await tester.pumpAndSettle();
+    expect(find.byType(SubtitleDelayPanel), findsNothing);
   });
 
   testWidgets('an image subtitle track gets the delay without a timeline', (
