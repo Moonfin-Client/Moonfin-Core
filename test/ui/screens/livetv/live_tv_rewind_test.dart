@@ -87,6 +87,8 @@ class _Manager extends PlaybackManager {
   final playedChannelIds = <String>[];
   final resumes = <bool>[];
   var stops = 0;
+  var failTune = false;
+  Future<void> Function()? onStop;
   final _bringup = StreamController<PlaybackBringupState>.broadcast();
 
   @override
@@ -132,7 +134,9 @@ class _Manager extends PlaybackManager {
       )
       ..add(
         PlaybackBringupState(
-          phase: PlaybackBringupPhase.ready,
+          phase: failTune
+              ? PlaybackBringupPhase.failed
+              : PlaybackBringupPhase.ready,
           sessionToken: 1,
           itemId: id,
         ),
@@ -158,6 +162,7 @@ class _Manager extends PlaybackManager {
   @override
   Future<void> stop({bool userInitiated = true}) async {
     stops++;
+    await onStop?.call();
   }
 }
 
@@ -800,4 +805,32 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     expect(changes, [false, true, false]);
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  // A channel that failed can leave the player core unable to stop cleanly.
+  // The viewer must still get out.
+  group('on a television', () {
+    setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.tv));
+    tearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+
+    for (final (name, onStop) in <(String, Future<void> Function())>[
+      ('throws', () async => throw StateError('player gone')),
+      ('never returns', () => Completer<void>().future),
+    ]) {
+      testWidgets('a failed channel can be left when stop $name', (tester) async {
+        manager
+          ..failTune = true
+          ..onStop = onStop;
+        await pumpPlayer(tester);
+        expect(find.text(l10n.retry), findsOneWidget);
+
+        await press(tester, LogicalKeyboardKey.mediaStop);
+        await tester.pump(const Duration(seconds: 6));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LiveTvPlayerScreen), findsNothing);
+      });
+    }
+  });
 }
