@@ -535,6 +535,8 @@ class _SeerrListsScreenState extends State<_SeerrListsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final prefs = GetIt.instance<UserPreferences>();
+    final sliders = _sliders?.map(_sliderSection).toList() ?? const <HomeSectionConfig>[];
+    final titles = pluginRowChoices(sliders, l10n, fallback: '');
     return withCleanSettingsTypography(
       context,
       RequestInitialFocus(
@@ -599,13 +601,13 @@ class _SeerrListsScreenState extends State<_SeerrListsScreen> {
                     );
                   }).toList(),
                 ),
-                if (_sliders case final sliders? when sliders.isNotEmpty) ...[
+                if (sliders.isNotEmpty) ...[
                   _SectionHeader(seerrBrand(l10n.seerrDiscoverSliders)),
                   adaptiveListSection(
                     children: [
-                      for (final entry in sliders.map(_sliderSection))
+                      for (final entry in sliders)
                         _SeerrRowSwitchTile(
-                          title: entry.pluginDisplayText ?? '',
+                          title: titles[entry.stableId]!,
                           value: _isSliderShown(entry),
                           onChanged: (shown) => _setSliderShown(entry, shown),
                         ),
@@ -709,14 +711,14 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
     }
   }
 
-  void _deleteConfig(HomeSectionConfig config) async {
+  void _deleteConfig(HomeSectionConfig config, String title) async {
     final confirmed = await showFocusRestoringDialog<bool>(
       context: context,
       builder: (ctx) => withCleanSettingsTypography(
         ctx,
         AlertDialog(
           title: const Text('Delete Custom Row'),
-          content: Text('Are you sure you want to delete "${config.pluginDisplayText}"?'),
+          content: Text('Are you sure you want to delete "$title"?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -809,6 +811,8 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
   @override
   Widget build(BuildContext context) {
     final customConfigs = _getCustomConfigs();
+    final l10n = AppLocalizations.of(context);
+    final titles = pluginRowChoices(customConfigs, l10n, fallback: 'Custom Row');
 
     return withCleanSettingsTypography(
       context,
@@ -817,7 +821,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
         child: Scaffold(
           appBar: buildSettingsAppBar(
             context,
-            Text(AppLocalizations.of(context).customRowsTitle),
+            Text(l10n.customRowsTitle),
           ),
           body: FocusScope(
             node: _scope,
@@ -842,6 +846,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
                   ),
                   adaptiveListSection(
                     children: customConfigs.map((config) {
+                      final title = titles[config.stableId]!;
                       Map<String, dynamic> rowConfig = {};
                       try {
                         rowConfig = jsonDecode(config.pluginAdditionalData ?? '{}') as Map<String, dynamic>;
@@ -869,7 +874,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    config.pluginDisplayText ?? 'Custom Row',
+                                    title,
                                     style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
@@ -886,7 +891,7 @@ class _CustomListsScreenState extends State<_CustomListsScreen> {
                                     ),
                                     IconButton(
                                       icon: const Icon(Icons.delete_outline, size: 20, color: Colors.redAccent),
-                                      onPressed: () => _deleteConfig(config),
+                                      onPressed: () => _deleteConfig(config, title),
                                     ),
                                   ],
                                 ),

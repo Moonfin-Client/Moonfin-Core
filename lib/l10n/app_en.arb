@@ -21198,5 +21198,439 @@
     "audioRedetectSubtitle": "Re-run audio detection and reset to the recommended settings.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "discoveryRowAiringTodayTv": "Airing Today TV",
+    "@discoveryRowAiringTodayTv": {
+        "description": "Home and Discover row title. TV series with an episode airing today."
+    },
+    "discoveryRowHighlyRatedNewMovies": "Highly Rated New Movies",
+    "@discoveryRowHighlyRatedNewMovies": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowHighlyRatedNewSeries": "Highly Rated New Series",
+    "@discoveryRowHighlyRatedNewSeries": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowKoreanDramas": "Korean Dramas",
+    "@discoveryRowKoreanDramas": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowMostAnticipatedMovies": "Most Anticipated Movies",
+    "@discoveryRowMostAnticipatedMovies": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowMostAnticipatedShows": "Most Anticipated Shows",
+    "@discoveryRowMostAnticipatedShows": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowMostWatchedMoviesThisWeek": "Most Watched Movies This Week",
+    "@discoveryRowMostWatchedMoviesThisWeek": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowMostWatchedMoviesThisYear": "Most Watched Movies This Year",
+    "@discoveryRowMostWatchedMoviesThisYear": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowMostWatchedShowsThisWeek": "Most Watched Shows This Week",
+    "@discoveryRowMostWatchedShowsThisWeek": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowMostWatchedShowsThisYear": "Most Watched Shows This Year",
+    "@discoveryRowMostWatchedShowsThisYear": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowNewDigitalReleases": "New Digital Releases",
+    "@discoveryRowNewDigitalReleases": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowNowPlayingMovies": "Now Playing Movies",
+    "@discoveryRowNowPlayingMovies": {
+        "description": "Home and Discover row title. Movies currently in cinemas."
+    },
+    "discoveryRowOnTheAirTv": "On The Air TV",
+    "@discoveryRowOnTheAirTv": {
+        "description": "Home and Discover row title. TV series currently airing."
+    },
+    "discoveryRowPopularAnime": "Popular Anime",
+    "@discoveryRowPopularAnime": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowStreamingChartMovies": "Streaming Chart Movies",
+    "@discoveryRowStreamingChartMovies": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowStreamingChartShows": "Streaming Chart Shows",
+    "@discoveryRowStreamingChartShows": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowTopStreamingMoviesToday": "Top Streaming Movies Today",
+    "@discoveryRowTopStreamingMoviesToday": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowTopStreamingShowsToday": "Top Streaming Shows Today",
+    "@discoveryRowTopStreamingShowsToday": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowTrendingAllDaily": "Trending All (Daily)",
+    "@discoveryRowTrendingAllDaily": {
+        "description": "Home and Discover row title. Movies and TV shows trending today."
+    },
+    "discoveryRowTrendingAllWeekly": "Trending All (Weekly)",
+    "@discoveryRowTrendingAllWeekly": {
+        "description": "Home and Discover row title. Movies and TV shows trending this week."
+    },
+    "discoveryRowTrendingMoviesDaily": "Trending Movies (Daily)",
+    "@discoveryRowTrendingMoviesDaily": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowTrendingMoviesWeekly": "Trending Movies (Weekly)",
+    "@discoveryRowTrendingMoviesWeekly": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowTrendingTvDaily": "Trending TV (Daily)",
+    "@discoveryRowTrendingTvDaily": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowTrendingTvWeekly": "Trending TV (Weekly)",
+    "@discoveryRowTrendingTvWeekly": {
+        "description": "Home and Discover row title. Heading for a chart of movies or TV series."
+    },
+    "discoveryRowAction": "Action",
+    "@discoveryRowAction": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowActionAndAdventure": "Action & Adventure",
+    "@discoveryRowActionAndAdventure": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowActionMovies": "Action Movies",
+    "@discoveryRowActionMovies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowAdventure": "Adventure",
+    "@discoveryRowAdventure": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowAnimation": "Animation",
+    "@discoveryRowAnimation": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowAnime": "Anime",
+    "@discoveryRowAnime": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowBasedonTrueStories": "Based on True Stories",
+    "@discoveryRowBasedonTrueStories": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowBookAdaptations": "Book Adaptations",
+    "@discoveryRowBookAdaptations": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowBritishSeries": "British Series",
+    "@discoveryRowBritishSeries": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowComedies": "Comedies",
+    "@discoveryRowComedies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowComedy": "Comedy",
+    "@discoveryRowComedy": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowComedyMovies": "Comedy Movies",
+    "@discoveryRowComedyMovies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowConcertFilms": "Concert Films",
+    "@discoveryRowConcertFilms": {
+        "description": "Home and Discover row title. Films of live musical performances."
+    },
+    "discoveryRowCookingShows": "Cooking Shows",
+    "@discoveryRowCookingShows": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowCrime": "Crime",
+    "@discoveryRowCrime": {
+        "description": "Home and Discover row title. The crime genre."
+    },
+    "discoveryRowCrimeSeries": "Crime Series",
+    "@discoveryRowCrimeSeries": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowDarkComedies": "Dark Comedies",
+    "@discoveryRowDarkComedies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowDocumentaries": "Documentaries",
+    "@discoveryRowDocumentaries": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowDocumentary": "Documentary",
+    "@discoveryRowDocumentary": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowDocuseries": "Docuseries",
+    "@discoveryRowDocuseries": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowDrama": "Drama",
+    "@discoveryRowDrama": {
+        "description": "Home and Discover row title. The drama genre."
+    },
+    "discoveryRowDramas": "Dramas",
+    "@discoveryRowDramas": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowDystopianWorlds": "Dystopian Worlds",
+    "@discoveryRowDystopianWorlds": {
+        "description": "Home and Discover row title. Stories set in dystopian societies."
+    },
+    "discoveryRowFamily": "Family",
+    "@discoveryRowFamily": {
+        "description": "Genre row for family-friendly movies and TV shows."
+    },
+    "discoveryRowFamilyMovies": "Family Movies",
+    "@discoveryRowFamilyMovies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowFantasy": "Fantasy",
+    "@discoveryRowFantasy": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowFantasyMovies": "Fantasy Movies",
+    "@discoveryRowFantasyMovies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowGameShows": "Game Shows",
+    "@discoveryRowGameShows": {
+        "description": "Home and Discover row title. Television quiz shows and contests."
+    },
+    "discoveryRowHeistMovies": "Heist Movies",
+    "@discoveryRowHeistMovies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowHistory": "History",
+    "@discoveryRowHistory": {
+        "description": "Home and Discover row title. Historical films or series, not viewing history."
+    },
+    "discoveryRowHomeRenovation": "Home Renovation",
+    "@discoveryRowHomeRenovation": {
+        "description": "Home and Discover row title. Home improvement and remodeling shows."
+    },
+    "discoveryRowHorror": "Horror",
+    "@discoveryRowHorror": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowHorrorMovies": "Horror Movies",
+    "@discoveryRowHorrorMovies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowKidsShows": "Kids' Shows",
+    "@discoveryRowKidsShows": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowKoreanSeries": "Korean Series",
+    "@discoveryRowKoreanSeries": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowLateNight": "Late Night",
+    "@discoveryRowLateNight": {
+        "description": "Home and Discover row title. Late-night talk and variety shows."
+    },
+    "discoveryRowLegalDramas": "Legal Dramas",
+    "@discoveryRowLegalDramas": {
+        "description": "Home and Discover row title. Drama series about lawyers and court cases."
+    },
+    "discoveryRowLimitedSeries": "Limited Series",
+    "@discoveryRowLimitedSeries": {
+        "description": "Home and Discover row title. TV miniseries."
+    },
+    "discoveryRowMartialArts": "Martial Arts",
+    "@discoveryRowMartialArts": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowMedicalDramas": "Medical Dramas",
+    "@discoveryRowMedicalDramas": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowMusicDocumentaries": "Music Documentaries",
+    "@discoveryRowMusicDocumentaries": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowMystery": "Mystery",
+    "@discoveryRowMystery": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowNatureAndWildlife": "Nature & Wildlife",
+    "@discoveryRowNatureAndWildlife": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowNewsAndCurrentAffairs": "News & Current Affairs",
+    "@discoveryRowNewsAndCurrentAffairs": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowNordicNoir": "Nordic Noir",
+    "@discoveryRowNordicNoir": {
+        "description": "Home and Discover row title. Scandinavian crime dramas."
+    },
+    "discoveryRowPsychologicalThrillers": "Psychological Thrillers",
+    "@discoveryRowPsychologicalThrillers": {
+        "description": "Home and Discover row title. Thrillers that focus on the characters' state of mind."
+    },
+    "discoveryRowReality": "Reality",
+    "@discoveryRowReality": {
+        "description": "Home and Discover row title. Reality television."
+    },
+    "discoveryRowRealityTv": "Reality TV",
+    "@discoveryRowRealityTv": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowRomance": "Romance",
+    "@discoveryRowRomance": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowSciFiAndFantasy": "Sci-Fi & Fantasy",
+    "@discoveryRowSciFiAndFantasy": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowSciFiAndFantasySeries": "Sci-Fi & Fantasy Series",
+    "@discoveryRowSciFiAndFantasySeries": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowSciFiMovies": "Sci-Fi Movies",
+    "@discoveryRowSciFiMovies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowScienceDocumentaries": "Science Documentaries",
+    "@discoveryRowScienceDocumentaries": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowScienceFiction": "Science Fiction",
+    "@discoveryRowScienceFiction": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowSoap": "Soap",
+    "@discoveryRowSoap": {
+        "description": "Home and Discover row title. The soap opera genre."
+    },
+    "discoveryRowSoaps": "Soaps",
+    "@discoveryRowSoaps": {
+        "description": "Home and Discover row title. Soap operas."
+    },
+    "discoveryRowSpaceAdventures": "Space Adventures",
+    "@discoveryRowSpaceAdventures": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowSportsDocumentaries": "Sports Documentaries",
+    "@discoveryRowSportsDocumentaries": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowSpyMovies": "Spy Movies",
+    "@discoveryRowSpyMovies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowStandUpSpecials": "Stand-Up Specials",
+    "@discoveryRowStandUpSpecials": {
+        "description": "Home and Discover row title. Recorded stand-up comedy performances."
+    },
+    "discoveryRowSupernaturalHorror": "Supernatural Horror",
+    "@discoveryRowSupernaturalHorror": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowSurvivalStories": "Survival Stories",
+    "@discoveryRowSurvivalStories": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowTalk": "Talk",
+    "@discoveryRowTalk": {
+        "description": "Home and Discover row title. The talk show genre."
+    },
+    "discoveryRowTalkShows": "Talk Shows",
+    "@discoveryRowTalkShows": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowThriller": "Thriller",
+    "@discoveryRowThriller": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowThrillers": "Thrillers",
+    "@discoveryRowThrillers": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowTimeTravel": "Time Travel",
+    "@discoveryRowTimeTravel": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowTravelShows": "Travel Shows",
+    "@discoveryRowTravelShows": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowTrueCrime": "True Crime",
+    "@discoveryRowTrueCrime": {
+        "description": "Home and Discover row title. Films and shows about real criminal cases."
+    },
+    "discoveryRowTvMovie": "TV Movie",
+    "@discoveryRowTvMovie": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowUpcoming": "Upcoming",
+    "@discoveryRowUpcoming": {
+        "description": "Row of movies or shows that will be released soon."
+    },
+    "discoveryRowWar": "War",
+    "@discoveryRowWar": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowWarAndPolitics": "War & Politics",
+    "@discoveryRowWarAndPolitics": {
+        "description": "Home and Discover row title. The war and politics TV genre."
+    },
+    "discoveryRowWarMovies": "War Movies",
+    "@discoveryRowWarMovies": {
+        "description": "Home and Discover row title. Heading for a film or television category."
+    },
+    "discoveryRowWatchlist": "Watchlist",
+    "@discoveryRowWatchlist": {
+        "description": "Heading for a list of titles to watch. A noun, not the action of following a title."
+    },
+    "discoveryRowWestern": "Western",
+    "@discoveryRowWestern": {
+        "description": "Home and Discover row title. The Western genre."
+    },
+    "discoveryRowWesterns": "Westerns",
+    "@discoveryRowWesterns": {
+        "description": "Home and Discover row title. Films in the Western genre."
+    },
+    "discoveryRowPopularOn": "Popular on {provider}",
+    "@discoveryRowPopularOn": {
+        "description": "Home and Discover row title. Keep the streaming service name unchanged.",
+        "placeholders": {
+            "provider": {
+                "type": "String",
+                "example": "Netflix"
+            }
+        }
+    },
+    "discoveryRowProviderMovies": "{provider} Movies",
+    "@discoveryRowProviderMovies": {
+        "description": "Home and Discover row title. Keep the streaming service name unchanged.",
+        "placeholders": {
+            "provider": {
+                "type": "String",
+                "example": "Netflix"
+            }
+        }
+    },
+    "discoveryRowProviderSeries": "{provider} Series",
+    "@discoveryRowProviderSeries": {
+        "description": "Home and Discover row title. Keep the streaming service name unchanged.",
+        "placeholders": {
+            "provider": {
+                "type": "String",
+                "example": "Netflix"
+            }
+        }
     }
 }

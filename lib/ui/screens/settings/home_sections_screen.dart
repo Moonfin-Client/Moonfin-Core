@@ -28,6 +28,8 @@ import '../../../util/platform_detection.dart';
 import '../../../util/server_section_title.dart';
 import '../../../util/home_row_server.dart';
 import '../../../util/server_url.dart';
+import '../../util/discovery_row_titles.dart';
+import '../../util/home_row_title_localizer.dart';
 import '../../widgets/skeleton/skeleton_shimmer.dart';
 import '../../widgets/settings/clean_settings_typography.dart';
 import '../../widgets/settings/preference_tiles.dart';
@@ -1848,15 +1850,19 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   /// labels show in the app's language while the entry keeps the server's
   /// English title.
   final Map<String, ServerHomeSection> _serverSections = {};
+  Map<String, String> _listChoices = const {};
 
   String _labelFor(HomeSectionConfig cfg, AppLocalizations l10n) {
     if (_serverSections[cfg.stableId] case final section?) {
       return localizeServerSectionTitle(section, l10n);
     }
     if (cfg.isPluginDynamic) {
-      return cfg.pluginDisplayText?.isNotEmpty == true
-          ? cfg.pluginDisplayText!
-          : (cfg.pluginSection ?? l10n.none);
+      if (_listChoices[cfg.stableId] case final title?) return title;
+      return localizePluginRowTitle(
+        cfg,
+        l10n,
+        fallback: cfg.pluginSection ?? l10n.none,
+      );
     }
     final label = homeSectionTypeLabel(cfg.type, l10n);
     // The IMDb group's header names the source, so its rows drop a leading
@@ -1958,6 +1964,15 @@ class _HomeSectionsScreenState extends State<HomeSectionsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Rebuild on language and layout changes, once for the whole picker.
+    _listChoices = pluginRowChoices(
+      _sections.where((s) => s.isPluginDynamic &&
+          (s.pluginSource == HomeSectionPluginSource.custom ||
+           s.pluginSource == HomeSectionPluginSource.seerr) &&
+          (s.pluginDisplayText?.isNotEmpty ?? false)),
+      l10n,
+      fallback: '',
+    );
     return withCleanSettingsTypography(
       context,
       Scaffold(
@@ -3515,8 +3530,8 @@ class _SectionGroupHeaderState extends State<_SectionGroupHeader> {
 }
 
 /// The name a built-in home row goes by in settings.
-String homeSectionTypeLabel(HomeSectionType type, AppLocalizations l10n) =>
-    switch (type) {
+String homeSectionTypeLabel(HomeSectionType type, AppLocalizations l10n) {
+  final title = switch (type) {
       HomeSectionType.mediaBar => l10n.mediaBar,
       HomeSectionType.latestMedia => l10n.latestMedia,
       HomeSectionType.recentlyReleased => l10n.recentlyReleased,
@@ -3609,3 +3624,7 @@ String homeSectionTypeLabel(HomeSectionType type, AppLocalizations l10n) =>
       HomeSectionType.seasonal => l10n.seasonalRow,
       HomeSectionType.none => l10n.none,
     };
+  return tmdbChartPaths.containsKey(type) || externalCharts.containsKey(type)
+      ? localizeDiscoveryTitle(title, l10n)
+      : title;
+}
