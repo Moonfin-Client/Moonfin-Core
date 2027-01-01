@@ -21198,5 +21198,21 @@
     "audioRedetectSubtitle": "Re-run audio detection and reset to the recommended settings.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "onEpisodeCompletion": "On Episode Completion",
+    "@onEpisodeCompletion": {
+        "description": "Setting title: where to navigate when an episode finishes playback"
+    },
+    "onEpisodeCompletionSubtitle": "Choose whether to return to the current episode's details page or navigate to the next episode when playback finishes.",
+    "@onEpisodeCompletionSubtitle": {
+        "description": "Setting subtitle for on episode completion behavior"
+    },
+    "episodeCompletionEpisodeDetails": "Episode Details",
+    "@episodeCompletionEpisodeDetails": {
+        "description": "Option label: return to the current episode's details page on completion"
+    },
+    "episodeCompletionNextEpisode": "Next Episode",
+    "@episodeCompletionNextEpisode": {
+        "description": "Option label: navigate to the next episode's details page on completion"
     }
 }

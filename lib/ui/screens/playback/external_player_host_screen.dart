@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playback_core/playback_core.dart';
@@ -9,6 +9,7 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/audio_capability_profile.dart';
 import '../../../playback/device_profile_builder.dart';
+import '../../../playback/episode_completion_navigation.dart';
 import '../../../playback/external_player_policy.dart';
 import '../../../playback/external_player_service.dart';
 import '../../../preference/preference_constants.dart';
@@ -31,6 +32,9 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
   bool _running = false;
   bool _finishing = false;
   bool _handoffToInternalPlayer = false;
+  AggregatedItem? _completionFinishedEpisode;
+  AggregatedItem? _completionNextEpisode;
+  String? _completionSeasonContext;
   String _status = 'Preparing external playback...';
   String _playerLabel = 'External player';
 
@@ -263,6 +267,35 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
           break;
         }
 
+        if (currentItem.type == 'Episode' &&
+            !_prefs.get(UserPreferences.autoplayNextEpisode) &&
+            _manager.queueService.repeatMode != RepeatMode.repeatOne) {
+          final queue = _manager.queueService;
+          final hasNext =
+              queue.hasNext &&
+              queue.currentIndex >= 0 &&
+              queue.currentIndex + 1 < queue.length;
+          final completionNext = resolveEpisodeCompletionTarget(
+            autoplayNextEpisode: false,
+            behavior: _prefs.get(UserPreferences.onEpisodeCompletion),
+            currentItem: currentItem,
+            nextItem: hasNext ? queue.peekNext : null,
+            completed: launchResult.completed,
+          );
+          _completionFinishedEpisode = completionNext != null
+              ? currentItem
+              : null;
+          _completionNextEpisode = completionNext;
+          _completionSeasonContext =
+              completionNext != null && completionNext.parentIndexNumber == 0
+              ? regularSeasonIdFromQueue(
+                  _manager.queueService.items,
+                  seriesId: completionNext.seriesId,
+                )
+              : null;
+          break;
+        }
+
         _manager.forgetMediaSource();
         final hasNext = _manager.queueService.next();
         if (!hasNext) {
@@ -338,6 +371,16 @@ class _ExternalPlayerHostScreenState extends State<ExternalPlayerHostScreen> {
 
     await _manager.stop(userInitiated: false);
     if (!mounted) return;
+
+    if (_completionNextEpisode != null) {
+      exitPlayerRoute(
+        context,
+        finishedEpisode: _completionFinishedEpisode,
+        nextEpisode: _completionNextEpisode,
+        fallbackSeasonContext: _completionSeasonContext,
+      );
+      return;
+    }
 
     context.popOrHome();
   }

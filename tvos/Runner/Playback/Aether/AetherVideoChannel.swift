@@ -338,6 +338,9 @@ final class AetherVideoChannel: NSObject, FlutterStreamHandler {
         if p.state == .ended, !didComplete {
             didComplete = true
             send(["event": "completed", "completed": true])
+        } else if p.state != .ended, didComplete {
+            didComplete = false
+            send(["event": "completed", "completed": false])
         }
 
         if p.state == .error, !didReportTerminalError {

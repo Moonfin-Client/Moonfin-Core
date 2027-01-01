@@ -114,4 +114,44 @@ void main() {
     });
     await pickKeepsFocusAndSiblings(tester);
   });
+
+  testWidgets('On Episode Completion sits below Autoplay Next Episode and is '
+      'disabled while autoplay is on', (tester) async {
+    await setUpPrefs({});
+    await pump(tester);
+
+    final autoplayY = tester.getTopLeft(find.text(l10n.autoplayNextEpisode)).dy;
+    final completionY = tester
+        .getTopLeft(find.text(l10n.onEpisodeCompletion))
+        .dy;
+    final nextUpY = tester.getTopLeft(find.text(l10n.nextUpDisplay)).dy;
+    expect(completionY, greaterThan(autoplayY));
+    expect(completionY, lessThan(nextUpY));
+
+    ListTile completionTile() => tester.widget<ListTile>(
+      find.ancestor(
+        of: find.text(l10n.onEpisodeCompletion),
+        matching: find.byType(ListTile),
+      ),
+    );
+
+    // Autoplay Next Episode defaults to true, so On Episode Completion is greyed out.
+    expect(completionTile().enabled, isFalse);
+
+    // Turning Autoplay Next Episode off enables the pill selector.
+    await tester.tap(find.text(l10n.autoplayNextEpisode));
+    await tester.pumpAndSettle();
+    expect(prefs.get(UserPreferences.autoplayNextEpisode), isFalse);
+    expect(completionTile().enabled, isTrue);
+
+    // Selecting Next Episode updates the preference.
+    await tester.tap(find.text(l10n.onEpisodeCompletion));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.episodeCompletionNextEpisode).last);
+    await tester.pumpAndSettle();
+    expect(
+      prefs.get(UserPreferences.onEpisodeCompletion),
+      EpisodeCompletionBehavior.nextEpisode,
+    );
+  });
 }

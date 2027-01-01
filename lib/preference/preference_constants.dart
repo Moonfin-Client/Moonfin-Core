@@ -167,6 +167,11 @@ enum NextUpBehavior {
   static const nextUpTimerDisabled = 0;
 }
 
+enum EpisodeCompletionBehavior {
+  episodeDetails,
+  nextEpisode,
+}
+
 enum PosterSize {
   small(portraitHeight: 120, landscapeHeight: 88),
   medium(portraitHeight: 150, landscapeHeight: 110),

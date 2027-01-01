@@ -290,6 +290,7 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('autoDownloadEnabled', UserPreferences.autoDownloadEnabled, SyncCodec.boolean),
   SyncedField('autoDownloadKeepUnwatched', UserPreferences.autoDownloadKeepUnwatched, SyncCodec.integer),
   SyncedField('autoplayNextEpisode', UserPreferences.autoplayNextEpisode, SyncCodec.boolean),
+  SyncedField('onEpisodeCompletion', UserPreferences.onEpisodeCompletion, SyncCodec.enumName, enumValues: prefs.EpisodeCompletionBehavior.values),
   SyncedField('cinemaModeEnabled', UserPreferences.cinemaModeEnabled, SyncCodec.boolean),
   SyncedField('cinemaModeEpisodesEnabled', UserPreferences.cinemaModeEpisodesEnabled, SyncCodec.boolean),
   SyncedField('cinemaModeSkipEnabled', UserPreferences.cinemaModeSkipEnabled, SyncCodec.boolean),

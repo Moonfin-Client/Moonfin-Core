@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,9 +24,11 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/platform/pip_service.dart';
+import 'package:moonfin/playback/episode_completion_navigation.dart';
 import 'package:moonfin/playback/playback_lifecycle_handler.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/ui/navigation/destinations.dart';
 import 'package:moonfin/ui/screens/playback/osd_buttons.dart';
 import 'package:moonfin/ui/screens/playback/player_media_row.dart';
 import 'package:moonfin/ui/screens/playback/video_player_screen.dart';
@@ -2533,4 +2537,108 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   });
+
+  testWidgets(
+    'On Episode Completion: E1 -> E2 -> system Back PopScope didPop opens E3 instead of E2',
+    (tester) async {
+      PlatformDetection.setTvMode(true);
+      addTearDown(() => PlatformDetection.setTvMode(false));
+      final prefs = GetIt.instance<UserPreferences>();
+      await prefs.set(UserPreferences.autoplayNextEpisode, false);
+      await prefs.set(
+        UserPreferences.onEpisodeCompletion,
+        EpisodeCompletionBehavior.nextEpisode,
+      );
+
+      final ep1 = playlistEntry('ep-1', type: 'Episode');
+      final ep2 = playlistEntry('ep-2', type: 'Episode');
+      final ep3 = playlistEntry('ep-3', type: 'Episode');
+      manager.queueService.setQueue([ep1, ep2, ep3]);
+      manager.queueService.next(); // Advance E1 -> E2.
+
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (_) async => null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      final router = GoRouter(
+        initialLocation: '/home',
+        routes: [
+          GoRoute(path: '/home', builder: (_, _) => const SizedBox()),
+          GoRoute(
+            path: '/item/:itemId',
+            builder: (_, state) =>
+                Scaffold(body: Text('item:${state.pathParameters['itemId']}')),
+          ),
+          GoRoute(
+            path: Destinations.videoPlayer,
+            builder: (_, _) => const VideoPlayerScreen(),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: const [Locale('en')],
+        ),
+      );
+
+      router.push(Destinations.item(ep1.id, serverId: ep1.serverId));
+      await tester.pumpAndSettle();
+
+      // Mirror DetailActionButtons._pushPlayerRouteWhileStartingPlayback:
+      // when the player route pops, redirect E1 -> E2 unless completion
+      // navigation already claimed the transition.
+      final playerRoute = router.push(Destinations.videoPlayer);
+      unawaited(
+        playerRoute.then((_) {
+          if (!consumeEpisodeCompletionNavigation()) {
+            router.pushReplacement(
+              Destinations.item(ep2.id, serverId: ep2.serverId),
+            );
+          }
+        }),
+      );
+      await tester.pumpAndSettle();
+
+      // Show Next Up overlay on E2.
+      manager.state.setDuration(const Duration(minutes: 30));
+      manager.state.setPosition(
+        const Duration(minutes: 29, seconds: 59, milliseconds: 800),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(NextUpOverlay), findsOneWidget);
+
+      // Hold Escape down so runAfterBackKeyUp defers _popPlayerRoute(), then
+      // exit via Next Up's X (which sets _readyToPop = true) and let system
+      // Back pop the real PopScope before key-up.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NextUpOverlay),
+          matching: find.byIcon(Icons.close_rounded),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.text('item:ep-3'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

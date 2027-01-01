@@ -4488,6 +4488,10 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       startPlayback: startPlayback,
     );
     if (!started || !context.mounted) return false;
+    if (consumeEpisodeCompletionNavigation() ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return true;
+    }
 
     _syncAudioSelectionFromActivePlayback();
     _syncSubtitleSelectionFromActivePlayback();
