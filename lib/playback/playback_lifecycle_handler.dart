@@ -60,6 +60,11 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
   void setScreenLocked(bool locked) {
     _screenLocked = locked;
+    // Android TV can resume the app before it reports the unlock. The resume
+    // left the stopped video closed then, so it reopens here.
+    if (!locked && !_inBackground && _staleVideoClaim != null) {
+      unawaited(_restoreState());
+    }
   }
 
   PlaybackLifecycleHandler(
