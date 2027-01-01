@@ -2,6 +2,7 @@ package org.moonfin.androidtv
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
@@ -313,6 +314,15 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
                     methodChannel?.invokeMethod("onScreenLock", true)
                 Intent.ACTION_USER_PRESENT ->
                     methodChannel?.invokeMethod("onScreenLock", false)
+                // A device without a lock screen, like most TVs, never sends
+                // USER_PRESENT, so the screen coming on is its unlock.
+                Intent.ACTION_SCREEN_ON -> {
+                    val keyguard =
+                        getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+                    if (keyguard?.isKeyguardLocked == false) {
+                        methodChannel?.invokeMethod("onScreenLock", false)
+                    }
+                }
             }
         }
     }
@@ -948,6 +958,7 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
 
         val screenFilter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

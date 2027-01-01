@@ -174,6 +174,230 @@ void main() {
     });
   }
 
+  // Android TV resumes the app before it reports the screen as unlocked.
+  testWidgets('a video reopens once the screen unlocks after resuming', (
+    tester,
+  ) async {
+    await asAndroidTv(() async {
+      final current = item('Episode');
+      queue.setQueue(<dynamic>[current]);
+      playerState.setPosition(const Duration(seconds: 90));
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      handler.setScreenLocked(true);
+      await tester.pump(const Duration(seconds: 3));
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+
+      verifyNever(
+        () => manager.startQueuedPlayback(
+          startPosition: any(named: 'startPosition'),
+          freshResolution: any(named: 'freshResolution'),
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      );
+
+      handler.setScreenLocked(false);
+      await tester.pump();
+
+      verify(
+        () => manager.startQueuedPlayback(
+          startPosition: const Duration(seconds: 90),
+          freshResolution: true,
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      ).called(1);
+    });
+  });
+
+  testWidgets('unlocking before the app resumes reopens the video only once', (
+    tester,
+  ) async {
+    await asAndroidTv(() async {
+      queue.setQueue(<dynamic>[item('Episode')]);
+      playerState.setPosition(const Duration(seconds: 90));
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      handler.setScreenLocked(true);
+      await tester.pump(const Duration(seconds: 3));
+      handler.setScreenLocked(false);
+      await tester.pump();
+
+      verifyNever(
+        () => manager.startQueuedPlayback(
+          startPosition: any(named: 'startPosition'),
+          freshResolution: any(named: 'freshResolution'),
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      );
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+
+      verify(
+        () => manager.startQueuedPlayback(
+          startPosition: const Duration(seconds: 90),
+          freshResolution: true,
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      ).called(1);
+    });
+  });
+
+  testWidgets('a screen that locks during the cleanup keeps the video closed', (
+    tester,
+  ) async {
+    await asAndroidTv(() async {
+      final cleanup = Completer<bool>();
+      when(
+        () => manager.stopForBackground(any()),
+      ).thenAnswer((_) => cleanup.future);
+      queue.setQueue(<dynamic>[item('Episode')]);
+      playerState.setPosition(const Duration(seconds: 90));
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      handler.setScreenLocked(true);
+      await tester.pump(const Duration(seconds: 3));
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      handler.setScreenLocked(false);
+      await tester.pump();
+      handler.setScreenLocked(true);
+      cleanup.complete(true);
+      await tester.pump();
+
+      verifyNever(
+        () => manager.startQueuedPlayback(
+          startPosition: any(named: 'startPosition'),
+          freshResolution: any(named: 'freshResolution'),
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      );
+
+      handler.setScreenLocked(false);
+      await tester.pump();
+
+      verify(
+        () => manager.startQueuedPlayback(
+          startPosition: const Duration(seconds: 90),
+          freshResolution: true,
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      ).called(1);
+    });
+  });
+
+  testWidgets('leaving again during the cleanup keeps the stopped position', (
+    tester,
+  ) async {
+    await asAndroidTv(() async {
+      final cleanup = Completer<bool>();
+      when(
+        () => manager.stopForBackground(any()),
+      ).thenAnswer((_) => cleanup.future);
+      queue.setQueue(<dynamic>[item('Episode')]);
+      playerState.setPosition(const Duration(seconds: 90));
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 3));
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+      // The stopped player has no position left to save.
+      playerState.setPosition(Duration.zero);
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      cleanup.complete(true);
+      await tester.pump(const Duration(seconds: 3));
+
+      verifyNever(
+        () => manager.startQueuedPlayback(
+          startPosition: any(named: 'startPosition'),
+          freshResolution: any(named: 'freshResolution'),
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      );
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+
+      verify(
+        () => manager.startQueuedPlayback(
+          startPosition: const Duration(seconds: 90),
+          freshResolution: true,
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      ).called(1);
+    });
+  });
+
+  testWidgets('leaving again during a slow cleanup still reopens the video', (
+    tester,
+  ) async {
+    await asAndroidTv(() async {
+      final cleanup = Completer<bool>();
+      var stops = 0;
+      when(() => manager.stopForBackground(any())).thenAnswer(
+        (_) => ++stops == 1 ? cleanup.future : Future<bool>.value(false),
+      );
+      queue.setQueue(<dynamic>[item('Episode')]);
+      playerState.setPosition(const Duration(seconds: 90));
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 3));
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      // The second stop is refused while the first one is running.
+      await tester.pump(const Duration(seconds: 3));
+      cleanup.complete(true);
+      await tester.pump();
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+
+      verify(
+        () => manager.startQueuedPlayback(
+          startPosition: const Duration(seconds: 90),
+          freshResolution: true,
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      ).called(1);
+    });
+  });
+
+  testWidgets('leaving again during a failed cleanup stops the video again', (
+    tester,
+  ) async {
+    await asAndroidTv(() async {
+      final cleanup = Completer<bool>();
+      var stops = 0;
+      when(() => manager.stopForBackground(any())).thenAnswer(
+        (_) => ++stops == 1 ? cleanup.future : Future<bool>.value(true),
+      );
+      queue.setQueue(<dynamic>[item('Episode')]);
+      playerState.setPosition(const Duration(seconds: 90));
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 3));
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      cleanup.complete(false);
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(stops, 2);
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+
+      verify(
+        () => manager.startQueuedPlayback(
+          startPosition: const Duration(seconds: 90),
+          freshResolution: true,
+          autoPlay: any(named: 'autoPlay'),
+        ),
+      ).called(1);
+    });
+  });
+
   testWidgets('live TV timeout resumes fresh at the live edge', (tester) async {
     await asAndroidTv(() async {
       final current = item('LiveTvChannel');

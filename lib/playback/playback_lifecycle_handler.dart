@@ -60,6 +60,11 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
   void setScreenLocked(bool locked) {
     _screenLocked = locked;
+    // Android TV can resume the app before it reports the unlock. The resume
+    // left the stopped video closed then, so it reopens here.
+    if (!locked && !_inBackground && _staleVideoClaim != null) {
+      unawaited(_restoreState());
+    }
   }
 
   PlaybackLifecycleHandler(
@@ -334,9 +339,22 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
       try {
         final cleanupSucceeded = await staleClaim.cleanup;
-        if (isAppleTv && _inBackground) {
-          // Gone again. The next return starts it.
-          _staleVideoClaim ??= staleClaim;
+        // After a failed stop on Android TV, the scheduled one tries again.
+        if ((_inBackground || _screenLocked) &&
+            (isAppleTv || cleanupSucceeded)) {
+          // Gone again. The next return or unlock starts it.
+          final newer = _staleVideoClaim;
+          // A second stop during a slow first one was refused, so its claim
+          // would never reopen the video.
+          if (newer == null ||
+              (!isAppleTv && identical(newer.item, staleClaim.item))) {
+            _staleVideoClaim = staleClaim;
+          }
+          // It's stopped already, and a second stop would save no position.
+          if (identical(_videoStopItem, staleClaim.item)) {
+            _cancelVideoStop();
+            _stopBgCorrection();
+          }
           return;
         }
         final current = _manager.queueService.currentItem;
