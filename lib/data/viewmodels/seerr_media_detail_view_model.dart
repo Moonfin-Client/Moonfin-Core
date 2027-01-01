@@ -201,10 +201,21 @@ class SeerrQualityStatus {
             s.seasonNumber,
       };
 
-  /// Seasons the request sheet may not offer: already in the library or
-  /// already spoken for by an open request.
+  /// Seasons Seerr has any word on for this track other than deleted:
+  /// pending, processing, there in part or in full, or blocklisted. Seerr
+  /// drops all of them from a new request, so asking for one alone fails.
+  Set<int> get seasonsWithStatus => {
+        for (final s in seasonAvailability)
+          if ((is4k ? s.status4k : s.status) case final status?
+              when status > SeerrMediaStatus.unknown &&
+                  status != SeerrMediaStatus.deleted)
+            s.seasonNumber,
+      };
+
+  /// Seasons the request sheet may not offer: ones Seerr already has a status
+  /// for, and ones an open request already speaks for.
   Set<int> get unavailableOrRequestedSeasons =>
-      {...requestedSeasons, ...availableSeasons};
+      {...requestedSeasons, ...seasonsWithStatus};
 
   /// Season number to media status (2 pending, 3 processing, 4 partial,
   /// 5 available) for this quality track, so a series can show where it stands

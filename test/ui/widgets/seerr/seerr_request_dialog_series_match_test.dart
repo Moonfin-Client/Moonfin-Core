@@ -218,6 +218,36 @@ void main() {
     vm.dispose();
   });
 
+  testWidgets('the request opens at its top after a long list of matches', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final vm = await _loadedVm(
+      _FakeSeerr(
+        matches: [
+          for (var n = 1; n <= 6; n++)
+            SeerrSonarrSeries(tvdbId: n, title: 'Match $n', year: 2000 + n),
+        ],
+      ),
+    );
+    await _pumpDialog(tester, vm);
+    await tester.ensureVisible(find.text('Match 6'));
+    await tester.tap(find.text('Match 6'));
+    await tester.pumpAndSettle();
+    ScrollPosition position() =>
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    expect(position().pixels, greaterThan(0));
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('All Seasons'), findsOneWidget);
+    expect(position().maxScrollExtent, greaterThan(0));
+    expect(position().pixels, 0);
+    vm.dispose();
+  });
+
   testWidgets('a series Sonarr has no match for cannot be requested', (
     tester,
   ) async {
