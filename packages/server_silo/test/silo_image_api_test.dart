@@ -61,6 +61,16 @@ void main() {
       expect(api.getBannerImageUrl(id), backdrop);
     });
 
+    test('a picture to keep blurred is never sent sharp', () {
+      final id = movie['Id'] as String;
+      const size = blurredImageSize;
+      expect(api.getPrimaryImageUrl(id, maxWidth: size), '');
+      expect(api.getPrimaryImageUrl(id, maxHeight: size), '');
+      expect(api.getBackdropImageUrl(id, maxWidth: size), '');
+      expect(api.getBannerImageUrl(id, maxWidth: size), '');
+      expect(api.getThumbImageUrl(id, maxWidth: size), '');
+    });
+
     test('chapters by index', () {
       final id = movie['Id'] as String;
       final chapters = (movie['Chapters'] as List).cast<Map>();

@@ -20780,4 +20780,12 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Atkārtoti veikt audio noteikšanu un atiestatīt uz ieteicamajiem iestatījumiem.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }

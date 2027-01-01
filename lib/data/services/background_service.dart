@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import '../../data/models/aggregated_item.dart';
 import '../../preference/user_preferences.dart';
 import '../../ui/widgets/image_source.dart';
+import '../../util/episode_spoilers.dart';
 import '../../util/game_library.dart';
 import 'connectivity_service.dart';
 import 'media_server_client_factory.dart';
@@ -71,7 +72,11 @@ class BackgroundService {
         GetIt.instance.isRegistered<ConnectivityService>() &&
         !GetIt.instance<ConnectivityService>().canReachServer;
 
-    final backdropTags = item.backdropImageTags;
+    // An episode's own picture would give it away this large, and the show's
+    // stands in for it.
+    final backdropTags = hidesEpisodeSpoilers(item)
+        ? const <String>[]
+        : item.backdropImageTags;
     if (backdropTags.isNotEmpty) {
       final limit = isOffline ? 1 : backdropTags.length;
       for (var i = 0; i < limit; i++) {

@@ -20617,4 +20617,12 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Jalankan ulang deteksi audio dan atur ulang ke pengaturan yang direkomendasikan.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }

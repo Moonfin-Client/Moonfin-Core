@@ -10,6 +10,7 @@ import '../../data/services/media_server_client_factory.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../../preference/user_preferences.dart';
+import '../../util/episode_spoilers.dart';
 import '../../util/overview_text.dart';
 import '../../util/platform_detection.dart';
 import '../../util/tv_ui_scale.dart';
@@ -608,7 +609,8 @@ class _InfoAreaContentState extends State<_InfoAreaContent> {
               ),
             ),
           ],
-          if (!_prefs.get(UserPreferences.hideHomeMediaDescription)) ...[
+          if (!hidesEpisodeSpoilers(item) &&
+              !_prefs.get(UserPreferences.hideHomeMediaDescription)) ...[
             SizedBox(height: box(16)),
             Flexible(
               child: ConstrainedBox(

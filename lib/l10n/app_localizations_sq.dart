@@ -20808,4 +20808,12 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Kryeni sërish zbulimin e audios dhe rivendosni cilësimet e rekomanduara.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }

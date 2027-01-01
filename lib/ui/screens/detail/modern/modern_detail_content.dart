@@ -30,6 +30,7 @@ import '../../../../util/detail_track_highlight.dart';
 import '../../../../util/direct_play_reasons_formatter.dart';
 import '../../../../util/episode_labels.dart';
 import '../../../../util/episode_playability.dart';
+import '../../../../util/episode_spoilers.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../../util/media_source_summary.dart';
 import '../../../../util/overview_text.dart';
@@ -4182,7 +4183,13 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     final showLogo = _sections.shows(DetailSection.logo);
     final logo = detailLogoRef(item, _sections, seriesLogoFor: const {'Episode'});
     final overview =
-        detailOverview(item, widget.prefs, isSeerr: _vm.isSeerrOnly) ?? '';
+        detailOverview(
+          item,
+          widget.prefs,
+          isSeerr: _vm.isSeerrOnly,
+          opened: true,
+        ) ??
+        '';
     final hideTitleAndLogo = _landscape && _buildUpNext(context, item) != null;
     final hasUpNext = _landscape && _buildUpNext(context, item) != null;
     final ratingsRow = RatingsRow.forDetailScreen(
@@ -5019,7 +5026,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
   String? _imageUrl(AggregatedItem item) {
     final tag = item.primaryImageTag;
     if (tag != null && !item.id.startsWith('tmdb:')) {
-      return _vm.imageApi.getPrimaryImageUrl(item.id, maxHeight: 360, tag: tag);
+      return _vm.imageApi.getPrimaryImageUrl(
+        item.id,
+        maxHeight: stillSize(item, 360),
+        tag: tag,
+      );
     }
     final posterPath = item.rawData['PosterPath'] as String?;
     if (posterPath != null && posterPath.isNotEmpty) {

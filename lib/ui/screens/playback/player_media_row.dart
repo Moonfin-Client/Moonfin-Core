@@ -5,6 +5,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../widgets/adaptive/sf_symbol.dart';
 import '../../widgets/anime_marker_badge.dart';
@@ -61,7 +62,7 @@ class _PlayerMediaRowState extends State<PlayerMediaRow> {
     final accent = AppColorScheme.accent;
     final highlighted = _focused || _hovered;
     final item = widget.item;
-    final overview = item.overview;
+    final overview = hidesEpisodeSpoilers(item, prefs) ? null : item.overview;
     final onSelect = widget.onSelect;
 
     return Semantics(

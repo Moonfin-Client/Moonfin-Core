@@ -70,6 +70,7 @@ import '../../../util/subtitle_appearance_schedule.dart';
 import '../../../util/device_hinge.dart';
 import '../../../util/episode_playability.dart';
 import '../../../util/episode_labels.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/overview_text.dart';
 import '../../../platform/pip_service.dart';
 import '../../../util/platform_detection.dart';
@@ -1096,7 +1097,12 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
           ...chapters[i],
           'imageUrl': switch (i < raw.length ? raw[i]['ImageTag'] : null) {
             final String tag when tag.isNotEmpty => imageApi
-                .getChapterImageUrl(item.id, index: i, maxWidth: 480, tag: tag),
+                .getChapterImageUrl(
+                  item.id,
+                  index: i,
+                  maxWidth: 480,
+                  tag: tag,
+                ),
             _ => '',
           },
         },
@@ -1251,7 +1257,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         nextImageUrl =
             _clientForQueueItem(next)?.imageApi.getPrimaryImageUrl(
               next.id,
-              maxWidth: 400,
+              maxWidth: stillSize(next, 400),
               tag: next.primaryImageTag,
             ) ??
             '';
@@ -1621,7 +1627,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
             'overview': hidesMediaDescription(
                   itemType: episode.type,
                   hideMediaDescription: hideOverview,
-                )
+                ) ||
+                hidesEpisodeSpoilers(episode)
                 ? ''
                 : (episode.overview ?? ''),
             'imageUrl': episodeStillUrl(imageApi, episode, maxWidth: 480) ?? '',
@@ -1728,7 +1735,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
                 hidesMediaDescription(
                   itemType: item.type,
                   hideMediaDescription: hideOverview,
-                )
+                ) ||
+                hidesEpisodeSpoilers(item)
                 ? ''
                 : (item.overview ?? ''),
             'imageUrl': navWideArtUrl(item) ?? '',

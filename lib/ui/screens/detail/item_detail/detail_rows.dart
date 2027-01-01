@@ -312,7 +312,10 @@ class DetailSimilarRow extends StatelessWidget {
             imageUrl: item.primaryImageTag != null
                 ? imageApi.getPrimaryImageUrl(
                     item.id,
-                    maxHeight: isMobile ? 300 : (400 * desktopScale).round(),
+                    maxHeight: stillSize(
+                      item,
+                      isMobile ? 300 : (400 * desktopScale).round(),
+                    ),
                     tag: item.primaryImageTag,
                   )
                 : (item.rawData['PosterPath'] != null &&
@@ -448,7 +451,10 @@ class DetailFeaturesRow extends StatelessWidget {
             imageUrl: item.primaryImageTag != null
                 ? imageApi.getPrimaryImageUrl(
                     item.id,
-                    maxHeight: isMobile ? 300 : (400 * desktopScale).round(),
+                    maxHeight: stillSize(
+                      item,
+                      isMobile ? 300 : (400 * desktopScale).round(),
+                    ),
                     tag: item.primaryImageTag,
                   )
                 : null,

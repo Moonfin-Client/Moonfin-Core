@@ -20784,4 +20784,12 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ಆಡಿಯೋ ಪತ್ತೆಯನ್ನು ಮತ್ತೆ ನಡೆಸಿ, ಶಿಫಾರಸು ಮಾಡಿದ ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ಮರುಹೊಂದಿಸಿ.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }

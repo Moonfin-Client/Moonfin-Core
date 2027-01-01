@@ -10,6 +10,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../../preference/detail_section_layout.dart';
 import '../../../../../preference/preference_constants.dart';
 import '../../../../../preference/user_preferences.dart';
+import '../../../../../util/episode_spoilers.dart';
 import '../../../../../util/item_watch_state.dart';
 import '../../../../../util/overview_text.dart';
 import '../../../../../util/platform_detection.dart';
@@ -969,7 +970,11 @@ class NouveauCollectionSectionState
     final tag = item.primaryImageTag;
 
     if (tag != null && !item.id.startsWith('tmdb:')) {
-      return _vm.imageApi.getPrimaryImageUrl(item.id, maxHeight: 600, tag: tag);
+      return _vm.imageApi.getPrimaryImageUrl(
+        item.id,
+        maxHeight: stillSize(item, 600),
+        tag: tag,
+      );
     }
 
     final posterPath = item.rawData['PosterPath'] as String?;
@@ -985,7 +990,11 @@ class NouveauCollectionSectionState
     final tag = item.primaryImageTag;
 
     if (tag != null && !item.id.startsWith('tmdb:')) {
-      return _vm.imageApi.getPrimaryImageUrl(item.id, maxHeight: 360, tag: tag);
+      return _vm.imageApi.getPrimaryImageUrl(
+        item.id,
+        maxHeight: stillSize(item, 360),
+        tag: tag,
+      );
     }
 
     final backdropPath = item.rawData['BackdropPath'] as String?;

@@ -9,6 +9,7 @@ import '../../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../preference/preference_constants.dart';
 import '../../../../../preference/user_preferences.dart';
+import '../../../../../util/episode_spoilers.dart';
 import '../../../../../util/focus/scroll_utils.dart';
 import '../../../../../util/item_watch_state.dart';
 import '../../../../../util/overview_text.dart';
@@ -1146,7 +1147,11 @@ class NouveauEpisodesSectionState extends State<NouveauEpisodesSection> {
     final tag = item.primaryImageTag;
 
     if (tag != null && !item.id.startsWith('tmdb:')) {
-      return _vm.imageApi.getPrimaryImageUrl(item.id, maxHeight: 360, tag: tag);
+      return _vm.imageApi.getPrimaryImageUrl(
+        item.id,
+        maxHeight: stillSize(item, 360),
+        tag: tag,
+      );
     }
 
     final posterPath = item.rawData['PosterPath'] as String?;

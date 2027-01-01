@@ -580,8 +580,14 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
   }
 
   /// The overview to show, or null when there's none or the viewer hid it.
-  String? overviewText(AggregatedItem item) =>
-      detailOverview(item, pagePrefs, isSeerr: pageViewModel.isSeerrOnly);
+  /// [opened] when the viewer opened [item] itself, as this page's own is.
+  String? overviewText(AggregatedItem item, {bool opened = false}) =>
+      detailOverview(
+        item,
+        pagePrefs,
+        isSeerr: pageViewModel.isSeerrOnly,
+        opened: opened || item.id == pageViewModel.item?.id,
+      );
 
   /// How far into the title the viewer is, and the line beside the bar: the
   /// time left, after the episode for a show. Null when there's nowhere to

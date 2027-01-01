@@ -20750,4 +20750,12 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ఆడియో సెటప్‌ను మళ్లీ గుర్తించి, సూచించిన సెట్టింగ్‌లకు రీసెట్ చేయండి.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }

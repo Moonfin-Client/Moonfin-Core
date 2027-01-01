@@ -20862,6 +20862,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Vuelve a ejecutar la detección de audio y restablece los ajustes recomendados.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

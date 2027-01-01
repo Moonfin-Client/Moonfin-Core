@@ -20567,4 +20567,12 @@ class AppLocalizationsPa extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ਆਡੀਓ ਦਾ ਮੁੜ ਪਤਾ ਲਗਾਓ ਅਤੇ ਸਿਫਾਰਸ਼ੀ ਸੈਟਿੰਗਾਂ \'ਤੇ ਰੀਸੈੱਟ ਕਰੋ.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }

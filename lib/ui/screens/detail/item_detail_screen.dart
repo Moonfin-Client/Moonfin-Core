@@ -170,6 +170,7 @@ import '../../../util/subtitle_track_logic.dart';
 import '../../../util/audio_track_logic.dart';
 import '../../../util/detail_track_highlight.dart';
 import '../../../util/artwork_request_size.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/original_title.dart';
 import '../../../util/signed_in_server_features.dart';
@@ -705,12 +706,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       if (!hasBackdrop) {
         final tag = focusedItem.primaryImageTag;
         if (tag != null) {
-          final cacheKey = '${focusedItem.id}:$tag';
+          final maxHeight = stillSize(focusedItem, 1080);
+          final cacheKey = '${focusedItem.id}:$tag:$maxHeight';
           final url = _focusedPrimaryBackdropUrlCache.putIfAbsent(
             cacheKey,
             () => _viewModel.imageApi.getPrimaryImageUrl(
               focusedItem.id,
-              maxHeight: 1080,
+              maxHeight: maxHeight,
               tag: tag,
             ),
           );

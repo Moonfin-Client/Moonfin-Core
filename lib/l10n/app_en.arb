@@ -21198,5 +21198,13 @@
     "audioRedetectSubtitle": "Re-run audio detection and reset to the recommended settings.",
     "@audioRedetectSubtitle": {
         "description": "Audio settings: subtitle of the re-detect tile"
+    },
+    "hideUnwatchedEpisodeSpoilers": "Hide Spoilers of Unwatched Episodes",
+    "@hideUnwatchedEpisodeSpoilers": {
+        "description": "Details settings: switch that hides what would give away an episode the person hasn't watched"
+    },
+    "hideUnwatchedEpisodeSpoilersSubtitle": "Blur the picture and hide the description of episodes you haven't watched. An episode's own page still shows them.",
+    "@hideUnwatchedEpisodeSpoilersSubtitle": {
+        "description": "Details settings: subtitle of the switch that hides unwatched episodes' spoilers"
     }
 }

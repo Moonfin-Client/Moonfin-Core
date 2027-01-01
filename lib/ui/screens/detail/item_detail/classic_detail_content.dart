@@ -215,7 +215,13 @@ class _DetailContentState extends State<_DetailContent> {
   }
 
   FocusNode? _headerOverviewFocusNode(AggregatedItem item) {
-    if (detailOverview(item, prefs, isSeerr: viewModel.isSeerrOnly) == null) {
+    if (detailOverview(
+          item,
+          prefs,
+          isSeerr: viewModel.isSeerrOnly,
+          opened: true,
+        ) ==
+        null) {
       return null;
     }
     if (item.type == 'Person' ||

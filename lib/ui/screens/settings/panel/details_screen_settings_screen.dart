@@ -300,6 +300,12 @@ class _DetailsScreenSettingsScreenState
                     icon: Icons.closed_caption_outlined,
                     onChanged: _pushPersonalizationSync,
                   ),
+                  SwitchPreferenceTile(
+                    preference: UserPreferences.hideUnwatchedEpisodeSpoilers,
+                    title: l10n.hideUnwatchedEpisodeSpoilers,
+                    subtitle: l10n.hideUnwatchedEpisodeSpoilersSubtitle,
+                    icon: Icons.visibility_off_outlined,
+                  ),
                   _TvSettingsListTile(
                     leading: const Icon(Icons.description_outlined),
                     title: Text(l10n.toggleMediaDescriptionVisibility),

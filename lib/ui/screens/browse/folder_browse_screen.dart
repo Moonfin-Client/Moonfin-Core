@@ -10,6 +10,7 @@ import '../../../data/viewmodels/folder_browse_view_model.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../util/artwork_request_size.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../../util/game_library.dart';
 import '../../../util/platform_detection.dart';
@@ -100,7 +101,7 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
     if (item.primaryImageTag != null) {
       return api.getPrimaryImageUrl(
         item.id,
-        maxWidth: maxWidth,
+        maxWidth: stillSize(item, maxWidth),
         tag: item.primaryImageTag,
       );
     }
@@ -108,7 +109,7 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
     if (item.thumbImageTag != null) {
       return api.getThumbImageUrl(
         item.id,
-        maxWidth: maxWidth,
+        maxWidth: stillSize(item, maxWidth),
         tag: item.thumbImageTag,
       );
     }
@@ -124,7 +125,7 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
     if (item.backdropImageTags.isNotEmpty) {
       return api.getBackdropImageUrl(
         item.id,
-        maxWidth: maxWidth,
+        maxWidth: stillSize(item, maxWidth),
         tag: item.backdropImageTags.first,
       );
     }

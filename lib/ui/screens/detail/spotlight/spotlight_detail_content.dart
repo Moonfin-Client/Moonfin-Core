@@ -927,6 +927,7 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
       item,
       widget.prefs,
       isSeerr: _vm.isSeerrOnly,
+      opened: true,
     );
     final isPerson = item.type == 'Person';
     final visibility = DetailSectionVisibility.of(widget.prefs);

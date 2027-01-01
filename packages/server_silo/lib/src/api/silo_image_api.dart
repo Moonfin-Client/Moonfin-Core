@@ -17,7 +17,8 @@ import '../silo_image_resolver.dart';
 ///
 /// `maxWidth`/`maxHeight` are ignored: Silo picks sizes per request with
 /// `image_size` (the items API asks for `medium` in lists and `large` on
-/// detail pages), and a signed URL can't be resized afterwards.
+/// detail pages), and a signed URL can't be resized afterwards. So a request
+/// at [blurredImageSize] gets an empty URL, never the sharp picture.
 ///
 /// When nothing is registered:
 ///
@@ -62,7 +63,9 @@ class SiloImageApi implements ImageApi {
     int? maxWidth,
     int? maxHeight,
     String? tag,
-  }) => _lookup(itemId, SiloImageType.primary, tag: tag);
+  }) => maxWidth == blurredImageSize || maxHeight == blurredImageSize
+      ? ''
+      : _lookup(itemId, SiloImageType.primary, tag: tag);
 
   @override
   String getBackdropImageUrl(
@@ -70,7 +73,9 @@ class SiloImageApi implements ImageApi {
     int? maxWidth,
     int? index,
     String? tag,
-  }) => _lookup(itemId, SiloImageType.backdrop, index: index ?? 0, tag: tag);
+  }) => maxWidth == blurredImageSize
+      ? ''
+      : _lookup(itemId, SiloImageType.backdrop, index: index ?? 0, tag: tag);
 
   @override
   String getLogoImageUrl(String itemId, {int? maxWidth, String? tag}) =>
@@ -80,6 +85,7 @@ class SiloImageApi implements ImageApi {
   /// banner cards are wide, and a backdrop fills them better than nothing.
   @override
   String getBannerImageUrl(String itemId, {int? maxWidth, String? tag}) {
+    if (maxWidth == blurredImageSize) return '';
     final banner = _lookup(itemId, SiloImageType.banner, tag: tag);
     if (banner.isNotEmpty) return banner;
     return registry.urlFor(itemId, SiloImageType.backdrop) ?? '';
@@ -88,6 +94,7 @@ class SiloImageApi implements ImageApi {
   /// Silo's thumb, or the backdrop the mapper registered in its place.
   @override
   String getThumbImageUrl(String itemId, {int? maxWidth, String? tag}) {
+    if (maxWidth == blurredImageSize) return '';
     final thumb = _lookup(itemId, SiloImageType.thumb, tag: tag);
     if (thumb.isNotEmpty) return thumb;
     return registry.urlFor(itemId, SiloImageType.backdrop) ?? '';

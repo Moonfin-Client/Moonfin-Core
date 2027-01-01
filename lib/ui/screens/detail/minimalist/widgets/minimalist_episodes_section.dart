@@ -10,6 +10,7 @@ import '../../../../../data/viewmodels/item_detail_view_model.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../preference/user_preferences.dart';
 import '../../../../../util/artwork_request_size.dart';
+import '../../../../../util/episode_spoilers.dart';
 import '../../../../../util/overview_text.dart';
 import '../../../../navigation/destinations.dart';
 import '../../../../widgets/focus/context_menu_sheet.dart';
@@ -604,7 +605,7 @@ String? minimalistEpisodeImageUrl(
   if (ownTag != null && ownTag.isNotEmpty) {
     return imageApi.getPrimaryImageUrl(
       episode.id,
-      maxWidth: maxWidth,
+      maxWidth: stillSize(episode, maxWidth),
       tag: ownTag,
     );
   }

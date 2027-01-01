@@ -20850,4 +20850,12 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ഓഡിയോ കണ്ടെത്തൽ വീണ്ടും നടത്തി ശുപാർശ ചെയ്ത ക്രമീകരണങ്ങളിലേക്ക് പുനഃസജ്ജമാക്കുക.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }

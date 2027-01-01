@@ -102,6 +102,7 @@ import '../../../playback/next_air_date.dart';
 import '../../../playback/quick_subtitle_toggle.dart';
 import '../../../playback/rewind_subtitles.dart';
 import '../../../util/audio_track_logic.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/language_matching.dart';
 import '../../../util/playback_track_selection.dart';
 import '../../widgets/syncplay/syncplay_player_button.dart';
@@ -4621,7 +4622,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                   _nextUpItem!,
                                 ).imageApi.getPrimaryImageUrl(
                                   _nextUpItem!.id,
-                                  maxWidth: 400,
+                                  maxWidth: stillSize(_nextUpItem!, 400),
                                   tag: _nextUpItem!.primaryImageTag,
                                 )
                               : null,
@@ -7661,7 +7662,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                       : offlineAwareImageProvider(
                           _clientForItem(next).imageApi.getPrimaryImageUrl(
                             next.id,
-                            maxWidth: 400,
+                            maxWidth: stillSize(next, 400),
                             tag: next.primaryImageTag,
                           ),
                           headers: serverImageHeaders,

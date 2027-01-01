@@ -7,6 +7,7 @@ import '../../../preference/home_rows.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
 import '../../../util/artwork_request_size.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/tmdb_thumb.dart';
 import '../../navigation/destinations.dart';
@@ -47,7 +48,7 @@ String? carouselBackdropUrl(AggregatedItem item, ImageApi imageApi) {
   if (item.backdropImageTags.isNotEmpty) {
     return imageApi.getBackdropImageUrl(
       item.id,
-      maxWidth: 1280,
+      maxWidth: stillSize(item, 1280),
       tag: item.backdropImageTags.first,
     );
   }
@@ -104,6 +105,10 @@ String? resolvePrimaryImageUrl(
   int? maxHeight,
   int? maxWidth,
 }) {
+  if (hidesEpisodeSpoilers(item)) {
+    maxHeight = maxHeight == null ? null : spoilerStillSize;
+    maxWidth = maxWidth == null ? null : spoilerStillSize;
+  }
   String? primary(String? id, String? tag) {
     if (id == null || tag == null) return null;
     return imageApi.getPrimaryImageUrl(
@@ -144,7 +149,7 @@ String? _resolveLandscapeImageUrl(
   if (item.backdropImageTags.isNotEmpty) {
     return imageApi.getBackdropImageUrl(
       item.id,
-      maxWidth: maxW,
+      maxWidth: stillSize(item, maxW),
       tag: item.backdropImageTags.first,
     );
   }
@@ -370,7 +375,7 @@ String? resolveRowImageUrl(
       if (thumbTag != null) {
         return imageApi.getThumbImageUrl(
           item.id,
-          maxWidth: maxW,
+          maxWidth: stillSize(item, maxW),
           tag: thumbTag,
         );
       }
@@ -450,21 +455,21 @@ String? resolveRowImageUrl(
     if (itemBannerTag != null) {
       return imageApi.getBannerImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: itemBannerTag,
       );
     }
     if (itemThumbTag != null) {
       return imageApi.getThumbImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: itemThumbTag,
       );
     }
     if (item.backdropImageTags.isNotEmpty) {
       return imageApi.getBackdropImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: item.backdropImageTags.first,
       );
     }
@@ -502,14 +507,14 @@ String? resolveRowImageUrl(
     if (itemThumbTag != null) {
       return imageApi.getThumbImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: itemThumbTag,
       );
     }
     if (item.backdropImageTags.isNotEmpty) {
       return imageApi.getBackdropImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: item.backdropImageTags.first,
       );
     }

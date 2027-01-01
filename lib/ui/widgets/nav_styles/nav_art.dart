@@ -8,6 +8,7 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/aggregated_library.dart';
 import '../../../data/services/media_server_client_factory.dart';
 import '../../../util/artwork_request_size.dart';
+import '../../../util/episode_spoilers.dart';
 import '../offline_aware_image.dart';
 
 ImageApi? _imageApi(String serverId) {
@@ -26,12 +27,16 @@ String? navWideArtUrl(AggregatedItem item, {int maxWidth = 480}) {
   final api = _imageApi(item.serverId);
   if (api == null) return null;
   if (item.thumbImageTag case final tag?) {
-    return api.getThumbImageUrl(item.id, maxWidth: maxWidth, tag: tag);
+    return api.getThumbImageUrl(
+      item.id,
+      maxWidth: stillSize(item, maxWidth),
+      tag: tag,
+    );
   }
   if (item.type == 'Episode' && item.primaryImageTag != null) {
     return api.getPrimaryImageUrl(
       item.id,
-      maxWidth: maxWidth,
+      maxWidth: stillSize(item, maxWidth),
       tag: item.primaryImageTag,
     );
   }
@@ -45,7 +50,11 @@ String? navWideArtUrl(AggregatedItem item, {int maxWidth = 480}) {
     );
   }
   if (item.backdropImageTags.firstOrNull case final tag?) {
-    return api.getBackdropImageUrl(item.id, maxWidth: maxWidth, tag: tag);
+    return api.getBackdropImageUrl(
+      item.id,
+      maxWidth: stillSize(item, maxWidth),
+      tag: tag,
+    );
   }
   final parentBackdropId = item.parentBackdropItemId;
   if (parentBackdropId != null) {
@@ -65,7 +74,11 @@ String? navPosterArtUrl(AggregatedItem item, {int maxWidth = 300}) {
   final api = _imageApi(item.serverId);
   if (api == null) return null;
   if (item.primaryImageTag case final tag?) {
-    return api.getPrimaryImageUrl(item.id, maxWidth: maxWidth, tag: tag);
+    return api.getPrimaryImageUrl(
+      item.id,
+      maxWidth: stillSize(item, maxWidth),
+      tag: tag,
+    );
   }
   final seriesId = item.seriesId;
   final seriesTag = item.seriesPrimaryImageTag;

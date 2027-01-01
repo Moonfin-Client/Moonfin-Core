@@ -20923,4 +20923,12 @@ class AppLocalizationsBe extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Паўторна запусціць вызначэнне аўдыяпараметраў і скінуць налады да рэкамендаваных.';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilers =>
+      'Hide Spoilers of Unwatched Episodes';
+
+  @override
+  String get hideUnwatchedEpisodeSpoilersSubtitle =>
+      'Blur the picture and hide the description of episodes you haven\'t watched. An episode\'s own page still shows them.';
 }

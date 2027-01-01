@@ -66,6 +66,7 @@ import '../../../util/focus/input_mode_tracker.dart';
 import '../../../util/focus/scroll_utils.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/device_performance.dart';
+import '../../../util/episode_spoilers.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_url.dart';
 import '../../../util/trace.dart';
@@ -4776,7 +4777,8 @@ class HomeRowListState extends State<HomeRowList>
     final key =
         '${item.serverId}|${item.id}|${item.rawData['MediaType']}'
         '|${imageType.index}|${height.round()}'
-        '|$useSeriesThumbs|${requestScale.toStringAsFixed(2)}|$isMyMediaRow';
+        '|$useSeriesThumbs|${requestScale.toStringAsFixed(2)}|$isMyMediaRow'
+        '|${hidesEpisodeSpoilers(item)}';
     final cached = _rowImageUrlCache[key];
     if (cached != null || _rowImageUrlCache.containsKey(key)) {
       return cached;
@@ -4905,9 +4907,11 @@ class HomeRowListState extends State<HomeRowList>
                   widget.prefs,
                   additionalRatings: data.$1 ?? const {},
                 ),
-                showOverview: !widget.prefs.get(
-                  UserPreferences.hideHomeMediaDescription,
-                ),
+                showOverview:
+                    !hidesEpisodeSpoilers(item) &&
+                    !widget.prefs.get(
+                      UserPreferences.hideHomeMediaDescription,
+                    ),
                 mediaBadges: data.$2 ?? const [],
               ),
             ),
@@ -7037,7 +7041,9 @@ class HomeRowListState extends State<HomeRowList>
         ratingSettings: UserPreferences.homeRowsRatings,
         cardWidth: cardWidth,
         detailsWidth: detailsWidth,
-        overview: isAudioRow ? null : item.overview,
+        overview: isAudioRow || hidesEpisodeSpoilers(item)
+            ? null
+            : item.overview,
         communityRating: item.communityRating,
         criticRating: item.criticRating,
         personalRating: item.personalRating,
@@ -7671,7 +7677,7 @@ class HomeRowListState extends State<HomeRowList>
     if (itemThumbTag != null) {
       return imageApi.getThumbImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: itemThumbTag,
       );
     }
@@ -7689,7 +7695,7 @@ class HomeRowListState extends State<HomeRowList>
     if (item.backdropImageTags.isNotEmpty) {
       return imageApi.getBackdropImageUrl(
         item.id,
-        maxWidth: maxW,
+        maxWidth: stillSize(item, maxW),
         tag: item.backdropImageTags.first,
       );
     }
