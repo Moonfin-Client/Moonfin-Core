@@ -339,9 +339,14 @@ class PlaybackLifecycleHandler with WidgetsBindingObserver {
 
       try {
         final cleanupSucceeded = await staleClaim.cleanup;
-        if (isAppleTv && _inBackground) {
-          // Gone again. The next return starts it.
+        if (_inBackground || _screenLocked) {
+          // Gone again. The next return or unlock starts it.
           _staleVideoClaim ??= staleClaim;
+          // It's stopped already, and a second stop would save no position.
+          if (identical(_videoStopItem, staleClaim.item)) {
+            _cancelVideoStop();
+            _stopBgCorrection();
+          }
           return;
         }
         final current = _manager.queueService.currentItem;
