@@ -510,4 +510,29 @@ class SecondarySubtitleRenderingTest {
         }
     }
 
+    @Test
+    fun aStyleChangeReachesTheSubtitlesOnScreen() {
+        val seeThroughWhite = Color.argb(0x80, 0xFF, 0xFF, 0xFF)
+        fun Scene.background(color: Int) = overlay.configureBaseStyle(
+            seeThroughWhite, color, Color.RED, 24f, 400, 0f,
+            edgeSpan = SubtitleEdgeSpan.of(1f, true, 0, 0f, 0f, seeThroughWhite, color),
+        )
+        fun Scene.spans() = (main + displayedCues(secondary)).map {
+            val text = it.text as Spanned
+            text.getSpans(0, text.length, SubtitleEdgeSpan::class.java).toList()
+        }
+        val changed = Scene().apply {
+            background(Color.BLACK)
+            show(listOf(cue("Original")))
+        }
+        val before = changed.spans()
+        changed.background(Color.TRANSPARENT)
+        val fresh = Scene().apply {
+            background(Color.TRANSPARENT)
+            show(listOf(cue("Original")))
+        }
+        assertEquals(2, before.size)
+        assertEquals(fresh.spans(), changed.spans())
+        assertTrue(before != changed.spans())
+    }
 }

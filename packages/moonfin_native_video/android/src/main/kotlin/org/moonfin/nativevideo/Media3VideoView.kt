@@ -145,7 +145,6 @@ import org.moonfin.nativevideo.subtitle.setEdgedCues
 import org.moonfin.nativevideo.subtitle.sourceTreeFor
 import org.moonfin.nativevideo.subtitle.supportsSecondarySubtitleFormat
 import org.moonfin.nativevideo.subtitle.syncDelaysPayload
-import org.moonfin.nativevideo.subtitle.withEdges
 import org.moonfin.nativevideo.ts.withHdmvTsSupport
 
 /**
@@ -1408,11 +1407,11 @@ class Media3VideoView(
             }?.let { it.group.getFormat(it.trackIndex) }
             val stacked = joinStackedCues(cueGroup.cues.map {
                 primaryCueWithoutDefaultMargin(it, format)
-            }).map { it.withEdges(subtitleEdgeSpan) }
+            })
             if (::secondarySubtitleOverlay.isInitialized) {
                 secondarySubtitleOverlay.updatePrimaryCues(stacked)
             } else {
-                subtitleView.setEdgedCues(stacked)
+                subtitleView.setEdgedCues(stacked, subtitleEdgeSpan, subtitleEmbeddedStylesEnabled)
             }
         }
 
@@ -5538,6 +5537,8 @@ class Media3VideoView(
             shadowColor,
             shadowOffset,
             shadowBlur,
+            textColor,
+            bgColor,
         )
 
         subtitleView.setStyle(

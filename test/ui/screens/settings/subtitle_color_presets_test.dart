@@ -47,8 +47,7 @@ void main() {
     });
 
     test('transparent is the only fully transparent preset', () {
-      // The pickers that refuse transparency filter on this, so the two
-      // semi-transparent entries have to read as visible.
+      // The two semi-transparent entries have to read as visible.
       final invisible = subtitlePresetColors.entries
           .where((e) => Color(e.value).a == 0)
           .map((e) => e.key)

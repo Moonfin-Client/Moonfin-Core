@@ -2249,6 +2249,11 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     ]),
     subtitleStyle.leaf('subtitles_text_color', l10n.textFillColor),
     subtitleStyle.leaf(
+      'subtitles_text_opacity',
+      l10n.subtitleTextOpacity,
+      keywords: ['transparency', 'transparent', 'brightness'],
+    ),
+    subtitleStyle.leaf(
       'subtitles_text_stroke_color',
       l10n.textStrokeColor,
       keywords: ['outline'],

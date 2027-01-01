@@ -165,7 +165,6 @@ internal class SecondarySubtitleOverlay(
                 .setText(keepSubtitleEmphasis(requireNotNull(cue.text)))
                 .clearWindowColor()
                 .build()
-                .withEdges(edgeSpan)
         }
         if (secondaryCues == null) return
         secondaryCues = retainedSecondaryCues
@@ -323,7 +322,7 @@ internal class SecondarySubtitleOverlay(
                     .setLine((1f - primaryBottomPaddingFraction).coerceIn(0f, 1f), Cue.LINE_TYPE_FRACTION)
                     .setLineAnchor(Cue.ANCHOR_TYPE_END)
                     .build(),
-            ))
+            ), edgeSpan)
             return
         }
         val width = view.width
@@ -343,7 +342,7 @@ internal class SecondarySubtitleOverlay(
         val referenceCues = if (hasCurrentText) primaryCues
             else resolvePrimaryCues(lastPrimaryCueGroup, width, height, primaryFontPx)
         resolvedPrimaryReference = referenceCues.firstOrNull { it.text != null }
-        primaryView.setEdgedCues(primaryCues)
+        primaryView.setEdgedCues(primaryCues, edgeSpan, embeddedStylesEnabled)
         if (active.isEmpty()) {
             view.visibility = View.VISIBLE
             view.setCues(emptyList())
@@ -351,7 +350,7 @@ internal class SecondarySubtitleOverlay(
         }
         if (width <= 0 || height <= 0) {
             view.visibility = View.VISIBLE
-            view.setEdgedCues(active.map(::buildCue))
+            view.setEdgedCues(active.map(::buildCue), edgeSpan)
             return
         }
         val secondaryFontPx = ((fontSizeOverride ?: baseFontSize) / 24f) * 0.06f * height
@@ -384,7 +383,7 @@ internal class SecondarySubtitleOverlay(
                     .setLine(top / height, Cue.LINE_TYPE_FRACTION)
                     .setLineAnchor(Cue.ANCHOR_TYPE_START)
                     .build(),
-            ))
+            ), edgeSpan)
             return
         }
         val collisionCues = if (unmodifiedPrimaryCues.isEmpty()) referenceCues else primaryCues
@@ -457,7 +456,7 @@ internal class SecondarySubtitleOverlay(
         }
 
         view.visibility = if (rendered.isEmpty()) View.INVISIBLE else View.VISIBLE
-        view.setEdgedCues(rendered)
+        view.setEdgedCues(rendered, edgeSpan)
     }
 
     private fun buildCue(cue: Cue): Cue = cue.buildUpon().apply {
