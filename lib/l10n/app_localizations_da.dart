@@ -20607,4 +20607,12 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Kør lydregistrering igen, og nulstil til de anbefalede indstillinger.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

@@ -20935,4 +20935,12 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Повторно визначити параметри звуку та скинути налаштування до рекомендованих.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

@@ -20722,4 +20722,12 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Voer de audiodetectie opnieuw uit en herstel de aanbevolen instellingen.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

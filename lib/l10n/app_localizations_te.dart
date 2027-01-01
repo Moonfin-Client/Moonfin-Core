@@ -20750,4 +20750,12 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ఆడియో సెటప్‌ను మళ్లీ గుర్తించి, సూచించిన సెట్టింగ్‌లకు రీసెట్ చేయండి.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

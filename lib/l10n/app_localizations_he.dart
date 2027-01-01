@@ -20300,4 +20300,12 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'ביצוע זיהוי שמע מחדש ואיפוס להגדרות המומלצות.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

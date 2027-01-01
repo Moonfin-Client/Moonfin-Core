@@ -20833,4 +20833,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'إعادة كشف الصوت واستعادة الإعدادات الموصى بها.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

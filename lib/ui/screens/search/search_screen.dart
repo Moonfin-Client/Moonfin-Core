@@ -48,6 +48,7 @@ import '../../widgets/scroll_gutter.dart';
 import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/sliding_pill_tabs.dart';
 import '../../widgets/skeleton/skeleton_library_grid.dart';
+import 'recent_searches_list.dart';
 
 class SearchScreen extends StatefulWidget {
   final String? initialQuery;
@@ -80,6 +81,7 @@ class _SearchScreenState extends State<SearchScreen>
   final _voiceFocus = FocusNode();
   final _searchFocus = FocusNode();
   final _searchInputFocus = FocusNode();
+  final _recentSearchesKey = GlobalKey<RecentSearchesListState>();
   final _searchTvFieldKey = GlobalKey<CustomTVTextFieldState>();
   final _resultsScrollController = ScrollController();
   // Per-card focus nodes for the All tab's row layout, keyed 'row:col'.
@@ -153,6 +155,7 @@ class _SearchScreenState extends State<SearchScreen>
     _searchController.addListener(_onSearchTextChanged);
     _voiceFocus.addListener(_onFocusChanged);
     _searchFocus.addListener(_onFocusChanged);
+    _fieldNode.addListener(_onFieldLeft);
     _searchInputFocus.addListener(_onFocusChanged);
     _voiceController.addListener(_onVoiceControllerChanged);
 
@@ -303,6 +306,11 @@ class _SearchScreenState extends State<SearchScreen>
       widget.remoteSearch?.close();
     }
     _lastSearchText = _searchController.text;
+    // An emptied field starts another search.
+    if (_lastSearchText.trim().isEmpty) {
+      _keptQuery = null;
+      _unfinishedSearch = null;
+    }
     _vm.searchDebounced(_searchController.text);
     if (mounted) setState(() {});
   }
@@ -331,13 +339,104 @@ class _SearchScreenState extends State<SearchScreen>
     }
   }
 
-  Future<void> _saveRecentSearch(String query) async {
-    await _recentSearchesStore.add(query);
+  Future<void> _saveRecentSearch(String query, {String? replacing}) async {
+    await _recentSearchesStore.add(query, replacing: replacing);
     if (!mounted) return;
     setState(() {
       _recentSearches = _recentSearchesStore.recent;
     });
   }
+
+  /// Results show while typing, so most searches end by opening one after a
+  /// few letters. Its title is what the viewer will recognize later, so that's
+  /// kept in place of what they typed.
+  void _rememberOpened(String title) => _keepSearch(title);
+
+  /// The text in the field that's already in the recent searches, as typed or
+  /// as the title it led to.
+  String? _keptQuery;
+
+  /// The line this search added for text that may still be the start of it.
+  /// Finishing the search replaces that line, and never one that was there
+  /// before.
+  String? _unfinishedSearch;
+
+  /// Whether [_unfinishedSearch] is only there because focus left the field.
+  bool _keptOnLeaving = false;
+
+  /// Keeps [entry], the text in the field or the title it led to.
+  void _keepSearch(String entry, {bool onLeaving = false}) {
+    final typed = _searchController.text.trim();
+    final unfinished = _unfinishedSearch;
+    final finishes =
+        unfinished != null &&
+        typed.toLowerCase().startsWith(unfinished.toLowerCase());
+    final isNew =
+        typed == unfinished || !_recentSearchesStore.contains(typed);
+    _keptQuery = typed;
+    _unfinishedSearch = entry == typed && isNew ? typed : null;
+    _keptOnLeaving = onLeaving;
+    unawaited(
+      _saveRecentSearch(entry, replacing: finishes ? unfinished : null),
+    );
+  }
+
+  /// Leaving the field keeps what was typed, as submitting it does.
+  void _onFieldLeft() {
+    if (_fieldNode.hasFocus) return;
+    final query = _searchController.text.trim();
+    if (query.isEmpty || query == _keptQuery) return;
+    _keepSearch(query, onLeaving: true);
+  }
+
+  /// The field's X gives up on what was typed. Tab reaches it by leaving the
+  /// field, so what that kept goes too.
+  void _clearField() {
+    final unfinished = _keptOnLeaving ? _unfinishedSearch : null;
+    _searchController.clear();
+    if (unfinished != null) unawaited(_removeRecentSearch(unfinished));
+  }
+
+  Future<void> _removeRecentSearch(String query) async {
+    await _recentSearchesStore.remove(query);
+    if (!mounted) return;
+    setState(() => _recentSearches = _recentSearchesStore.recent);
+    if (_recentSearches.isEmpty) _fieldNode.requestFocus();
+  }
+
+  Future<void> _clearRecentSearches() async {
+    await _recentSearchesStore.clear();
+    if (!mounted) return;
+    setState(() => _recentSearches = const []);
+    _fieldNode.requestFocus();
+  }
+
+  void _pickRecentSearch(String query) {
+    // The picked row goes away with the list, so focus moves first. A touch
+    // screen drops it instead, to keep the keyboard off the results.
+    if (PlatformDetection.isMobile) {
+      _searchInputFocus.unfocus();
+    } else {
+      _fieldNode.requestFocus();
+    }
+    _onSearchSubmitted(query);
+  }
+
+  /// Kids Mode leaves them out, here and on the TV keyboard, since they can be
+  /// a grown-up's.
+  List<String> get _shownRecentSearches =>
+      _userPreferences.get(UserPreferences.kidsModeEnabled)
+      ? const []
+      : _recentSearches;
+
+  bool get _showsRecentSearches =>
+      _shownRecentSearches.isNotEmpty &&
+      _searchController.text.trim().isEmpty &&
+      _vm.state == SearchState.idle;
+
+  bool _focusRecentSearches() =>
+      _showsRecentSearches &&
+      (_recentSearchesKey.currentState?.focusFirst() ?? false);
 
   void _onSearchSubmitted(String query) {
     final trimmed = query.trim();
@@ -348,7 +447,7 @@ class _SearchScreenState extends State<SearchScreen>
       offset: trimmed.length,
     );
     _vm.searchImmediate(trimmed);
-    unawaited(_saveRecentSearch(trimmed));
+    _keepSearch(trimmed);
 
     if (PlatformDetection.isTV) {
       _focusTabsAfterResults = true;
@@ -567,7 +666,7 @@ class _SearchScreenState extends State<SearchScreen>
     if (!isFinal) return;
 
     if (query.isNotEmpty) {
-      unawaited(_saveRecentSearch(query));
+      _keepSearch(query);
     }
 
     if (mounted) {
@@ -612,6 +711,7 @@ class _SearchScreenState extends State<SearchScreen>
     _searchController.removeListener(_onSearchTextChanged);
     _voiceFocus.removeListener(_onFocusChanged);
     _searchFocus.removeListener(_onFocusChanged);
+    _fieldNode.removeListener(_onFieldLeft);
     _searchInputFocus.removeListener(_onFocusChanged);
     _voiceController.removeListener(_onVoiceControllerChanged);
     _voiceController.dispose();
@@ -793,7 +893,9 @@ class _SearchScreenState extends State<SearchScreen>
     }
     if (event.logicalKey.isDownKey) {
       if (_tabCount == 0) {
-        return KeyEventResult.ignored;
+        return _focusRecentSearches()
+            ? KeyEventResult.handled
+            : KeyEventResult.ignored;
       }
       _tabsFocusNode.requestFocus();
       return KeyEventResult.handled;
@@ -825,7 +927,11 @@ class _SearchScreenState extends State<SearchScreen>
       return KeyEventResult.ignored;
     }
     if (event.logicalKey.isDownKey) {
-      if (_tabCount == 0) return KeyEventResult.ignored;
+      if (_tabCount == 0) {
+        return _focusRecentSearches()
+            ? KeyEventResult.handled
+            : KeyEventResult.ignored;
+      }
       _tabsFocusNode.requestFocus();
       return KeyEventResult.handled;
     }
@@ -1007,7 +1113,7 @@ class _SearchScreenState extends State<SearchScreen>
                                 isFocused: searchHasFocus,
                                 inputPurpose: InputPurpose.search,
                                 suggestionsBuilder: _fetchKeyboardSuggestions,
-                                recentSuggestions: _recentSearches,
+                                recentSuggestions: _shownRecentSearches,
                                 keyboardStyle: _userPreferences.get(
                                   UserPreferences.keyboardStyle,
                                 ),
@@ -1085,7 +1191,7 @@ class _SearchScreenState extends State<SearchScreen>
                                         color: searchIconColor,
                                         size: 20,
                                       ),
-                                      onPressed: _searchController.clear,
+                                      onPressed: _clearField,
                                       visualDensity: VisualDensity.compact,
                                     ),
                                   if (VoiceSearchController.isSupported)
@@ -1115,7 +1221,16 @@ class _SearchScreenState extends State<SearchScreen>
   Widget _buildBody() {
     switch (_vm.state) {
       case SearchState.idle:
-        return const SizedBox.shrink();
+        if (!_showsRecentSearches) return const SizedBox.shrink();
+        return RecentSearchesList(
+          key: _recentSearchesKey,
+          searches: _shownRecentSearches,
+          onPick: _pickRecentSearch,
+          onRemove: _removeRecentSearch,
+          onClear: _clearRecentSearches,
+          onExitUp: _fieldNode.requestFocus,
+          onExitLeft: _tryFocusSidebar,
+        );
       case SearchState.loading:
         if (_vm.results.isEmpty) {
           return const SkeletonLibraryGrid(
@@ -1699,15 +1814,18 @@ class _SearchScreenState extends State<SearchScreen>
       onTap: () => openPickedCopy(
         context,
         item,
-        (copy) => context.push(
-          Destinations.itemOrPhoto(
-            copy.id,
-            serverId: copy.serverId,
-            type: copy.type,
-            channelId: copy.channelId,
-          ),
-          extra: copy,
-        ),
+        (copy) {
+          _rememberOpened(copy.name);
+          context.push(
+            Destinations.itemOrPhoto(
+              copy.id,
+              serverId: copy.serverId,
+              type: copy.type,
+              channelId: copy.channelId,
+            ),
+            extra: copy,
+          );
+        },
       ),
       onLongPress: () => showContextMenu(
         context,
@@ -1745,16 +1863,16 @@ class _SearchScreenState extends State<SearchScreen>
       cardFocusExpansion: cardFocusExpansion,
       focusNode: focusNode,
       onKeyEvent: onNavKey,
-      onTap: () => switch (item.mediaType) {
-        'person' => context.push(Destinations.seerrPerson(item.id.toString())),
-        'collection' =>
-          context.push(Destinations.seerrCollection(item.id.toString())),
-        _ => context.push(
-          Destinations.seerrMedia(
+      onTap: () {
+        _rememberOpened(item.displayTitle);
+        context.push(switch (item.mediaType) {
+          'person' => Destinations.seerrPerson(item.id.toString()),
+          'collection' => Destinations.seerrCollection(item.id.toString()),
+          _ => Destinations.seerrMedia(
             item.id.toString(),
             mediaType: item.mediaType ?? 'movie',
           ),
-        ),
+        });
       },
     );
   }
@@ -1904,9 +2022,10 @@ class _SearchScreenState extends State<SearchScreen>
       cardFocusExpansion: cardFocusExpansion,
       focusNode: focusNode,
       onKeyEvent: onNavKey,
-      onTap: () => context.push(
-        Destinations.gameDetailOf(result.libraryId, game.id),
-      ),
+      onTap: () {
+        _rememberOpened(gameDisplayTitle(game.title, game.fileName));
+        context.push(Destinations.gameDetailOf(result.libraryId, game.id));
+      },
     );
   }
 

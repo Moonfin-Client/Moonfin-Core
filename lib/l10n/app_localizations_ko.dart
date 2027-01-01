@@ -19910,4 +19910,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get audioRedetectSubtitle => '오디오 감지를 다시 실행하고 권장 설정으로 초기화합니다.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

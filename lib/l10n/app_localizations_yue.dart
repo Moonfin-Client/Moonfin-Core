@@ -19640,6 +19640,14 @@ class AppLocalizationsYue extends AppLocalizations {
 
   @override
   String get audioRedetectSubtitle => '重新執行音訊偵測，並重設為建議設定。';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }
 
 /// The translations for Yue Chinese Cantonese, as used in China (`yue_CN`).

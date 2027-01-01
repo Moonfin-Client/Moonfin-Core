@@ -20888,4 +20888,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Relancer la détection audio et rétablir les paramètres recommandés.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

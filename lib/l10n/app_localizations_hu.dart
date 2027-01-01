@@ -20772,4 +20772,12 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'A hangbeállítások újbóli felismerése és visszaállítása az ajánlott értékekre.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

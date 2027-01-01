@@ -35230,6 +35230,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Re-run audio detection and reset to the recommended settings.'**
   String get audioRedetectSubtitle;
+
+  /// Search page: heading above the person's last searches, shown before anything is typed
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Searches'**
+  String get recentSearches;
+
+  /// Search page: screen reader label and tooltip of the button that drops one recent search
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{query}\" from recent searches'**
+  String removeRecentSearch(String query);
 }
 
 class _AppLocalizationsDelegate

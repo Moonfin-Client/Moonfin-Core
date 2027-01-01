@@ -20920,4 +20920,12 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Torna a executar la detecció d\'àudio i restableix la configuració recomanada.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

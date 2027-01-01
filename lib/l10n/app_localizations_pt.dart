@@ -20780,6 +20780,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Refazer a detecção de áudio e redefinir para as configurações recomendadas.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

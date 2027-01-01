@@ -20808,4 +20808,12 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Kryeni sërish zbulimin e audios dhe rivendosni cilësimet e rekomanduara.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

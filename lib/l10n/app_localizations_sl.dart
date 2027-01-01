@@ -20905,4 +20905,12 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Znova zažene zaznavanje zvoka in ponastavi na priporočene nastavitve.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }

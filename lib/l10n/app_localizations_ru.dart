@@ -20904,4 +20904,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get audioRedetectSubtitle =>
       'Повторно определить параметры аудио и сбросить настройки до рекомендуемых.';
+
+  @override
+  String get recentSearches => 'Recent Searches';
+
+  @override
+  String removeRecentSearch(String query) {
+    return 'Remove \"$query\" from recent searches';
+  }
 }
