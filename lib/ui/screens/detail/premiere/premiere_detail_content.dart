@@ -484,30 +484,32 @@ class _PremiereDetailContentState extends State<PremiereDetailContent>
       title: showName,
       hasLogo: logo != null,
     );
-    final Widget mark = logo != null
-        ? LogoView(
-            imageUrl: _vm.imageApi.getLogoImageUrl(
-              logo.id,
-              maxWidth: 800,
-              tag: logo.tag,
-            ),
-            maxWidth: landscape ? 520 : 280,
-            maxHeight: landscape ? math.min(150.0, size.height * 0.22) : 110,
-          )
-        : Text(
-            detailHeading(widget.prefs, item, title: showName).toUpperCase(),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: AppColorScheme.onBackground,
-              fontSize: landscape ? (size.width * 0.052).clamp(40.0, 72.0) : 40,
-              fontWeight: FontWeight.w700,
-              letterSpacing: landscape ? 4 : 3,
-              height: 1.05,
-              shadows: shadows,
-            ),
-          );
+    final heading = detailHeading(
+      widget.prefs,
+      item,
+      title: showName,
+      hasLogo: logo != null,
+    );
+    final mark = LogoView(
+      imageUrl: detailLogoUrl(_vm.imageApi, logo, maxWidth: 800),
+      maxWidth: landscape ? 520 : 280,
+      maxHeight: landscape ? math.min(150.0, size.height * 0.22) : 110,
+      title: Text(
+        heading.toUpperCase(),
+        semanticsLabel: heading,
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: AppColorScheme.onBackground,
+          fontSize: landscape ? (size.width * 0.052).clamp(40.0, 72.0) : 40,
+          fontWeight: FontWeight.w700,
+          letterSpacing: landscape ? 4 : 3,
+          height: 1.05,
+          shadows: shadows,
+        ),
+      ),
+    );
 
     if (!partOfShow) {
       if (origSubtitle == null) return mark;

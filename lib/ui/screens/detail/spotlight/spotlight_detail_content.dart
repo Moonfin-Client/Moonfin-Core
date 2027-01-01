@@ -647,7 +647,12 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     final titleSource = titleItem ?? item;
 
     final titleText = Text(
-      detailHeading(widget.prefs, titleSource, title: itemName),
+      detailHeading(
+        widget.prefs,
+        titleSource,
+        title: itemName,
+        hasLogo: logo != null,
+      ),
       style: (_landscape ? textTheme.displaySmall : textTheme.headlineMedium)
           ?.copyWith(fontWeight: FontWeight.w700, color: _titleColor),
     );
@@ -681,9 +686,32 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     final hasMultipleVersions =
         showVersionBadge && item.mediaSources.length > 1;
 
+    final logoHeight = (_landscape ? 90.0 : 64.0) * logoScaleFactor;
+    final logoWidth = (_landscape ? 360.0 : 260.0) * logoScaleFactor;
+
+    Widget logoRow(Text title) => LogoWithBadge(
+      logo: LogoView(
+        imageUrl: detailLogoUrl(_vm.imageApi, logo, maxWidth: 350),
+        maxHeight: logoHeight,
+        maxWidth: logoWidth,
+        title: title,
+      ),
+      badge: [
+        if (hasMultipleVersions) ...[
+          const SizedBox(width: 16),
+          Flexible(child: versionBadge()),
+        ],
+      ],
+    );
+
     if (isEpisode) {
-      final seriesLogoHeight = (_landscape ? 90.0 : 64.0) * logoScaleFactor;
-      final seriesLogoWidth = (_landscape ? 360.0 : 260.0) * logoScaleFactor;
+      final seriesTitle = Text(
+        item.seriesName ?? '',
+        style: textTheme.labelLarge?.copyWith(
+          color: AppColorScheme.onSurface.withValues(alpha: 0.7),
+          letterSpacing: 1.2,
+        ),
+      );
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -691,52 +719,14 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: SizedBox(
-              height: seriesLogoHeight,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: logoHeight),
               child: Align(
                 alignment: Alignment.bottomLeft,
-                child: logo != null
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          LogoView(
-                            imageUrl: _vm.imageApi.getLogoImageUrl(
-                              logo.id,
-                              maxWidth: 350,
-                              tag: logo.tag,
-                            ),
-                            maxHeight: seriesLogoHeight,
-                            maxWidth: seriesLogoWidth,
-                          ),
-                          if (hasMultipleVersions) ...[
-                            const SizedBox(width: 16),
-                            Flexible(child: versionBadge()),
-                          ],
-                        ],
-                      )
-                    : (item.seriesName != null
-                        ? Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  item.seriesName!,
-                                  style: textTheme.labelLarge?.copyWith(
-                                    color: AppColorScheme.onSurface
-                                        .withValues(alpha: 0.7),
-                                    letterSpacing: 1.2,
-                                  ),
-                                ),
-                              ),
-                              if (hasMultipleVersions) ...[
-                                const SizedBox(width: 16),
-                                Flexible(child: versionBadge()),
-                              ],
-                            ],
-                          )
-                        : const SizedBox.shrink()),
+                heightFactor: 1,
+                child: logo == null && item.seriesName == null
+                    ? const SizedBox.shrink()
+                    : logoRow(seriesTitle),
               ),
             ),
           ),
@@ -757,42 +747,22 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
     }
 
     if (logo != null) {
-      final itemLogoHeight = (_landscape ? 90.0 : 64.0) * logoScaleFactor;
-      final itemLogoWidth = (_landscape ? 360.0 : 260.0) * logoScaleFactor;
       final origSubtitle = detailOriginalTitleLine(
         widget.prefs,
         titleSource,
         title: itemName,
         hasLogo: true,
       );
-      final logoRow = SizedBox(
-        height: itemLogoHeight,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            LogoView(
-              imageUrl: _vm.imageApi.getLogoImageUrl(
-                logo.id,
-                maxWidth: 350,
-                tag: logo.tag,
-              ),
-              maxHeight: itemLogoHeight,
-              maxWidth: itemLogoWidth,
-            ),
-            if (hasMultipleVersions) ...[
-              const SizedBox(width: 16),
-              Flexible(child: versionBadge()),
-            ],
-          ],
-        ),
+      final mark = ConstrainedBox(
+        constraints: BoxConstraints(minHeight: logoHeight),
+        child: logoRow(titleText),
       );
-      if (origSubtitle == null) return logoRow;
+      if (origSubtitle == null) return mark;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          logoRow,
+          mark,
           const SizedBox(height: 4),
           OriginalTitleSubtitle(
             text: origSubtitle,

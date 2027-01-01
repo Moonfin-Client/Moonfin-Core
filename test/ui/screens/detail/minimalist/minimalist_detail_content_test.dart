@@ -499,6 +499,11 @@ void main() {
     expect(find.byType(MinimalistEpisodesSection), findsNothing);
   });
 
+  final logoImage = find.descendant(
+    of: find.byType(LogoView),
+    matching: find.byType(Image),
+  );
+
   testWidgets('a hidden logo leaves the title in its place', (tester) async {
     final data = itemData('Movie')..['ImageTags'] = {'Logo': 'logo-tag'};
     final branding = find.byKey(const ValueKey('minimalist-branding'));
@@ -508,13 +513,13 @@ void main() {
     );
 
     await pumpContent(tester, viewModel('Movie', data: data));
-    expect(find.descendant(of: branding, matching: find.byType(LogoView)),
-        findsOneWidget);
+    expect(find.descendant(of: branding, matching: logoImage),
+        findsWidgets);
     expect(title, findsNothing);
 
     await prefs.set(detailSectionLayout.hiddenPreference, 'logo');
     await pumpContent(tester, viewModel('Movie', data: data));
-    expect(find.byType(LogoView), findsNothing);
+    expect(logoImage, findsNothing);
     expect(title, findsOneWidget);
   });
 
@@ -527,7 +532,7 @@ void main() {
     await prefs.set(detailSectionLayout.hiddenPreference, 'logo');
     await pumpContent(tester, viewModel('Episode', data: data));
 
-    expect(find.byType(LogoView), findsNothing);
+    expect(logoImage, findsNothing);
     expect(find.text('The Backyardigans'), findsOneWidget);
   });
 
@@ -541,12 +546,12 @@ void main() {
     };
 
     await pumpContent(tester, viewModel('Trailer', data: data));
-    expect(find.byType(LogoView), findsOneWidget);
+    expect(logoImage, findsWidgets);
     expect(find.text('EVERY ONE OF THEM'), findsOneWidget);
 
     await prefs.set(detailSectionLayout.hiddenPreference, 'logo,tagline');
     await pumpContent(tester, viewModel('Trailer', data: data));
-    expect(find.byType(LogoView), findsNothing);
+    expect(logoImage, findsNothing);
     expect(find.text('Trailer title'), findsOneWidget);
     expect(find.text('EVERY ONE OF THEM'), findsNothing);
   });

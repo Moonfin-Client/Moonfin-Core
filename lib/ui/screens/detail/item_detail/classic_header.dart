@@ -100,6 +100,21 @@ class _HeaderSection extends StatelessWidget {
         item.partOfBook ??
         detailOriginalTitleLine(prefs, item, hasLogo: logo != null);
 
+    final title = Text(
+      detailHeading(prefs, item, hasLogo: logo != null),
+      style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+        color: AppColorScheme.accentTitles
+            ? AppColorScheme.accent
+            : AppColorScheme.onBackground,
+        fontWeight: FontWeight.bold,
+        shadows: _textShadows,
+        fontSize: isMobile ? 24 : null,
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textAlign: isMobile ? TextAlign.center : null,
+    );
+
     final infoColumn = Column(
       crossAxisAlignment: isMobile
           ? CrossAxisAlignment.center
@@ -151,39 +166,28 @@ class _HeaderSection extends StatelessWidget {
             padding: EdgeInsets.only(bottom: origSubtitle != null ? 6 : 12),
             // Sized ahead of the logo, so the text under it stays put when it
             // loads.
-            child: SizedBox(
-              height: isMobile ? 56 : 80,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: isMobile ? 56 : 80),
               child: Align(
                 alignment: isMobile
                     ? Alignment.bottomCenter
                     : Alignment.bottomLeft,
+                heightFactor: 1,
                 child: LogoView(
-                  imageUrl: imageApi.getLogoImageUrl(
-                    logo.id,
+                  imageUrl: detailLogoUrl(
+                    imageApi,
+                    logo,
                     maxWidth: isMobile ? 240 : 350,
-                    tag: logo.tag,
                   ),
                   maxHeight: isMobile ? 56 : 80,
                   maxWidth: isMobile ? 240 : 350,
+                  title: title,
                 ),
               ),
             ),
           )
         else
-          Text(
-            detailHeading(prefs, item),
-            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-              color: AppColorScheme.accentTitles
-                  ? AppColorScheme.accent
-                  : AppColorScheme.onBackground,
-              fontWeight: FontWeight.bold,
-              shadows: _textShadows,
-              fontSize: isMobile ? 24 : null,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: isMobile ? TextAlign.center : null,
-          ),
+          title,
         if (origSubtitle != null) ...[
           const SizedBox(height: 4),
           OriginalTitleSubtitle(

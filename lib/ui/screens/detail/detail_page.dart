@@ -360,28 +360,31 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     // The logo's box is sized ahead of it, so the text under it stays put
     // when it loads.
     final logoHeight = landscape ? math.min(110.0, size.height * 0.16) : 90.0;
+    final title = Text(
+      detailHeading(pagePrefs, item, title: showName, hasLogo: logo != null),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: titleStyle,
+    );
     final Widget mark = logo != null
-        ? SizedBox(
-            height: logoHeight,
+        ? ConstrainedBox(
+            constraints: BoxConstraints(minHeight: logoHeight),
             child: Align(
               alignment: Alignment.bottomLeft,
+              heightFactor: 1,
               child: LogoView(
-                imageUrl: pageViewModel.imageApi.getLogoImageUrl(
-                  logo.id,
+                imageUrl: detailLogoUrl(
+                  pageViewModel.imageApi,
+                  logo,
                   maxWidth: 700,
-                  tag: logo.tag,
                 ),
                 maxWidth: landscape ? 360 : 240,
                 maxHeight: logoHeight,
+                title: title,
               ),
             ),
           )
-        : Text(
-            detailHeading(pagePrefs, item, title: showName),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: titleStyle,
-          );
+        : title;
 
     if (!partOfShow) {
       if (origSubtitle == null) return mark;

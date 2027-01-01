@@ -219,27 +219,22 @@ class _MinimalistDetailContentState extends State<MinimalistDetailContent> {
       hasLogo: logo != null,
     );
 
-    final Widget showMark;
-    if (logo != null) {
-      showMark = LogoView(
-        imageUrl: _vm.imageApi.getLogoImageUrl(
-          logo.id,
-          maxWidth: 700,
-          tag: logo.tag,
+    final showMark = LogoView(
+      imageUrl: detailLogoUrl(_vm.imageApi, logo, maxWidth: 700),
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      title: Text(
+        detailHeading(
+          widget.prefs,
+          item,
+          title: isEpisodeOrSeason ? item.seriesName : null,
+          hasLogo: logo != null,
         ),
-        maxWidth: maxWidth,
-        maxHeight: maxHeight,
-      );
-    } else {
-      showMark = Text(
-        isEpisodeOrSeason
-            ? (item.seriesName ?? item.name)
-            : detailHeading(widget.prefs, item),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: _titleStyle(landscape),
-      );
-    }
+      ),
+    );
 
     if (!isEpisode) {
       return Column(

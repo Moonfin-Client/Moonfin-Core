@@ -64,13 +64,15 @@ String? detailOriginalTitleSubtitle(
 
 /// [item]'s heading as the Details Page setting shows it. [title] stands in
 /// for the item's own name, such as a series name over its featured book.
+/// With [hasLogo] it's the plain name, as the original title has its own line.
 String detailHeading(
   UserPreferences prefs,
   AggregatedItem item, {
   String? title,
+  bool hasLogo = false,
 }) => formatInlineTitle(
   title ?? item.name,
-  eligibleOriginalTitle(item),
+  hasLogo ? null : eligibleOriginalTitle(item),
   prefs.get(UserPreferences.detailOriginalTitleMode),
 );
 

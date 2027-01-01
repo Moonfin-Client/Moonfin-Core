@@ -447,26 +447,29 @@ class _KidsHomeScreenState extends State<KidsHomeScreen> with RouteAware {
                         overflow: TextOverflow.ellipsis,
                         style: kidsBold(18 * k, KidsColors.text),
                       ),
-                      if (logoId != null && logoTag != null)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        // The card's own label already has the title.
+                        child: ExcludeSemantics(
                           child: LogoView(
-                            imageUrl: api.getLogoImageUrl(
-                              logoId,
-                              maxWidth: 500,
-                              tag: logoTag,
-                            ),
+                            imageUrl: logoId != null && logoTag != null
+                                ? api.getLogoImageUrl(
+                                    logoId,
+                                    maxWidth: 500,
+                                    tag: logoTag,
+                                  )
+                                : null,
                             maxHeight: 56 * k,
                             maxWidth: 264 * k,
+                            title: Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: kidsBold(26 * k, KidsColors.text),
+                            ),
                           ),
-                        )
-                      else
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: kidsBold(26 * k, KidsColors.text),
                         ),
+                      ),
                       if (episode)
                         Text(
                           item.name,

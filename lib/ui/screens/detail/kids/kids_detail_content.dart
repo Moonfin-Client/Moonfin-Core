@@ -400,22 +400,19 @@ class _KidsDetailContentState extends State<KidsDetailContent> {
       leading: _pickedFaces(item, k),
     );
     final tag = item.logoImageTag;
-    final mark = tag == null
-        ? Text(
-            item.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: kidsBold(34 * k, KidsColors.text),
-          )
-        : LogoView(
-            imageUrl: _vm.imageApi.getLogoImageUrl(
-              item.id,
-              maxWidth: 700,
-              tag: tag,
-            ),
-            maxHeight: (wide ? 64 : 90) * k,
-            maxWidth: 420 * k,
-          );
+    final mark = LogoView(
+      imageUrl: tag == null
+          ? null
+          : _vm.imageApi.getLogoImageUrl(item.id, maxWidth: 700, tag: tag),
+      maxHeight: (wide ? 64 : 90) * k,
+      maxWidth: 420 * k,
+      title: Text(
+        item.name,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: kidsBold(34 * k, KidsColors.text),
+      ),
+    );
     if (!wide) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

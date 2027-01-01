@@ -13,12 +13,22 @@ class LogoView extends StatelessWidget {
   final double maxHeight;
   final double maxWidth;
 
+  /// Drawn, free of the logo's size limits, when there's no logo or it fails.
+  /// A screen reader speaks its text for the logo.
+  /// Null only when the same title already shows as text next to the logo.
+  final Text? title;
+
+  /// Fades the logo in, unless it was already in memory.
+  final Duration fadeInDuration;
+
   const LogoView({
     super.key,
     this.imageUrl,
     this.imageProvider,
     this.maxHeight = 80,
     this.maxWidth = 200,
+    required this.title,
+    this.fadeInDuration = Duration.zero,
   });
 
   ImageProvider? get _effectiveProvider {
@@ -36,40 +46,61 @@ class LogoView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final title = this.title;
     final provider = _effectiveProvider;
-    if (provider == null) return const SizedBox.shrink();
+    final fallback = title ?? const SizedBox.shrink();
+    if (provider == null) return fallback;
+    assert(title == null || title.data != null, 'A logo needs a plain title');
+    final label = title?.semanticsLabel ?? title?.data ?? '';
 
-    final image = Image(
-      image: provider,
-      fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-    );
+    // An image that fails skips its frameBuilder, so only the logo is limited.
+    Widget limited(BuildContext _, Widget child, int? frame, bool inMemory) {
+      final logo = ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: maxHeight,
+          maxWidth: maxWidth,
+        ),
+        child: child,
+      );
+      if (inMemory || fadeInDuration == Duration.zero) return logo;
+      return AnimatedOpacity(
+        opacity: frame == null ? 0 : 1,
+        duration: fadeInDuration,
+        alwaysIncludeSemantics: true,
+        child: logo,
+      );
+    }
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: maxHeight,
-        maxWidth: maxWidth,
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          ImageFiltered(
-            imageFilter: ui.ImageFilter.blur(
-              sigmaX: 3,
-              sigmaY: 3,
-              tileMode: TileMode.decal,
-            ),
-            child: Image(
-              image: provider,
-              fit: BoxFit.contain,
-              color: AppColorScheme.scrim.withValues(alpha: 0.6),
-              colorBlendMode: BlendMode.srcATop,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
+    return Stack(
+      // An image keeps its last error until the next one loads.
+      key: ValueKey(provider),
+      alignment: Alignment.center,
+      children: [
+        ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(
+            sigmaX: 3,
+            sigmaY: 3,
+            tileMode: TileMode.decal,
           ),
-          image,
-        ],
-      ),
+          child: Image(
+            image: provider,
+            fit: BoxFit.contain,
+            color: AppColorScheme.scrim.withValues(alpha: 0.6),
+            colorBlendMode: BlendMode.srcATop,
+            excludeFromSemantics: true,
+            frameBuilder: limited,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ),
+        Image(
+          image: provider,
+          fit: BoxFit.contain,
+          semanticLabel: label,
+          excludeFromSemantics: label.isEmpty,
+          frameBuilder: limited,
+          errorBuilder: (_, _, _) => fallback,
+        ),
+      ],
     );
   }
 }

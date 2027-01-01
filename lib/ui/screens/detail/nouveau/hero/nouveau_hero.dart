@@ -13,7 +13,6 @@ import '../../../../../util/overview_text.dart';
 import '../../../../widgets/bidi_text.dart';
 import '../../../../widgets/logo_view.dart';
 import '../../../../widgets/navigation_layout.dart';
-import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/rating_display.dart';
 import '../../../../widgets/seerr/seerr_item_status.dart';
 import '../../../../widgets/live_tv/incomplete_recording.dart';
@@ -349,29 +348,21 @@ class NouveauHeroState extends State<NouveauHero> {
       letterSpacing: -0.10,
     );
 
-    final logoUrl = logo != null
-        ? viewModel.imageApi.getLogoImageUrl(
-            logo.id,
-            maxWidth: logoMaxWidth.round(),
-            tag: logo.tag,
-          )
-        : null;
-
     final titleItem = series ?? item;
     final branding = _NouveauBranding(
-      title: detailHeading(widget.prefs, titleItem),
-      logoSubtitle: detailOriginalTitleLine(
+      title: detailHeading(widget.prefs, titleItem, hasLogo: logo != null),
+      subtitle: detailOriginalTitleLine(
         widget.prefs,
         titleItem,
-        hasLogo: true,
-      ),
-      fallbackSubtitle: detailOriginalTitleLine(
-        widget.prefs,
-        titleItem,
-        hasLogo: false,
+        hasLogo: logo != null,
       ),
       subtitleFontSize: isPhonePortrait ? 14 : 16,
-      logoUrl: logoUrl,
+      logoUrl: detailLogoUrl(
+        viewModel.imageApi,
+        logo,
+        maxWidth: logoMaxWidth.round(),
+      ),
+      showName: item.seriesName,
       companionTitle: const {'Season', 'Episode'}.contains(item.type)
           ? item.name
           : null,
@@ -1228,12 +1219,14 @@ class _NouveauOverviewState extends State<_NouveauOverview> {
   }
 }
 
-class _NouveauBranding extends StatefulWidget {
+/// The logo, or the title when there's no logo. A season or an
+/// episode has its own name beside its show's logo.
+class _NouveauBranding extends StatelessWidget {
   final String title;
-  final String? logoSubtitle;
-  final String? fallbackSubtitle;
+  final String? subtitle;
   final double subtitleFontSize;
   final String? logoUrl;
+  final String? showName;
   final String? companionTitle;
   final TextStyle? titleStyle;
   final double maxWidth;
@@ -1242,10 +1235,10 @@ class _NouveauBranding extends StatefulWidget {
 
   const _NouveauBranding({
     required this.title,
-    this.logoSubtitle,
-    this.fallbackSubtitle,
+    this.subtitle,
     this.subtitleFontSize = 16,
     required this.logoUrl,
+    required this.showName,
     required this.companionTitle,
     required this.titleStyle,
     required this.maxWidth,
@@ -1253,215 +1246,78 @@ class _NouveauBranding extends StatefulWidget {
     required this.alignment,
   });
 
-  @override
-  State<_NouveauBranding> createState() => _NouveauBrandingState();
-}
-
-class _NouveauBrandingState extends State<_NouveauBranding> {
-  ImageStream? _stream;
-  ImageStreamListener? _listener;
-  String? _watchedUrl;
-
-  bool _hasWatchedUrl = false;
-
-  _NouveauBrandingMode _mode = _NouveauBrandingMode.pending;
-
-  bool _animateLogo = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    _watchLogo();
-  }
-
-  @override
-  void didUpdateWidget(covariant _NouveauBranding oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (widget.logoUrl != oldWidget.logoUrl) {
-      _watchLogo();
-    }
-  }
-
-  void _watchLogo() {
-    final url = widget.logoUrl;
-
-    if (_hasWatchedUrl && url == _watchedUrl) {
-      return;
-    }
-
-    _hasWatchedUrl = true;
-    _watchedUrl = url;
-
-    if (url == null || url.isEmpty) {
-      _removeListener();
-
-      _mode = _NouveauBrandingMode.fallback;
-      _animateLogo = false;
-
-      return;
-    }
-
-    _removeListener();
-
-    _mode = _NouveauBrandingMode.pending;
-    _animateLogo = false;
-
-    final stream = offlineAwareImageProvider(
-      url,
-    ).resolve(createLocalImageConfiguration(context));
-
-    var resolvingSynchronously = true;
-
-    final listener = ImageStreamListener(
-      (_, synchronousCall) {
-        if (!mounted) {
-          return;
-        }
-
-        if (synchronousCall) {
-          _mode = _NouveauBrandingMode.logo;
-          _animateLogo = false;
-
-          return;
-        }
-
-        setState(() {
-          _mode = _NouveauBrandingMode.logo;
-          _animateLogo = true;
-        });
-      },
-      onError: (_, _) {
-        if (!mounted) {
-          return;
-        }
-
-        if (resolvingSynchronously) {
-          _mode = _NouveauBrandingMode.fallback;
-          _animateLogo = false;
-
-          return;
-        }
-
-        setState(() {
-          _mode = _NouveauBrandingMode.fallback;
-          _animateLogo = false;
-        });
-      },
-    );
-
-    stream.addListener(listener);
-
-    resolvingSynchronously = false;
-
-    _stream = stream;
-    _listener = listener;
-  }
-
-  void _removeListener() {
-    if (_stream != null && _listener != null) {
-      _stream!.removeListener(_listener!);
-    }
-
-    _stream = null;
-    _listener = null;
-  }
+  static const _logoFadeIn = Duration(milliseconds: 220);
 
   Widget _buildLogo() {
-    final companionTitle = widget.companionTitle;
+    final companionTitle = this.companionTitle;
 
-    if (companionTitle == null || companionTitle.trim().isEmpty) {
-      return Align(
-        alignment: widget.alignment,
-        child: LogoView(
-          imageUrl: widget.logoUrl,
-          maxHeight: widget.maxHeight,
-          maxWidth: widget.maxWidth,
+    if (logoUrl == null ||
+        companionTitle == null ||
+        companionTitle.trim().isEmpty) {
+      return LogoView(
+        imageUrl: logoUrl,
+        maxHeight: maxHeight,
+        maxWidth: maxWidth,
+        title: Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: titleStyle,
         ),
+        fadeInDuration: _logoFadeIn,
       );
     }
 
-    final logoWidth = widget.maxWidth * 0.42;
-    final logoHeight = widget.maxHeight * 0.76;
+    final logoWidth = maxWidth * 0.42;
 
-    return Align(
-      alignment: widget.alignment,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: logoWidth,
-            height: widget.maxHeight,
-            child: Align(
-              alignment: widget.alignment,
-              child: LogoView(
-                imageUrl: widget.logoUrl,
-                maxHeight: logoHeight,
-                maxWidth: logoWidth,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: logoWidth,
+          height: maxHeight,
+          child: Align(
+            alignment: alignment,
+            child: LogoView(
+              imageUrl: logoUrl,
+              maxHeight: maxHeight * 0.76,
+              maxWidth: logoWidth,
+              title: Text(
+                showName ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: titleStyle?.copyWith(
+                  fontSize: (titleStyle?.fontSize ?? 32) * 0.5,
+                  letterSpacing: 0,
+                  height: 1.2,
+                ),
               ),
+              fadeInDuration: _logoFadeIn,
             ),
           ),
-          const SizedBox(width: 18),
-          Flexible(
-            child: Text(
-              companionTitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: widget.titleStyle,
-            ),
+        ),
+        const SizedBox(width: 18),
+        Flexible(
+          child: Text(
+            companionTitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: titleStyle,
           ),
-        ],
-      ),
+        ),
+      ],
     );
-  }
-
-  @override
-  void dispose() {
-    _removeListener();
-
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = switch (_mode) {
-      _NouveauBrandingMode.logo => widget.logoSubtitle,
-      _NouveauBrandingMode.fallback => widget.fallbackSubtitle,
-      _NouveauBrandingMode.pending => null,
-    };
+    final subtitle = this.subtitle;
     final mark = SizedBox(
-      height: widget.maxHeight,
-      width: widget.maxWidth,
-      child: AnimatedSwitcher(
-        duration: _animateLogo
-            ? const Duration(milliseconds: 220)
-            : Duration.zero,
-        switchInCurve: Curves.linear,
-        switchOutCurve: Curves.linear,
-        transitionBuilder: (child, animation) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        child: switch (_mode) {
-          _NouveauBrandingMode.logo => KeyedSubtree(
-            key: const ValueKey('nouveau-logo'),
-            child: _buildLogo(),
-          ),
-          _NouveauBrandingMode.fallback => Align(
-            key: const ValueKey('nouveau-title'),
-            alignment: widget.alignment,
-            child: Text(
-              widget.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: widget.titleStyle,
-            ),
-          ),
-          _NouveauBrandingMode.pending => const SizedBox(
-            key: ValueKey('nouveau-branding-pending'),
-          ),
-        },
+      height: maxHeight,
+      width: maxWidth,
+      child: Align(
+        alignment: alignment,
+        child: _buildLogo(),
       ),
     );
     if (subtitle == null) return mark;
@@ -1471,13 +1327,8 @@ class _NouveauBrandingState extends State<_NouveauBranding> {
       children: [
         mark,
         const SizedBox(height: 4),
-        OriginalTitleSubtitle(
-          text: subtitle,
-          fontSize: widget.subtitleFontSize,
-        ),
+        OriginalTitleSubtitle(text: subtitle, fontSize: subtitleFontSize),
       ],
     );
   }
 }
-
-enum _NouveauBrandingMode { pending, logo, fallback }
