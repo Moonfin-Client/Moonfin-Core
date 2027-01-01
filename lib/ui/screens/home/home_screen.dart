@@ -68,6 +68,7 @@ import '../../../util/artwork_request_size.dart';
 import '../../../util/device_performance.dart';
 import '../../../util/platform_detection.dart';
 import '../../../util/server_url.dart';
+import '../../../util/time_left_label.dart';
 import '../../../util/trace.dart';
 import '../../../util/wheel_scroll_controller.dart';
 import '../../navigation/app_router.dart';
@@ -4908,6 +4909,9 @@ class HomeRowListState extends State<HomeRowList>
                 showOverview: !widget.prefs.get(
                   UserPreferences.hideHomeMediaDescription,
                 ),
+                showTimeLeft: !widget.prefs.get(
+                  UserPreferences.hideHomeWatchProgress,
+                ),
                 mediaBadges: data.$2 ?? const [],
               ),
             ),
@@ -6679,6 +6683,9 @@ class HomeRowListState extends State<HomeRowList>
                     }
                   }
 
+                  final timeLeft = hideWatchProgress
+                      ? null
+                      : timeLeftLabel(l10n, item);
                   final String cardTitle;
                   final String? cardSubtitle;
                   final Widget? cardSubtitleWidget;
@@ -6688,10 +6695,15 @@ class HomeRowListState extends State<HomeRowList>
             cardTitle = item.seriesName ?? item.name;
             if (isRowsV2 && effectiveV2Focused) {
               cardSubtitle = null;
-              final row2Text = episodeInfo != null
+              final showsRow3 = look.details != HomeRowDetails.off;
+              final episodeLine = episodeInfo != null
                   ? '$episodeInfo - ${item.name}'
                   : item.name;
-              final row3Text = homeRowModernMetadataLine(item);
+              // Without the details line, the time left has only this one.
+              final row2Text = showsRow3
+                  ? episodeLine
+                  : withTimeLeft(episodeLine, timeLeft)!;
+              final row3Text = homeRowModernMetadataLine(item, timeLeft: timeLeft);
               final glow = ThemeRegistry.active.textGlow.isNotEmpty;
               final baseTextStyle =
                   Theme.of(context).textTheme.bodySmall ??
@@ -6720,7 +6732,7 @@ class HomeRowListState extends State<HomeRowList>
                     overflow: TextOverflow.ellipsis,
                     style: subtitleStyle,
                   ),
-                  if (look.details != HomeRowDetails.off) ...[
+                  if (showsRow3) ...[
                     const SizedBox(height: 2),
                     Text(
                       row3Text,
@@ -6732,14 +6744,15 @@ class HomeRowListState extends State<HomeRowList>
                 ],
               );
             } else if (isRowsV2) {
-              cardSubtitle = episodeInfo ?? item.name;
+              cardSubtitle = withTimeLeft(episodeInfo ?? item.name, timeLeft);
               cardSubtitleWidget = null;
             } else {
               // Classic cards never expand, so their one subtitle line carries
               // the episode name alongside the numbers.
-              cardSubtitle = episodeInfo != null
-                  ? '$episodeInfo - ${item.name}'
-                  : item.name;
+              cardSubtitle = withTimeLeft(
+                episodeInfo != null ? '$episodeInfo - ${item.name}' : item.name,
+                timeLeft,
+              );
               cardSubtitleWidget = null;
             }
           } else if (isRowsV2 && item.type == 'Season') {
@@ -6758,8 +6771,8 @@ class HomeRowListState extends State<HomeRowList>
                       row.id != 'radarr_calendar' &&
                       row.id != 'sonarr_calendar' &&
                       row.id != 'merged_calendar')
-                  ? homeRowModernMetadataLine(item)
-                  : item.subtitle;
+                  ? homeRowModernMetadataLine(item, timeLeft: timeLeft)
+                  : withTimeLeft(item.subtitle, timeLeft);
             }
             cardSubtitleWidget = null;
           }

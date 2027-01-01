@@ -643,8 +643,9 @@ String? tagForType(AggregatedItem item, String imageType) {
 }
 
 /// The year, genres and runtime a grown Modern card shows under its title,
-/// with the artist ahead of the year for music.
-String homeRowModernMetadataLine(AggregatedItem item) {
+/// with the artist ahead of the year for music. [timeLeft] takes the
+/// runtime's place on something stopped part way.
+String homeRowModernMetadataLine(AggregatedItem item, {String? timeLeft}) {
   final parts = <String>[];
   final year = item.productionYear;
   if (item.type == 'MusicAlbum' || item.type == 'Audio') {
@@ -663,7 +664,7 @@ String homeRowModernMetadataLine(AggregatedItem item) {
   }
   final genres = item.genres.take(2).join(' • ');
   if (genres.isNotEmpty) parts.add(genres);
-  final runtime = _formatRuntime(item.runtime);
+  final runtime = timeLeft ?? _formatRuntime(item.runtime);
   if (runtime.isNotEmpty) parts.add(runtime);
   return parts.join(' • ');
 }

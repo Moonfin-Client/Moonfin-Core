@@ -20,6 +20,7 @@ import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../../util/platform_detection.dart';
+import '../../../../util/time_left_label.dart';
 import '../../../../util/tv_ui_scale.dart';
 import '../../../util/home_row_title_localizer.dart';
 import '../../../widgets/bounded_network_image.dart';
@@ -1110,6 +1111,7 @@ class _HomeFrame {
       backdropUrl: api == null ? null : carouselBackdropUrl(item, api),
       ratings: CarouselPanel.homeRatings(item, prefs),
       showOverview: !prefs.get(UserPreferences.hideHomeMediaDescription),
+      showTimeLeft: !prefs.get(UserPreferences.hideHomeWatchProgress),
     );
   }
 
@@ -1520,6 +1522,7 @@ class _Row extends StatelessWidget {
               ? _focusedRowCard(context, item, image, isFocused, x, rightEdge)
               : _LightCard(
                   item: item,
+                  timeLeft: _timeLeft(context, item),
                   image: image,
                   classicLabel: !modern,
                   showLabel: !carousel && !_namedOnCard(row),
@@ -1609,6 +1612,11 @@ class _Row extends StatelessWidget {
     );
   }
 
+  String? _timeLeft(BuildContext context, AggregatedItem item) =>
+      frame.prefs.get(UserPreferences.hideHomeWatchProgress)
+      ? null
+      : timeLeftLabel(AppLocalizations.of(context), item);
+
   Widget _focusedRowCard(
     BuildContext context,
     AggregatedItem item,
@@ -1619,9 +1627,10 @@ class _Row extends StatelessWidget {
   ) {
     final prefs = frame.prefs;
     final modern = frame.isModern(row);
+    final timeLeft = _timeLeft(context, item);
     final subtitle = modern && isFocused && !row.isAudio
-        ? homeRowModernMetadataLine(item)
-        : item.subtitle;
+        ? homeRowModernMetadataLine(item, timeLeft: timeLeft)
+        : withTimeLeft(item.subtitle, timeLeft);
     final carousel = frame.isCarousel(row);
     final card = MediaCard(
       title: carousel ? null : item.name,
@@ -1688,12 +1697,14 @@ class _Row extends StatelessWidget {
 /// settings list's focus animation.
 class _LightCard extends StatelessWidget {
   final AggregatedItem item;
+  final String? timeLeft;
   final HomeRowCardImage image;
   final bool classicLabel;
   final bool showLabel;
 
   const _LightCard({
     required this.item,
+    required this.timeLeft,
     required this.image,
     required this.classicLabel,
     this.showLabel = true,
@@ -1753,7 +1764,8 @@ class _LightCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: titleStyle,
             ),
-            if (item.subtitle case final subtitle? when subtitle.isNotEmpty)
+            if (withTimeLeft(item.subtitle, timeLeft) case final subtitle?
+                when subtitle.isNotEmpty)
               Text(
                 subtitle,
                 maxLines: 1,

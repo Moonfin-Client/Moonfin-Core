@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../data/models/aggregated_item.dart';
+import '../../l10n/app_localizations.dart';
+import '../../util/item_watch_state.dart';
 import '../../util/playback_time_label.dart';
+import '../../util/time_left_label.dart';
 import '../../util/tv_ui_scale.dart';
 
 final _textShadows = [
@@ -14,7 +17,15 @@ class SimpleInfoRow extends StatelessWidget {
   final AggregatedItem item;
   final String? metadataSummary;
 
-  const SimpleInfoRow({super.key, required this.item, this.metadataSummary});
+  /// Shows the time left in the runtime's place on something stopped part way.
+  final bool showTimeLeft;
+
+  const SimpleInfoRow({
+    super.key,
+    required this.item,
+    this.metadataSummary,
+    this.showTimeLeft = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +58,10 @@ class SimpleInfoRow extends StatelessWidget {
 
       final runtime = item.runtime;
       if (runtime != null && runtime.inMinutes > 0 && item.type != 'Series') {
-        children.add(_text(formatRuntimeShort(runtime)));
+        final timeLeft = showTimeLeft && hasResumePosition(item)
+            ? timeLeftLabel(AppLocalizations.of(context), item)
+            : null;
+        children.add(_text(timeLeft ?? formatRuntimeShort(runtime)));
       }
 
       final resolution = item.videoResolution;

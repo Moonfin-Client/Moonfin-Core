@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../data/models/aggregated_item.dart';
+import '../../l10n/app_localizations.dart';
 import '../../preference/user_preferences.dart';
+import '../../util/item_watch_state.dart';
 import '../../util/overview_text.dart';
 import '../../util/platform_detection.dart';
 import '../../util/playback_time_label.dart';
+import '../../util/time_left_label.dart';
 import '../../util/tv_ui_scale.dart';
 import 'baked_gradient.dart';
 import 'bounded_network_image.dart';
@@ -38,6 +41,7 @@ class CarouselPanel extends StatelessWidget {
     this.backdropUrl,
     this.ratings,
     this.showOverview = true,
+    this.showTimeLeft = true,
     this.mediaBadges = const [],
   });
 
@@ -46,6 +50,9 @@ class CarouselPanel extends StatelessWidget {
   final String? backdropUrl;
   final Widget? ratings;
   final bool showOverview;
+
+  /// Shows the time left in the runtime's place on something stopped part way.
+  final bool showTimeLeft;
   final List<String> mediaBadges;
 
   /// The ratings for [item], following [settings] (Home's row ratings
@@ -154,7 +161,7 @@ class CarouselPanel extends StatelessWidget {
                     // the details clip at its bottom rather than overflow.
                     child: SingleChildScrollView(
                       physics: const NeverScrollableScrollPhysics(),
-                      child: _details(px),
+                      child: _details(context, px),
                     ),
                   ),
                 ),
@@ -166,13 +173,13 @@ class CarouselPanel extends StatelessWidget {
     );
   }
 
-  Widget _details(double Function(double, double) px) {
+  Widget _details(BuildContext context, double Function(double, double) px) {
     final isEpisode = item.type == 'Episode';
     final title = isEpisode && (item.seriesName ?? '').isNotEmpty
         ? item.seriesName!
         : item.name;
     final lead = isEpisode ? SimpleInfoRow.episodeLead(item) : '';
-    final info = _infoParts();
+    final info = _infoParts(context);
     final overview = item.overview ?? '';
     final ratings = this.ratings;
     final onSurface = AppColorScheme.onSurface;
@@ -254,7 +261,7 @@ class CarouselPanel extends StatelessWidget {
     );
   }
 
-  List<({String text, bool pill})> _infoParts() {
+  List<({String text, bool pill})> _infoParts(BuildContext context) {
     final parts = <({String text, bool pill})>[];
     final year = item.productionYear;
     if (year != null) parts.add((text: '$year', pill: false));
@@ -264,7 +271,10 @@ class CarouselPanel extends StatelessWidget {
     }
     final runtime = item.runtime;
     if (runtime != null && runtime.inMinutes > 0 && item.type != 'Series') {
-      parts.add((text: formatRuntimeShort(runtime), pill: false));
+      final timeLeft = showTimeLeft && hasResumePosition(item)
+          ? timeLeftLabel(AppLocalizations.of(context), item)
+          : null;
+      parts.add((text: timeLeft ?? formatRuntimeShort(runtime), pill: false));
     }
     final genres = item.genres;
     if (genres.isNotEmpty) {
