@@ -142,7 +142,10 @@ Future<bool> _runWithDolbyVisionStartupFallbackPrompt(
     final streams = mediaStreamsForItem(item, selectedSource);
     for (final stream in streams) {
       if (!needsFallback &&
-          HdrStreamCapability.needsDolbyVisionFallback(stream)) {
+          HdrStreamCapability.needsDolbyVisionFallback(
+            stream,
+            playsProfile8BaseLayer: playsProfile8BaseLayer,
+          )) {
         needsFallback = true;
       }
       if (!hasUnsupportedProfile &&

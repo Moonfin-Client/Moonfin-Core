@@ -49,18 +49,27 @@ class HdrStreamCapability {
 
   /// Whether playing [stream] with its Dolby Vision metadata ignored loses
   /// anything. A profile 8.1 base layer is plain HDR10, so on a device that
-  /// decodes and displays HDR10 there is nothing to fall back from.
-  static bool needsDolbyVisionFallback(Map<String, dynamic> stream) {
+  /// decodes and displays HDR10 there is nothing to fall back from. A player
+  /// that [playsProfile8BaseLayer] fits that one or an HLG one to any display.
+  static bool needsDolbyVisionFallback(
+    Map<String, dynamic> stream, {
+    bool playsProfile8BaseLayer = false,
+  }) {
     if (!isDolbyVisionVideoStream(stream)) return false;
 
     final rangeType = _videoRangeTypeToken(stream);
+    final subType = _extendedVideoSubTypeToken(stream);
     final hdr10BaseLayer =
-        _hdr10CompatibleEmbySubTypes.contains(
-          _extendedVideoSubTypeToken(stream),
-        ) ||
+        _hdr10CompatibleEmbySubTypes.contains(subType) ||
         (rangeType.contains('WITHHDR10') && !rangeType.contains('WITHEL'));
-    if (!hdr10BaseLayer) return true;
-    if (!PlatformDetection.supportsHdr10) return true;
+    final hlgBaseLayer =
+        subType == 'DOVIPROFILE84' || rangeType.contains('WITHHLG');
+    if (!hdr10BaseLayer && !(playsProfile8BaseLayer && hlgBaseLayer)) {
+      return true;
+    }
+    if (!playsProfile8BaseLayer && !PlatformDetection.supportsHdr10) {
+      return true;
+    }
 
     final codec = stream['Codec']?.toString().toLowerCase() ?? '';
     return codec == 'av1'

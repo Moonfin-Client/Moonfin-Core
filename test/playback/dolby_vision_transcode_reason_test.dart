@@ -241,6 +241,46 @@ void main() {
     }
   });
 
+  test('Prismatic plays profile 8 on a display without HDR', () async {
+    PlatformDetection.setDisplayHdrTypes(const <String>[]);
+    PlatformDetection.setMediaCodecCapabilities(const <String, dynamic>{
+      'supportsHevcHdr10': true,
+    });
+    StreamResolutionResult film(String range) => StreamResolutionResult(
+      streamUrl: 'http://server/stream.mkv',
+      mediaSourceId: 'source-1',
+      playMethod: StreamPlayMethod.directPlay,
+      container: 'mkv',
+      mediaStreams: [
+        {'Type': 'Video', 'Codec': 'hevc', 'VideoRangeType': range},
+      ],
+    );
+    for (final (engine, reason) in [
+      (PlaybackEnginePreference.media3, 'displayReportsNoHdr'),
+      (PlaybackEnginePreference.prismatic, null),
+    ]) {
+      await prefs.set(UserPreferences.playbackEnginePreference, engine);
+      for (final played in [
+        film('DOVIWithHDR10'),
+        film('DOVIWithHDR10Plus'),
+        film('DOVIWithHLG'),
+        _embyDolbyVision('DoviProfile81'),
+        _embyDolbyVision('DoviProfile84'),
+      ]) {
+        expect(dolbyVisionTranscodeReason(played, prefs), reason);
+        expect(
+          checkClientDolbyVisionTranscodeReason(played.mediaStreams, prefs),
+          reason,
+        );
+      }
+      // Nothing under the Dolby Vision data to show instead.
+      expect(
+        dolbyVisionTranscodeReason(film('DOVI'), prefs),
+        'displayReportsNoHdr',
+      );
+    }
+  });
+
   test('the ladder is inert away from Android TV', () {
     PlatformDetection.setTvMode(false);
     PlatformDetection.setDisplayHdrTypes(const <String>[]);

@@ -63,19 +63,24 @@ String? checkClientDolbyVisionTranscodeReason(
     hasDoviCompat: PlatformDetection.isAndroid,
   );
 
+  final playsProfile8BaseLayer = PrismaticBackend.pickedIn(prefs);
   for (final stream in streams) {
     if (HdrStreamCapability.streamNeedsDolbyVisionProfileTranscode(
       stream,
       allowDolbyVisionProfile7ElDirectPlay:
           allowDolbyVisionProfile7ElDirectPlay,
-      playsProfile8BaseLayer: PrismaticBackend.pickedIn(prefs),
+      playsProfile8BaseLayer: playsProfile8BaseLayer,
     )) {
       return 'dolbyVisionProfileNotDirectPlayable';
     }
   }
 
-  final needsFallback =
-      streams.any(HdrStreamCapability.needsDolbyVisionFallback);
+  final needsFallback = streams.any(
+    (stream) => HdrStreamCapability.needsDolbyVisionFallback(
+      stream,
+      playsProfile8BaseLayer: playsProfile8BaseLayer,
+    ),
+  );
   if (!needsFallback) {
     return null;
   }
