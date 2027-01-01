@@ -202,6 +202,40 @@ void main() {
     expect(hdr?['hlg'], isTrue);
   });
 
+  test('the Prismatic Engine shows HDR10 and HLG on any Android screen', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    final prefs = UserPreferences(store);
+    GetIt.instance.registerSingleton(prefs);
+    addTearDown(() {
+      PlatformDetection.setDisplayHdrTypes(null);
+      GetIt.instance.unregister<UserPreferences>();
+    });
+    Map<String, dynamic>? shown() => siloPlaybackEnvironment().displayHdr;
+
+    PlatformDetection.setDisplayHdrTypes(const []);
+    expect(shown()?['hdr10'], isFalse);
+
+    await prefs.set(
+      UserPreferences.playbackEnginePreference,
+      PlaybackEnginePreference.prismatic,
+    );
+    const hdr10AndHlg = {
+      'hdr10': true,
+      'hdr10_plus': false,
+      'hlg': true,
+      'dolby_vision_profiles': <int>[],
+    };
+    expect(shown(), hdr10AndHlg);
+    // A phone whose screen named no HDR.
+    PlatformDetection.setDisplayHdrTypes(null);
+    expect(shown(), hdr10AndHlg);
+    PlatformDetection.setDisplayHdrTypes(const ['HDR10', 'DOLBY_VISION']);
+    expect(shown()?['dolby_vision_profiles'], [5, 7, 8]);
+  });
+
   test('a display that was read: its HDR formats, as Silo names them', () {
     expect(siloDisplayHdr(known: false, types: const ['HDR10']), isNull);
     expect(siloDisplayHdr(known: true, types: const []), {

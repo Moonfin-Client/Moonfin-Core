@@ -19,6 +19,15 @@ import 'prismatic_backend.dart';
 /// original file where the player maps HDR to the screen itself (see
 /// [SiloPlayerTraits.managesDynamicRange]).
 SiloPlaybackEnvironment siloPlaybackEnvironment() {
+  final prefs = _prefs();
+  // The engine fits these two to a screen without HDR itself. It can't do that
+  // with Dolby Vision 5 on every Android, so the display decides about that.
+  final shownByPlayer =
+      PlatformDetection.isAndroid &&
+          prefs != null &&
+          PrismaticBackend.pickedIn(prefs)
+      ? const ['HDR10', 'HLG']
+      : const <String>[];
   return SiloPlaybackEnvironment(
     formFactor: _formFactor(),
     platform: _platform(),
@@ -29,9 +38,10 @@ SiloPlaybackEnvironment siloPlaybackEnvironment() {
     model: PlatformDetection.deviceModel,
     displayHdr: siloDisplayHdr(
       known:
+          shownByPlayer.isNotEmpty ||
           PlatformDetection.isAndroid &&
-          PlatformDetection.hasDisplayHdrCapabilities,
-      types: PlatformDetection.displayHdrTypesSnapshot,
+              PlatformDetection.hasDisplayHdrCapabilities,
+      types: [...PlatformDetection.displayHdrTypesSnapshot, ...shownByPlayer],
     ),
     traits: _traits(),
   );
