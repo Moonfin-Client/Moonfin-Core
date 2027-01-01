@@ -289,7 +289,8 @@ static void release_options(JNIEnv *env, int count, const char **keys,
 JNI(jdoubleArray, nativeLoad)(
     JNIEnv *env, jobject thiz, jstring core, jstring corePath, jstring romPath,
     jstring systemDir, jstring saveDir, jstring gameId, jobjectArray optKeys,
-    jobjectArray optVals, jboolean hardware_rendering_enabled) {
+    jobjectArray optVals, jboolean hardware_rendering_enabled,
+    jstring subsystemIdent, jobjectArray subsystemRomPaths) {
   (void)core;
   teardown(env);
 
@@ -457,6 +458,71 @@ JNI(jdoubleArray, nativeLoad)(
   }
 
   if (!opts_ok) {
+    release_options(env, opt_count, keys, vals, key_refs, val_refs);
+    (*env)->ReleaseStringUTFChars(env, corePath, c_core_path);
+    (*env)->ReleaseStringUTFChars(env, romPath, c_rom);
+    (*env)->ReleaseStringUTFChars(env, systemDir, c_sys);
+    (*env)->ReleaseStringUTFChars(env, saveDir, c_save);
+    (*env)->ReleaseStringUTFChars(env, gameId, c_id);
+    teardown(env);
+    return NULL;
+  }
+
+  int sub_ok = 1;
+  jsize sub_count =
+      (subsystemIdent && subsystemRomPaths)
+          ? (*env)->GetArrayLength(env, subsystemRomPaths)
+          : 0;
+  if (subsystemIdent && sub_count > 0) {
+    if (sub_count > LH_MAX_SUBSYSTEM_ROMS) {
+      LOGE("nativeLoad: too many subsystem ROM paths (%d)", (int)sub_count);
+      sub_ok = 0;
+    } else {
+      const char *c_sub_ident =
+          (*env)->GetStringUTFChars(env, subsystemIdent, NULL);
+      if ((*env)->ExceptionCheck(env) || !c_sub_ident) {
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        LOGE("nativeLoad: GetStringUTFChars(subsystemIdent) failed");
+        sub_ok = 0;
+      } else {
+        const char *sub_paths[LH_MAX_SUBSYSTEM_ROMS] = {0};
+        jstring sub_refs[LH_MAX_SUBSYSTEM_ROMS] = {0};
+        for (int i = 0; i < sub_count && sub_ok; i++) {
+          sub_refs[i] =
+              (jstring)(*env)->GetObjectArrayElement(env, subsystemRomPaths, i);
+          if ((*env)->ExceptionCheck(env) || !sub_refs[i]) {
+            if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+            LOGE("nativeLoad: bad subsystemRomPaths[%d]", i);
+            sub_ok = 0;
+            break;
+          }
+          sub_paths[i] = (*env)->GetStringUTFChars(env, sub_refs[i], NULL);
+          if ((*env)->ExceptionCheck(env) || !sub_paths[i]) {
+            if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+            LOGE("nativeLoad: GetStringUTFChars(subsystemRomPaths[%d]) failed",
+                 i);
+            sub_ok = 0;
+            break;
+          }
+        }
+        if (sub_ok &&
+            lh_set_subsystem(g_ctx.host, c_sub_ident, sub_paths,
+                             (int)sub_count) != 0) {
+          LOGE("nativeLoad: lh_set_subsystem failed");
+          sub_ok = 0;
+        }
+        for (int i = 0; i < sub_count; i++) {
+          if (sub_paths[i]) {
+            (*env)->ReleaseStringUTFChars(env, sub_refs[i], sub_paths[i]);
+          }
+          if (sub_refs[i]) (*env)->DeleteLocalRef(env, sub_refs[i]);
+        }
+        (*env)->ReleaseStringUTFChars(env, subsystemIdent, c_sub_ident);
+      }
+    }
+  }
+
+  if (!sub_ok) {
     release_options(env, opt_count, keys, vals, key_refs, val_refs);
     (*env)->ReleaseStringUTFChars(env, corePath, c_core_path);
     (*env)->ReleaseStringUTFChars(env, romPath, c_rom);

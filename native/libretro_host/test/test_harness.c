@@ -1952,6 +1952,58 @@ static lh_hw_backend make_hw_backend(void) {
   return b;
 }
 
+static void test_subsystem_transfer_pak(const char *core_path,
+                                        const char *rom_path,
+                                        const char *work_dir) {
+  printf("subsystem transfer pak load and restart:\n");
+  char gb_sav[512];
+  char gb_rom[512];
+  snprintf(gb_sav, sizeof(gb_sav), "%s/tp_test.sav", work_dir);
+  snprintf(gb_rom, sizeof(gb_rom), "%s/tp_test.gb", work_dir);
+  FILE *f1 = fopen(gb_sav, "wb");
+  if (f1) {
+    fwrite("SAV", 1, 3, f1);
+    fclose(f1);
+  }
+  FILE *f2 = fopen(gb_rom, "wb");
+  if (f2) {
+    fwrite("GBROM", 1, 5, f2);
+    fclose(f2);
+  }
+
+  lh_host *host = lh_create(LH_FORMAT_RGBA8888, make_callbacks());
+  const char *paths[3] = {gb_sav, gb_rom, rom_path};
+  CHECK(lh_set_subsystem(host, "gb", paths, 3) == 0,
+        "lh_set_subsystem accepts 3 Transfer Pak paths");
+  g_last_message[0] = '\0';
+  lh_av_info av;
+  int rc = lh_load(host, core_path, rom_path, work_dir, work_dir, "tpgame",
+                   NULL, NULL, 0, &av);
+  CHECK(rc == 0, "lh_load succeeds via retro_load_game_special");
+  CHECK(strstr(g_last_message, "stub subsystem type=2 n=3") != NULL,
+        "core received matched subsystem id and all 3 paths");
+
+  if (rc == 0) {
+    lh_start(host);
+    msleep(40);
+    g_last_message[0] = '\0';
+    CHECK(lh_restart(host) == 0,
+          "lh_restart preserves Transfer Pak subsystem load");
+    CHECK(strstr(g_last_message, "stub subsystem type=2 n=3") != NULL,
+          "core reloaded via retro_load_game_special after restart");
+    lh_stop(host);
+  }
+
+  // Unknown subsystem must be rejected cleanly.
+  CHECK(lh_set_subsystem(host, "unknown", paths, 3) == 0,
+        "lh_set_subsystem accepts arbitrary ident string");
+  int bad_rc = lh_load(host, core_path, rom_path, work_dir, work_dir, "tpgame",
+                       NULL, NULL, 0, &av);
+  CHECK(bad_rc == LH_ERR_CONTENT_REJECTED,
+        "unknown subsystem ident is rejected at load time");
+  lh_destroy(host);
+}
+
 int main(int argc, char **argv) {
   if (argc < 3) {
     printf("usage: %s <stub_core> <work_dir>\n", argv[0]);
@@ -2739,6 +2791,7 @@ int main(int argc, char **argv) {
                         "badpitchgame", "undersized pitch frame rejected");
 
   test_truncated_sram_warns(core_path, rom_path, work_dir);
+  test_subsystem_transfer_pak(core_path, rom_path, work_dir);
 
   // Regression test for the SRAM path traversal fix: game_id flows straight
   // into sram_path (save_dir/game_id.srm), and ultimately originates from a

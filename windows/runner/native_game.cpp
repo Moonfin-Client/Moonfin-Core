@@ -253,6 +253,20 @@ flutter::EncodableValue NativeGame::Load(const flutter::EncodableMap& args) {
     value_ptrs.push_back(values[i].c_str());
   }
 
+  std::string subsystem_ident =
+      method_call_args::GetString(args, "subsystemIdent");
+  std::vector<std::string> subsystem_roms;
+  auto sub_it = args.find(flutter::EncodableValue(std::string("subsystemRomPaths")));
+  if (sub_it != args.end()) {
+    if (const auto* list = std::get_if<flutter::EncodableList>(&sub_it->second)) {
+      for (const auto& entry : *list) {
+        if (const auto* path = std::get_if<std::string>(&entry)) {
+          subsystem_roms.push_back(*path);
+        }
+      }
+    }
+  }
+
   lh_callbacks cb = {};
   cb.user = this;
   cb.frame_ready = &NativeGame::OnFrameReady;
@@ -265,6 +279,16 @@ flutter::EncodableValue NativeGame::Load(const flutter::EncodableMap& args) {
   if (!host_) {
     // calloc failure inside lh_create; nothing to load into.
     return flutter::EncodableValue();
+  }
+  if (!subsystem_ident.empty() && !subsystem_roms.empty()) {
+    std::vector<const char*> sub_ptrs;
+    sub_ptrs.reserve(subsystem_roms.size());
+    for (const auto& path : subsystem_roms) sub_ptrs.push_back(path.c_str());
+    if (lh_set_subsystem(host_, subsystem_ident.c_str(), sub_ptrs.data(),
+                         static_cast<int>(sub_ptrs.size())) != 0) {
+      Stop();
+      return flutter::EncodableValue();
+    }
   }
   g_input_host = host_;
   lh_av_info info = {};
