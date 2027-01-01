@@ -179,7 +179,7 @@ Future<void> _navigate(String route, String? pinnedUserId) async {
 /// Opens a linked [route]. go() builds a nested route's parents, which would
 /// put the Live TV page, one the app never opens itself, under a Live TV link,
 /// so those open over Home instead, as the in-app entry points do. A watch
-/// party link does the same, so its screen has a way back.
+/// party or Quick Connect link does the same, so its screen has a way back.
 Future<void> openLinkedRoute(GoRouter router, String route) async {
   final link = ++_latestLink;
   if (_libraryLinkId(route) case final id?) {
@@ -206,7 +206,8 @@ Future<void> openLinkedRoute(GoRouter router, String route) async {
     return;
   }
   if (!route.startsWith('${Destinations.liveTv}/') &&
-      !route.startsWith(Destinations.watchParty)) {
+      !route.startsWith(Destinations.watchParty) &&
+      !route.startsWith(Destinations.quickConnect)) {
     final path = Uri.tryParse(route)?.path;
     linkedStacklessPath = path == Destinations.home ? null : path;
     router.go(route);
@@ -214,6 +215,8 @@ Future<void> openLinkedRoute(GoRouter router, String route) async {
   }
   router.go(Destinations.home);
   await WidgetsBinding.instance.endOfFrame;
+  // A newer link opened meanwhile.
+  if (link != _latestLink) return;
   unawaited(router.push(route));
 }
 

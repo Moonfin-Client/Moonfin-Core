@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
@@ -23,8 +22,8 @@ import '../../data/services/plugin_sync_service.dart';
 import '../../data/services/profile_picture_service.dart';
 import '../../data/services/server_pin_service.dart';
 import '../../util/platform_detection.dart';
+import '../../util/quick_connect_approval.dart';
 import '../../util/signed_in_server_features.dart';
-import '../../util/silo_failure_message.dart';
 import '../navigation/destinations.dart';
 import 'adaptive/adaptive_dialog.dart';
 import 'avatar_picker.dart';
@@ -744,68 +743,9 @@ Future<void> showQuickConnectCodeDialog(BuildContext context) async {
   if (code == null || code.isEmpty || !context.mounted) return;
 
   final messenger = ScaffoldMessenger.of(context);
-
-  try {
-    final userId = GetIt.instance<UserRepository>().currentUser?.id;
-    final authorized = await client.authApi.authorizeQuickConnect(
-      code,
-      userId: userId,
-    );
-
-    if (!context.mounted) return;
-
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(switch ((authorized, silo)) {
-          (true, false) => l10n.quickConnectAuthorized,
-          (false, false) => l10n.quickConnectInvalidOrExpired,
-          (true, true) => l10n.siloApproveSignInDone,
-          (false, true) => l10n.siloApproveSignInNoRequest,
-        }),
-      ),
-    );
-  } on UnsupportedError {
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.quickConnectNotSupported)),
-    );
-  } on DioException catch (e) {
-    final message = _quickConnectErrorMessage(e, l10n);
-    messenger.showSnackBar(SnackBar(content: Text(message)));
-  } catch (_) {
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.quickConnectAuthorizeFailed)),
-    );
-  }
-}
-
-String _quickConnectErrorMessage(DioException e, AppLocalizations l10n) {
-  final siloFailure = SiloFailure.of(e);
-  if (siloFailure != null) return siloFailure.message(l10n);
-  final status = e.response?.statusCode;
-  final data = e.response?.data;
-  final serverMessage = data is String
-      ? data
-      : (data is Map<String, dynamic>
-            ? (data['message'] ?? data['Message'])?.toString()
-            : null);
-
-  if (status == 401) {
-    return l10n.quickConnectDisabled;
-  }
-
-  if (status == 403) {
-    return serverMessage ?? l10n.quickConnectForbidden;
-  }
-
-  if (status == 404) {
-    return l10n.quickConnectNotFound;
-  }
-
-  if (serverMessage != null && serverMessage.isNotEmpty) {
-    return l10n.quickConnectFailedWithMessage(serverMessage);
-  }
-
-  return l10n.quickConnectAuthorizeFailed;
+  final result = await approveQuickConnect(client, code, l10n);
+  if (!context.mounted) return;
+  messenger.showSnackBar(SnackBar(content: Text(result.message)));
 }
 
 Future<String?> _promptQuickConnectCode(

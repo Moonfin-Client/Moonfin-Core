@@ -72,7 +72,6 @@ bool quickConnectQrBeside({required bool isTV, required Size screen}) =>
 
 /// A sign-in code as people read it: Jellyfin's six digits as 3+3, Silo's
 /// eight as 4+4 (Silo sends `4821-7730` and the dash is dropped).
-@visibleForTesting
 String formatQuickConnectCode(String code) {
   final digits = code.replaceAll(RegExp(r'[\s-]'), '');
   if (digits.length == 6) {
@@ -153,6 +152,10 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _supportsQuickConnect = false;
   bool _showQuickConnect = true;
   bool _quickConnectWebLink = false;
+
+  /// Whether the server's Moonbase has a page for the code, which opens the
+  /// app on a phone. Null until it answered.
+  bool? _quickConnectMoonbasePage;
   bool _tvKeyboardVisible = false;
 
   Timer? _quickConnectTimer;
@@ -432,6 +435,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
 
       _scheduleQuickConnectPoll(generation, result);
+      if (_quickConnectMoonbasePage == null) unawaited(_findMoonbasePage(code));
     } on QuickConnectUnavailableError {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
@@ -1055,6 +1059,38 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// Asks the server for Moonbase's page for [code]. Until it answers, and
+  /// when it has none, the QR opens the server's own web client.
+  Future<void> _findMoonbasePage(String code) async {
+    final server = _server;
+    if (server == null || PlatformDetection.isMobile || !_quickConnectWebLink) {
+      return;
+    }
+    final url = quickConnectMoonbaseUrl(server.address, code);
+    if (url == null) return;
+    final dio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 5),
+        receiveTimeout: const Duration(seconds: 5),
+        responseType: ResponseType.plain,
+      ),
+    );
+    configureServerDio(dio);
+    bool? found;
+    try {
+      final page = (await dio.get<String>(url)).data ?? '';
+      // A proxy may answer any path with a page of its own.
+      found = page.contains('moonfin://quickconnect');
+    } on DioException catch (e) {
+      // No answer at all says nothing about the page, so the next code asks again.
+      if (e.response != null) found = false;
+    } catch (_) {
+    } finally {
+      dio.close();
+    }
+    if (mounted) setState(() => _quickConnectMoonbasePage = found);
+  }
+
   /// Where a phone that is already signed in can approve the code. Null on a
   /// phone or tablet, since that's the device that would scan it, or when the
   /// server's web client can't open it with the code filled in.
@@ -1067,7 +1103,9 @@ class _LoginScreenState extends State<LoginScreen> {
         !_quickConnectWebLink) {
       return null;
     }
-    return quickConnectApprovalUrl(server.address, code);
+    return _quickConnectMoonbasePage == true
+        ? quickConnectMoonbaseUrl(server.address, code)
+        : quickConnectApprovalUrl(server.address, code);
   }
 
   /// What the QR opens: Silo's verification page with the code filled in, or

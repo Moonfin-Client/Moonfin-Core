@@ -55,6 +55,9 @@ class DeepLinkService {
   ///  - `moonfin://party?server=<serverId>&code=<code>&address=<url>`, a
   ///    watch party invite. The server id is the server's own, so the watch
   ///    party link screen works out which saved server it is, if any.
+  ///  - `moonfin://quickconnect?server=<serverId>&code=<code>&address=<url>`,
+  ///    the QR code of another device's Quick Connect screen. Asks before it
+  ///    signs that device in.
   ///
   /// `userId` optionally pins a stored user, skipping the profile picker on a
   /// cold start and switching to that user when another one is signed in. It
@@ -64,7 +67,7 @@ class DeepLinkService {
   /// signed-in user.
   static String? routeForDeepLink(Uri uri) {
     if (uri.scheme != 'moonfin') return null;
-    if (uri.host == 'party') {
+    if (uri.host == 'party' || uri.host == 'quickconnect') {
       final code = uri.queryParameters['code'];
       if (code == null || code.isEmpty) return null;
       final params = <String, String>{
@@ -78,7 +81,9 @@ class DeepLinkService {
       final query = params.entries
           .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
           .join('&');
-      return '${Destinations.watchParty}?$query';
+      return uri.host == 'party'
+          ? '${Destinations.watchParty}?$query'
+          : '${Destinations.quickConnect}?$query';
     }
     if (uri.host == 'search') {
       final searchQuery = uri.queryParameters['query'];

@@ -29,6 +29,7 @@ import '../../util/signed_in_server_features.dart';
 import '../screens/auth/emby_connect_screen.dart';
 import '../screens/auth/plex_sign_in_screen.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/auth/quick_connect_link_screen.dart';
 import '../screens/auth/server_screen.dart';
 import '../screens/auth/server_select_screen.dart';
 import '../screens/auth/startup_screen.dart';
@@ -253,7 +254,8 @@ final appRouter = GoRouter(
     if (getIt<UserPreferences>().get(UserPreferences.kidsModeEnabled) &&
         (path.startsWith('/admin') ||
             path.startsWith('/seerr') ||
-            path.startsWith('/live-tv'))) {
+            path.startsWith('/live-tv') ||
+            path == Destinations.quickConnect)) {
       return Destinations.home;
     }
 
@@ -359,6 +361,17 @@ final appRouter = GoRouter(
     GoRoute(
       path: Destinations.watchParty,
       builder: (context, state) => WatchPartyLinkScreen(
+        code: state.uri.queryParameters['code'],
+        serverId: state.uri.queryParameters['serverId'],
+        address: state.uri.queryParameters['address'],
+        switched: state.uri.queryParameters['userId'] != null,
+      ),
+    ),
+    GoRoute(
+      path: Destinations.quickConnect,
+      builder: (context, state) => QuickConnectLinkScreen(
+        // A second link starts over instead of showing the first one's result.
+        key: ValueKey(state.uri.toString()),
         code: state.uri.queryParameters['code'],
         serverId: state.uri.queryParameters['serverId'],
         address: state.uri.queryParameters['address'],

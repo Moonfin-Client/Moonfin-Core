@@ -50,6 +50,7 @@ void main() {
         '/search',
         '/item/1',
         '/watch-party',
+        '/quick-connect',
         '/library/:id',
         '/games/:id',
       ])
@@ -93,6 +94,26 @@ void main() {
     expect(find.text('/watch-party'), findsOneWidget);
     expect(router.canPop(), isTrue);
     expect(linkedStacklessPath, isNull);
+  });
+
+  testWidgets('a Quick Connect link opens over Home too', (tester) async {
+    final router = buildRouter();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    unawaited(openLinkedRoute(router, '/quick-connect?code=123456'));
+    await tester.pumpAndSettle();
+    expect(find.text('/quick-connect'), findsOneWidget);
+    expect(router.canPop(), isTrue);
+  });
+
+  testWidgets('a newer link wins over a Quick Connect link still opening', (
+    tester,
+  ) async {
+    final router = buildRouter();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    unawaited(openLinkedRoute(router, '/quick-connect?code=123456'));
+    unawaited(openLinkedRoute(router, '/item/1'));
+    await tester.pumpAndSettle();
+    expect(find.text('/item/1'), findsOneWidget);
   });
 
   testWidgets('other links replace the stack', (tester) async {
