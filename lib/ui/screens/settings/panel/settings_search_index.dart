@@ -1894,6 +1894,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.playerTransportPositionDescription,
         keywords: ['docked', 'on screen', 'play button', 'center', 'controls'],
       ),
+    if (PlatformDetection.isTV)
+      osdButtons.leaf(
+        'pref_hide_tv_play_buttons',
+        l10n.hideTvPlayButtons,
+        subtitle: l10n.hideTvPlayButtonsDescription,
+        keywords: ['play button', 'skip', 'seek', 'transport', 'controls'],
+      ),
     quality.screen(keywords: ['bitrate', 'resolution', 'hdr', 'decoder']),
     quality.leaf('pref_max_bitrate', l10n.maxStreamingBitrate, keywords: [
       'quality',

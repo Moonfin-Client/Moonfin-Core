@@ -1392,6 +1392,12 @@ class _PlayerControls extends StatelessWidget {
       previewValue(context, UserPreferences.playerTransportPosition) ==
           PlayerTransportPosition.docked;
 
+  /// Whether the transport leads the bottom row, the way a TV and a docked
+  /// setting put it, unless the TV is set to leave it to the remote.
+  static bool _transportInRow(BuildContext context) => PlatformDetection.isTV
+      ? !previewValue(context, UserPreferences.hideTvPlayButtons)
+      : _docked(context);
+
   static double _scale(BuildContext context) => PlatformDetection.useMobileUi
       ? 1.0
       : previewValue(context, UserPreferences.desktopUiScale).scaleFactor;
@@ -1428,7 +1434,7 @@ class _PlayerControls extends StatelessWidget {
     return AppSpacing.spaceSm +
         osdRowButtonSize(landscape: landscape).extent * _scale(context) +
         // osdDockedTransport pads itself 8 above and below.
-        (PlatformDetection.isTV || _docked(context) ? 16 : 0) +
+        (_transportInRow(context) ? 16 : 0) +
         AppSpacing.spaceXs +
         timeRow() +
         // The slider is as tall as its thumb's overlay.
@@ -1720,7 +1726,7 @@ class _PlayerControls extends StatelessWidget {
                   children: [
                     seekBar,
                     const SizedBox(height: AppSpacing.spaceXs),
-                    if (tv || docked)
+                    if (_transportInRow(context))
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [

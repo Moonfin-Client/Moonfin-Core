@@ -33,9 +33,21 @@ class _OsdButtonsScreen extends StatelessWidget {
                     PlayerTransportPosition.docked => l10n.playerTransportDocked,
                   },
                 ),
+              if (PlatformDetection.isTV)
+                SwitchPreferenceTile(
+                  preference: UserPreferences.hideTvPlayButtons,
+                  title: l10n.hideTvPlayButtons,
+                  subtitle: l10n.hideTvPlayButtonsDescription,
+                  icon: Icons.play_circle_outline,
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                child: Text(l10n.osdButtonsSectionDescription, style: hint),
+                child: Text(
+                  PlatformDetection.isTV
+                      ? l10n.osdButtonsSectionDescriptionTv
+                      : l10n.osdButtonsSectionDescription,
+                  style: hint,
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),

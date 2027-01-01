@@ -18240,6 +18240,18 @@
     "@playerTransportDocked": {
         "description": "Option that puts the play, skip and seek buttons in the bottom bar with the other player buttons"
     },
+    "hideTvPlayButtons": "Hide Play Buttons",
+    "@hideTvPlayButtons": {
+        "description": "TV settings switch that leaves the play, skip and seek buttons out of the video player's bottom row"
+    },
+    "hideTvPlayButtonsDescription": "Leave play, skip and seek off the bottom row and let the timeline take their place. The remote still plays, pauses and seeks. Live TV keeps its buttons",
+    "osdButtonsSectionDescriptionTv": "Everything below is up to you, and each kind of device keeps its own list.",
+    "@osdButtonsSectionDescriptionTv": {
+        "description": "Hint above the player button list on TV, where the playback controls can be hidden"
+    },
+    "@hideTvPlayButtonsDescription": {
+        "description": "Description under the Hide Play Buttons TV player setting"
+    },
     "incompleteRecording": "Incomplete",
     "@incompleteRecording": {
         "description": "Badge and detail label for a Live TV recording that was written for less than its scheduled length"

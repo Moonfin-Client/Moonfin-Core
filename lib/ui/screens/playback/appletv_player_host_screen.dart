@@ -736,6 +736,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     prefs.get(UserPreferences.trickPlayFollowScrubPosition),
     prefs.get(UserPreferences.trickPlayPauseWhileScrubbing),
     prefs.get(UserPreferences.appleTvClickpadSeekMode).name,
+    prefs.get(UserPreferences.hideTvPlayButtons),
     // A track is saved when it changes, which a session remote can do too.
     _manager?.subtitleStreamIndex,
     _manager?.audioStreamIndex,
@@ -1454,6 +1455,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       canBrowseEpisodes: _canBrowseEpisodes(item),
       canBrowseQueue: _canBrowseQueue(),
       transportDocked: _transportDocked(),
+      transportHidden: _transportHidden(),
       canCast: !PlatformDetection.isAppleTV && item is AggregatedItem,
       canMinimize: VideoMiniPlayerController.isSupported && !_isCinemaPreroll,
       controlsDimming: _controlsDimming(manager),
@@ -1497,6 +1499,14 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   bool? _transportDocked() {
     try {
       return nativeTransportDocked(GetIt.instance<UserPreferences>());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  bool? _transportHidden() {
+    try {
+      return nativeTransportHidden(GetIt.instance<UserPreferences>());
     } catch (_) {
       return null;
     }

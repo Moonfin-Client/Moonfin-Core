@@ -224,6 +224,7 @@ class SettingsPreviewController extends ChangeNotifier {
     'showChapterMarkers': SettingsPreviewScene.player,
     'osdLockEnabled': SettingsPreviewScene.player,
     'pref_player_transport_position': SettingsPreviewScene.player,
+    'pref_hide_tv_play_buttons': SettingsPreviewScene.player,
     'osdButtonOrderTv': SettingsPreviewScene.player,
     'osdButtonOrderMobile': SettingsPreviewScene.player,
     'osdButtonOrderDesktop': SettingsPreviewScene.player,

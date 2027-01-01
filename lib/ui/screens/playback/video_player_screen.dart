@@ -527,6 +527,12 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   final _tvSecondaryLastFocus = FocusNode(
     debugLabel: 'video_player_tv_secondary_last',
   );
+  // Holds the row under the TV seek bar, so Down can find whatever is in it.
+  final _tvSecondaryRowFocus = FocusNode(
+    debugLabel: 'video_player_tv_secondary_row',
+    skipTraversal: true,
+    canRequestFocus: false,
+  );
   bool _seekbarFocused = false;
   bool _isDesktopFullscreen = false;
   bool _isAlwaysOnTop = false;
@@ -1303,6 +1309,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _tvSecondaryFocus.dispose();
     _tvTransportLastFocus.dispose();
     _tvSecondaryLastFocus.dispose();
+    _tvSecondaryRowFocus.dispose();
     if (!_isMinimizing) unawaited(_autoHdrSwitcher.restore());
     if (!_isMinimizing) TrackPicker.resetDelays();
     _themeMusicService.setExternalAudioActive(false);
@@ -3120,6 +3127,23 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
   bool get _kidsMode => _prefs.get(UserPreferences.kidsModeEnabled);
 
+  /// Play, skip and seek left off the TV's bottom row, for the remote to do.
+  /// The kid controls keep theirs, since they have no seek bar to fall back on.
+  bool get _tvPlayButtonsHidden =>
+      PlatformDetection.isTV &&
+      !_kidsMode &&
+      !_isCurrentLiveTv &&
+      _prefs.get(UserPreferences.hideTvPlayButtons);
+
+  /// A channel can land here too, when a remote session sends one, and Live
+  /// TV keeps its transport.
+  bool get _isCurrentLiveTv {
+    final item = _queue.currentItem;
+    if (item is! AggregatedItem) return false;
+    return Destinations.isLiveTvChannelType(item.type) ||
+        (Destinations.isLiveTvProgramType(item.type) && item.channelId != null);
+  }
+
   // The paused description covers the picture where the controls sit, so
   // with one to show the controls still hide while paused and it shows once
   // they do. A video that's only buffering isn't paused, but one the viewer
@@ -3139,7 +3163,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (!PlatformDetection.isTV) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_controlsVisible) return;
-      _primaryPlayFocus.requestFocus();
+      if (_tvPlayButtonsHidden) {
+        _tvSeekbarFocus.requestFocus();
+      } else {
+        _primaryPlayFocus.requestFocus();
+      }
     });
   }
 
@@ -3994,7 +4022,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
               ModalRoute.of(context)?.isCurrent != true) {
             return;
           }
-          _primaryPlayFocus.requestFocus();
+          if (_tvPlayButtonsHidden) {
+            _tvSeekbarFocus.requestFocus();
+          } else {
+            _primaryPlayFocus.requestFocus();
+          }
         });
         return KeyEventResult.handled;
       }
@@ -5750,7 +5782,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                   _focusTvSkipSegment();
                                   return KeyEventResult.handled;
                                 case LogicalKeyboardKey.arrowDown:
-                                  if (_primaryPlayFocus.context != null) {
+                                  if (_tvPlayButtonsHidden) {
+                                    _firstTvSecondaryTarget()?.requestFocus();
+                                  } else if (_primaryPlayFocus.context !=
+                                      null) {
                                     _primaryPlayFocus.requestFocus();
                                   }
                                   return KeyEventResult.handled;
@@ -6249,8 +6284,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildDockedTransportRow(),
-          const SizedBox(width: AppSpacing.spaceXs),
+          if (!_tvPlayButtonsHidden) ...[
+            _buildDockedTransportRow(),
+            const SizedBox(width: AppSpacing.spaceXs),
+          ],
           Expanded(child: _buildSecondaryControlsRow()),
         ],
       ),
@@ -6266,30 +6303,52 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (first < 0) return buttons;
     final last = buttons.lastIndexWhere((button) => button is _TvFocusButton);
 
+    // With the transport hidden nothing sits left of the row, so Left on its
+    // first button stays put instead of walking back up to the seek bar.
+    final VoidCallback? leftBoundary = _tvPlayButtonsHidden && first == 0
+        ? () {}
+        : null;
     final wired = [...buttons];
     if (first != last) {
       wired[first] = _withTvFocusNode(
         wired[first] as _TvFocusButton,
         _tvSecondaryFocus,
+        onLeftBoundary: leftBoundary,
       );
     }
     wired[last] = _withTvFocusNode(
       wired[last] as _TvFocusButton,
       _tvSecondaryLastFocus,
+      onLeftBoundary: first == last ? leftBoundary : null,
       onRightBoundary: () {},
     );
     return wired;
   }
 
+  /// The leftmost button still on screen in the row under the TV seek bar.
+  /// Read from the row itself, so a group play button counts and a button
+  /// that went away with the last item doesn't.
+  FocusNode? _firstTvSecondaryTarget() {
+    final targets = [
+      for (final node in _tvSecondaryRowFocus.traversalDescendants)
+        if (node.context?.mounted == true) node,
+    ];
+    if (targets.isEmpty) return null;
+    targets.sort((a, b) => a.rect.left.compareTo(b.rect.left));
+    return targets.first;
+  }
+
   _TvFocusButton _withTvFocusNode(
     _TvFocusButton button,
     FocusNode focusNode, {
+    VoidCallback? onLeftBoundary,
     VoidCallback? onRightBoundary,
   }) => _TvFocusButton(
     focusNode: focusNode,
     extent: button.extent,
     tooltip: button.tooltip,
     onPressed: button.onPressed,
+    onLeftBoundary: onLeftBoundary,
     onRightBoundary: onRightBoundary,
     child: button.child,
   );
@@ -6581,6 +6640,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
 
         if (PlatformDetection.isTV) {
           return Focus(
+            focusNode: _tvSecondaryRowFocus,
             skipTraversal: true,
             canRequestFocus: false,
             onKeyEvent: (node, event) {
@@ -9032,6 +9092,7 @@ class _TvFocusButton extends StatefulWidget {
     this.focusNode,
     this.tooltip,
     this.onPressed,
+    this.onLeftBoundary,
     this.onRightBoundary,
   });
 
@@ -9039,6 +9100,7 @@ class _TvFocusButton extends StatefulWidget {
   final double extent;
   final String? tooltip;
   final VoidCallback? onPressed;
+  final VoidCallback? onLeftBoundary;
   final VoidCallback? onRightBoundary;
   final Widget child;
 
@@ -9120,6 +9182,10 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent || event is KeyRepeatEvent) {
           if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+            if (widget.onLeftBoundary != null) {
+              widget.onLeftBoundary!();
+              return KeyEventResult.handled;
+            }
             final moved = FocusScope.of(context).previousFocus();
             return moved ? KeyEventResult.handled : KeyEventResult.ignored;
           }
