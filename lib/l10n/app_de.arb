@@ -21820,5 +21820,23 @@
     "settingsShow": "Einstellungen anzeigen",
     "@settingsShow": {
         "description": "Button that brings the settings back over the live preview"
+    },
+    "seerrReleasedBefore": "Vor {year}",
+    "@seerrReleasedBefore": {
+        "description": "Release window filter in the Seerr browse dialog. Everything released before this year.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
+    },
+    "seerrReleasedDecade": "{year}er",
+    "@seerrReleasedDecade": {
+        "description": "Release window filter in the Seerr browse dialog. A decade named by its first year, such as 2010s.",
+        "placeholders": {
+            "year": {
+                "type": "int"
+            }
+        }
     }
 }
