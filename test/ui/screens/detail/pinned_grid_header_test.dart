@@ -87,11 +87,12 @@ void main() {
     await tester.pumpWidget(page(onCardTap: taps.add));
 
     // The grid's top is 50 over the top of the page, so the header at the top
-    // covers the first card, and the second starts just under it.
+    // covers the first card, and the second starts right at its bottom edge,
+    // where a tap just under the header reaches it.
     controller.jumpTo(400);
     await tester.pump();
     await tester.tapAt(const Offset(50, 25));
-    await tester.tapAt(const Offset(50, 100));
+    await tester.tapAt(const Offset(50, 52));
     await tester.pump();
 
     expect(taps, [1]);

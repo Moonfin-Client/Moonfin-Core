@@ -952,6 +952,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
               context,
               titles,
               firstFocusNode: _moviesFirstFocusNode,
+              memberDetails: true,
             ),
           ),
         if (hasCast) cast,
@@ -3644,6 +3645,11 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
             (PlatformDetection.isTV || PlatformDetection.useDesktopUi)
         ? _vm.focusedMember
         : null;
+    final detailsHeight = focusedMember == null
+        ? 0.0
+        : FocusedItemHud.heightFor(
+            widget.prefs.get(UserPreferences.showRatingLabels),
+          );
     const cardRatio = 2 / 3;
     final focusColor =
         Color(widget.prefs.get(UserPreferences.focusColor).colorValue);
@@ -3708,7 +3714,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
                         focusedMember?.show(entry);
                         Scrollable.ensureVisible(
                           cellContext,
-                          alignment: 0.5,
+                          alignment: _revealAlignment(
+                            cellContext,
+                            detailsHeight,
+                          ),
                           duration: const Duration(milliseconds: 200),
                           curve: Curves.easeOut,
                         );
@@ -3782,17 +3791,35 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         padding: const EdgeInsets.only(bottom: 32),
         child: focusedMember == null
             ? grid
-            : _memberDetails(focusedMember, grid),
+            : _memberDetails(focusedMember, detailsHeight, grid),
       ),
     );
   }
 
+  /// Where a card lines up when it takes focus: the middle of the page, or
+  /// with the details pinned [pinned] tall at the top, the middle of the part
+  /// under them, so they don't cover the top of the card.
+  static double _revealAlignment(BuildContext card, double pinned) {
+    if (pinned <= 0) return 0.5;
+    final viewport = Scrollable.maybeOf(card)?.position.viewportDimension;
+    final height = card.size?.height;
+    if (viewport == null || height == null) return 0.5;
+    final room = viewport - height;
+    if (room <= 0) return 0;
+    final top = pinned + max(0.0, (viewport - pinned - height) / 2);
+    return (top / room).clamp(0.0, 1.0);
+  }
+
   /// [grid] under the Library page's details of the member [member] holds,
-  /// pinned to the top once the page scrolls past them.
-  Widget _memberDetails(FocusedItemNotifier member, Widget grid) {
+  /// [height] tall, pinned to the top once the page scrolls past them.
+  Widget _memberDetails(
+    FocusedItemNotifier member,
+    double height,
+    Widget grid,
+  ) {
     final showLabels = widget.prefs.get(UserPreferences.showRatingLabels);
     return PinnedGridHeader(
-      height: FocusedItemHud.heightFor(showLabels),
+      height: height,
       header: ValueListenableBuilder(
         valueListenable: member,
         builder: (context, focused, _) => FocusedItemHud(

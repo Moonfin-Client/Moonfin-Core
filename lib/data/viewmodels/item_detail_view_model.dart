@@ -571,6 +571,7 @@ class ItemDetailViewModel extends ChangeNotifier {
       _focusedMember ??= FocusedItemNotifier(
         GetIt.instance<UserPreferences>(),
         _mdbListRepository,
+        resolveClient: _client,
       );
   FocusedItemNotifier? _focusedMember;
 

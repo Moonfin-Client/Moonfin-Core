@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
@@ -17,13 +18,20 @@ class _ItemsApi extends Mock implements ItemsApi {}
 
 class _PluginSyncService extends Mock implements PluginSyncService {}
 
+class _MdbList extends Mock implements MdbListRepository {}
+
 /// The original title, year, runtime, age rating and ratings are for the
 /// details over the grid, so a page without them would leave those empty.
 const _gridFields =
     'PrimaryImageAspectRatio,BasicSyncInfo,People,OriginalTitle,CommunityRating,CriticRating,OfficialRating,ProductionYear,RunTimeTicks';
 
 void main() {
-  setUpAll(() => registerFallbackValue(_Client()));
+  setUpAll(() {
+    registerFallbackValue(_Client());
+    registerFallbackValue(
+      AggregatedItem(id: 'fallback', serverId: 'server-1', rawData: const {}),
+    );
+  });
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late _Client client;
@@ -72,6 +80,48 @@ void main() {
   });
 
   tearDown(() => GetIt.instance.reset());
+
+  test('the details over the grid come from one notifier that looks titles up '
+      'on the collection\'s own server', () async {
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.enableAdditionalRatings,
+      true,
+    );
+    final mdbList = _MdbList();
+    when(
+      () => mdbList.getRatingsForItem(
+        any(),
+        resolveClient: any(named: 'resolveClient'),
+        episodeRatingsEnabled: any(named: 'episodeRatingsEnabled'),
+      ),
+    ).thenAnswer((_) async => {'tomatoes': 98.0});
+    final vm = ItemDetailViewModel(
+      itemId: 'boxset-1',
+      client: client,
+      mutations: ItemMutationRepository(client),
+      mdbListRepository: mdbList,
+      tmdbRepository: TmdbRepository(client),
+    );
+
+    final focused = vm.focusedMember;
+    expect(vm.focusedMember, same(focused));
+    await focused.show(
+      AggregatedItem(
+        id: 'movie-1',
+        serverId: 'server-1',
+        rawData: const {'Id': 'movie-1', 'Name': 'Alien', 'Type': 'Movie'},
+      ),
+    );
+
+    verify(
+      () => mdbList.getRatingsForItem(
+        any(),
+        resolveClient: client,
+        episodeRatingsEnabled: any(named: 'episodeRatingsEnabled'),
+      ),
+    ).called(1);
+    expect(focused.value.ratings, {'tomatoes': 98.0});
+  });
 
   test('collection grid asks for the members themselves, episodes included',
       () async {

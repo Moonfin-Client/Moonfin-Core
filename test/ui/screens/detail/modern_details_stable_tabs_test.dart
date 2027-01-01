@@ -1049,6 +1049,47 @@ void main() {
       expect(inHud(find.text(focusedMember.value.item!.name)), findsOneWidget);
     });
 
+    testWidgets('keep a focused card clear of them in a short window', (tester) async {
+      tester.view.physicalSize = const Size(800, 500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await prefs.set(
+        UserPreferences.desktopUiScale,
+        DesktopUiScale.greatGrandparents,
+      );
+      when(() => vm.collectionItems).thenReturn(films(40));
+      await openCollection(tester);
+      await focusFirstCard(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await settle(tester);
+      }
+
+      final details = tester.getRect(find.byType(FocusedItemHud));
+      expect(focusedMember.value.item?.id, isNot('movie-1'));
+      expect(primaryFocus!.rect.top, greaterThanOrEqualTo(details.bottom));
+    });
+
+    testWidgets('show in a collection that is only in Seerr', (tester) async {
+      when(() => vm.isSeerrOnly).thenReturn(true);
+      when(() => vm.missingCollectionItems).thenReturn([
+        AggregatedItem(
+          id: '348',
+          serverId: 'seerr',
+          rawData: const {
+            'Id': '348',
+            'Name': 'Alien',
+            'Type': 'Movie',
+            'ProductionYear': 1979,
+          },
+        ),
+      ]);
+      await openCollection(tester);
+      await focusFirstCard(tester);
+
+      expect(inHud(find.text('Alien')), findsOneWidget);
+    });
+
     testWidgets('clear once focus leaves the grid', (tester) async {
       when(() => vm.collectionItems).thenReturn([alien()]);
       await openCollection(tester);
