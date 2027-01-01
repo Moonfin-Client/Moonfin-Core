@@ -12,6 +12,7 @@ import 'package:moonfin/data/repositories/item_mutation_repository.dart';
 import 'package:moonfin/data/repositories/mdblist_repository.dart';
 import 'package:moonfin/data/repositories/offline_repository.dart';
 import 'package:moonfin/data/repositories/tmdb_repository.dart';
+import 'package:moonfin/data/services/leaving_soon.dart';
 import 'package:moonfin/data/services/row_data_source.dart';
 import 'package:moonfin/data/services/plugin_sync_service.dart';
 import 'package:moonfin/data/services/seerr/seerr_api_models.dart';
@@ -288,6 +289,57 @@ void main() {
       ],
     };
   }
+
+  group('the viewer\'s deletion request on the wide layout', () {
+    setUp(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.tv));
+    tearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+
+    Future<void> pumpRequest(
+      WidgetTester tester,
+      LeavingSoonRequestState state,
+    ) async {
+      final plugin = GetIt.instance<PluginSyncService>();
+      when(() => plugin.leavingSoonSupported).thenReturn(true);
+      when(() => plugin.leavingSoonRequestsSupported).thenReturn(true);
+      when(
+        () => plugin.fetchLeavingSoonItem(client, 'item-1'),
+      ).thenAnswer((_) async => LeavingSoonStatus(requestState: state));
+      final vm = viewModel(
+        'Movie',
+        data: {
+          ...itemData('Movie'),
+          'ProductionYear': 2024,
+          'RunTimeTicks': const Duration(minutes: 90).inMicroseconds * 10,
+        },
+      );
+      addTearDown(vm.dispose);
+      await pumpContent(tester, vm);
+      expect(vm.leavingSoon?.requestState, same(state));
+    }
+
+    testWidgets('shows with the year and runtime, not in the button bar', (
+      tester,
+    ) async {
+      await pumpRequest(
+        tester,
+        const LeavingSoonRequestState(status: LeavingSoonRequestStatus.pending),
+      );
+
+      final label = find.text('Deletion requested, waiting for an admin');
+      final metadata = find.ancestor(
+        of: find.text('1h 30m'),
+        matching: find.byType(DetailMetadataRow),
+      );
+      expect(metadata, findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(DetailActionButtons), matching: label),
+        findsNothing,
+      );
+      expect(find.descendant(of: metadata, matching: label), findsOneWidget);
+    });
+  });
 
   testWidgets('fetches series episodes only when the Episodes tab opens', (
     tester,

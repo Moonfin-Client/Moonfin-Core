@@ -368,7 +368,14 @@ void main() {
       hold: longPress,
     );
 
-    expect(enabledOrder(), [before[1], before[2], before[0], before[3]]);
+    // Rows the screen doesn't list, like Leaving Soon while the server has
+    // it off, keep their place after the ones it does.
+    expect(enabledOrder(), [
+      before[1],
+      before[2],
+      before[0],
+      ...before.skip(3),
+    ]);
   });
 
   testWidgets('a row ticked after a drag still lands at the bottom', (

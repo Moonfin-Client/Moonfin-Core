@@ -17,6 +17,9 @@ class SeerrTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final FocusNode? focusNode;
 
+  /// Only the plain field enforces it, so callers on TV cut what they get.
+  final int? maxLength;
+
   const SeerrTextField({
     super.key,
     required this.controller,
@@ -24,6 +27,7 @@ class SeerrTextField extends StatefulWidget {
     this.maxLines = 1,
     this.onSubmitted,
     this.focusNode,
+    this.maxLength,
   });
 
   @override
@@ -86,6 +90,7 @@ class _SeerrTextFieldState extends State<SeerrTextField> {
         controller: widget.controller,
         focusNode: widget.focusNode,
         maxLines: widget.maxLines,
+        maxLength: widget.maxLength,
         onSubmitted: widget.onSubmitted,
         style: TextStyle(color: onSurface),
         decoration: InputDecoration(
