@@ -26,6 +26,14 @@ void main() {
     expect(savedServerAt('https://media.example.com/c', servers), isNull);
   });
 
+  test("an Emby invite finds its server behind a proxy's path", () {
+    final emby = [
+      _server('other', 'https://media.example.com/other/emby'),
+      _server('media', 'https://media.example.com/media/emby'),
+    ];
+    expect(savedServerAt('https://media.example.com/media', emby)?.id, 'media');
+  });
+
   test('an address without a path matches on the host alone', () {
     expect(savedServerAt('https://emby.example.com', servers)?.id, 'emby');
     expect(savedServerAt('https://emby.example.com:8920', servers), isNull);

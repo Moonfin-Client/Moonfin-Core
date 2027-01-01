@@ -13,12 +13,14 @@ import '../navigation/destinations.dart';
 
 /// The one of [servers] at [address]. A server at the same path wins, since
 /// one host can have several. For an address without a path the host and port
-/// are enough, since Emby's invite leaves out its `/emby` path.
+/// are enough. Emby's invite leaves out its final `/emby` or `/mediabrowser`,
+/// so that part never counts.
 @visibleForTesting
 Server? savedServerAt(String? address, Iterable<Server> servers) {
   final want = Uri.tryParse(address ?? '');
   if (want == null || want.host.isEmpty) return null;
-  String path(Uri uri) => uri.path.replaceFirst(RegExp(r'/+$'), '');
+  final ignored = RegExp(r'(/(emby|mediabrowser))?/*$', caseSensitive: false);
+  String path(Uri uri) => uri.path.replaceFirst(ignored, '');
   Server? sameHost;
   for (final server in servers) {
     final have = Uri.tryParse(server.address);
