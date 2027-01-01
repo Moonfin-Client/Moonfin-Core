@@ -2976,6 +2976,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get playerRestoringPosition => 'पिछली स्थिति बहाल की जा रही है..।';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'रिकॉर्डिंग लोड करने में विफल';
 
   @override

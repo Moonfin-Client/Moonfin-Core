@@ -3003,6 +3003,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playerRestoringPosition => 'Restauration de la position…';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings =>
       'Échec du chargement des enregistrements';
 

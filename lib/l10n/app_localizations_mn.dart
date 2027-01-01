@@ -2975,6 +2975,9 @@ class AppLocalizationsMn extends AppLocalizations {
   String get playerRestoringPosition => 'Зогссон хэсэг рүү шилжиж байна...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Бичлэгүүдийг ачаалж чадсангүй';
 
   @override

@@ -2970,6 +2970,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get playerRestoringPosition => 'আগের অবস্থানে ফিরে যাওয়া হচ্ছে..।';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'রেকর্ডিং লোড করতে ব্যর্থ হয়েছে';
 
   @override

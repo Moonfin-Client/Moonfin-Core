@@ -3030,6 +3030,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get playerRestoringPosition => 'Відновлення позиції...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Не вдалося завантажити записи';
 
   @override

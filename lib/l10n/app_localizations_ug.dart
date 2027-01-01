@@ -2983,6 +2983,9 @@ class AppLocalizationsUg extends AppLocalizations {
       'قويۇش ئورنى ئەسلىگە كەلتۈرۈلۈۋاتىدۇ...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'خاتىرىلەرنى يۈكلىيەلمىدى';
 
   @override

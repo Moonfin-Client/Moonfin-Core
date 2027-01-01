@@ -3014,6 +3014,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get playerRestoringPosition => 'Se restabilește poziția...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Nu s-au putut încărca înregistrările';
 
   @override

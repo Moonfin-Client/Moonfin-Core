@@ -2993,6 +2993,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get playerRestoringPosition => 'Възстановяване на позицията...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Неуспешно зареждане на записи';
 
   @override

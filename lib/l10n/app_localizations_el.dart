@@ -3009,6 +3009,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get playerRestoringPosition => 'Επαναφορά θέσης...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Αποτυχία φόρτωσης εγγραφών';
 
   @override

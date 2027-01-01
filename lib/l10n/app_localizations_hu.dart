@@ -2990,6 +2990,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get playerRestoringPosition => 'Pozíció visszaállítása...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Nem sikerült betölteni a felvételeket';
 
   @override

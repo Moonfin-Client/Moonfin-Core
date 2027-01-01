@@ -3009,6 +3009,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get playerRestoringPosition => 'Враћање на претходну позицију...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Учитавање снимака није успело';
 
   @override

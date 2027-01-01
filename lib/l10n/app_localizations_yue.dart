@@ -2904,6 +2904,9 @@ class AppLocalizationsYue extends AppLocalizations {
   String get playerRestoringPosition => '還原緊播放位置...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => '載入錄音失敗';
 
   @override

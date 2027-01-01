@@ -2966,6 +2966,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get playerRestoringPosition => 'در حال بازیابی موقعیت پخش...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'موارد ضبط شده بارگیری نشد';
 
   @override

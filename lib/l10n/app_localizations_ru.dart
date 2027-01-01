@@ -3028,6 +3028,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get playerRestoringPosition => 'Восстановление позиции...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Не удалось загрузить записи.';
 
   @override

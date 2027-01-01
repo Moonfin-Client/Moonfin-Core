@@ -2957,6 +2957,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get playerRestoringPosition => 'חוזר לנקודת העצירה...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'טעינת ההקלטות נכשלה';
 
   @override

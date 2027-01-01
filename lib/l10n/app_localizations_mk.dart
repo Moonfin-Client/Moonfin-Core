@@ -2993,6 +2993,9 @@ class AppLocalizationsMk extends AppLocalizations {
   String get playerRestoringPosition => 'Враќање на позицијата...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Не успеа да се вчитаат снимките';
 
   @override

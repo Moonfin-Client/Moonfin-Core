@@ -2997,6 +2997,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get playerRestoringPosition => 'Obnovování pozice...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Nahrání se nezdařilo';
 
   @override

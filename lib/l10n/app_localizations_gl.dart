@@ -3000,6 +3000,9 @@ class AppLocalizationsGl extends AppLocalizations {
   String get playerRestoringPosition => 'Restaurando a posición...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings =>
       'Produciuse un erro ao cargar as gravacións';
 

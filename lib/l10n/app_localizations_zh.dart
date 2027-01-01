@@ -2904,6 +2904,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playerRestoringPosition => '正在恢复播放进度…';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => '加载录制内容失败';
 
   @override

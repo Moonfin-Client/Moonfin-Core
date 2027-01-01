@@ -5191,6 +5191,12 @@ abstract class AppLocalizations {
   /// **'Restoring position...'**
   String get playerRestoringPosition;
 
+  /// Under the loading animation while a video holds because the speakers, headphones or TV take no sound. It goes on by itself once they do
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the sound device...'**
+  String get playerWaitingForSoundDevice;
+
   /// Error when recordings fail to load
   ///
   /// In en, this message translates to:

@@ -3007,6 +3007,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get playerRestoringPosition => 'Atjauno pozīciju...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Neizdevās ielādēt ierakstus';
 
   @override

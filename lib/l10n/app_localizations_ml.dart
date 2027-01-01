@@ -2995,6 +2995,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get playerRestoringPosition => 'കണ്ടുനിർത്തിയ ഭാഗത്തേക്ക് പോകുന്നു...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'റെക്കോർഡിംഗുകൾ ലോഡ് ചെയ്യാനായില്ല';
 
   @override

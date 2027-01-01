@@ -2970,6 +2970,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playerRestoringPosition => 'Konum geri yükleniyor...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Kayıtlar yüklenemedi';
 
   @override

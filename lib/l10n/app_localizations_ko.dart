@@ -2922,6 +2922,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playerRestoringPosition => '재생 위치를 복원하는 중...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => '녹화를 불러오지 못했습니다';
 
   @override

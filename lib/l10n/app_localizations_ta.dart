@@ -3001,6 +3001,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get playerRestoringPosition => 'நிறுத்திய இடத்திற்குச் செல்கிறது...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'பதிவுகளை ஏற்ற முடியவில்லை';
 
   @override

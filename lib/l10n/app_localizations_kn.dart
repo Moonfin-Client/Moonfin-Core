@@ -2990,6 +2990,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get playerRestoringPosition => 'ನಿಲ್ಲಿಸಿದ ಸ್ಥಾನಕ್ಕೆ ಮರಳಲಾಗುತ್ತಿದೆ...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings =>
       'ರೆಕಾರ್ಡಿಂಗ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ';
 

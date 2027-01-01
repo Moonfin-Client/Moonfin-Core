@@ -2922,6 +2922,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get playerRestoringPosition => '再生位置を復元しています...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => '録音のロードに失敗しました';
 
   @override

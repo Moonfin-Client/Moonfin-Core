@@ -3003,6 +3003,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get playerRestoringPosition => 'S\'està restaurant la posició...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings =>
       'No s\'han pogut carregar les gravacions';
 

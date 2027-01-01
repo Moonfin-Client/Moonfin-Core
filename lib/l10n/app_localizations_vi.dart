@@ -2981,6 +2981,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playerRestoringPosition => 'Đang khôi phục vị trí phát...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Không tải được bản ghi';
 
   @override

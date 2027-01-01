@@ -2964,6 +2964,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get playerRestoringPosition => 'กำลังกลับไปยังตำแหน่งเดิม...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'โหลดการบันทึกไม่สำเร็จ';
 
   @override

@@ -3089,6 +3089,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get playerRestoringPosition => 'Vraćanje na prethodnu poziciju...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Učitavanje snimaka nije uspjelo';
 
   @override

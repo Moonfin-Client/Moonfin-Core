@@ -2974,6 +2974,9 @@ class AppLocalizationsSi extends AppLocalizations {
   String get playerRestoringPosition => 'නැවතූ ස්ථානයට යමින්...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'පටිගත කිරීම් පූරණය කිරීමට අසමත් විය';
 
   @override

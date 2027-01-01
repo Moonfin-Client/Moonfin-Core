@@ -3068,6 +3068,9 @@ class AppLocalizationsCy extends AppLocalizations {
   String get playerRestoringPosition => 'Yn adfer y safle...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Wedi methu llwytho recordiadau';
 
   @override

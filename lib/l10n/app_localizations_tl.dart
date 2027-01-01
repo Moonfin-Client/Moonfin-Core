@@ -2998,6 +2998,9 @@ class AppLocalizationsTl extends AppLocalizations {
   String get playerRestoringPosition => 'Ibinabalik ang posisyon...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Nabigong i-load ang mga recording';
 
   @override

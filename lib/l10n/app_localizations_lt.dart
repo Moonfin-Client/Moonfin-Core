@@ -2996,6 +2996,9 @@ class AppLocalizationsLt extends AppLocalizations {
   String get playerRestoringPosition => 'Atkuriama žiūrėjimo vieta...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Nepavyko įkelti įrašų';
 
   @override

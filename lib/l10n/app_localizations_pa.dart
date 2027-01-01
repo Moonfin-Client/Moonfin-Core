@@ -2975,6 +2975,9 @@ class AppLocalizationsPa extends AppLocalizations {
   String get playerRestoringPosition => 'ਸਥਿਤੀ ਬਹਾਲ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'ਰਿਕਾਰਡਿੰਗ ਲੋਡ ਕਰਨ ਵਿੱਚ ਅਸਫਲ';
 
   @override

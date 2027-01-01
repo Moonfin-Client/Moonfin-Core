@@ -2983,6 +2983,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playerRestoringPosition => 'Återställer position...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Det gick inte att ladda inspelningar';
 
   @override

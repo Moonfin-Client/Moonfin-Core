@@ -3012,6 +3012,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get playerRestoringPosition => 'Obnovovanie pozície...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Nepodarilo sa načítať nahrávky';
 
   @override

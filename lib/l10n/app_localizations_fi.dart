@@ -2982,6 +2982,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get playerRestoringPosition => 'Palautetaan sijaintia...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Tallenteiden lataaminen epäonnistui';
 
   @override

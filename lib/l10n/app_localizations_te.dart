@@ -2990,6 +2990,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get playerRestoringPosition => 'ఆపిన చోటుకు వెళ్తోంది...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'రికార్డింగ్‌లను లోడ్ చేయడంలో విఫలమైంది';
 
   @override

@@ -2997,6 +2997,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get playerRestoringPosition => 'Inarejesha ulipoishia...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Imeshindwa kupakia rekodi';
 
   @override

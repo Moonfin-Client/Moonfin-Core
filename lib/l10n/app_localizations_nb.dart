@@ -2975,6 +2975,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get playerRestoringPosition => 'Gjenoppretter posisjon...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Kunne ikke laste inn opptak';
 
   @override

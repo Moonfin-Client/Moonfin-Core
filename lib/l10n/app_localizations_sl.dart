@@ -3031,6 +3031,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get playerRestoringPosition => 'Obnavljanje položaja ...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Nalaganje posnetkov ni uspelo';
 
   @override

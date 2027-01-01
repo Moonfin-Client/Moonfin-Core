@@ -2980,6 +2980,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get playerRestoringPosition => 'Memulihkan posisi...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Gagal memuat rekaman';
 
   @override

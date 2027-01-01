@@ -3048,6 +3048,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playerRestoringPosition => 'تجري استعادة موضع التشغيل...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'تعذّر تحميل التسجيلات';
 
   @override

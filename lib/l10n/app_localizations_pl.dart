@@ -3112,6 +3112,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get playerRestoringPosition => 'Przywracanie pozycji...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Nie udało się wczytać nagrań';
 
   @override

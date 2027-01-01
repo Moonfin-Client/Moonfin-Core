@@ -2978,6 +2978,9 @@ class AppLocalizationsEo extends AppLocalizations {
   String get playerRestoringPosition => 'Restarigante pozicion...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Malsukcesis ŝargi registradojn';
 
   @override

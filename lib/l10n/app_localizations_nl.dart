@@ -2986,6 +2986,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get playerRestoringPosition => 'Positie herstellen...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Kan opnamen niet laden';
 
   @override

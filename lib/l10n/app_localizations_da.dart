@@ -2975,6 +2975,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get playerRestoringPosition => 'Gendanner position...';
 
   @override
+  String get playerWaitingForSoundDevice => 'Waiting for the sound device...';
+
+  @override
   String get failedToLoadRecordings => 'Optagelserne kunne ikke indlæses';
 
   @override
