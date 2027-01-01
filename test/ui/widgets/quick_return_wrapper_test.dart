@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/ui/navigation/route_lifecycle_observer.dart';
+import 'package:moonfin/ui/widgets/bottom_nav/bottom_nav_cover.dart';
 import 'package:moonfin/ui/widgets/overlay_sheet.dart';
 import 'package:moonfin/ui/widgets/quick_return_wrapper.dart';
+import 'package:moonfin/util/device_hinge.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -454,5 +456,142 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.offset, 2000);
     });
+  });
+
+  testWidgets('sits at the foot of the side status bar column', (tester) async {
+    tester.view.physicalSize = const Size(466, 678) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    DeviceHinge.debugVerticalBar = const VerticalBar(
+      edge: VerticalBarEdge.right,
+      items: Rect.fromLTRB(394, 160, 442, 640),
+    );
+    addTearDown(() => DeviceHinge.debugVerticalBar = null);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _app(
+        QuickReturnWrapper(
+          scrollController: controller,
+          inVerticalBar: true,
+          child: _scrollingBody(controller),
+        ),
+      ),
+    );
+    controller.jumpTo(500);
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byIcon(Icons.arrow_upward_rounded));
+    expect(button.center.dx, 418);
+    expect(button.bottom, 626);
+  });
+
+  testWidgets('stays above a bar laid out under the column', (tester) async {
+    tester.view.physicalSize = const Size(466, 678) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    DeviceHinge.debugVerticalBar = const VerticalBar(
+      edge: VerticalBarEdge.right,
+      items: Rect.fromLTRB(394, 160, 442, 640),
+    );
+    addTearDown(() => DeviceHinge.debugVerticalBar = null);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _app(
+        Column(
+          children: [
+            Expanded(
+              child: QuickReturnWrapper(
+                scrollController: controller,
+                inVerticalBar: true,
+                child: _scrollingBody(controller),
+              ),
+            ),
+            const SizedBox(height: 80),
+          ],
+        ),
+      ),
+    );
+    controller.jumpTo(500);
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byIcon(Icons.arrow_upward_rounded));
+    expect(button.center.dx, 418);
+    expect(button.bottom, 584);
+  });
+
+  testWidgets('rises above a bottom navbar pane under the column', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(466, 678) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    DeviceHinge.debugVerticalBar = const VerticalBar(
+      edge: VerticalBarEdge.right,
+      items: Rect.fromLTRB(394, 160, 442, 640),
+    );
+    addTearDown(() => DeviceHinge.debugVerticalBar = null);
+    final cover = BottomNavCover();
+    addTearDown(cover.dispose);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _app(
+        BottomNavCoverScope(
+          cover: cover,
+          active: true,
+          child: QuickReturnWrapper(
+            scrollController: controller,
+            inVerticalBar: true,
+            child: _scrollingBody(controller),
+          ),
+        ),
+      ),
+    );
+    controller.jumpTo(500);
+    await tester.pumpAndSettle();
+    Rect button() => tester.getRect(find.byIcon(Icons.arrow_upward_rounded));
+    expect(button().bottom, 626);
+
+    final pane = Object();
+    cover.report(pane, const Rect.fromLTRB(0, 560, 300, 678));
+    await tester.pump();
+    expect(button().bottom, 626);
+
+    cover.report(pane, const Rect.fromLTRB(0, 600, 466, 678));
+    await tester.pump();
+    expect(button().bottom, 586);
+
+    cover.report(pane, null);
+    await tester.pump();
+    expect(button().bottom, 626);
+  });
+
+  testWidgets('stays at the lower right with only a top bar band', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(669, 951) * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    DeviceHinge.debugTopBar = const Rect.fromLTRB(0, 24, 560, 72);
+    addTearDown(() => DeviceHinge.debugTopBar = null);
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _app(
+        QuickReturnWrapper(
+          scrollController: controller,
+          inVerticalBar: true,
+          child: _scrollingBody(controller),
+        ),
+      ),
+    );
+    controller.jumpTo(500);
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byIcon(Icons.arrow_upward_rounded));
+    expect(button.right, greaterThan(600));
+    expect(button.top, greaterThan(800));
   });
 }

@@ -58,6 +58,7 @@ class LibraryHeaderModel {
     this.onDisplay,
     this.onShuffle,
     this.hud,
+    this.buttonsInVerticalBar = false,
   });
 
   final String title;
@@ -103,6 +104,9 @@ class LibraryHeaderModel {
 
   /// The focused item details, only on TV and desktop.
   final Widget? hud;
+
+  /// Leaves the buttons out, for the page to put in the status bar column.
+  final bool buttonsInVerticalBar;
 
   /// TV and desktop draw the letters in the header. Phones get the scrub rail.
   bool get showAlpha => alphabetApplies && alphabetOn;
@@ -170,7 +174,7 @@ class ModernLibraryHeader extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) => Row(
                   children: [
-                    _homeButton(m, 44 * scale, 22 * scale),
+                    libraryHomeButton(m, size: 44 * scale, iconSize: 22 * scale),
                     _BarDivider(scale),
                     Expanded(
                       child: LocalSearchField(
@@ -276,6 +280,30 @@ class CompactLibraryHeader extends StatelessWidget {
   final LibraryHeaderModel model;
   final bool showControls;
 
+  /// Shuffle and Display, when [showControls] is set.
+  List<Widget> actions(BuildContext context) {
+    if (!showControls) return const [];
+    final l10n = AppLocalizations.of(context);
+    return [
+      if (model.onShuffle case final onShuffle?)
+        FocusableToolbarButton(
+          icon: Icons.shuffle,
+          tooltip: l10n.shuffle,
+          size: 40,
+          iconSize: 22,
+          onTap: onShuffle,
+        ),
+      if (model.onDisplay case final onDisplay?)
+        FocusableToolbarButton(
+          icon: Icons.settings,
+          tooltip: l10n.display,
+          size: 40,
+          iconSize: 22,
+          onTap: onDisplay,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = model;
@@ -291,25 +319,12 @@ class CompactLibraryHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              _homeButton(m, 40, 24),
-              const SizedBox(width: 8),
+              if (!m.buttonsInVerticalBar) ...[
+                libraryHomeButton(m, size: 40, iconSize: 24),
+                const SizedBox(width: 8),
+              ],
               Expanded(child: _LibraryTitle(m, fontSize: 24)),
-              if (showControls && m.onShuffle != null)
-                FocusableToolbarButton(
-                  icon: Icons.shuffle,
-                  tooltip: l10n.shuffle,
-                  size: 40,
-                  iconSize: 22,
-                  onTap: m.onShuffle!,
-                ),
-              if (showControls && m.onDisplay != null)
-                FocusableToolbarButton(
-                  icon: Icons.settings,
-                  tooltip: l10n.display,
-                  size: 40,
-                  iconSize: 22,
-                  onTap: m.onDisplay!,
-                ),
+              if (!m.buttonsInVerticalBar) ...actions(context),
             ],
           ),
           const SizedBox(height: 8),
@@ -430,7 +445,7 @@ class DockedLibraryPanel extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _homeButton(m, 44 * scale, 22 * scale),
+                  libraryHomeButton(m, size: 44 * scale, iconSize: 22 * scale),
                   SizedBox(width: 10 * scale),
                   Expanded(
                     child: _LibraryTitle(
@@ -709,8 +724,12 @@ class _AlphaLetterButtonState extends State<AlphaLetterButton>
   }
 }
 
-Widget _homeButton(LibraryHeaderModel m, double size, double iconSize) =>
-    FocusableToolbarButton(
+/// Home on TV and Back everywhere else, at [size] points square.
+Widget libraryHomeButton(
+  LibraryHeaderModel m, {
+  required double size,
+  required double iconSize,
+}) => FocusableToolbarButton(
       focusNode: m.homeFocusNode,
       icon: PlatformDetection.isTV ? Icons.home : Icons.arrow_back,
       size: size,

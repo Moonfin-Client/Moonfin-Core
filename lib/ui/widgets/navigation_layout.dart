@@ -5,13 +5,16 @@ import 'package:get_it/get_it.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../preview/preview_mode.dart';
+import '../../util/device_hinge.dart';
 import '../../util/platform_detection.dart';
 import '../../util/overlay_color_palette.dart';
+import 'bottom_nav/bottom_nav_cover.dart';
 import 'bottom_nav/bottom_navbar.dart';
 import 'download_progress_bar.dart';
 import 'left_sidebar.dart';
 import 'nav_styles/nav_button_style.dart';
 import 'top_toolbar.dart';
+import 'vertical_bar_column.dart';
 
 import 'dart:async';
 import 'package:moonfin_design/moonfin_design.dart';
@@ -148,6 +151,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
   final _contentFocusNode = FocusNode(debugLabel: 'NavigationContent');
   final _contentKey = GlobalKey(debugLabel: 'navigationLayoutContent');
   final ValueNotifier<double> _toolbarScrollOffset = ValueNotifier<double>(0.0);
+  final _bottomCover = BottomNavCover();
   late NavbarPosition _position;
   late BottomNavbarStyle _bottomStyle;
   bool _keyboardVisible = false;
@@ -160,6 +164,10 @@ class _NavigationLayoutState extends State<NavigationLayout>
   final _playbackManager = GetIt.instance<PlaybackManager>();
   StreamSubscription? _playSub;
   StreamSubscription? _queueSub;
+  Rect? _barSlot;
+  Rect? _topBarSlot;
+
+  bool get _backInBar => _barSlot != null || _topBarSlot != null;
 
   @override
   void initState() {
@@ -237,6 +245,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
 
   @override
   void dispose() {
+    _bottomCover.dispose();
     _bottomMinimized.dispose();
     _prefs.removeListener(_onPrefsChanged);
     NavigationLayout.positionNotifier.removeListener(_onPositionNotified);
@@ -305,12 +314,24 @@ class _NavigationLayoutState extends State<NavigationLayout>
 
   @override
   Widget build(BuildContext context) {
-    final layout = switch (_position) {
-      NavbarPosition.left => _buildSidebar(),
-      NavbarPosition.top => _buildToolbar(),
-      NavbarPosition.bottom =>
-        NavigationLayout.allowBottomNavbar ? _buildBottomBar() : _buildToolbar(),
-    };
+    _barSlot = PlatformDetection.isTV
+        ? null
+        : DeviceHinge.verticalBarSlot(context);
+    _topBarSlot = PlatformDetection.isTV || _barSlot != null
+        ? null
+        : DeviceHinge.topBarSlot(context);
+    final layout = BottomNavCoverScope(
+      cover: _bottomCover,
+      active: _barSlot != null,
+      child: switch (_position) {
+        NavbarPosition.left => _buildSidebar(),
+        NavbarPosition.top => _buildToolbar(),
+        NavbarPosition.bottom =>
+          NavigationLayout.allowBottomNavbar
+              ? _buildBottomBar()
+              : _buildToolbar(),
+      },
+    );
     // Grouping only pays off when the tier draws real backdrop blurs, the
     // sheen tier never does.
     return RouteListener(
@@ -373,23 +394,18 @@ class _NavigationLayoutState extends State<NavigationLayout>
                 onExpand: _expandBottomBar,
                 // The download progress bar pads the system inset itself,
                 // which it no longer touches once the bar sits under it.
-                header: MediaQuery.removePadding(
-                  context: context,
-                  removeBottom: true,
-                  child: const DownloadProgressBar(),
+                header: BottomNavCoverReporter(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: true,
+                    child: const DownloadProgressBar(),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-        if (widget.showBackButton)
-          Positioned(
-            top: 16,
-            left: 16,
-            child: SafeArea(
-              child: _buildFloatingBackButton(),
-            ),
-          ),
+        if (widget.showBackButton) _positionedFloatingBackButton(),
       ],
     );
   }
@@ -416,7 +432,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
         excluding: !widget.showNavigationChrome,
         child: TopToolbar(
           activeRoute: widget.activeRoute,
-          showBackButton: widget.showBackButton,
+          showBackButton: widget.showBackButton && !_backInBar,
           contentFocusNode: _contentFocusNode,
         ),
       ),
@@ -484,12 +500,8 @@ class _NavigationLayoutState extends State<NavigationLayout>
                 ),
               if (widget.showBackButton &&
                   !PlatformDetection.isTV &&
-                  !widget.showNavigationChrome)
-                Positioned(
-                  top: 16,
-                  left: 16,
-                  child: SafeArea(child: _buildFloatingBackButton()),
-                ),
+                  (!widget.showNavigationChrome || _backInBar))
+                _positionedFloatingBackButton(),
             ],
           ),
         ),
@@ -520,7 +532,7 @@ class _NavigationLayoutState extends State<NavigationLayout>
         child: LeftSidebar(
           activeRoute: widget.activeRoute,
           contentFocusNode: _contentFocusNode,
-          showBackButton: widget.showBackButton,
+          showBackButton: widget.showBackButton && !_backInBar,
         ),
       ),
     );
@@ -561,11 +573,37 @@ class _NavigationLayoutState extends State<NavigationLayout>
               Positioned.fill(
                 child: sidebar,
               ),
+              if (widget.showBackButton && _backInBar)
+                _positionedFloatingBackButton(),
             ],
           ),
         ),
         const DownloadProgressBar(),
       ],
+    );
+  }
+
+  /// Puts Back in the status bar column or top band, else at the top left.
+  Widget _positionedFloatingBackButton() {
+    final slot = _barSlot;
+    final topBar = _topBarSlot;
+    if (topBar != null) {
+      return Positioned(
+        left: topBar.left + 8,
+        top: topBar.center.dy - 20,
+        child: _buildFloatingBackButton(),
+      );
+    }
+    if (slot == null) {
+      return Positioned(
+        top: 16,
+        left: 16,
+        child: SafeArea(child: _buildFloatingBackButton()),
+      );
+    }
+    return VerticalBarColumn(
+      slot: slot,
+      children: [_buildFloatingBackButton()],
     );
   }
 
