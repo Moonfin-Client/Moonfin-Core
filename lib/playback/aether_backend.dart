@@ -369,6 +369,7 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
           _prefs.get(UserPreferences.subtitleMode) == SubtitleMode.none,
       'dolbyVisionBaseLayerOnly': needsBaseLayerOnlyForDolbyVisionAv1(payload),
       'externalSubtitles': payload['externalSubtitles'] ?? const [],
+      'subtitleFontUrls': payload['subtitleFontUrls'] ?? const [],
       'secondarySubtitleTrackId': payload['secondarySubtitleTrackId'],
       'secondarySubtitleUrl': payload['secondarySubtitleUrl'],
       'subtitleDelayMs': (subtitleDelaySeconds * 1000).round(),

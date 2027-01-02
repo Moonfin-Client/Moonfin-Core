@@ -461,6 +461,7 @@ class NativeApplePlayerBackend
       'videoDvProfile': payload['videoDvProfile'],
       'dolbyVisionBaseLayerOnly': needsBaseLayerOnlyForDolbyVisionAv1(payload),
       'externalSubtitles': payload['externalSubtitles'] ?? const [],
+      'subtitleFontUrls': payload['subtitleFontUrls'] ?? const [],
       'secondarySubtitleTrackId': payload['secondarySubtitleTrackId'],
       'secondarySubtitleUrl': payload['secondarySubtitleUrl'],
       'secondarySubtitleDelayMs': payload['secondarySubtitleDelayMs'] ?? 0,

@@ -1142,6 +1142,7 @@ class PlaybackManager implements AudioOwnable {
     int? sourceBitrate,
     bool autoPlay = true,
     List<ExternalSubtitle> externalSubtitles = const [],
+    List<String> subtitleFontUrls = const [],
     bool audioLike = false,
     String? secondarySubtitleUrl,
     String? secondarySubtitleCodec,
@@ -1298,6 +1299,7 @@ class PlaybackManager implements AudioOwnable {
           normalizationGainDb ??
           MediaStreamResolver.extractNormalizationGainDb(mediaStreams),
       if (declaredSubtitles.isNotEmpty) 'externalSubtitles': declaredSubtitles,
+      if (subtitleFontUrls.isNotEmpty) 'subtitleFontUrls': subtitleFontUrls,
       if (secondarySubtitleTrackId != null)
         'secondarySubtitleTrackId': secondarySubtitleTrackId,
       'secondarySubtitleDelayMs': (_secondarySubtitleDelaySeconds * 1000)
@@ -4114,6 +4116,7 @@ class PlaybackManager implements AudioOwnable {
         sourceBitrate: resolution.sourceBitrate,
         autoPlay: autoPlay,
         externalSubtitles: resolution.externalSubtitles,
+        subtitleFontUrls: resolution.subtitleFontUrls,
         audioLike: _isAudioLikeItem(item),
         secondarySubtitleUrl:
             _secondarySubtitleStreamIndex != null &&

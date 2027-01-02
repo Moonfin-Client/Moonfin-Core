@@ -125,6 +125,7 @@ class _StubResolver extends MediaStreamResolver {
   _StubResolver({
     required this.mediaStreams,
     required this.externalSubtitles,
+    this.subtitleFontUrls = const [],
     this.playMethod = StreamPlayMethod.directPlay,
   });
 
@@ -132,6 +133,7 @@ class _StubResolver extends MediaStreamResolver {
 
   final List<Map<String, dynamic>> mediaStreams;
   final List<ExternalSubtitle> externalSubtitles;
+  final List<String> subtitleFontUrls;
 
   @override
   Future<StreamResolutionResult> resolve(
@@ -153,6 +155,7 @@ class _StubResolver extends MediaStreamResolver {
     playMethod: playMethod,
     mediaStreams: mediaStreams,
     externalSubtitles: externalSubtitles,
+    subtitleFontUrls: subtitleFontUrls,
     isLocalMedia: true,
   );
 }
@@ -160,6 +163,7 @@ class _StubResolver extends MediaStreamResolver {
 Future<Map<String, dynamic>> _payloadFor({
   required List<Map<String, dynamic>> mediaStreams,
   required List<ExternalSubtitle> externalSubtitles,
+  List<String> subtitleFontUrls = const [],
   int? subtitleStreamIndex,
   int? secondarySubtitleStreamIndex,
   Future<void> Function(PlaybackManager, _CapturingBackend)? onStarted,
@@ -173,6 +177,7 @@ Future<Map<String, dynamic>> _payloadFor({
       _StubResolver(
         mediaStreams: mediaStreams,
         externalSubtitles: externalSubtitles,
+        subtitleFontUrls: subtitleFontUrls,
         playMethod: playMethod,
       ),
     );
@@ -241,6 +246,15 @@ void main() {
     expect(declared[0]['language'], 'eng');
     expect(declared[1]['url'], '/downloads/movie_sub_4.ass');
     expect(declared[1]['language'], 'jpn');
+  });
+
+  test('the fonts of the file go out with the source', () async {
+    final payload = await _payloadFor(
+      mediaStreams: _transcodedDownloadStreams,
+      externalSubtitles: const [],
+      subtitleFontUrls: const ['https://server/Attachments/5'],
+    );
+    expect(payload['subtitleFontUrls'], ['https://server/Attachments/5']);
   });
 
   test('declared order is the order the ordinals are counted in', () async {

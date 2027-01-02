@@ -187,6 +187,9 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
     // ASS rendering (only active when a libass build is linked).
     private let assRenderer = AssRenderer()
+    private var convertedStreamFonts: [(filename: String, data: Data)] = []
+    private var convertedStreamFontURLs: [URL] = []
+    private var convertedStreamFontTask: Task<Void, Never>?
     private var assConfiguredForTrackID: Int?
     private var assConfiguredHeader: String?
     private var assSeenCueIDs = Set<Int>()
@@ -1024,6 +1027,10 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         /// arriving after it, because the engine clears its external registry
         /// when a load begins and only re-seats what the load itself declared.
         var externalSubtitles: [ExternalSubtitleTrack] = []
+
+        /// The file's embedded fonts, for a stream the server converted and
+        /// that no longer carries them.
+        var subtitleFonts: [URL] = []
         var subtitleDelay: Double = 0
         var audioDelay: Double = 0
         var secondarySubtitle = SecondarySubtitleConfiguration()
@@ -1226,6 +1233,11 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         didEmitAudioDrop = false
         resetStallTracking()
         resetAssState()
+        #if canImport(Libass)
+            if convertedStreamFontURLs != sourceConfiguration.subtitleFonts {
+                clearConvertedStreamFonts()
+            }
+        #endif
         subtitleOverlay.clear()
         secondarySubtitleOverlay.clear()
         secondarySubtitlesReady = false
@@ -1523,6 +1535,9 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         engine.unbind(view: playerView)
         subtitleOverlay.clear()
         resetAssState()
+        #if canImport(Libass)
+            clearConvertedStreamFonts()
+        #endif
         nowPlaying.teardown()
         #if os(iOS) || os(macOS)
             // The audio session is shared with the other wrapper, so only the
@@ -1973,7 +1988,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 + "tableCount=\(subtitleTable.count)")
     }
 
-    // MARK: - Native HLS primary while dual subtitles are on screen
+    // MARK: - Native HLS primary drawn by the overlay
 
     private func effectivePrimaryTrackID(_ engine: AetherEngine) -> Int? {
         engine.activeSubtitleTrackIndex ?? primarySidecarTrackID
@@ -2034,7 +2049,16 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         }
         let nativePresentation = nativeSubtitlePresentationRequired || engine.pictureInPictureActive
             || (engine.currentAVPlayer?.isExternalPlaybackActive ?? false)
-        guard secondarySubtitlesReady, secondarySubtitleOverlay.stackingEnabled,
+        // AVPlayer draws an injected sidecar as a plain caption. Dual subtitles
+        // need its place on screen, and an ASS one needs libass to keep the
+        // colors, fonts and positions it was written with.
+        #if canImport(Libass)
+            let needsAssOverlay = primaryUsesAssTopFallback(effectivePrimaryTrackID(engine))
+        #else
+            let needsAssOverlay = false
+        #endif
+        guard secondarySubtitlesReady,
+              secondarySubtitleOverlay.stackingEnabled || needsAssOverlay,
               !isLiveSession, !engine.isLive, engine.videoRoute == .remoteBypass,
               videoView != nil, !nativePresentation else {
             endNativePrimaryBridge(restoreNative: true)
@@ -2063,10 +2087,20 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
 
         endNativePrimaryBridge(restoreNative: false, retainTrackID: true)
         let bridge = NativePrimarySubtitleBridge(
-            item: item, trackID: id, sidecar: sidecar, generation: loadGeneration)
+            item: item, trackID: id, sidecar: sidecar, generation: loadGeneration,
+            skipsNativeCaption: needsAssOverlay)
         nativePrimaryBridge = bridge
         secondarySubtitleOverlay.isHidden = true
-        if primarySidecarTrackID != nil, engine.activeSubtitleTrackIndex == nil {
+        if needsAssOverlay {
+            // Typesetting puts dozens of lines on screen at once. AVPlayer lays
+            // them all out even with its drawing suppressed, and a seek waits
+            // for that, long enough on an Apple TV HD for the system to kill
+            // the media service. Taking the sidecar here, before the engine's
+            // own selection lands, keeps the native track off.
+            primarySidecarTrackID = id
+            bridge.phase = .decoding
+            engine.selectSidecarSubtitle(url: sidecar.url, httpHeaders: sidecar.httpHeaders)
+        } else if primarySidecarTrackID != nil, engine.activeSubtitleTrackIndex == nil {
             // Reloading the same session restores the subtitle URL but not AVPlayer's
             // subtitle selection. Select the track again before decoding it for the
             // overlay.
@@ -2085,6 +2119,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             }
             bridge.group = group
             self.nativeSubtitleSelectionDidChange()
+            self.prepareNativePrimaryBridgeIfDecoded()
         }
     }
 
@@ -2155,15 +2190,17 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
     private func activateNativePrimaryBridge(_ bridge: NativePrimarySubtitleBridge) {
         guard isCurrentNativePrimaryBridge(bridge), let group = bridge.group,
               let engine = Self._sharedEngine else { return }
-        let output = AVPlayerItemLegibleOutput()
-        output.suppressesPlayerRendering = true
-        bridge.item.add(output)
-        bridge.output = output
         bridge.phase = .overlay
-        // Keep the native subtitle track selected so Aether can use its timing callbacks to
-        // align the source clock. Render the overlays from the complete decoded cue lists
-        // so delays and paused seeks still work.
-        bridge.item.select(bridge.option, in: group)
+        if !bridge.skipsNativeCaption {
+            let output = AVPlayerItemLegibleOutput()
+            output.suppressesPlayerRendering = true
+            bridge.item.add(output)
+            bridge.output = output
+            // Keep the native subtitle track selected so Aether can use its timing callbacks to
+            // align the source clock. Render the overlays from the complete decoded cue lists
+            // so delays and paused seeks still work.
+            bridge.item.select(bridge.option, in: group)
+        }
         resetAssState()
         subtitleOverlay.clear()
         applySubtitleCues(engine.subtitleCues)
@@ -2444,11 +2481,56 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
             guard assRenderer.configure(
                 header: header.data(using: .utf8),
                 attachments: engine.fontAttachments.map { ($0.filename, $0.data) }
+                    + convertedStreamFonts
             ) else { return false }
+            loadConvertedStreamFontsIfNeeded(engine)
             assConfiguredForTrackID = track.id
             assConfiguredHeader = header
             startAssDisplayLinkIfNeeded()
             return true
+        }
+
+        /// Text shows right away in a bundled font, and libass is set up again
+        /// with the file's own once they are here. A font that can't be fetched
+        /// is skipped.
+        private func loadConvertedStreamFontsIfNeeded(_ engine: AetherEngine) {
+            let urls = sourceConfiguration.subtitleFonts
+            guard engine.videoRoute == .remoteBypass, !urls.isEmpty,
+                convertedStreamFontURLs != urls
+            else { return }
+            clearConvertedStreamFonts()
+            convertedStreamFontURLs = urls
+            convertedStreamFontTask = Task { @MainActor [weak self] in
+                var fonts: [(filename: String, data: Data)] = []
+                var bytesLeft = 64 * 1024 * 1024
+                for (index, url) in urls.enumerated() {
+                    guard let (data, response) = try? await MoonfinURLSession.shared.data(from: url)
+                    else {
+                        if Task.isCancelled { return }
+                        continue
+                    }
+                    guard (response as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty,
+                        data.count <= bytesLeft
+                    else { continue }
+                    bytesLeft -= data.count
+                    fonts.append(("attachment-\(index)", data))
+                }
+                guard let self, !Task.isCancelled, !fonts.isEmpty else { return }
+                self.convertedStreamFonts = fonts
+                self.hostLog("loaded \(fonts.count) of \(urls.count) subtitle fonts from the server")
+                guard self.assConfiguredForTrackID != nil, self.ownsEngine,
+                    let engine = Self._sharedEngine
+                else { return }
+                self.resetAssState()
+                self.applySubtitleCues(engine.subtitleCues)
+            }
+        }
+
+        private func clearConvertedStreamFonts() {
+            convertedStreamFontTask?.cancel()
+            convertedStreamFontTask = nil
+            convertedStreamFontURLs = []
+            convertedStreamFonts = []
         }
 
         /// Drives libass at display rate. See comment on `assDisplayLink`.
@@ -2679,17 +2761,23 @@ private final class NativePrimarySubtitleBridge {
     let trackID: Int
     let sidecar: ExternalSubtitleTrack
     let generation: UInt64
+    /// Drawn by the overlay alone, with no native track selected behind it.
+    let skipsNativeCaption: Bool
     var phase = Phase.waitingForSelection
     var groupTask: Task<Void, Never>?
     var group: AVMediaSelectionGroup?
     var option: AVMediaSelectionOption?
     var output: AVPlayerItemLegibleOutput?
 
-    init(item: AVPlayerItem, trackID: Int, sidecar: ExternalSubtitleTrack, generation: UInt64) {
+    init(
+        item: AVPlayerItem, trackID: Int, sidecar: ExternalSubtitleTrack, generation: UInt64,
+        skipsNativeCaption: Bool
+    ) {
         self.item = item
         self.trackID = trackID
         self.sidecar = sidecar
         self.generation = generation
+        self.skipsNativeCaption = skipsNativeCaption
     }
 }
 
