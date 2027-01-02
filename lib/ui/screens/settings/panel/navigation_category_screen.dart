@@ -230,7 +230,9 @@ class _NavigationCategoryScreenState extends State<_NavigationCategoryScreen> {
                       icon: Icons.favorite,
                       onChanged: _pushPersonalizationSync,
                     ),
-                  if (SetupPreviewData.hasLiveTv)
+                  // Not tied to the views: Live TV plays even where they leave
+                  // the library out.
+                  if (liveTvOnAnySignedInServer())
                     EnumPreferenceTile<LiveTvLayout>(
                       preference: UserPreferences.liveTvLayout,
                       title: l10n.settingsLiveTvLayout,

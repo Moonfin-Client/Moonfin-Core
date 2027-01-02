@@ -1038,7 +1038,7 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.settingsShowLiveTvButtonInNavigation,
         keywords: ['guide', 'channels'],
       ),
-    if (liveTvOnAnyServer && SetupPreviewData.hasLiveTv)
+    if (liveTvOnAnyServer)
       navigation.leaf(
         'pref_live_tv_layout',
         l10n.settingsLiveTvLayout,
