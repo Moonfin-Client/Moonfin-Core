@@ -97,9 +97,15 @@ class MediaCard extends StatefulWidget {
     required double aspectRatio,
     bool hasSubtitle = false,
   }) {
+    return width / aspectRatio + labelHeight(context, hasSubtitle: hasSubtitle);
+  }
+
+  /// Space below the artwork for the gap, title and optional plain subtitle.
+  /// Uses the same text metrics as the card, including accessibility scaling.
+  static double labelHeight(BuildContext context, {bool hasSubtitle = false}) {
     final scaler = MediaQuery.textScalerOf(context);
     final base = _labelBaseStyle(context);
-    var height = width / aspectRatio + _labelGap;
+    var height = _labelGap;
     height += _lineHeight(
       scaler,
       base.copyWith(fontSize: _titleFontSize(base)),

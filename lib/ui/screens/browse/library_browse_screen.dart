@@ -1704,7 +1704,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         final ar = _gridBaseAspectRatio();
         final desktopTextScale = MediaQuery.textScalerOf(context).scale(1.0);
         final textHeight = _showCardTitles
-            ? (_hasSubtitles ? 50.0 : 26.0) * desktopTextScale
+            ? (_cinema
+                ? MediaCard.labelHeight(context, hasSubtitle: _hasSubtitles)
+                : (_hasSubtitles ? 50.0 : 26.0) * desktopTextScale)
             : 0.0;
         final imageHeight = cellWidth / ar;
         final cellHeight = imageHeight + textHeight;
@@ -2128,7 +2130,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     final watchedBehavior = _prefs.get(UserPreferences.watchedIndicatorBehavior);
     final desktopTextScale = MediaQuery.textScalerOf(context).scale(1.0);
     final textHeight = _showCardTitles
-        ? (_hasSubtitles ? 42.0 : 24.0) * desktopTextScale
+        ? (_cinema
+            ? MediaCard.labelHeight(context, hasSubtitle: _hasSubtitles)
+            : (_hasSubtitles ? 42.0 : 24.0) * desktopTextScale)
         : 0.0;
     final rowCardHeight = cardWidth / ar + textHeight;
     final rowContainerHeight = rowCardHeight + _kGroupedRowFocusPadding;
@@ -2206,7 +2210,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         final ar = _gridBaseAspectRatio();
         final desktopTextScale = MediaQuery.textScalerOf(context).scale(1.0);
         final textHeight = _showCardTitles
-            ? (_hasSubtitles ? 46.0 : 30.0) * desktopTextScale
+            ? (_cinema
+                ? MediaCard.labelHeight(context, hasSubtitle: _hasSubtitles)
+                : (_hasSubtitles ? 46.0 : 30.0) * desktopTextScale)
             : 0.0;
 
         final cellWidth = _cardWidth();
