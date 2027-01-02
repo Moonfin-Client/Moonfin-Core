@@ -76,6 +76,7 @@ void main() {
     'detailScreenStyle',
     'detailOriginalTitleMode',
     'libraryOriginalTitleMode',
+    'metadataLanguage',
     'detailShowFullDate',
     'detailShowTechnicalDetails',
     'detailTrailersExternal',
