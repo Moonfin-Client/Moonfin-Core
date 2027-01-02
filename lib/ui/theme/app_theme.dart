@@ -76,6 +76,7 @@ class AppTheme {
     final bodyFont = _font(spec.bodyFontFamily);
     // Orbitron titles and Rajdhani body text are spaced out a little,
     // wherever a theme uses them.
+    final cinema = spec.id == ThemeRegistry.cinemaId;
     final displaySpacing = font == 'NeonPulseDisplay' ? 0.4 : 0.0;
     final bodySpacing = (bodyFont ?? font) == 'NeonPulseBody' ? 0.6 : null;
 
@@ -84,10 +85,15 @@ class AppTheme {
       return style.copyWith(
         color: titles ? c.accent : null,
         shadows: glow.isEmpty ? null : glow,
-        letterSpacing: displaySpacing == 0
+        height: cinema ? 1.08 : null,
+        letterSpacing: cinema
+            ? -0.6
+            : displaySpacing == 0
             ? null
             : (style.letterSpacing ?? 0) + displaySpacing,
-        fontWeight: titles ? FontWeight.bold : null,
+        fontWeight: cinema
+            ? FontWeight.w600
+            : titles ? FontWeight.bold : null,
       );
     }
 
@@ -173,7 +179,9 @@ class AppTheme {
         backgroundColor: c.background,
         elevation: 0,
       ),
-      pageTransitionsTheme: AppUiIdiomResolver.current == AppUiIdiom.iosMobile
+      pageTransitionsTheme: spec.id == ThemeRegistry.cinemaId
+          ? _cinemaTransitions
+          : AppUiIdiomResolver.current == AppUiIdiom.iosMobile
           ? _cupertinoTransitions
           : _fadeScaleTransitions,
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
@@ -266,6 +274,17 @@ class AppTheme {
     },
   );
 
+  static const _cinemaTransitions = PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: _FadeScalePageTransitionsBuilder(cinema: true),
+      TargetPlatform.fuchsia: _FadeScalePageTransitionsBuilder(cinema: true),
+      TargetPlatform.linux: _FadeScalePageTransitionsBuilder(cinema: true),
+      TargetPlatform.macOS: _FadeScalePageTransitionsBuilder(cinema: true),
+      TargetPlatform.windows: _FadeScalePageTransitionsBuilder(cinema: true),
+      TargetPlatform.iOS: _FadeScalePageTransitionsBuilder(cinema: true),
+    },
+  );
+
   static const _cupertinoTransitions = PageTransitionsTheme(
     builders: {
       TargetPlatform.android: CupertinoPageTransitionsBuilder(),
@@ -279,7 +298,9 @@ class AppTheme {
 }
 
 class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
-  const _FadeScalePageTransitionsBuilder();
+  const _FadeScalePageTransitionsBuilder({this.cinema = false});
+
+  final bool cinema;
 
   @override
   Widget buildTransitions<T>(
@@ -289,7 +310,9 @@ class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final speed = GetIt.I.isRegistered<UserPreferences>()
+    final speed = cinema && MediaQuery.disableAnimationsOf(context)
+        ? PageTransitionSpeed.off
+        : GetIt.I.isRegistered<UserPreferences>()
         ? GetIt.I<UserPreferences>().get(UserPreferences.pageTransitionSpeed)
         : PageTransitionSpeed.medium;
 
@@ -356,6 +379,18 @@ class _FadeScalePageTransitionsBuilder extends PageTransitionsBuilder {
         scaleTween = Tween<double>(begin: 0.90, end: 1.0);
     }
 
+    if (cinema) {
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(begin: const Offset(0, 0.018), end: Offset.zero)
+              .animate(curved),
+          child: PlatformDetection.isTV
+              ? _ClosingPicture(animation: animation, child: child)
+              : child,
+        ),
+      );
+    }
     return FadeTransition(
       opacity: curved,
       child: ScaleTransition(

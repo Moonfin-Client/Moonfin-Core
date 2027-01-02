@@ -23,6 +23,7 @@ import 'package:playback_jellyfin/playback_jellyfin.dart';
 import 'package:playback_plex/playback_plex.dart';
 import 'package:server_core/server_core.dart';
 
+import 'mediabar/cinema_hero_motion.dart';
 import '../../data/models/media_bar_slide_item.dart';
 import '../../data/models/media_bar_state.dart';
 import '../../data/repositories/item_mutation_repository.dart';
@@ -784,6 +785,7 @@ class _MediaBarState extends State<MediaBar>
     if (_isHomeRouteActive == isHome) return;
 
     _isHomeRouteActive = isHome;
+    if (_cinemaTree && mounted) setState(() {});
     if (!_isHomeRouteActive) {
       _autoAdvanceTimer?.cancel();
       _cancelTrailerPreview();
@@ -806,6 +808,7 @@ class _MediaBarState extends State<MediaBar>
     final focused = widget.focusNode?.hasFocus ?? false;
     if (focused == _barFocused) return;
     _barFocused = focused;
+    if (_cinemaTree && mounted) setState(() {});
     if (PlatformDetection.isTV) _startAutoAdvance();
   }
 
@@ -2165,7 +2168,8 @@ class _MediaBarState extends State<MediaBar>
       ignoring: _isTrailerPlaying,
       child: AnimatedOpacity(
         opacity: _isTrailerPlaying ? 0 : 1,
-        duration: const Duration(milliseconds: 300),
+        duration: _cinemaTree && MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero : const Duration(milliseconds: 300),
         child: child,
       ),
     );
@@ -2191,12 +2195,15 @@ class _MediaBarState extends State<MediaBar>
         currentIndex: _currentIndex,
         image: placed['backdrop']?.options['image'],
         cinema: _cinemaTree,
+        cinemaPaused: _makdFocused || _makdHovered || _barFocused ||
+            widget.externallyPaused || !_isHomeRouteActive || _isTrailerPlaying,
+        cinemaMotion: _cinemaTree && !_cinemaReduced,
         decodeWidth: _cinemaTree ? _backdropCacheWidth() : null,
         crossfade: !_cinemaTree
             ? const Duration(milliseconds: 600)
             : _cinemaReduced || MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : const Duration(milliseconds: 150),
+            : const Duration(milliseconds: 600),
         alignment:
             position?.resolve(Directionality.of(context)) ?? Alignment.center,
       );
@@ -2205,12 +2212,14 @@ class _MediaBarState extends State<MediaBar>
         children: [
           AnimatedOpacity(
             opacity: _trailerVideoShown ? 0 : 1,
-            duration: const Duration(milliseconds: 250),
+            duration: _cinemaTree && MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero : const Duration(milliseconds: 250),
             child: whole ? _fadeBackdropBottom(layer) : layer,
           ),
           AnimatedOpacity(
             opacity: _isTrailerPlaying ? 0 : 1,
-            duration: const Duration(milliseconds: 250),
+            duration: _cinemaTree && MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero : const Duration(milliseconds: 250),
             child: scrimLayer(
               layoutScrimOf(placed['backdrop'], LayoutScrim.none),
               overlayColor.withValues(alpha: overlayOpacity),
@@ -2266,7 +2275,7 @@ class _MediaBarState extends State<MediaBar>
               ),
             ),
           ),
-        'info': perSlide('info', _MetadataRow(item: item)),
+        'info': perSlide('info', _MetadataRow(item: item, cinema: _cinemaTree)),
         if (_slideRatings(item) case final ratings?)
           'ratings': perSlide('ratings', ratings),
         if (overview.isNotEmpty)
@@ -2687,12 +2696,12 @@ class _MediaBarState extends State<MediaBar>
     return MouseRegion(
       onEnter: (_) {
         _setPaused(true);
-        if (makd != null) setState(() => _makdHovered = true);
+        if (makd != null || _cinemaTree) setState(() => _makdHovered = true);
       },
       onHover: (_) => _setPaused(true),
       onExit: (_) {
         _setPaused(false);
-        if (makd != null) setState(() => _makdHovered = false);
+        if (makd != null || _cinemaTree) setState(() => _makdHovered = false);
       },
       child: Focus(
         focusNode: widget.focusNode,
@@ -3566,6 +3575,7 @@ class _MediaBarState extends State<MediaBar>
       errorWidget: (_, _, _) =>
           _buildLogoFallback(title, alignment: alignment),
     );
+    if (_cinemaTree) return image();
     return Stack(
       fit: StackFit.expand,
       clipBehavior: Clip.none,
@@ -3601,6 +3611,8 @@ class _BackdropLayer extends StatelessWidget {
   final Alignment alignment;
   final Duration crossfade;
   final bool cinema;
+  final bool cinemaPaused;
+  final bool cinemaMotion;
   final int? decodeWidth;
 
   /// Wraps each slide's image, for an entrance of its own.
@@ -3617,6 +3629,8 @@ class _BackdropLayer extends StatelessWidget {
     this.image,
     this.crossfade = const Duration(milliseconds: 600),
     this.cinema = false,
+    this.cinemaPaused = false,
+    this.cinemaMotion = false,
     this.decodeWidth,
     this.decorate,
   });
@@ -3643,7 +3657,9 @@ class _BackdropLayer extends StatelessWidget {
                 ColoredBox(color: AppColorScheme.background),
           );
           final zoom = zoomDuration;
-          final image = zoom == null
+          final image = cinemaMotion
+              ? CinemaHeroMotion(paused: cinemaPaused, builder: art)
+              : zoom == null
               ? art()
               : _KenBurnsImage(duration: zoom, builder: art);
           return decorate?.call(image) ?? image;
@@ -3892,7 +3908,9 @@ class _SlideInfoCard extends StatelessWidget {
 class _MetadataRow extends StatelessWidget {
   final MediaBarSlideItem item;
 
-  const _MetadataRow({required this.item});
+  final bool cinema;
+
+  const _MetadataRow({required this.item, this.cinema = false});
 
   @override
   Widget build(BuildContext context) {
@@ -3947,8 +3965,9 @@ class _MetadataRow extends StatelessWidget {
     return BidiText(
       value,
       style: theme.textTheme.bodySmall?.copyWith(
-        color: AppColorScheme.onSurface.withValues(alpha: 0.9),
-        fontWeight: FontWeight.w600,
+        color: AppColorScheme.onSurface.withValues(alpha: cinema ? 0.65 : 0.9),
+        fontWeight: cinema ? FontWeight.w400 : FontWeight.w600,
+        height: cinema ? 1.35 : null,
         shadows: _textShadows,
       ),
     );
@@ -3968,7 +3987,7 @@ class _MetadataRow extends StatelessWidget {
       child: BidiText(
         label,
         style: theme.textTheme.labelSmall?.copyWith(
-          color: AppColorScheme.onSurface.withValues(alpha: 0.9),
+          color: AppColorScheme.onSurface.withValues(alpha: cinema ? 0.65 : 0.9),
           shadows: _textShadows,
         ),
       ),

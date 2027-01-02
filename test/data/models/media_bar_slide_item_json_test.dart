@@ -15,6 +15,7 @@ void main() {
       year: 2004,
       genres: const ['Comedy'],
       runtime: const Duration(minutes: 93),
+      playbackPosition: const Duration(minutes: 31),
       communityRating: 7.3,
       criticRating: 89,
       tmdbId: '809',
@@ -39,11 +40,37 @@ void main() {
 
     expect(back.toJson(), slide.toJson());
     expect(back.runtime, const Duration(minutes: 93));
+    expect(back.playbackPosition, const Duration(minutes: 31));
+    expect(back.canResume, isTrue);
+    expect(back.playbackProgress, closeTo(1 / 3, .0001));
+    expect(back.withoutOverview().playbackPosition, back.playbackPosition);
+    expect(back.withNewRelease(null).playbackPosition, back.playbackPosition);
+    expect(back.standingIn(itemType: 'Movie').playbackPosition, back.playbackPosition);
     expect(back.newRelease?.kind, MediaBarNewRelease.newEpisodes);
     expect(back.newRelease?.firstEpisode, 3);
     expect(back.newRelease?.episodeCount, 3);
     expect(back.newRelease?.unstarted, isTrue);
     expect(back.dateAdded, DateTime.utc(2026, 12, 1));
+  });
+
+  test('old caches and invalid or external positions never show false progress', () {
+    for (final position in [null, -1, 0, 600, 700]) {
+      final slide = MediaBarSlideItem.fromJson({
+        'itemId': 'a', 'serverId': 's', 'title': 'A',
+        'runtimeUs': 600,
+        if (position != null) 'playbackPositionUs': position,
+      })!;
+      expect(slide.canResume, isFalse);
+      expect(slide.playbackProgress, isNull);
+    }
+    const outside = MediaBarSlideItem(itemId: 'a', serverId: 'seerr', title: 'A',
+        runtime: Duration(minutes: 10), playbackPosition: Duration(minutes: 1));
+    expect(outside.canResume, isFalse);
+    expect(outside.playbackProgress, isNull);
+    const unknownRuntime = MediaBarSlideItem(itemId: 'a', serverId: 's', title: 'A',
+        playbackPosition: Duration(minutes: 1));
+    expect(unknownRuntime.canResume, isTrue);
+    expect(unknownRuntime.playbackProgress, isNull);
   });
 
   test('a slide shows the art asked for, or another when it lacks it', () {

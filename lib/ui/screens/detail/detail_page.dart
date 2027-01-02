@@ -23,6 +23,7 @@ import '../../widgets/focus/context_action.dart';
 import '../../widgets/focus/context_menu_sheet.dart';
 import '../../widgets/horizontal_scroll_section.dart';
 import '../../widgets/logo_view.dart';
+import '../../theme/cinema_typography.dart';
 import '../../widgets/navigation_layout.dart';
 import '../../widgets/seerr/seerr_image_urls.dart';
 import '../../widgets/detail_reviews.dart';
@@ -343,7 +344,7 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     final partOfShow = item.type == 'Episode' || item.type == 'Season';
     final logo = detailLogoRef(item, sections);
     final size = MediaQuery.sizeOf(context);
-    final titleStyle = TextStyle(
+    final baseTitleStyle = TextStyle(
       color: AppColorScheme.onBackground,
       fontWeight: FontWeight.w700,
       fontSize: landscape ? 38 : 28,
@@ -351,6 +352,10 @@ mixin DetailPage<T extends StatefulWidget> on State<T> {
     );
 
     final showName = partOfShow ? (item.seriesName ?? item.name) : item.name;
+    final titleStyle = ThemeRegistry.cinemaPresentation
+        ? cinemaTitleStyle(baseTitleStyle,
+            detailHeading(pagePrefs, item, title: showName))!
+        : baseTitleStyle;
     final origSubtitle = detailOriginalTitleLine(
       pagePrefs,
       item,

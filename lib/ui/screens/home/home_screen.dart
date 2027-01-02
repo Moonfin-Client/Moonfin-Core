@@ -6774,6 +6774,7 @@ class HomeRowListState extends State<HomeRowList>
                       isSeerrFilterRow(row) && item.type == 'Genre';
                   final isWatchingNow = row.id == 'mdblist_watching_now';
                   final card = MediaCard(
+                    cinemaMotion: ThemeRegistry.cinemaPresentation,
                     animeMarkerItemId: (isSeerrGenreCard || isWatchingNow) ? null : item.id,
                     posterBadgeItemId:
                         isSeerrGenreCard || isWatchingNow || item.serverId == 'seerr'
@@ -7438,6 +7439,7 @@ class HomeRowListState extends State<HomeRowList>
     required bool cardExpansion,
   }) {
     return MediaCard(
+      cinemaMotion: ThemeRegistry.cinemaPresentation,
       title: l10n.seeAll,
       showLabel: false,
       width: width,

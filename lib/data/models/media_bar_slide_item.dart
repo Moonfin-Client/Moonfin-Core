@@ -86,6 +86,18 @@ class MediaBarSlideItem {
   final int? year;
   final List<String> genres;
   final Duration? runtime;
+
+  /// Presentation only; the Play action still resolves fresh playback state.
+  final Duration? playbackPosition;
+
+  bool get canResume => !isExternal &&
+      (playbackPosition?.inMicroseconds ?? 0) > 0 &&
+      (runtime == null || playbackPosition! < runtime!);
+
+  double? get playbackProgress => canResume && (runtime?.inMicroseconds ?? 0) > 0
+      ? (playbackPosition!.inMicroseconds / runtime!.inMicroseconds)
+          .clamp(0.0, 1.0)
+      : null;
   final double? communityRating;
   final int? criticRating;
   final String? tmdbId;
@@ -120,6 +132,7 @@ class MediaBarSlideItem {
     this.year,
     this.genres = const [],
     this.runtime,
+    this.playbackPosition,
     this.communityRating,
     this.criticRating,
     this.tmdbId,
@@ -162,6 +175,7 @@ class MediaBarSlideItem {
     'year': ?year,
     'genres': genres,
     'runtimeUs': ?runtime?.inMicroseconds,
+    'playbackPositionUs': ?playbackPosition?.inMicroseconds,
     'communityRating': ?communityRating,
     'criticRating': ?criticRating,
     'tmdbId': ?tmdbId,
@@ -199,6 +213,9 @@ class MediaBarSlideItem {
       year: json['year'] as int?,
       genres: [...?(json['genres'] as List?)?.whereType<String>()],
       runtime: runtimeUs is int ? Duration(microseconds: runtimeUs) : null,
+      playbackPosition: json['playbackPositionUs'] is int
+          ? Duration(microseconds: json['playbackPositionUs'] as int)
+          : null,
       communityRating: (json['communityRating'] as num?)?.toDouble(),
       criticRating: json['criticRating'] as int?,
       tmdbId: json['tmdbId'] as String?,
@@ -249,6 +266,7 @@ class MediaBarSlideItem {
     year: year,
     genres: genres,
     runtime: runtime,
+    playbackPosition: playbackPosition,
     communityRating: communityRating,
     criticRating: criticRating,
     tmdbId: tmdbId,

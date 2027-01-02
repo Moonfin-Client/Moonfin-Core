@@ -130,8 +130,12 @@ class MediaBarTreeButtons extends StatelessWidget {
                 isFavorite ? Icons.favorite : Icons.favorite_border,
             },
             cinema: kinds != null,
+            progress: kinds != null && kind == MakdButton.play
+                ? item.playbackProgress
+                : null,
             label: switch (kind) {
-              MakdButton.play => l10n.play,
+              MakdButton.play => kinds != null && item.canResume
+                  ? l10n.resume : l10n.play,
               MakdButton.info when kinds != null => l10n.details,
               _ => null,
             },
@@ -147,6 +151,7 @@ class _TreeButton extends StatefulWidget {
     required this.onTap,
     required this.icon,
     this.label,
+    this.progress,
     required this.cinema,
   });
 
@@ -154,6 +159,7 @@ class _TreeButton extends StatefulWidget {
   final VoidCallback onTap;
   final IconData icon;
   final String? label;
+  final double? progress;
   final bool cinema;
 
   @override
@@ -174,6 +180,21 @@ class _TreeButtonState extends State<_TreeButton> {
         : AppColorScheme.onButtonNormal;
     final label = widget.label;
     final radius = label == null ? 24.0 : 12.0;
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 6,
+      children: [
+        Icon(widget.icon, size: 24, color: ink),
+        if (label != null)
+          Text(
+            label,
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(color: ink, fontWeight: FontWeight.w700),
+          ),
+      ],
+    );
+    final progress = widget.progress;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
@@ -200,20 +221,26 @@ class _TreeButtonState extends State<_TreeButton> {
                   )
                 : null,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 6,
-            children: [
-              Icon(widget.icon, size: 24, color: ink),
-              if (label != null)
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(color: ink, fontWeight: FontWeight.w700),
+          child: progress == null
+              ? content
+              : Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    content,
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 4,
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        semanticsValue: '${(progress * 100).round()}%',
+                        minHeight: 2,
+                        color: ink,
+                        backgroundColor: ink.withValues(alpha: 0.2),
+                      ),
+                    ),
+                  ],
                 ),
-            ],
-          ),
         ),
       ),
     );

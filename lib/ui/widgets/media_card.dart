@@ -7,6 +7,8 @@ import 'package:flutter_tvos/flutter_tvos.dart'
 import 'package:moonfin_design/moonfin_design.dart';
 
 import 'seerr/seerr_media_type_badge.dart';
+import 'focus/cinema_card_motion.dart';
+import '../theme/cinema_typography.dart';
 import '../../data/models/aggregated_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../../preference/preference_constants.dart';
@@ -143,6 +145,8 @@ class MediaCard extends StatefulWidget {
   final VoidCallback? onHoverEnd;
   final VoidCallback? onLongPress;
   final bool cinemaLibrary;
+  /// Cinema home rails share motion without adding library-only controls.
+  final bool cinemaMotion;
   final bool isFavorite;
   final bool isPlayed;
   final int? unplayedCount;
@@ -239,6 +243,7 @@ class MediaCard extends StatefulWidget {
     this.onHoverEnd,
     this.onLongPress,
     this.cinemaLibrary = false,
+    this.cinemaMotion = false,
     this.isFavorite = false,
     this.isPlayed = false,
     this.unplayedCount,
@@ -446,7 +451,8 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
             : classic
             ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65)
             : Theme.of(context).colorScheme.onSurface.withAlpha(153));
-    final titleStyle = baseTextStyle.copyWith(
+    final cinema = widget.cinemaLibrary || widget.cinemaMotion;
+    final baseTitleStyle = baseTextStyle.copyWith(
       color:
           widget.titleColor ??
           (accentTitles ? AppColorScheme.accent : AppColorScheme.onSurface),
@@ -457,6 +463,9 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
       height: classic ? 30 / 22 : null,
       shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],
     );
+    final titleStyle = cinema
+        ? cinemaTitleStyle(baseTitleStyle, widget.title ?? '')!
+        : baseTitleStyle;
     final subtitleStyle = baseTextStyle.copyWith(
       color: subtitleColor,
       fontSize: classic ? tvPx(20) : null,
@@ -484,13 +493,14 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
     final effectiveFocused = externallyDriven
         ? (widget.externalIsFocused! || hovered)
         : (focused || hasNodeFocus);
-    final cinema = widget.cinemaLibrary;
     final reducedMotion = cinema && MediaQuery.disableAnimationsOf(context);
     final showMarquee = !reducedMotion && (hovered || effectiveFocused);
     final cardActive =
         widget.cardFocusExpansion &&
         (externallyDriven ? effectiveFocused : showFocusBorder);
-    final focusCurve = cinema || PlatformDetection.isAppleTV
+    final focusCurve = cinema
+        ? Curves.easeOutBack
+        : PlatformDetection.isAppleTV
         ? Curves.easeOutCubic
         : Curves.linear;
     final inner = GestureDetector(
@@ -524,7 +534,9 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                         ? (cardActive && !reducedMotion ? 1.04 : 1.0)
                         : (cardActive ? MediaCard.focusScale : 1.0),
                     duration: cinema
-                        ? (reducedMotion ? Duration.zero : const Duration(milliseconds: 140))
+                        ? (reducedMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 280))
                         : navigationAnimationDuration,
                     curve: focusCurve,
                     alignment: (widget.showLabel && widget.title != null) ||
@@ -532,8 +544,8 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                         ? Alignment.bottomCenter
                         : Alignment.center,
                     child: _withCinemaClearance(_CardImage(
-                      cinemaLibrary: cinema,
-                      cinemaOverflow: cinema ? widget.onLongPress : null,
+                      cinemaLibrary: widget.cinemaLibrary,
+                      cinemaOverflow: widget.cinemaLibrary ? widget.onLongPress : null,
                       imageUrl: widget.imageUrl,
                       art: widget.art,
                       errorArt: widget.errorArt,
@@ -638,12 +650,14 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
             if (!widget.focusGrowsDown) return card;
             // The artwork scales up from its bottom edge, so moving the whole
             // card down by that growth on the same curve holds its top still.
-            final growth = cardActive
-                ? imageHeight * (MediaCard.focusScale - 1)
+            final growth = cardActive && !reducedMotion
+                ? imageHeight * ((cinema ? 1.04 : MediaCard.focusScale) - 1)
                 : 0.0;
             return TweenAnimationBuilder<double>(
               tween: Tween(end: growth),
-              duration: navigationAnimationDuration,
+              duration: cinema
+                  ? (reducedMotion ? Duration.zero : const Duration(milliseconds: 280))
+                  : navigationAnimationDuration,
               curve: focusCurve,
               builder: (context, dy, child) =>
                   Transform.translate(offset: Offset(0, dy), child: child),
@@ -702,7 +716,12 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
             ),
     );
 
-    return SizedBox(width: widget.width, child: mouseRegion);
+    return SizedBox(
+      width: widget.width,
+      child: cinema
+          ? CinemaCardMotion(active: cardActive, child: mouseRegion)
+          : mouseRegion,
+    );
   }
 
   Widget _withCinemaClearance(Widget child) =>
@@ -711,7 +730,8 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
           : child;
 
   Widget _withTvParallax({required bool active, required Widget child}) {
-    if (widget.cinemaLibrary || !PlatformDetection.isAppleTV) return child;
+    if (widget.cinemaLibrary || widget.cinemaMotion ||
+        !PlatformDetection.isAppleTV) return child;
     return _TvFocusParallax(active: active, child: child);
   }
 }

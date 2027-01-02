@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -49,9 +50,12 @@ class MediaBarRepository {
 
   /// The server only says how much of a series was watched when asked for
   /// its episode count, which costs a count per series, so only when needed.
-  String get _fields => _followedFirst
-      ? '$_baseFields,RecursiveItemCount'
-      : _baseFields;
+  String get _fields {
+    final fields = _followedFirst
+        ? '$_baseFields,RecursiveItemCount'
+        : _baseFields;
+    return ThemeRegistry.cinemaPresentation ? '$fields,UserData' : fields;
+  }
 
   bool get _followedFirst => _prefs.get(UserPreferences.mediaBarFollowedFirst);
 
@@ -342,7 +346,14 @@ class MediaBarRepository {
     Set<String> excludedGenres,
   ) {
     final withBackdrops = source.where(_usableFor(excludedGenres)).toList();
-    if (!_isDatedSource) withBackdrops.shuffle();
+    if (!_isDatedSource) {
+      withBackdrops.shuffle();
+      if (ThemeRegistry.cinemaPresentation) {
+        final now = DateTime.now();
+        withBackdrops.sort((a, b) => cinemaHeroWeight(b, now: now)
+            .compareTo(cinemaHeroWeight(a, now: now)));
+      }
+    }
     return mediaBarOrder(
       withBackdrops,
       isFollowed: mediaBarIsFollowedSeries,
@@ -1416,6 +1427,8 @@ class MediaBarRepository {
     );
 
     final runTimeTicks = data['RunTimeTicks'] as int?;
+    final userData = data['UserData'] as Map?;
+    final positionTicks = userData?['PlaybackPositionTicks'];
 
     return MediaBarSlideItem(
       itemId: itemId,
@@ -1446,10 +1459,34 @@ class MediaBarRepository {
           const [],
       childCount: (data['ChildCount'] as num?)?.toInt(),
       isFavorite: (data['UserData'] as Map?)?['IsFavorite'] == true,
+      playbackPosition: userData?['Played'] != true && positionTicks is num
+          ? Duration(microseconds: positionTicks.toInt() ~/ 10)
+          : null,
       dateAdded: _dateAddedOf(data),
       releaseDate: _releaseDateOf(data),
     );
   }
+}
+
+/// Preference within the existing eligible artwork pool; no additional
+/// requests or bypass of library, genre or parental restrictions.
+@visibleForTesting
+int cinemaHeroWeight(Map<String, dynamic> item, {required DateTime now}) {
+  final user = item['UserData'] as Map?;
+  final position = user?['PlaybackPositionTicks'];
+  final runtime = item['RunTimeTicks'];
+  if (user?['Played'] != true &&
+      position is num && position > 0 &&
+      (runtime is! num || position < runtime)) {
+    return 3;
+  }
+  if (mediaBarIsFollowedSeries(item)) return 2;
+  final added = DateTime.tryParse(item['DateCreated']?.toString() ?? '');
+  if (added != null && !added.isAfter(now) &&
+      now.difference(added) <= const Duration(days: 30)) {
+    return 1;
+  }
+  return 0;
 }
 
 /// The fewest episodes a season released at once has. A two episode premiere is
