@@ -800,7 +800,9 @@ class DownloadService extends ChangeNotifier implements AutoDownloadDownloader {
     if (!_prefs.get(UserPreferences.downloadWifiOnly)) return true;
     if (PlatformDetection.isAppleTV) return true;
     final results = await Connectivity().checkConnectivity();
-    return results.any((r) => r == ConnectivityResult.wifi);
+    return results.any(
+      (r) => r == ConnectivityResult.wifi || r == ConnectivityResult.ethernet,
+    );
   }
 
   Future<bool> _checkStorageLimit(int estimatedBytes) async {
