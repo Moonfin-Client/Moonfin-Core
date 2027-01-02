@@ -277,6 +277,25 @@ class LibraryBrowseViewModel extends ChangeNotifier {
   QueryFilterValues get facetValues => _facetValues;
 
   bool _facetsRequested = false;
+  bool _facetsSettled = false;
+  bool _facetsFailed = false;
+
+  /// Whether the values the filters pick from are still on their way.
+  bool get facetsLoading =>
+      _facetsWaitingForType ||
+      (_facetsRequested && !_facetsSettled) ||
+      (isMergedBrowse &&
+          _mergedSources.isEmpty &&
+          _state == LibraryBrowseState.loading);
+
+  /// Lets the next [ensureFacetValuesLoaded] ask again after a read that
+  /// failed, as when the server was away for a moment.
+  void retryFailedFacets() {
+    if (!_facetsFailed) return;
+    _facetsFailed = false;
+    _facetsRequested = false;
+  }
+
   bool _collectionTypeChecked = false;
   bool _facetsWaitingForType = false;
 
@@ -1861,6 +1880,23 @@ class LibraryBrowseViewModel extends ChangeNotifier {
     UserPreferences.libraryYearFilters(_prefKey),
   );
 
+  /// Turns a whole decade on or off in one request. A decade that is only
+  /// partly on is filled in first.
+  Future<void> toggleYearFilters(Iterable<String> values) async {
+    final years = values.toSet();
+    if (years.isEmpty) return;
+    if (_yearFilters.containsAll(years)) {
+      _yearFilters.removeAll(years);
+    } else {
+      _yearFilters.addAll(years);
+    }
+    await _prefs.set(
+      UserPreferences.libraryYearFilters(_prefKey),
+      _yearFilters.toList(),
+    );
+    await load();
+  }
+
   Future<void> toggleAudioLanguageFilter(String value) => _toggleValueFilter(
     _audioLanguageFilters,
     value,
@@ -1982,6 +2018,8 @@ class LibraryBrowseViewModel extends ChangeNotifier {
       return;
     }
     _facetsRequested = true;
+    _facetsSettled = false;
+    final sources = _mergedSources;
     try {
       final values = isMergedBrowse
           ? _mergeFacetValues(
@@ -1999,12 +2037,16 @@ class LibraryBrowseViewModel extends ChangeNotifier {
               parentId: _effectiveParentId,
               includeItemTypes: _facetItemTypes,
             );
-      if (_disposed) return;
+      // Other servers answered since, and their values are on their way.
+      if (_disposed || !identical(sources, _mergedSources)) return;
       _facetValues = values;
-      notifyListeners();
     } catch (_) {
       // A server without the endpoint just leaves the facet sections hidden.
+      _facetsFailed = true;
     }
+    if (_disposed) return;
+    _facetsSettled = true;
+    notifyListeners();
   }
 
   /// The types the facets are read for. Jellyfin only lists audio and

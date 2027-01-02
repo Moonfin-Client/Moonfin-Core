@@ -137,6 +137,52 @@ String _playedStatusLabel(
   PlayedStatusFilter.inProgress => l10n.filterInProgress,
 };
 
+String _likedStatusLabel(LikedStatusFilter status, AppLocalizations l10n) =>
+    switch (status) {
+      LikedStatusFilter.all => l10n.all,
+      LikedStatusFilter.liked => l10n.like,
+      LikedStatusFilter.disliked => l10n.dislike,
+    };
+
+String _seriesStatusLabel(SeriesStatusFilter status, AppLocalizations l10n) =>
+    switch (status) {
+      SeriesStatusFilter.all => l10n.all,
+      SeriesStatusFilter.continuing => l10n.continuing,
+      SeriesStatusFilter.ended => l10n.ended,
+      SeriesStatusFilter.unreleased => l10n.filterUnreleased,
+    };
+
+String _featureLabel(LibraryFeatureFilter option, AppLocalizations l10n) =>
+    switch (option) {
+      LibraryFeatureFilter.subtitles => l10n.subtitles,
+      LibraryFeatureFilter.trailer => l10n.filterTrailers,
+      LibraryFeatureFilter.extras => l10n.filterExtras,
+      LibraryFeatureFilter.themeSong => l10n.filterThemeSongs,
+      LibraryFeatureFilter.themeVideo => l10n.filterThemeVideos,
+    };
+
+String _qualityLabel(LibraryVideoQualityFilter option) => switch (option) {
+  LibraryVideoQualityFilter.sd => 'SD',
+  LibraryVideoQualityFilter.hd => 'HD',
+  LibraryVideoQualityFilter.uhd => '4K',
+  LibraryVideoQualityFilter.threeD => '3D',
+};
+
+/// The decade a year filter falls in, named like the decade groups.
+String _decadeOf(String year) {
+  final value = int.tryParse(year);
+  return value == null ? year : '${value ~/ 10 * 10}s';
+}
+
+/// Years by decade, in the order they come.
+Map<String, List<String>> _byDecade(Iterable<String> years) {
+  final decades = <String, List<String>>{};
+  for (final year in years) {
+    (decades[_decadeOf(year)] ??= []).add(year);
+  }
+  return decades;
+}
+
 String _groupByLabel(LibraryGroupBy groupBy, AppLocalizations l10n) =>
     switch (groupBy) {
       LibraryGroupBy.none => l10n.none,
@@ -195,6 +241,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   final _sortFocusNode = FocusNode(debugLabel: 'library_sort_button');
   final _dockedPanelScope = FocusScopeNode(debugLabel: 'library_docked_panel');
   final _groupChipFocusNodes = <String, FocusNode>{};
+  final _filterChipFocusNodes = <String, FocusNode>{};
+  final _nothingFoundFocusNode = FocusNode(
+    debugLabel: 'library_nothing_found_clear',
+  );
   bool? _hasSubtitlesCache;
   final _prefs = GetIt.instance<UserPreferences>();
   final _backdrop = BrowseBackdropController();
@@ -274,6 +324,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     for (final node in _groupChipFocusNodes.values) {
       node.dispose();
     }
+    for (final node in _filterChipFocusNodes.values) {
+      node.dispose();
+    }
+    _nothingFoundFocusNode.dispose();
     InlineBackInterceptor.remove(_backToAlphabet);
     _allLetterFocusNode.dispose();
     _gridAreaFocusNode.dispose();
@@ -301,7 +355,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       gridContentVersion++;
       cleanupGridFocusNodes(length);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) restoreGridFocusIfNeeded();
+        // Picking several filters in a row keeps the remote on them.
+        final filtering = _filterChipFocusNodes.values.any((n) => n.hasFocus);
+        if (mounted && !filtering) restoreGridFocusIfNeeded();
       });
     }
   }
@@ -318,6 +374,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       // A new list that starts like the old one still needs the grid's focus
       // nodes and fill count reset.
       _lastGridItemsLength = -1;
+      // Whether saved years make up a whole decade takes knowing what it holds.
+      if (_vm.yearFilters.length > 1) unawaited(_vm.ensureFacetValuesLoaded());
     }
     _lastState = _vm.state;
     _hasSubtitlesCache = null;
@@ -1092,11 +1150,12 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
           : _onBack,
       sortLabel: _librarySortLabel(_vm, _vm.sortBy, l10n),
       sortAscending: _vm.sortDirection == SortDirection.ascending,
-      onSort: () => _showFilterSortDialog(context),
+      onSort: () => _showFilterSortDialog(context, initialSection: 'sort'),
       groupLabel: _groupByLabel(_vm.groupBy, l10n),
       onGroupBy: _vm.canGroup ? _showGroupByDialog : null,
       showLabel: _playedStatusLabel(_vm, _vm.playedFilter, l10n),
-      onShow: _vm.isMusicBrowse
+      // The filter bar has the watched state among its filters.
+      onShow: _vm.isMusicBrowse || _offersFilterBar
           ? null
           : () => _showFilterSortDialog(context, initialSection: 'played'),
       displayLabel: _vm.isPlaylistBrowse
@@ -1164,8 +1223,306 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         ? remembered!
         : _vm.items.isNotEmpty
         ? getGridItemFocusNode(0)
-        : null;
-    if (_isShown(target)) target!.requestFocus();
+        : _nothingFoundFocusNode;
+    if (_isShown(target)) target.requestFocus();
+  }
+
+  /// Movies, series and the pages listing them get the common filters. Other
+  /// libraries only show the bar for the filters that are on.
+  bool get _offersFilterBar =>
+      (_vm.isMovieOrSeriesLibrary ||
+          (_vm.isFilterBrowse &&
+              _vm.includeItemTypes == null &&
+              !_vm.isMusicBrowse &&
+              !_vm.isBookLibrary)) &&
+      !_vm.folderView;
+
+  FocusNode _filterChipNode(String id) => _filterChipFocusNodes.putIfAbsent(
+    id,
+    () => FocusNode(debugLabel: 'library_filter_chip:$id'),
+  );
+
+  /// Takes focus to the chip that held it last, or the first.
+  bool _focusFilterBar() {
+    final last = _filterChipFocusNodes[_lastFilterChip];
+    final target = _isShown(last)
+        ? last
+        : _filterChipFocusNodes.values.where(_isShown).firstOrNull;
+    target?.requestFocus();
+    return target != null;
+  }
+
+  String? _lastFilterChip;
+
+  KeyEventResult _onFilterChipKey(KeyEvent event, String id, int index, int count) {
+    if (!event.isActionable) return KeyEventResult.ignored;
+    _lastFilterChip = id;
+    final key = event.logicalKey;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final back = rtl ? key.isRightKey : key.isLeftKey;
+    final onward = rtl ? key.isLeftKey : key.isRightKey;
+    if (back && index == 0 && _usesDockedPanel) {
+      _focusDockedPanel();
+    } else if (PlatformDetection.isTV && onward && index == count - 1) {
+      // Nothing further along, and the nearest card would be a row down.
+    } else if (PlatformDetection.isTV && key.isUpKey) {
+      _focusAboveFilterBar();
+    } else if (PlatformDetection.isTV &&
+        key.isDownKey &&
+        // Only Retry is under the bar then, and Down finds it by itself.
+        _vm.state != LibraryBrowseState.error) {
+      if (!_focusGroupChips()) _focusGrid();
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  /// A chip that takes a filter off goes away with it, so focus moves to one
+  /// that stays before it does. The whole bar goes with the last filter where
+  /// it only shows for what is on.
+  void _leaveFilterChip({required bool barStays}) {
+    if (!_filterChipFocusNodes.values.any((node) => node.hasFocus) &&
+        !_nothingFoundFocusNode.hasFocus) {
+      return;
+    }
+    final stays = _filterChipFocusNodes['all'];
+    if (barStays && _isShown(stays)) {
+      stays!.requestFocus();
+    } else {
+      _focusAboveFilterBar();
+    }
+  }
+
+  void _clearFilters() {
+    _leaveFilterChip(barStays: _offersFilterBar);
+    unawaited(_vm.clearFilters());
+  }
+
+  void _showFilterPicker(LibraryFilterGroup group) {
+    showFocusRestoringDialog(
+      context: context,
+      useRootNavigator: false,
+      builder: (_) => _FilterPickerDialog(vm: _vm, group: group),
+    ).whenComplete(_restoreGridFocusAfterDialog);
+  }
+
+  List<LibraryFilterChipModel> _filterChips(AppLocalizations l10n) {
+    final active = _activeFilterChips(l10n);
+    if (!_offersFilterBar && active.isEmpty) return const [];
+    // A picker names what it's set to, so the filter shows without a chip of
+    // its own further along, past the edge of a phone.
+    LibraryFilterChipModel picker(
+      String id,
+      String label,
+      List<String> values,
+      LibraryFilterGroup group,
+    ) => LibraryFilterChipModel(
+      id: id,
+      label: switch (values) {
+        [] => label,
+        [final only] => only,
+        [final first, ...] => '$first +${values.length - 1}',
+      },
+      semanticLabel: values.isEmpty ? null : '$label: ${values.join(', ')}',
+      kind: LibraryFilterChipKind.picker,
+      selected: values.isNotEmpty,
+      onTap: () => _showFilterPicker(group),
+    );
+    final compact = _isCompact(context);
+    final genres = _vm.genreFilters.toList();
+    final years = _yearFilterLabels();
+    final unwatched = _vm.playedFilter == PlayedStatusFilter.unwatched;
+    // The chips a filter shows on can be past the edge of a phone, so there
+    // the one that stays in sight counts them.
+    final count = !compact
+        ? 0
+        : active.length +
+              (!_offersFilterBar
+                  ? 0
+                  // A genre page shows its genres among the active chips.
+                  : (_vm.isGenreBrowse ? 0 : genres.length) +
+                        years.length +
+                        (unwatched ? 1 : 0));
+    final all = LibraryFilterChipModel(
+      id: 'all',
+      label: count == 0 ? l10n.filters : '$count',
+      semanticLabel: count == 0 ? null : '${l10n.filters}: $count',
+      selected: count > 0,
+      kind: LibraryFilterChipKind.all,
+      onTap: () => _showFilterSortDialog(context),
+    );
+    return [
+      // First on a phone, where the end of the row is off the screen.
+      if (compact) all,
+      if (_offersFilterBar) ...[
+        LibraryFilterChipModel(
+          id: 'unwatched',
+          label: l10n.unwatched,
+          selected: unwatched,
+          onTap: () => _vm.setPlayedFilter(
+            unwatched ? PlayedStatusFilter.all : PlayedStatusFilter.unwatched,
+          ),
+        ),
+        if (!_vm.isGenreBrowse)
+          picker(
+            'genres',
+            l10n.genres,
+            genres,
+            LibraryFilterGroup.genres,
+          ),
+        picker(
+          'years',
+          l10n.years,
+          years,
+          LibraryFilterGroup.years,
+        ),
+      ],
+      ...active,
+      if (!compact) all,
+      if (_sortsFromFilterBar)
+        LibraryFilterChipModel(
+          id: 'sort',
+          label: _librarySortLabel(_vm, _vm.sortBy, l10n),
+          semanticLabel:
+              '${l10n.sortBy}: ${_librarySortLabel(_vm, _vm.sortBy, l10n)}, '
+              '${_vm.sortDirection == SortDirection.ascending ? l10n.ascending : l10n.descending}',
+          kind: _vm.sortDirection == SortDirection.ascending
+              ? LibraryFilterChipKind.sortAscending
+              : LibraryFilterChipKind.sortDescending,
+          onTap: () => _showFilterSortDialog(context, initialSection: 'sort'),
+        ),
+      if (_vm.hasActiveFilters)
+        LibraryFilterChipModel(
+          id: 'clear',
+          label: l10n.clearFilters,
+          kind: LibraryFilterChipKind.clear,
+          onTap: _clearFilters,
+        ),
+    ];
+  }
+
+  /// Classic only has an icon for sorting, so where there's room the bar names
+  /// the order instead. The other styles name it in their own header.
+  bool get _sortsFromFilterBar =>
+      _offersFilterBar &&
+      _libraryStyle == LibraryStyle.classic &&
+      !_isCompact(context);
+
+  /// The years filtered on, a decade at a time where there is more than one.
+  List<String> _yearFilterLabels() {
+    final known = _byDecade(_vm.facetValues.years.map((year) => '$year'));
+    final picked = _byDecade(_vm.yearFilters.toList()..sort());
+    return [
+      for (final MapEntry(key: decade, value: years) in picked.entries)
+        if (years.length == 1 && known[decade]?.length != 1)
+          years.single
+        else if (known[decade]?.length == years.length)
+          decade
+        else
+          '$decade (${years.length})',
+    ];
+  }
+
+  /// A chip for every filter that is on and has no switch of its own.
+  List<LibraryFilterChipModel> _activeFilterChips(AppLocalizations l10n) {
+    final vm = _vm;
+    LibraryFilterChipModel chip(
+      String id,
+      String label,
+      Future<void> Function() remove,
+    ) => LibraryFilterChipModel(
+      id: 'on:$id',
+      label: label,
+      kind: LibraryFilterChipKind.active,
+      onTap: () {
+        _leaveFilterChip(
+          barStays: _offersFilterBar || _activeFilterChips(l10n).length > 1,
+        );
+        unawaited(remove());
+      },
+    );
+    final audioNames = {
+      for (final e in vm.facetValues.audioLanguages) e.value: e.name,
+    };
+    final subtitleNames = {
+      for (final e in vm.facetValues.subtitleLanguages) e.value: e.name,
+    };
+    return [
+      if (vm.playedFilter != PlayedStatusFilter.all &&
+          !(_offersFilterBar &&
+              vm.playedFilter == PlayedStatusFilter.unwatched))
+        chip(
+          'played',
+          _playedStatusLabel(vm, vm.playedFilter, l10n),
+          () => vm.setPlayedFilter(PlayedStatusFilter.all),
+        ),
+      if (vm.favoriteFilter && !vm.favoritesOnly)
+        chip('favorite', l10n.favorites, () => vm.setFavoriteFilter(false)),
+      if (vm.likedFilter != LikedStatusFilter.all)
+        chip(
+          'liked',
+          _likedStatusLabel(vm.likedFilter, l10n),
+          () => vm.setLikedFilter(LikedStatusFilter.all),
+        ),
+      if (vm.seriesFilter != SeriesStatusFilter.all)
+        chip(
+          'series',
+          _seriesStatusLabel(vm.seriesFilter, l10n),
+          () => vm.setSeriesFilter(SeriesStatusFilter.all),
+        ),
+      // Only the filter bar's own pickers show these otherwise.
+      if (!_offersFilterBar || vm.isGenreBrowse)
+        for (final genre in vm.genreFilters)
+          chip('genre:$genre', genre, () => vm.toggleGenreFilter(genre)),
+      if (!_offersFilterBar && vm.yearFilters.isNotEmpty)
+        chip(
+          'years',
+          _yearFilterLabels().join(', '),
+          () => vm.clearFilterGroup(LibraryFilterGroup.years),
+        ),
+      for (final rating in vm.officialRatingFilters)
+        chip(
+          'rating:$rating',
+          rating,
+          () => vm.toggleOfficialRatingFilter(rating),
+        ),
+      for (final quality in vm.videoQualityFilters)
+        chip(
+          'quality:${quality.name}',
+          _qualityLabel(quality),
+          () => vm.toggleVideoQualityFilter(quality),
+        ),
+      for (final source in vm.videoSourceFilters)
+        chip(
+          'source:${source.name}',
+          source.displayName,
+          () => vm.toggleVideoSourceFilter(source),
+        ),
+      for (final feature in vm.featureFilters)
+        chip(
+          'feature:${feature.name}',
+          _featureLabel(feature, l10n),
+          () => vm.toggleFeatureFilter(feature),
+        ),
+      for (final tag in vm.tagFilters)
+        chip('tag:$tag', tag, () => vm.toggleTagFilter(tag)),
+      // Left out of the query where the server can't filter on them.
+      if (vm.supportsLanguageFilters)
+        for (final value in vm.audioLanguageFilters)
+          chip(
+            'audio:$value',
+            '${l10n.audioLanguage}: ${audioNames[value] ?? value}',
+            () => vm.toggleAudioLanguageFilter(value),
+          ),
+      if (vm.supportsLanguageFilters)
+        for (final value in vm.subtitleLanguageFilters)
+          chip(
+            'subtitle:$value',
+            '${l10n.subtitleLanguage}: ${subtitleNames[value] ?? value}',
+            () => vm.toggleSubtitleLanguageFilter(value),
+          ),
+    ];
   }
 
   /// The selected chip, or any chip still built once the row has scrolled the
@@ -1213,7 +1570,8 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     final buttonBottom = _usesDockedBar
         ? _dockedBarInset(context) + 12
         : 24 + padding.bottom;
-    return Stack(
+    final chips = _filterChips(AppLocalizations.of(context));
+    final grid = Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
@@ -1237,6 +1595,20 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
               onLetter: (letter) => _jumpToLetter(letter, scrubbing: true),
             ),
           ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (chips.isNotEmpty)
+          LibraryFilterBar(
+            chips: chips,
+            compact: _isCompact(context),
+            focusNodeFor: _filterChipNode,
+            onKey: (event, index) =>
+                _onFilterChipKey(event, chips[index].id, index, chips.length),
+          ),
+        Expanded(child: grid),
       ],
     );
   }
@@ -1269,7 +1641,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
             searchFocusNode: _searchFocusNode,
             onSearchChanged: (query) => _vm.setSearchQuery(query),
             onBack: _onBack,
-            onSort: () => _showFilterSortDialog(context),
+            onSort: _sortsFromFilterBar
+                ? null
+                : () => _showFilterSortDialog(context, initialSection: 'sort'),
             onGroupBy: () => _showGroupByDialog(),
             canGroup: _vm.canGroup,
             onSettings: () => _showSettingsDialog(context),
@@ -1530,9 +1904,27 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   Widget _buildNothingFound() => Center(
     child: _vm.searchFilling
         ? CircularProgressIndicator(color: _jellyfinBlue)
-        : Text(
-            AppLocalizations.of(context).noItemsFound,
-            style: const TextStyle(color: Colors.white70),
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                AppLocalizations.of(context).noItemsFound,
+                style: const TextStyle(color: Colors.white70),
+              ),
+              if (_vm.hasActiveFilters) ...[
+                const SizedBox(height: 16),
+                LibraryFilterChip(
+                  compact: _isCompact(context),
+                  focusNode: _nothingFoundFocusNode,
+                  chip: LibraryFilterChipModel(
+                    id: 'nothing-found',
+                    label: AppLocalizations.of(context).clearFilters,
+                    kind: LibraryFilterChipKind.clear,
+                    onTap: _clearFilters,
+                  ),
+                ),
+              ],
+            ],
           ),
   );
 
@@ -1885,10 +2277,14 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
     if (!_focusGroupChips()) _focusAboveGroupChips();
   }
 
-  /// The alphabet bar sits directly above the grid, so it takes focus from the
-  /// top row, and the header button covers a page that shows no bar. Nothing
-  /// sits above the grid in Docked, so the panel takes it there.
+  /// The filters come next, then the alphabet bar, and the header button
+  /// covers a page that shows neither. In Docked nothing sits above the
+  /// filters, so the panel takes it there.
   void _focusAboveGroupChips() {
+    if (!_focusFilterBar()) _focusAboveFilterBar();
+  }
+
+  void _focusAboveFilterBar() {
     if (_usesDockedPanel) {
       _focusDockedPanel();
     } else if (_alphabetBarShown) {
@@ -2390,7 +2786,9 @@ class _LibraryHeader extends StatelessWidget {
   final VoidCallback? onGroupBy;
   final bool canGroup;
   final VoidCallback onBack;
-  final VoidCallback onSort;
+
+  /// Null where the filter bar has the sort.
+  final VoidCallback? onSort;
   final VoidCallback onSettings;
   final VoidCallback? onShuffle;
   final ValueChanged<String> onLetterChanged;
@@ -2471,15 +2869,17 @@ class _LibraryHeader extends StatelessWidget {
                   onTap: onBack,
                   onUpKey: _focusSearch,
                 ),
-              SizedBox(width: 2 * desktopScale),
-              FocusableToolbarButton(
-                icon: Icons.sort,
-                size: 30 * desktopScale,
-                iconSize: 20 * desktopScale,
-                unfocusedIconAlpha: 128,
-                onTap: onSort,
-                onUpKey: _focusSearch,
-              ),
+              if (onSort case final onSort?) ...[
+                SizedBox(width: 2 * desktopScale),
+                FocusableToolbarButton(
+                  icon: Icons.sort,
+                  size: 30 * desktopScale,
+                  iconSize: 20 * desktopScale,
+                  unfocusedIconAlpha: 128,
+                  onTap: onSort,
+                  onUpKey: _focusSearch,
+                ),
+              ],
               if (canGroup && onGroupBy != null) ...[
                 SizedBox(width: 2 * desktopScale),
                 FocusableToolbarButton(
@@ -2775,6 +3175,229 @@ class _MetadataRow extends StatelessWidget {
   }
 }
 
+/// Picks genres or decades from a few columns, so a remote reaches any of them
+/// in a few presses. The full list of filters stays in [_FilterSortDialog].
+class _FilterPickerDialog extends StatefulWidget {
+  final LibraryBrowseViewModel vm;
+
+  /// Genres or years.
+  final LibraryFilterGroup group;
+
+  const _FilterPickerDialog({required this.vm, required this.group});
+
+  @override
+  State<_FilterPickerDialog> createState() => _FilterPickerDialogState();
+}
+
+class _FilterPickerDialogState extends State<_FilterPickerDialog> {
+  final _doneFocus = FocusNode(debugLabel: 'library_filter_picker_done');
+  final _firstFocus = FocusNode(debugLabel: 'library_filter_picker_value');
+
+  @override
+  void initState() {
+    super.initState();
+    widget.vm.addListener(_rebuild);
+    widget.vm.retryFailedFacets();
+    unawaited(widget.vm.ensureFacetValuesLoaded());
+    _focusFirst();
+  }
+
+  @override
+  void dispose() {
+    widget.vm.removeListener(_rebuild);
+    _doneFocus.dispose();
+    _firstFocus.dispose();
+    super.dispose();
+  }
+
+  void _rebuild() {
+    if (!mounted) return;
+    // A merged library only knows which servers to ask once it has loaded.
+    unawaited(widget.vm.ensureFacetValuesLoaded());
+    setState(() {});
+    _focusFirst();
+  }
+
+  bool _landed = false;
+  int? _landing;
+
+  /// Lands on the first value that is on, or the first, which may still be on
+  /// its way from the server.
+  void _focusFirst() {
+    if (_landed) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _landed) return;
+      if (_firstFocus.context?.mounted ?? false) {
+        _landed = true;
+        _firstFocus.requestFocus();
+        // Every value is built, so the one that is on may be out of sight.
+        unawaited(
+          Scrollable.ensureVisible(_firstFocus.context!, alignment: 0.5),
+        );
+      } else {
+        _doneFocus.requestFocus();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = widget.vm;
+    final l10n = AppLocalizations.of(context);
+    final onSurface = AppColorScheme.onSurface;
+    final compact = _isCompact(context);
+    final forYears = widget.group == LibraryFilterGroup.years;
+    final decades = forYears
+        ? _byDecade(vm.facetValues.years.map((year) => '$year'))
+        : const <String, List<String>>{};
+    final values = [
+      if (forYears)
+        for (final MapEntry(key: decade, value: years) in decades.entries)
+          (
+            decade,
+            vm.yearFilters.containsAll(years),
+            () => vm.toggleYearFilters(years),
+          )
+      else
+        for (final genre in vm.facetValues.genres)
+          (
+            genre,
+            vm.genreFilters.contains(genre),
+            () => vm.toggleGenreFilter(genre),
+          ),
+    ];
+    if (forYears) values.sort((a, b) => b.$1.compareTo(a.$1));
+    // Fixed once the values arrive, or picking one would move the focus node.
+    if (_landing == null && values.isNotEmpty) {
+      _landing = math.max(0, values.indexWhere((value) => value.$2));
+    }
+    final landing = _landing;
+    final anyOn = forYears
+        ? vm.yearFilters.isNotEmpty
+        : vm.genreFilters.isNotEmpty;
+
+    return Dialog(
+      backgroundColor: AppColorScheme.surface.withValues(alpha: 0.96),
+      insetPadding: const EdgeInsets.all(16),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.circular(20),
+        side: ThemeRegistry.active.borders.chipBorder.copyWith(
+          color: onSurface.withValues(alpha: 0.18),
+        ),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Padding(
+          padding: EdgeInsets.all(compact ? 16 : 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      forYears ? l10n.years : l10n.genres,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: onSurface,
+                      ),
+                    ),
+                  ),
+                  if (anyOn) ...[
+                    LibraryFilterChip(
+                      compact: compact,
+                      chip: LibraryFilterChipModel(
+                        id: 'picker-clear',
+                        label: l10n.clear,
+                        kind: LibraryFilterChipKind.clear,
+                        onTap: () {
+                          // The button goes away with the last value.
+                          _doneFocus.requestFocus();
+                          unawaited(vm.clearFilterGroup(widget.group));
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  LibraryFilterChip(
+                    compact: compact,
+                    focusNode: _doneFocus,
+                    chip: LibraryFilterChipModel(
+                      id: 'picker-done',
+                      label: l10n.done,
+                      onTap: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (values.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  child: Center(
+                    child: vm.facetsLoading
+                        ? CircularProgressIndicator(color: _jellyfinBlue)
+                        : Text(
+                            l10n.noResults,
+                            style: TextStyle(
+                              color: onSurface.withValues(alpha: 0.72),
+                            ),
+                          ),
+                  ),
+                )
+              else
+                Flexible(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      const gap = 8.0;
+                      final columns = (constraints.maxWidth / 165)
+                          .floor()
+                          .clamp(2, 4);
+                      // Rounded down so the last column never wraps.
+                      final width =
+                          ((constraints.maxWidth - gap * (columns - 1)) /
+                                  columns)
+                              .floorToDouble();
+                      return SingleChildScrollView(
+                        child: Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            for (final (index, (label, on, toggle))
+                                in values.indexed)
+                              SizedBox(
+                                key: ValueKey(label),
+                                width: width,
+                                child: LibraryFilterChip(
+                                  compact: compact,
+                                  expand: true,
+                                  focusNode: index == landing
+                                      ? _firstFocus
+                                      : null,
+                                  chip: LibraryFilterChipModel(
+                                    id: label,
+                                    label: label,
+                                    selected: on,
+                                    onTap: () => unawaited(toggle()),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _FilterSortDialog extends StatefulWidget {
   final LibraryBrowseViewModel vm;
 
@@ -2803,6 +3426,7 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
   void initState() {
     super.initState();
     widget.vm.addListener(_rebuild);
+    widget.vm.retryFailedFacets();
     unawaited(widget.vm.ensureFacetValuesLoaded());
   }
 
@@ -2846,34 +3470,6 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
 
     String playedLabel(PlayedStatusFilter status) =>
         _playedStatusLabel(vm, status, l10n);
-
-    String likedLabel(LikedStatusFilter status) => switch (status) {
-      LikedStatusFilter.all => l10n.all,
-      LikedStatusFilter.liked => l10n.like,
-      LikedStatusFilter.disliked => l10n.dislike,
-    };
-
-    String seriesLabel(SeriesStatusFilter status) => switch (status) {
-      SeriesStatusFilter.all => l10n.all,
-      SeriesStatusFilter.continuing => l10n.continuing,
-      SeriesStatusFilter.ended => l10n.ended,
-      SeriesStatusFilter.unreleased => l10n.filterUnreleased,
-    };
-
-    String featureLabel(LibraryFeatureFilter option) => switch (option) {
-      LibraryFeatureFilter.subtitles => l10n.subtitles,
-      LibraryFeatureFilter.trailer => l10n.filterTrailers,
-      LibraryFeatureFilter.extras => l10n.filterExtras,
-      LibraryFeatureFilter.themeSong => l10n.filterThemeSongs,
-      LibraryFeatureFilter.themeVideo => l10n.filterThemeVideos,
-    };
-
-    String qualityLabel(LibraryVideoQualityFilter option) => switch (option) {
-      LibraryVideoQualityFilter.sd => 'SD',
-      LibraryVideoQualityFilter.hd => 'HD',
-      LibraryVideoQualityFilter.uhd => '4K',
-      LibraryVideoQualityFilter.threeD => '3D',
-    };
 
     String? countSummary(int count) => count > 0 ? '$count' : null;
 
@@ -3104,11 +3700,11 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
                 title: l10n.personalRatingMine,
                 summary: vm.likedFilter == LikedStatusFilter.all
                     ? null
-                    : likedLabel(vm.likedFilter),
+                    : _likedStatusLabel(vm.likedFilter, l10n),
                 body: () => [
                   for (final status in LikedStatusFilter.values)
                     _DialogRadioTile(
-                      label: likedLabel(status),
+                      label: _likedStatusLabel(status, l10n),
                       selected: vm.likedFilter == status,
                       onTap: () => vm.setLikedFilter(status),
                       accent: accent,
@@ -3122,13 +3718,13 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
                 title: l10n.seriesStatus,
                 summary: vm.seriesFilter == SeriesStatusFilter.all
                     ? null
-                    : seriesLabel(vm.seriesFilter),
+                    : _seriesStatusLabel(vm.seriesFilter, l10n),
                 body: () => [
                   for (final status in SeriesStatusFilter.values)
                     if (status != SeriesStatusFilter.unreleased ||
                         vm.supportsUnreleasedSeriesFilter)
                       _DialogRadioTile(
-                        label: seriesLabel(status),
+                        label: _seriesStatusLabel(status, l10n),
                         selected: vm.seriesFilter == status,
                         onTap: () => vm.setSeriesFilter(status),
                         accent: accent,
@@ -3147,7 +3743,7 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
                       clearGroupTile('features', LibraryFilterGroup.features),
                     for (final option in LibraryFeatureFilter.values)
                       _DialogCheckboxTile(
-                        label: featureLabel(option),
+                        label: _featureLabel(option, l10n),
                         checked: vm.featureFilters.contains(option),
                         onTap: () => vm.toggleFeatureFilter(option),
                         accent: accent,
@@ -3168,7 +3764,7 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
                         (option != LibraryVideoQualityFilter.threeD ||
                             vm.supportsExtraFilters))
                       _DialogCheckboxTile(
-                        label: qualityLabel(option),
+                        label: _qualityLabel(option),
                         checked: vm.videoQualityFilters.contains(option),
                         onTap: () => vm.toggleVideoQualityFilter(option),
                         accent: accent,

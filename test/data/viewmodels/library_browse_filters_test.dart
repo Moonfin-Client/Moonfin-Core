@@ -37,6 +37,7 @@ class _RecordingItemsApi implements ItemsApi {
 
   QueryFilterValues facets = QueryFilterValues.empty;
   int facetRequests = 0;
+  bool facetsFail = false;
   int itemRequests = 0;
   List<String>? facetItemTypes;
 
@@ -118,6 +119,7 @@ class _RecordingItemsApi implements ItemsApi {
   }) async {
     facetRequests++;
     facetItemTypes = includeItemTypes;
+    if (facetsFail) throw StateError('offline');
     return facets;
   }
 
@@ -381,6 +383,28 @@ void main() {
 
     expect(api.facetRequests, 1);
     expect(vm.facetValues.years, <int>[1999]);
+  });
+
+  test('facets that failed to load are asked for again when reopened', () async {
+    final api = _RecordingItemsApi()
+      ..facetsFail = true
+      ..facets = const QueryFilterValues(years: <int>[1999]);
+    final vm = await _viewModel(api);
+    addTearDown(vm.dispose);
+    await vm.load();
+    await vm.ensureFacetValuesLoaded();
+    expect(vm.facetsLoading, isFalse);
+
+    api.facetsFail = false;
+    await vm.ensureFacetValuesLoaded();
+    expect(api.facetRequests, 1);
+
+    vm.retryFailedFacets();
+    await vm.ensureFacetValuesLoaded();
+    expect(vm.facetValues.years, <int>[1999]);
+    vm.retryFailedFacets();
+    await vm.ensureFacetValuesLoaded();
+    expect(api.facetRequests, 2);
   });
 
   test('facets are read for the item types the library holds', () async {

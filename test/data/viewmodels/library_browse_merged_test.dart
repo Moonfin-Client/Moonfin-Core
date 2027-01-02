@@ -142,7 +142,15 @@ class _SortedItemsApi implements ItemsApi {
   Future<QueryFilterValues> getQueryFilters({
     String? parentId,
     List<String>? includeItemTypes,
-  }) async => QueryFilterValues(genres: [?parentId]);
+  }) async {
+    final gate = facetGate;
+    facetGate = null;
+    await gate;
+    return QueryFilterValues(genres: [?parentId]);
+  }
+
+  /// Holds the next filter values back until it completes.
+  Future<void>? facetGate;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -439,6 +447,31 @@ void main() {
       expect(vm.facetValues.genres, ['a', 'b']);
     },
   );
+
+  test('filter values read before another server answered are dropped', () async {
+    final slow = Completer<void>();
+    final a = _source('a', _SortedItemsApi(const [('Alpha', '1')])
+      ..facetGate = slow.future);
+    final b = _source('b', _SortedItemsApi(const [('Beta', '2')]));
+    var lookups = 0;
+    final vm = await _viewModel(
+      const [],
+      lookup: () async => ++lookups == 1
+          ? (name: 'Movies', sources: [a], complete: false)
+          : (name: 'Movies', sources: [a, b], complete: true),
+    );
+    addTearDown(vm.dispose);
+    expect(vm.facetsLoading, isTrue);
+    await vm.load();
+    final early = vm.ensureFacetValuesLoaded();
+    await vm.load();
+    await pumpEventQueue();
+    expect(vm.facetValues.genres, ['a', 'b']);
+
+    slow.complete();
+    await early;
+    expect(vm.facetValues.genres, ['a', 'b']);
+  });
 
   test('every server failing is an error, not an empty library', () async {
     final vm = await _viewModel([
