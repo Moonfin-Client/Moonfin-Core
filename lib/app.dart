@@ -964,7 +964,15 @@ class _GlobalShortcutScopeState extends State<_GlobalShortcutScope>
         androidGoBack:
             PlatformDetection.isAndroid && key == LogicalKeyboardKey.goBack,
       );
-      return _runRoutePopAction(_nextRoutePopAction(press), press);
+      final step = _nextRoutePopAction(press);
+      if (step == BackStep.closeKeyboard &&
+          DialogBackSuppressor.handleAppKeyboardBack(
+            event,
+            isAndroid: PlatformDetection.isAndroid,
+          )) {
+        return true;
+      }
+      return _runRoutePopAction(step, press);
     }
 
     // ? and F1 list the keyboard shortcuts on every screen, trimmed to the

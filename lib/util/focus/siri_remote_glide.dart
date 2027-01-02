@@ -35,6 +35,10 @@ class SiriRemoteGlide {
   double _accY = 0;
   bool _steppedThisGesture = false;
 
+  /// True while a step after a swipe's first is being sent. Like a held key's
+  /// repeats, these carry on a move the viewer already started.
+  bool isContinuingSwipe = false;
+
   void attach() {
     if (_attached) return;
     _attached = true;
@@ -102,7 +106,9 @@ class SiriRemoteGlide {
         // The pad reports up as negative y, so travelling positive is a
         // finger moving down the surface.
         : (travel > 0 ? GamepadNavKey.down : GamepadNavKey.up);
+    isContinuingSwipe = _steppedThisGesture;
     _step(direction);
+    isContinuingSwipe = false;
     _steppedThisGesture = true;
     if (horizontal) {
       _accX -= travel.sign * threshold;

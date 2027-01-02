@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:custom_tv_text_field/custom_tv_text_field.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/preference/user_preferences.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_channel_cell.dart';
 import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_filter_rail.dart';
 import 'package:moonfin/ui/screens/livetv/epg/widgets/epg_hero_preview.dart';
@@ -83,6 +85,7 @@ void main() {
     liveTvApi = _MockLiveTvApi();
     imageApi = _MockImageApi();
     when(() => client.liveTvApi).thenReturn(liveTvApi);
+    when(() => client.baseUrl).thenReturn('https://jellyfin.test');
     when(() => client.serverType).thenReturn(ServerType.jellyfin);
     when(() => client.imageApi).thenReturn(imageApi);
     when(
@@ -129,6 +132,7 @@ void main() {
     WidgetTester tester, {
     Size surface = const Size(900, 700),
     double textScale = 1.0,
+    DateTime Function() now = DateTime.now,
   }) async {
     tester.view.physicalSize = surface;
     tester.view.devicePixelRatio = 1.0;
@@ -146,7 +150,7 @@ void main() {
           ).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
-        home: const LiveTvGuideScreen(),
+        home: LiveTvGuideScreen(now: now),
       ),
     );
     await tester.pumpAndSettle();
@@ -178,6 +182,55 @@ void main() {
       lessThan(tester.getRect(find.byType(LiveTvGuideScreen)).center.dx),
       reason: 'the window control is left-aligned',
     );
+  });
+
+  void useLayout(InterfaceLayout layout) {
+    setUp(() => PlatformDetection.setInterfaceLayout(layout));
+    tearDown(() => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic));
+  }
+
+  group('narrow desktop Guide', () {
+    useLayout(InterfaceLayout.desktop);
+
+    testWidgets('Now returns to live after resizing', (tester) async {
+      final now = DateTime(2026, 1, 10, 10, 15);
+      late DateTime requestedWindow;
+      late DateTime requestedEnd;
+      when(() => liveTvApi.getGuide(
+        startDate: any(named: 'startDate'),
+        endDate: any(named: 'endDate'),
+        channelIds: any(named: 'channelIds'),
+        fields: any(named: 'fields'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+        enableImages: any(named: 'enableImages'),
+        enableUserData: any(named: 'enableUserData'),
+        userId: any(named: 'userId'),
+      )).thenAnswer((call) async {
+        requestedWindow = call.namedArguments[#startDate] as DateTime;
+        requestedEnd = call.namedArguments[#endDate] as DateTime;
+        return {'Items': []};
+      });
+      const narrow = Size(580, 700);
+      final l10n = await pumpGuide(tester, surface: narrow, now: () => now);
+      final narrowEnd = requestedEnd;
+      tester.view.physicalSize = const Size(1400, 700);
+      await tester.pumpAndSettle();
+      expect(requestedEnd.isAfter(narrowEnd), isTrue);
+      tester.view.physicalSize = narrow;
+      await tester.pumpAndSettle();
+      expect(requestedEnd, narrowEnd);
+
+      final yesterday = now.subtract(const Duration(days: 1));
+      await tester.tap(find.byIcon(Icons.calendar_today));
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.byType(DatePickerDialog))).pop(yesterday);
+      await tester.pumpAndSettle();
+      expect(DateUtils.isSameDay(requestedWindow, yesterday), isTrue);
+
+      await tester.tap(find.text(l10n.now));
+      await tester.pumpAndSettle();
+      expect(requestedWindow, guideLeftEdge(now));
+    });
   });
 
   testWidgets('the window range text moves down with the Now control', (
@@ -256,9 +309,7 @@ void main() {
     );
   });
 
-  testWidgets('compact landscape chrome leaves five full guide rows visible', (
-    tester,
-  ) async {
+  Future<void> checkCompactGuide(WidgetTester tester, {required bool tv}) async {
     const surface = Size(960, 540);
     await pumpGuide(tester, surface: surface);
 
@@ -280,16 +331,72 @@ void main() {
       availableHeight: area.height,
     );
 
-    expect(hero.height, closeTo(EpgHeroPreview.compactHeight, 0.1));
+    final tvSearch = find.byType(CustomTVTextField);
+    expect(tvSearch, tv ? findsOneWidget : findsNothing);
+    final search = tester.getRect(tv ? tvSearch : find.byType(TextField));
+    if (tv) expect(rail.height, 38);
+    expect(search.left, greaterThanOrEqualTo(rail.right));
+    expect(search.right, lessThanOrEqualTo(surface.width));
+    final queryViewport = tv
+        ? find.descendant(of: tvSearch, matching: find.byWidgetPredicate(
+            (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+          ))
+        : find.byType(EditableText);
+    expect(tester.getSize(queryViewport).width, greaterThanOrEqualTo(48));
+    expect(search.top, greaterThanOrEqualTo(0));
+    expect(search.bottom, lessThanOrEqualTo(hero.top));
+    expect(search.height, greaterThanOrEqualTo(tv ? 38.0 : kMinInteractiveDimension));
+    final toolbar = rail.expandToInclude(search);
+    expect(
+      hero.height + toolbar.height,
+      closeTo(EpgHeroPreview.compactHeight + 36, 0.1),
+    );
     expect(hero.top - rail.bottom, lessThanOrEqualTo(8));
+    expect(hero.top - toolbar.bottom, inInclusiveRange(0, 8));
     expect(now.top - hero.bottom, lessThanOrEqualTo(8));
     expect(channelCells.evaluate().length, greaterThanOrEqualTo(5));
+
+    Rect visibleRow(Finder row) {
+      final viewport = find.ancestor(of: row, matching: find.byType(Viewport)).first;
+      final area = tester.getRect(viewport).intersect(Offset.zero & surface);
+      final bounds = tester.getRect(row);
+      expect(bounds.top, greaterThanOrEqualTo(area.top));
+      expect(bounds.bottom, lessThanOrEqualTo(area.bottom));
+      return bounds;
+    }
 
     final fifth = tester.getRect(channelCells.at(4));
     // The parent row reserves one pixel for its bottom divider.
     expect(fifth.height, closeTo(profile.rowHeight - 1, 0.1));
     expect(fifth.bottom, lessThanOrEqualTo(surface.height - 16));
+    for (final channel in channels.take(5)) {
+      final cell = find.byWidgetPredicate(
+        (widget) => widget is EpgChannelCell && widget.name == channel['Name'],
+      );
+      final id = ValueKey(channel['Id'] as String);
+      final program = find.byWidgetPredicate((widget) => widget is SizedBox && widget.key == id);
+      visibleRow(find.ancestor(of: cell, matching: find.byType(Container)).first);
+      final bounds = tester.getRect(cell);
+      expect(bounds.height, closeTo(profile.rowHeight - 1, 0.1));
+      expect(visibleRow(program).top, closeTo(bounds.top, 0.1));
+    }
+  }
+
+  testWidgets('compact landscape chrome leaves five full guide rows visible', (
+    tester,
+  ) async {
+    await checkCompactGuide(tester, tv: PlatformDetection.isTV);
   });
+
+  for (final layout in [InterfaceLayout.phone, InterfaceLayout.tv]) {
+    group('compact landscape on ${layout.name}', () {
+      useLayout(layout);
+      testWidgets(
+        'the search and five full guide rows fit',
+        (tester) => checkCompactGuide(tester, tv: layout == InterfaceLayout.tv),
+      );
+    });
+  }
 
   /// The canvas every television lays out on, and a panel small enough that
   /// the guide has to give something up. It has to hold together on both, and

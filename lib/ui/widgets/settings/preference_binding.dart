@@ -17,6 +17,11 @@ class PreferenceBinding<T> extends ValueNotifier<T> {
     unawaited(GetIt.instance<UserPreferences>().set(_preference, newValue));
   }
 
+  /// Refreshes the displayed value after it was saved outside this binding.
+  void updateFromStore(T newValue) {
+    super.value = newValue;
+  }
+
   void reset() {
     value = _preference.defaultValue;
   }

@@ -24,6 +24,40 @@ void main() {
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.55);
   });
 
+  for (final direction in TextDirection.values) {
+    testWidgets('the programme separator follows the timeline start in $direction', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Directionality(
+          textDirection: direction,
+          child: EpgProgramCell(
+            title: 'Live programme',
+            genre: const EpgGenre('Drama', Colors.blue),
+            isLive: true,
+            progress: 0.4,
+            hasTimer: false,
+            focused: false,
+            apple: false,
+            timelineDirection: direction,
+          ),
+        ),
+      ));
+      final cell = tester.getRect(find.byType(EpgProgramCell));
+      final separator = tester.getRect(find.byWidgetPredicate(
+        (widget) => widget is Container && widget.color == Colors.blue.withValues(alpha: 0.9),
+      ));
+      final progress = tester.getRect(find.byType(LinearProgressIndicator));
+      if (direction == TextDirection.rtl) {
+        expect(separator.right, cell.right);
+        expect(progress.right, lessThan(separator.left));
+        expect(progress.left, cell.left);
+      } else {
+        expect(separator.left, cell.left);
+        expect(progress.left, greaterThan(separator.right));
+        expect(progress.right, cell.right);
+      }
+    });
+  }
+
   Future<({double arrow, double dot})> markSizes(
     WidgetTester tester,
     double textScale,

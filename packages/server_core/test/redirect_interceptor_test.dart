@@ -42,14 +42,21 @@ void main() {
 
   group('redirectInterceptor', () {
     late List<Uri> requested;
+    late List<RequestOptions> requests;
 
-    Dio dioFor(String redirectTo, {required bool sameOriginOnly}) {
+    Dio dioFor(
+      String redirectTo, {
+      required bool sameOriginOnly,
+      String? nextRedirect,
+    }) {
       requested = [];
+      requests = [];
       final dio = Dio(
         BaseOptions(baseUrl: 'https://silo.example', followRedirects: false),
       );
       dio.httpClientAdapter = _Adapter((options) {
         requested.add(options.uri);
+        requests.add(options);
         if (options.uri.path == '/start') {
           return ResponseBody.fromString(
             '',
@@ -57,6 +64,13 @@ void main() {
             headers: {
               'location': [redirectTo],
             },
+          );
+        }
+        if (nextRedirect != null && options.uri.path == '/elsewhere') {
+          return ResponseBody.fromString(
+            '',
+            307,
+            headers: {'location': [nextRedirect]},
           );
         }
         return ResponseBody.fromString(
@@ -101,6 +115,61 @@ void main() {
       final dio = dioFor('https://evil.example/steal', sameOriginOnly: true);
       expect(await send(dio), 307);
       expect(requested, hasLength(1));
+    });
+
+    for (final (name, destination, allowed) in [
+      ('a guarded GET keeps its timeout and checks each redirect', '/final?step=2', true),
+      ('a guarded request blocks a later redirect to another origin', 'https://other.example/next', false),
+    ]) {
+      test(name, () async {
+        const timeout = Duration(seconds: 6);
+        final dio = dioFor('/elsewhere?step=1', sameOriginOnly: false, nextRedirect: destination)
+          ..options.followRedirects = true;
+        final response = dio.get(
+          '/start',
+          queryParameters: {'original': '1'},
+          options: Options(
+            followRedirects: false,
+            receiveTimeout: timeout,
+            extra: {sameOriginRedirectsOnly: true},
+          ),
+        );
+        if (allowed) {
+          expect((await response).statusCode, 200);
+        } else {
+          await expectLater(response, throwsA(
+            isA<DioException>().having((e) => e.response?.statusCode, 'status', 307),
+          ));
+        }
+        expect(requested.map((uri) => uri.toString()), [
+          'https://silo.example/start?original=1',
+          'https://silo.example/elsewhere?step=1',
+          if (allowed) 'https://silo.example/final?step=2',
+        ]);
+        expect(requests.map((r) => r.followRedirects), everyElement(isFalse));
+        expect(requests.map((r) => r.receiveTimeout), everyElement(timeout));
+      });
+    }
+
+    test('a guarded redirect preserves the original response for an invalid port', () async {
+      final dio = dioFor('https://silo.example:999999999999999999999/next', sameOriginOnly: false);
+      await expectLater(
+        dio.get('/start', options: Options(extra: {sameOriginRedirectsOnly: true})),
+        throwsA(isA<DioException>().having((e) => e.response?.statusCode, 'status', 307)),
+      );
+      expect(requested, hasLength(1));
+    });
+
+    test('an ordinary redirect uses the client receive timeout', () async {
+      const clientTimeout = Duration(seconds: 30);
+      const requestTimeout = Duration(seconds: 6);
+      final dio = dioFor('/elsewhere', sameOriginOnly: false)
+        ..options.receiveTimeout = clientTimeout;
+      await dio.get('/start', options: Options(receiveTimeout: requestTimeout));
+      expect(requests.map((request) => request.receiveTimeout), [
+        requestTimeout,
+        clientTimeout,
+      ]);
     });
 
     test('unrestricted, the old behavior follows anywhere', () async {

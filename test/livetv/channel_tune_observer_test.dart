@@ -82,4 +82,43 @@ void main() {
 
     expect(result, isNull);
   });
+
+  test('timeout identifies the session that never finished opening', () async {
+    final states = StreamController<PlaybackBringupState>.broadcast();
+    addTearDown(states.close);
+    final never = Completer<void>();
+    int? timedOut;
+
+    final result = await observeChannelTune(
+      channelId: 'target',
+      states: states.stream,
+      timeout: const Duration(milliseconds: 10),
+      onTimeout: (token) => timedOut = token,
+      start: () {
+        states.add(_state(PlaybackBringupPhase.opening, token: 4));
+        return never.future;
+      },
+    );
+
+    expect(result, isNull);
+    expect(timedOut, 4);
+  });
+
+  test('a start failure does not report an observer timeout', () async {
+    final states = StreamController<PlaybackBringupState>.broadcast(sync: true);
+    addTearDown(states.close);
+    var timedOut = false;
+    final result = await observeChannelTune(
+      channelId: 'target',
+      states: states.stream,
+      timeout: const Duration(seconds: 1),
+      onTimeout: (_) => timedOut = true,
+      start: () async {
+        states.add(_state(PlaybackBringupPhase.opening, token: 4));
+        throw TimeoutException('request');
+      },
+    );
+    expect(result, isNull);
+    expect(timedOut, isFalse);
+  });
 }

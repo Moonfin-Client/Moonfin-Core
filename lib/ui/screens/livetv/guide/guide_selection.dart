@@ -13,6 +13,13 @@ class GuideSelection {
     this.programId,
   });
 
+  factory GuideSelection.inCell(String channelId, GuideCell cell, DateTime anchor) =>
+      GuideSelection(
+        channelId: channelId,
+        anchorTime: clampAnchorInto(cell, anchor),
+        programId: cell.program?.id,
+      );
+
   GuideSelection copyWith({
     String? channelId,
     DateTime? anchorTime,
