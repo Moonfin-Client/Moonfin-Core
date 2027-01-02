@@ -63,6 +63,10 @@ void main() {
     when(() => manager.seekTo(any())).thenAnswer((_) async {});
     when(() => manager.hasTransportInterceptor).thenReturn(false);
     when(() => manager.playbackDeferredToExternalPlayer).thenReturn(false);
+    when(() => manager.viewerPaused).thenReturn(false);
+    when(() => manager.isStarting).thenReturn(false);
+    when(() => manager.lastStartAutoPlay).thenReturn(true);
+    when(() => manager.lastStartPosition).thenReturn(Duration.zero);
     handler = PlaybackLifecycleHandler(manager);
   });
 
@@ -127,6 +131,131 @@ void main() {
 
       verifyNever(() => manager.stopForBackground(any()));
     });
+  });
+
+  testWidgets('a paused video reopens paused on Android TV', (tester) async {
+    await asAndroidTv(() async {
+      playerState.setPosition(const Duration(seconds: 90));
+      queue.setQueue(<dynamic>[item('Movie')]);
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 3));
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+
+      verify(
+        () => manager.startQueuedPlayback(
+          startPosition: const Duration(seconds: 90),
+          freshResolution: true,
+          autoPlay: false,
+        ),
+      ).called(1);
+    });
+  });
+
+  for (final starting in [true, false]) {
+    for (final paused in [true, false]) {
+      testWidgets('a video ${paused ? 'paused' : 'left'} while it '
+          '${starting ? 'starts' : 'buffers'} reopens '
+          '${paused ? 'paused' : 'playing'} on Android TV', (tester) async {
+        await asAndroidTv(() async {
+          const position = Duration(minutes: 25);
+          when(() => manager.isStarting).thenReturn(starting);
+          when(() => manager.lastStartPosition).thenReturn(position);
+          when(() => manager.viewerPaused).thenReturn(paused);
+          playerState
+            ..setBuffering(!starting)
+            ..setPosition(starting ? Duration.zero : position);
+          queue.setQueue(<dynamic>[item('Movie')]);
+
+          handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+          await tester.pump(const Duration(seconds: 3));
+          handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+          await tester.pump();
+
+          verify(
+            () => manager.startQueuedPlayback(
+              startPosition: position,
+              freshResolution: true,
+              autoPlay: !paused,
+            ),
+          ).called(1);
+        });
+      });
+    }
+  }
+
+  testWidgets('a video left while it starts gets no seeks and plays on after a '
+      'quick return on Android TV', (tester) async {
+    await asAndroidTv(() async {
+      when(() => manager.isStarting).thenReturn(true);
+      playerState.setPosition(const Duration(minutes: 25));
+      queue.setQueue(<dynamic>[item('Movie')]);
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      playerState.setPosition(Duration.zero);
+      await tester.pump(const Duration(seconds: 2));
+      verifyNever(() => manager.seekTo(any()));
+
+      playerState.setPosition(const Duration(minutes: 25));
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+      verify(() => manager.resume()).called(1);
+      verifyNever(() => manager.pause());
+    });
+  });
+
+  testWidgets('a pause from the media controls while it buffers holds on '
+      'Android TV', (tester) async {
+    await asAndroidTv(() async {
+      playerState
+        ..setBuffering(true)
+        ..setPlayWhenReady(false);
+      queue.setQueue(<dynamic>[item('Movie')]);
+
+      handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+      handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await tester.pump();
+      verifyNever(() => manager.resume());
+    });
+  });
+
+  for (final pressedPlay in [true, false]) {
+    testWidgets('a paused video that reopens playing '
+        '${pressedPlay ? 'plays on after Play' : 'is paused'}', (tester) async {
+      await asAndroidTv(() async {
+        when(() => manager.viewerPaused).thenReturn(!pressedPlay);
+        when(
+          () => manager.startQueuedPlayback(
+            startPosition: any(named: 'startPosition'),
+            freshResolution: any(named: 'freshResolution'),
+            autoPlay: any(named: 'autoPlay'),
+          ),
+        ).thenAnswer((_) async => playerState.setPlaying(true));
+        queue.setQueue(<dynamic>[item('Movie')]);
+
+        handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+        await tester.pump(const Duration(seconds: 3));
+        handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await tester.pump();
+        if (pressedPlay) {
+          verifyNever(() => manager.pause());
+        } else {
+          verify(() => manager.pause()).called(1);
+        }
+      });
+    });
+  }
+
+  testWidgets("a phone doesn't resume a video that was only buffering", (
+    tester,
+  ) async {
+    playerState.setBuffering(true);
+    queue.setQueue(<dynamic>[item('Movie')]);
+    handler.didChangeAppLifecycleState(AppLifecycleState.paused);
+    handler.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await tester.pump();
+    verifyNever(() => manager.resume());
   });
 
   testWidgets('resume cancels the stop and retains resume restoration', (
@@ -270,6 +399,7 @@ void main() {
         () => manager.startQueuedPlayback(
           startPosition: any(named: 'startPosition'),
           freshResolution: any(named: 'freshResolution'),
+          autoPlay: any(named: 'autoPlay'),
         ),
       ).thenAnswer((_) async {
         queue.next();
@@ -413,10 +543,6 @@ void main() {
       staleReturns = 0;
       handler.staleReturnStream.listen((_) => staleReturns++);
       playerState.setPlaying(true);
-      when(() => manager.viewerPaused).thenReturn(false);
-      when(() => manager.isStarting).thenReturn(false);
-      when(() => manager.lastStartAutoPlay).thenReturn(true);
-      when(() => manager.lastStartPosition).thenReturn(Duration.zero);
     });
 
     void away() {

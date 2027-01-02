@@ -3331,6 +3331,7 @@ class PlaybackManager implements AudioOwnable {
       enableDirectStream: enableDirectStream,
       enableTranscoding: enableTranscoding,
       autoPlay: autoPlay,
+      autoPlayIntent: () => !_viewerPaused,
     );
   }
 
