@@ -12,6 +12,7 @@ import '../../preference/preference_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/current_app_localizations.dart';
 import '../models/aggregated_item.dart';
+import '../models/calendar_entry.dart';
 import '../models/home_row.dart';
 import '../utils/bounded_concurrency.dart';
 import '../utils/latest_media_row_normalizer.dart';
@@ -61,6 +62,13 @@ typedef _MoreOnServer = ({
   bool serverMayHaveMore,
   bool mayHaveMore,
 });
+
+/// Whether [item] is under way. A series has no position of its own, so any
+/// episode watched counts.
+bool isTitleStarted(AggregatedItem item) =>
+    (item.playbackPositionTicks ?? 0) > 0 ||
+    (item.type == 'Series' &&
+        CalendarSeriesProgress.fromItem(item.rawData).started);
 
 class RowDataSource {
   final MediaServerClient _client;
@@ -3308,6 +3316,193 @@ class RowDataSource {
     );
   }
 
+  /// Titles of one library to follow [base], from the source picked for
+  /// recommendations.
+  Future<List<AggregatedItem>> loadLibraryRecommendations(
+    String parentId,
+    String serverId, {
+    required bool isSeries,
+    required AggregatedItem base,
+  }) async {
+    final source = GetIt.instance<UserPreferences>()
+        .effectiveRecommendationSystemSource;
+    final hybrid = source == RecommendationSystemSource.hybrid;
+
+    var items = const <AggregatedItem>[];
+    try {
+      if (hybrid || source == RecommendationSystemSource.server) {
+        // The plugin would answer with Moonfin's own picks otherwise.
+        final data = await _client.itemsApi.getSimilarItems(
+          base.id,
+          limit: 50,
+          bypass: 'moonfin',
+        );
+        items = _parseItems(data, serverId);
+      } else if (source == RecommendationSystemSource.online) {
+        final online = await getRecommendations(
+          serverId: serverId,
+          baseItem: base,
+          isLocal: false,
+          limit: 40,
+        );
+        // These carry a TMDB id as their own, which is what they match on.
+        items = [
+          for (final item in online)
+            AggregatedItem(
+              id: item.id,
+              serverId: item.serverId,
+              rawData: {
+                ...item.rawData,
+                'ProviderIds': {'Tmdb': item.id},
+              },
+            ),
+        ];
+      }
+      if (items.isNotEmpty) {
+        items = [
+          for (final item in _filterServerRecommendations(
+            await _heldIn(parentId, serverId, items, isSeries: isSeries),
+            base,
+          ))
+            if (!isTitleStarted(item)) item,
+        ];
+      }
+    } catch (e) {
+      debugPrint('[RowDataSource] Library recommendations failed: $e');
+      items = const [];
+    }
+
+    // Hybrid is the server's picks and then Moonfin's. Any other source falls
+    // back on those when it has too few to be worth a row, such as an online
+    // one with nothing set up.
+    if (hybrid || items.length < _minRecommendations) {
+      final local = await getRecommendations(
+        serverId: serverId,
+        baseItem: base,
+        isLocal: true,
+        parentId: parentId,
+        limit: 20,
+      );
+      final known = {for (final item in items) item.id};
+      items = [
+        ...items,
+        for (final item in local)
+          if (!isTitleStarted(item) && !known.contains(item.id)) item,
+      ];
+    }
+    return items.take(20).toList();
+  }
+
+  static const _minRecommendations = 5;
+
+  /// What was watched last in a library, newest first and each title once, with
+  /// the genres and people that say what they have in common.
+  Future<List<AggregatedItem>> loadLibraryHistory(
+    String parentId,
+    String serverId, {
+    required bool isSeries,
+  }) async {
+    const fields = '$_fields,Tags,People,Studios,ProviderIds';
+    final response = await _getItemsWithFallback(
+      parentId: parentId,
+      includeItemTypes: [isSeries ? 'Episode' : 'Movie'],
+      filters: const ['IsPlayed'],
+      sortBy: 'DatePlayed',
+      sortOrder: 'Descending',
+      recursive: true,
+      // Episodes only name their series, and a long binge is a single one.
+      limit: isSeries ? 200 : 20,
+      fields: isSeries ? '' : fields,
+    );
+    final watched = _parseItems(response, serverId);
+    if (!isSeries) return watched;
+    final seriesIds = {for (final episode in watched) ?episode.seriesId};
+    final series = await Future.wait(
+      seriesIds.take(8).map((id) async {
+        try {
+          return AggregatedItem(
+            id: id,
+            serverId: serverId,
+            rawData: await _client.itemsApi.getItem(id, fields: fields),
+          );
+        } catch (_) {
+          return null;
+        }
+      }),
+    );
+    return withoutBlockedItems([...series.nonNulls]);
+  }
+
+  /// The library's own copy of each of [items] it holds, matched by id or by
+  /// provider id. Jellyfin leaves the library out of a lookup by id, and
+  /// another library may hold the same title, so this one is asked for what it
+  /// has from around the same years instead.
+  Future<List<AggregatedItem>> _heldIn(
+    String parentId,
+    String serverId,
+    List<AggregatedItem> items, {
+    required bool isSeries,
+  }) async {
+    final years = {
+      for (final item in items)
+        if (item.productionYear case final year?)
+          if (item.serverId == serverId)
+            year
+          else
+            // TMDB and the server can date a title a year apart.
+            for (final near in [year - 1, year, year + 1]) near,
+    };
+    final yearless = items.any((item) => item.productionYear == null);
+    final held = <String, String>{};
+    for (var start = 0; ; start += _libraryIndexPage) {
+      final page = _rawItems(
+        await _client.itemsApi.getItems(
+          parentId: parentId,
+          includeItemTypes: [isSeries ? 'Series' : 'Movie'],
+          years: yearless ? null : years.toList(),
+          recursive: true,
+          collapseBoxSetItems: false,
+          fields: 'ProviderIds',
+          enableUserData: false,
+          enableTotalRecordCount: false,
+          startIndex: start,
+          limit: _libraryIndexPage,
+        ),
+      );
+      for (final raw in page) {
+        final id = raw['Id']?.toString();
+        if (id == null) continue;
+        held[id] = id;
+        for (final key in _providerKeys(raw)) {
+          held.putIfAbsent(key, () => id);
+        }
+      }
+      if (page.length < _libraryIndexPage) break;
+    }
+    // Only the server's own picks are matched by id, since a TMDB id could be
+    // the id of something else here.
+    final ids = <String>{
+      for (final item in items)
+        if (item.serverId == serverId)
+          ?held[item.id]
+        else
+          ?_providerKeys(item.rawData).map((key) => held[key]).nonNulls.firstOrNull,
+    };
+    if (ids.isEmpty) return const [];
+    final found = {
+      for (final item in _parseItems(
+        await _client.itemsApi.getItems(
+          ids: ids.toList(),
+          fields: '$_fields,RecursiveItemCount',
+          enableTotalRecordCount: false,
+        ),
+        serverId,
+      ))
+        item.id: item,
+    };
+    return withoutBlockedItems([for (final id in ids) ?found[id]]);
+  }
+
   Future<List<AggregatedItem>> getRecommendations({
     required String serverId,
     required AggregatedItem baseItem,
@@ -3315,6 +3510,7 @@ class RowDataSource {
     List<String>? candidateItemTypes,
     int limit = 15,
     bool? includeWatched,
+    String? parentId,
   }) async {
     final prefs = GetIt.instance<UserPreferences>();
     final itemDetail = baseItem.rawData;
@@ -3364,7 +3560,9 @@ class RowDataSource {
       // A pool gathered from a narrowed set of libraries is not the pool a
       // server wide sweep gives, so the scope belongs in the key or a toggled
       // library would keep answering from the cache.
-      final parentIds = await _visibleLibraryIds(types);
+      final parentIds = parentId != null
+          ? [parentId]
+          : await _visibleLibraryIds(types);
       final scope = parentIds?.join(',') ?? '';
 
       final candidatesMap = <String, Map<String, dynamic>>{};

@@ -4965,6 +4965,11 @@ class UserPreferences extends ChangeNotifier {
   static Preference<bool> libraryFolderView(String libraryId) =>
       Preference(key: 'library_folder_view_$libraryId', defaultValue: false);
 
+  /// Whether a library shows its suggestions in place of the grid, until a
+  /// filter or a search asks for titles.
+  static Preference<bool> librarySuggestions(String libraryId) =>
+      Preference(key: 'library_suggestions_$libraryId', defaultValue: false);
+
   static final allGenresImageType = EnumPreference(
     key: 'all_genres_image_type',
     defaultValue: ImageType.thumb,

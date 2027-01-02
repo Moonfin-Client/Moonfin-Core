@@ -167,11 +167,13 @@ Future<void> _pumpLibrary(
 Future<void> _crawlAndLeave(
   WidgetTester tester,
   String themeId,
-  Widget screen,
-) async {
+  Widget screen, {
+  String? shows,
+}) async {
   Future<void> pump() => _pumpLibrary(tester, themeId, screen);
 
   await pump();
+  if (shows != null) expect(find.text(shows), findsOneWidget);
   final found = find.byWidget(screen);
   final problems = await crawlFocus(
     tester,
@@ -305,6 +307,19 @@ void main() {
           );
         });
       }
+    }
+
+    for (final style in LibraryStyle.values) {
+      testWidgets('${style.name} on its suggestions', (tester) async {
+        await prefs.set(UserPreferences.libraryStyle, style);
+        await prefs.set(UserPreferences.librarySuggestions('lib-1'), true);
+        await _crawlAndLeave(
+          tester,
+          ThemeRegistry.builtInIds.first,
+          const LibraryBrowseScreen(libraryId: 'lib-1'),
+          shows: 'Recently Added',
+        );
+      });
     }
 
     // Docked has nothing above the grid but the group chips, so it has to hand
