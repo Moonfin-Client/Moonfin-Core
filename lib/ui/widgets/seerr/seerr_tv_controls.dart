@@ -249,12 +249,16 @@ class SeerrDialogButton extends StatelessWidget {
                   ),
                   if (busyLabel != null) ...[
                     const SizedBox(width: 10),
-                    Text(
-                      busyLabel!,
-                      style: TextStyle(
-                        color: foregroundColor,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        busyLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: foregroundColor,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

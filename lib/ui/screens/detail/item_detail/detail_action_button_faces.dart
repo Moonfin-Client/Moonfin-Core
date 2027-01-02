@@ -126,6 +126,7 @@ class _FrostedButtonFace extends StatefulWidget {
   final IconData? icon;
   final Widget Function(double size, Color color)? iconBuilder;
   final bool isPrimary;
+  final bool isLabeled;
   final bool isActive;
   final Color? activeColor;
   final bool focused;
@@ -141,6 +142,7 @@ class _FrostedButtonFace extends StatefulWidget {
     required this.icon,
     required this.iconBuilder,
     required this.isPrimary,
+    required this.isLabeled,
     required this.isActive,
     required this.activeColor,
     required this.focused,
@@ -171,12 +173,14 @@ class _FrostedButtonFaceState extends State<_FrostedButtonFace> {
     final compact = widget.compact;
     final size = compact ? 46.0 : 60.0;
 
-    if (widget.isPrimary) {
+    if (widget.isPrimary || widget.isLabeled) {
       // Filled in the accent until it has focus. The circles beside it have
       // no fill of their own to match, so Play keeps one on the glass.
       final ink = focused
           ? AppColorScheme.onButtonFocused
-          : AppColorScheme.onAccent;
+          : widget.isPrimary
+          ? AppColorScheme.onAccent
+          : AppColorScheme.onButtonNormal;
       return AnimatedScale(
         scale: focused ? 1.06 : 1,
         duration: duration,
@@ -185,11 +189,16 @@ class _FrostedButtonFaceState extends State<_FrostedButtonFace> {
           height: compact ? 48 : size,
           width: widget.fill ? double.infinity : null,
           constraints: BoxConstraints(minWidth: compact ? 140 : 200),
+          margin: widget.isPrimary || widget.fill
+              ? null
+              : const EdgeInsets.symmetric(horizontal: 4),
           padding: EdgeInsets.symmetric(horizontal: compact ? 20 : 28),
           decoration: BoxDecoration(
             color: focused
                 ? AppColorScheme.buttonFocused
-                : AppColorScheme.accent,
+                : widget.isPrimary
+                ? AppColorScheme.accent
+                : AppColorScheme.buttonFocused.withValues(alpha: 0.14),
             borderRadius: AppRadius.circular(size / 2),
             boxShadow: [
               if (focused)
@@ -388,6 +397,11 @@ class _DetailActionButton extends StatefulWidget {
   /// primary Play pill. Secondary buttons render as circular icon buttons.
   final bool isPrimary;
 
+  /// Shows its label next to the icon at all times, for an action an icon
+  /// alone wouldn't explain. Only the "modern" detail styles need it, since
+  /// the classic one labels every button.
+  final bool isLabeled;
+
   const _DetailActionButton({
     required this.label,
     this.icon,
@@ -406,6 +420,7 @@ class _DetailActionButton extends StatefulWidget {
     this.autofocus = false,
     this.suppressAutoScrollToTop = false,
     this.isPrimary = false,
+    this.isLabeled = false,
   });
 
   @override
@@ -456,6 +471,7 @@ class _DetailActionButtonState extends State<_DetailActionButton>
         icon: widget.icon,
         iconBuilder: widget.iconBuilder,
         isPrimary: widget.isPrimary,
+        isLabeled: widget.isLabeled,
         isActive: widget.isActive,
         activeColor: widget.activeColor,
         focused: showHighlight,
@@ -465,17 +481,20 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     }
     final labelUnder = host?.labelsUnderCircles ?? false;
     // With the circles' labels under them, Play keeps its own in the pill.
-    final labeledPlay = widget.isPrimary && labelUnder;
+    final labeledPill =
+        widget.isLabeled || (widget.isPrimary && labelUnder);
     // Only focus grows a circle. A hovered one that no longer fit its line
     // would wrap to the next, out from under the pointer, then shrink and wrap
     // back.
-    final isExpanded = labeledPlay || (focusShown && !labelUnder);
+    final isExpanded = labeledPill || (focusShown && !labelUnder);
     final scale = _modernButtonScale(context);
 
     // Portrait spans the primary Play full width, with the circular secondary
     // actions wrapping beneath. Landscape keeps it content-width, inline with
     // them.
-    final fullWidth = widget.isPrimary && (host?.fullWidthPrimary ?? false);
+    final fullWidth =
+        (widget.isPrimary || widget.isLabeled) &&
+        (host?.fullWidthPrimary ?? false);
     final double height = isMobile
         ? (fullWidth ? 50.0 : 48.0)
         : (widget.isPrimary ? 54.0 : 52.0) * scale;
@@ -493,9 +512,9 @@ class _DetailActionButtonState extends State<_DetailActionButton>
       final heartColor = (widget.icon == Icons.favorite && widget.isActive)
           ? const Color(0xFFE50914)
           : fg;
-      final pillInner = Container(
+      Widget pill({required bool fills}) => Container(
         height: height,
-        width: double.infinity,
+        width: fills ? double.infinity : null,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -540,7 +559,10 @@ class _DetailActionButtonState extends State<_DetailActionButton>
           ),
         ),
       );
-      return SizedBox(width: double.infinity, child: pillInner);
+      // The scrolling row has no width to fill.
+      return LayoutBuilder(
+        builder: (_, constraints) => pill(fills: constraints.hasBoundedWidth),
+      );
     }
 
     final containerColor = showHighlight
@@ -617,7 +639,7 @@ class _DetailActionButtonState extends State<_DetailActionButton>
     // Play gets the room for a label like "Resume from 1h 12m" without
     // scrolling it, since it holds focus while the page is read.
     final double maxWidth = isExpanded
-        ? (widget.isPrimary ? 280.0 : 200.0) * scale
+        ? (widget.isPrimary || widget.isLabeled ? 280.0 : 200.0) * scale
         : height;
     final double maxLabelWidth =
         (maxWidth -
@@ -712,7 +734,7 @@ class _DetailActionButtonState extends State<_DetailActionButton>
           child: OverflowBox(
             maxWidth: 160 * scale,
             child: Text(
-              showHighlight && !labeledPlay ? widget.label : '',
+              showHighlight && !labeledPill ? widget.label : '',
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,

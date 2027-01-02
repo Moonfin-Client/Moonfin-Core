@@ -73,15 +73,20 @@ void main() {
 
     test('needs a viewer allowed to request movies', () {
       final open = _state([_part(1)]);
-      expect(canRequestCollection(null, open), isFalse);
+      expect(canRequestCollection(null, open, has4k: true), isFalse);
       expect(
-        canRequestCollection(const SeerrUser(id: 1, permissions: 0), open),
+        canRequestCollection(
+          const SeerrUser(id: 1, permissions: 0),
+          open,
+          has4k: true,
+        ),
         isFalse,
       );
       expect(
         canRequestCollection(
           const SeerrUser(id: 1, permissions: SeerrPermission.request),
           open,
+          has4k: true,
         ),
         isTrue,
       );
@@ -92,6 +97,7 @@ void main() {
         canRequestCollection(
           const SeerrUser(id: 1, permissions: SeerrPermission.request),
           heldInHd,
+          has4k: true,
         ),
         isFalse,
       );
@@ -102,8 +108,20 @@ void main() {
             permissions: SeerrPermission.request | SeerrPermission.request4k,
           ),
           heldInHd,
+          has4k: true,
         ),
         isTrue,
+      );
+    });
+
+    test("a viewer allowed 4K gets none from a Seerr without a 4K server", () {
+      expect(
+        canRequestCollection(
+          const SeerrUser(id: 1, permissions: SeerrPermission.admin),
+          heldInHd,
+          has4k: false,
+        ),
+        isFalse,
       );
     });
   });
