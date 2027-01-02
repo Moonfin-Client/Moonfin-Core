@@ -183,6 +183,7 @@ final List<SyncedField> syncedFields = <SyncedField>[
   SyncedField('rewatchIncludeShows', UserPreferences.rewatchIncludeShows, SyncCodec.boolean),
   SyncedField('rewatchIncludeCollections', UserPreferences.rewatchIncludeCollections, SyncCodec.boolean),
   SyncedField('useDetailedSubHeadings', UserPreferences.useDetailedSubHeadings, SyncCodec.boolean),
+  SyncedField('showAlphabeticalFilters', UserPreferences.showAlphabeticalFilters, SyncCodec.boolean),
   SyncedField('favoritesRowSortBy', UserPreferences.favoritesRowSortBy, SyncCodec.enumName, enumValues: prefs.LibrarySortBy.values),
   SyncedField('favoritesRowSortOrder', UserPreferences.favoritesRowSortOrder, SyncCodec.enumName, enumValues: prefs.SortDirection.values),
   SyncedField('collectionsRowShowEpisodes', UserPreferences.collectionsRowShowEpisodes, SyncCodec.boolean),

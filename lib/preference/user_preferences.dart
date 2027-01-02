@@ -774,6 +774,7 @@ class UserPreferences extends ChangeNotifier {
     'pref_show_media_details_on_library_page',
     'pref_library_card_titles',
     'pref_use_detailed_sub_headings',
+    'pref_show_alphabetical_filters',
     'pref_hide_backdrops_in_libraries',
     'pref_show_clock',
     'pref_use_24_hour_clock',

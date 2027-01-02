@@ -417,6 +417,7 @@ void main() {
     'updateNotificationsEnabled',
     'use24HourClock',
     'useDetailedSubHeadings',
+    'showAlphabeticalFilters',
     'videoStartDelay',
     'visualTheme',
     'watchPartyAlerts',
