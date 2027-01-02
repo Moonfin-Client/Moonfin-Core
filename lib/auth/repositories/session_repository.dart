@@ -1263,21 +1263,7 @@ class SessionRepository {
   /// gets its lane too.
   void _bindSiloPlaybackControl() {
     _siloPlaybackControl ??= SiloPlaybackControlSocket.forApp(
-      handle: (message) {
-        // In a watch party the room's controls take pause and resume, and a
-        // guest of a host-only room can't: say so rather than `completed`.
-        // Only that room's interceptor refuses; a cast or SyncPlay one
-        // carries the action on.
-        if (message is PlaystateMessage &&
-            message.command.toLowerCase() != 'stop' &&
-            GetIt.instance.isRegistered<PlaybackManager>() &&
-            GetIt.instance<PlaybackManager>().hasTransportInterceptor &&
-            GetIt.instance.isRegistered<SiloWatchPartyManager>() &&
-            GetIt.instance<SiloWatchPartyManager>().blocksTransport) {
-          throw StateError('Transport belongs to the watch party');
-        }
-        return _handleRemoteCommand(message);
-      },
+      handle: _handleSiloControlCommand,
       terminate: (sessionId, reason) async {
         if (!GetIt.instance.isRegistered<PlaybackManager>()) return;
         // Like a remote Stop, it outdates any PlayNow still on its way.
@@ -1370,7 +1356,12 @@ class SessionRepository {
     } catch (_) {}
   }
 
-  Future<void> _handleRemoteCommand(ServerWebSocketMessage event) async {
+  /// [siloControl] is a command from Silo's playback control lane: a track
+  /// pick holds for this playback only, and what can't be applied throws.
+  Future<void> _handleRemoteCommand(
+    ServerWebSocketMessage event, {
+    bool siloControl = false,
+  }) async {
     switch (event) {
       case PlayMessage():
         await _handlePlayMessage(event);
@@ -1388,14 +1379,23 @@ class SessionRepository {
           final generation = _remoteVolumeGeneration;
           final result = _remoteVolumeFlight.then((_) async {
             if (generation == _remoteVolumeGeneration) {
-              await _handleGeneralCommandMessage(event);
+              await _handleGeneralCommandMessage(
+                event,
+                siloControl: siloControl,
+              );
+            } else if (siloControl) {
+              // Playback changed while this waited its turn.
+              throw const SiloCommandRejected('not_playing');
             }
           });
           // A failed setter shouldn't block the next adjustment.
           _remoteVolumeFlight = result.catchError((_) {});
           await result;
         } else {
-          await _handleGeneralCommandMessage(event);
+          await _handleGeneralCommandMessage(
+            event,
+            siloControl: siloControl,
+          );
         }
       default:
         break;
@@ -1417,6 +1417,44 @@ class SessionRepository {
     _activeServerId = serverId;
     _activeUserId = userId;
   }
+
+  /// Runs a command from Silo's playback control lane: like a Jellyfin
+  /// remote's, except what it can't apply throws, so the lane reports it
+  /// rejected instead of completed.
+  Future<void> _handleSiloControlCommand(
+    ServerWebSocketMessage message,
+  ) async {
+    // A seek or volume with no player yet would be dropped; refuse it
+    // rather than report it applied.
+    final hasPlayer =
+        GetIt.instance.isRegistered<PlaybackManager>() &&
+        GetIt.instance<PlaybackManager>().backend != null;
+    if (!hasPlayer &&
+        ((message is GeneralCommandMessage && message.name == 'SetVolume') ||
+            (message is PlaystateMessage &&
+                message.command.toLowerCase() == 'seek'))) {
+      throw const SiloCommandRejected('not_playing');
+    }
+    // In a watch party the room's controls take pause and resume, and a
+    // guest of a host-only room can't: say so rather than `completed`.
+    // Only that room's interceptor refuses; a cast or SyncPlay one
+    // carries the action on.
+    if (message is PlaystateMessage &&
+        message.command.toLowerCase() != 'stop' &&
+        GetIt.instance.isRegistered<PlaybackManager>() &&
+        GetIt.instance<PlaybackManager>().hasTransportInterceptor &&
+        GetIt.instance.isRegistered<SiloWatchPartyManager>() &&
+        GetIt.instance<SiloWatchPartyManager>().blocksTransport) {
+      throw StateError('Transport belongs to the watch party');
+    }
+    // An administrator's track pick is for this session only, not the
+    // viewer's saved choice for the item or the series.
+    await _handleRemoteCommand(message, siloControl: true);
+  }
+
+  @visibleForTesting
+  Future<void> handleSiloControlCommandForTest(ServerWebSocketMessage event) =>
+      _handleSiloControlCommand(event);
 
   /// Lets a test drive a command straight in, so every name a control surface
   /// sends can be checked against what the receiver does with it.
@@ -1730,9 +1768,9 @@ class SessionRepository {
       case 'stop':
         await _stopRemotePlayback(manager);
       case 'seek':
-        final seek = _durationFromTicks(message.seekPositionTicks);
-        if (seek != null) {
-          await manager.seekTo(seek);
+        final ticks = message.seekPositionTicks;
+        if (ticks != null && ticks >= 0) {
+          await manager.seekTo(Duration(microseconds: ticks ~/ 10));
         }
       case 'nexttrack':
         await manager.next();
@@ -1823,8 +1861,9 @@ class SessionRepository {
   }
 
   Future<void> _handleGeneralCommandMessage(
-    GeneralCommandMessage message,
-  ) async {
+    GeneralCommandMessage message, {
+    bool siloControl = false,
+  }) async {
     final manager = GetIt.instance<PlaybackManager>();
     switch (message.name.toLowerCase()) {
       case 'displaymessage':
@@ -1834,10 +1873,15 @@ class SessionRepository {
         }
       case 'setvolume':
         final raw = message.arguments['Volume'];
-        if (raw != null) {
-          final volume = _normalizeVolume(raw);
-          if (volume != null) await _setLocalVolume(manager, volume);
+        final volume = raw == null ? null : _normalizeVolume(raw);
+        if (volume == null) {
+          if (siloControl) throw const SiloCommandRejected('invalid_payload');
+          return;
         }
+        if (siloControl && manager.backend == null) {
+          throw const SiloCommandRejected('not_playing');
+        }
+        await _setLocalVolume(manager, volume);
       case 'mute':
         await _setRemoteMuted(manager, true);
       case 'unmute':
@@ -1870,7 +1914,7 @@ class SessionRepository {
       case 'setaudiostreamindex':
         final index = _parseIntArg(message.arguments, 'Index');
         if (index != null) {
-          await manager.changeAudioTrack(index);
+          await manager.changeAudioTrack(index, sessionOnly: siloControl);
         }
       case 'setsubtitlestreamindex':
         final index = _parseIntArg(message.arguments, 'Index');
@@ -1878,10 +1922,10 @@ class SessionRepository {
           return;
         }
         if (index < 0) {
-          await manager.disableSubtitles();
+          await manager.disableSubtitles(sessionOnly: siloControl);
           return;
         }
-        await manager.changeSubtitleTrack(index);
+        await manager.changeSubtitleTrack(index, sessionOnly: siloControl);
       case 'setrepeatmode':
         final mode = message.arguments['RepeatMode'];
         if (mode != null) {

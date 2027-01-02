@@ -198,7 +198,7 @@ class _Manager extends PlaybackManager {
   int? get subtitleStreamIndex => subtitleIndex;
 
   @override
-  Future<void> disableSubtitles() async {
+  Future<void> disableSubtitles({bool sessionOnly = false}) async {
     subtitleChanges.add(-1);
     subtitleIndex = null;
   }
@@ -208,6 +208,7 @@ class _Manager extends PlaybackManager {
     int streamIndex, {
     bool userInitiated = true,
     bool refreshStreams = false,
+    bool sessionOnly = false,
   }) async {
     subtitleChanges.add(streamIndex);
     subtitleIndex = streamIndex;
