@@ -149,6 +149,8 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
   /// The stream's container: `hls` for a playlist, else a file.
   String container = 'hls';
 
+  StreamPlayMethod playMethod = StreamPlayMethod.directStream;
+
   /// Whether the server is unreachable: every replan and resolve throws.
   bool unreachable = false;
 
@@ -165,7 +167,7 @@ class _Resolver extends MediaStreamResolver implements StreamReplanner {
         streamUrl: 'https://example.test/$session/plan-$plan?token=$token',
         mediaSourceId: 'source',
         playSessionId: session,
-        playMethod: StreamPlayMethod.directStream,
+        playMethod: playMethod,
         container: container,
         requestHeaders: {'Authorization': 'Bearer $token'},
       );
@@ -496,6 +498,71 @@ void main() {
         expect(manager.isReconnecting, isFalse);
         expect(states, [true, false]);
         expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+      });
+    });
+
+    test('reopens a converted stream that fails mid-play where the viewer '
+        'skipped to', () {
+      final resolver = _Resolver()..playMethod = StreamPlayMethod.transcode;
+      _withPlayback(resolver, (async, manager, backend, service) {
+        // The player never got there and still reports where it was.
+        unawaited(manager.notifyExternalSeek(const Duration(minutes: 5)));
+        backend.emitPosition(const Duration(minutes: 20));
+        async.elapse(const Duration(seconds: 8));
+        backend.errors.add({
+          'event': 'playerError',
+          'kind': 'unsupported_container',
+          'recoverable': true,
+        });
+        backend.errors.add({'event': 'error', 'error': 'Playback error'});
+        async.flushMicrotasks();
+        expect(manager.isReconnecting, isTrue);
+        expect(manager.bringupState.phase, isNot(PlaybackBringupPhase.failed));
+
+        async.elapse(const Duration(seconds: 1));
+
+        expect(backend.playStarts.last, const Duration(minutes: 5));
+        expect(manager.isReconnecting, isFalse);
+        expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+      });
+    });
+
+    test('reopens where it was once the last skip has landed', () {
+      final resolver = _Resolver()..playMethod = StreamPlayMethod.transcode;
+      _withPlayback(resolver, (async, manager, backend, service) {
+        unawaited(manager.notifyExternalSeek(const Duration(minutes: 5)));
+        backend.emitPosition(const Duration(minutes: 5, seconds: 1));
+        async.elapse(const Duration(seconds: 20));
+        backend.emitPosition(const Duration(minutes: 5, seconds: 21));
+        async.flushMicrotasks();
+        backend.errors.add({
+          'event': 'playerError',
+          'kind': 'unsupported_container',
+          'recoverable': true,
+        });
+        async.elapse(const Duration(seconds: 2));
+
+        expect(
+          backend.playStarts.last,
+          const Duration(minutes: 5, seconds: 21),
+        );
+      });
+    });
+
+    test('gives up on a converted stream that keeps failing', () {
+      final resolver = _Resolver()..playMethod = StreamPlayMethod.transcode;
+      _withPlayback(resolver, (async, manager, backend, service) {
+        for (var i = 0; i < 200; i++) {
+          backend.errors.add({
+            'event': 'playerError',
+            'kind': 'unsupported_container',
+            'recoverable': true,
+          });
+          backend.errors.add({'event': 'error', 'error': 'Playback error'});
+          async.elapse(const Duration(seconds: 1));
+        }
+        expect(manager.isReconnecting, isFalse);
+        expect(resolver.requests.length, lessThan(15));
       });
     });
 

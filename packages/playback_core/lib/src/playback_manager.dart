@@ -277,6 +277,14 @@ class PlaybackManager implements AudioOwnable {
   int? _subtitleIndexBeforeBrief;
   Duration _lastKnownPosition = Duration.zero;
 
+  /// The viewer's last seek and when they made it, until the player reports
+  /// being there. A stream that dies on a seek can keep reporting the old
+  /// position, and a reopen belongs where the viewer was going.
+  ({Duration target, DateTime at})? _pendingSeek;
+
+  static const _seekLandedWithin = Duration(seconds: 5);
+  static const _pendingSeekLifetime = Duration(minutes: 1);
+
   /// Where the server has an item that starts from zero resuming, reported
   /// until playback moves past zero. A Restart that never plays would otherwise
   /// wipe it, since servers store progress reports too.
@@ -1650,6 +1658,11 @@ class PlaybackManager implements AudioOwnable {
         final position = _mediaPosition(pos);
         state.setPosition(position);
         if (pos > Duration.zero) _movedTo(position);
+        final seek = _pendingSeek;
+        if (seek != null &&
+            (position - seek.target).abs() < _seekLandedWithin) {
+          _pendingSeek = null;
+        }
         // A backend can refuse a speed it was given - bitstreamed audio cannot
         // be time stretched - so track what it actually settled on rather than
         // leaving the UI showing a rate that is not happening.
@@ -2623,6 +2636,7 @@ class PlaybackManager implements AudioOwnable {
         isErrorRecovery: true,
         replanReason: ReplanReason.trackChange,
         reason: 'connection-lost',
+        atPosition: _unlandedSeekTarget,
         allowStartupRecovery: false,
         autoPlay: !_viewerPaused,
         shouldProceed: () =>
@@ -3042,6 +3056,15 @@ class PlaybackManager implements AudioOwnable {
       if (!canReResolve()) {
         if (kind == 'unsupported_video' && !_streamRecoveryInFlight) {
           await _stopForUnsupportedVideo();
+        } else if (kind == 'unsupported_container' &&
+            resolution?.playMethod == StreamPlayMethod.transcode &&
+            !_waitingForMedia &&
+            !_streamRecoveryInFlight &&
+            _canReconnect(resolution)) {
+          // The server made this stream for the player, and it was playing.
+          // What broke is the session, such as the system's media service
+          // dying during a seek, and a fresh one plays.
+          _beginReconnect(kind!);
         }
         return;
       }
@@ -3456,6 +3479,7 @@ class PlaybackManager implements AudioOwnable {
     // The shown position is seeded too: an auto-advance keeps the queue, so
     // nothing resets it, and the stop report takes the furthest of the two.
     _lastKnownPosition = startPosition;
+    _pendingSeek = null;
     state.setPosition(startPosition);
     // A reopen goes on with what the first start had left to report.
     if (!reopening) {
@@ -4805,6 +4829,20 @@ class PlaybackManager implements AudioOwnable {
     if (position > Duration.zero) _resumePointUntilPlaying = null;
   }
 
+  void _seekingTo(Duration position) {
+    _movedTo(position);
+    _pendingSeek = (target: position, at: clock());
+  }
+
+  /// Where a seek the stream died on was going, or null when none is pending.
+  /// An old one never landed for another reason, such as a seek past the end.
+  Duration? get _unlandedSeekTarget {
+    final seek = _pendingSeek;
+    return seek != null && clock().difference(seek.at) < _pendingSeekLifetime
+        ? seek.target
+        : null;
+  }
+
   /// Where the server has [item] resuming, or null for music and for an item
   /// without user data.
   Duration? _resumePointOf(dynamic item) {
@@ -4826,7 +4864,7 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> seekTo(Duration position) async {
     if (await _maybeIntercept(TransportAction.seek, position: position)) return;
-    _movedTo(position);
+    _seekingTo(position);
     // While one is being served the stream is being replaced, so a new seek
     // only moves its target.
     if (_seekReplanRunning) {
@@ -4903,7 +4941,7 @@ class PlaybackManager implements AudioOwnable {
   /// anyone, gets the same notice a [seekTo] would have given.
   Future<void> notifyExternalSeek(Duration playerPosition) async {
     final position = _mediaPosition(playerPosition);
-    _movedTo(position);
+    _seekingTo(position);
     await _maybeIntercept(TransportAction.seek, position: position);
   }
 
@@ -6145,6 +6183,7 @@ class PlaybackManager implements AudioOwnable {
     _itemKnownDuration = itemDuration;
     _currentResolution = null;
     _lastKnownPosition = startPosition;
+    _pendingSeek = null;
     state.setPosition(startPosition);
 
     if (queueUrls.isNotEmpty) {
