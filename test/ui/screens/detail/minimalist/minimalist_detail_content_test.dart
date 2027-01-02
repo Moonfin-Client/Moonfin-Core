@@ -1025,6 +1025,179 @@ void main() {
     expect(tester.getRect(rail).bottom, lessThan(size.height));
   });
 
+  for (final size in const [
+    Size(667, 375),
+    Size(678, 466),
+    Size(700, 600),
+  ]) {
+    testWidgets('an episode keeps its buttons in one row under its still at '
+        '$size', (tester) async {
+      seriesWithSeasons(3);
+      final data = itemData('Episode')
+        ..['Name'] = 'A long episode name ' * 4
+        ..['SeriesId'] = 'series-1'
+        ..['ParentIndexNumber'] = 1
+        ..['ImageTags'] = {'Primary': 'still-tag'};
+      await pumpContent(tester, viewModel('Episode', data: data), size: size);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(tester.takeException(), isNull);
+      final still = tester.getRect(
+        find.byKey(const ValueKey('minimalist-episode-still')),
+      );
+      final actions = tester.getRect(
+        find.byKey(const ValueKey('minimalist-actions')),
+      );
+      expect(still.bottom, lessThanOrEqualTo(actions.top));
+      expect(actions.right, greaterThan(still.left));
+      expect(actions.height, lessThan(100));
+    });
+  }
+
+  Map<String, dynamic> episodeWithStill() => itemData('Episode')
+    ..['SeriesId'] = 'series-1'
+    ..['ParentIndexNumber'] = 1
+    ..['ImageTags'] = {'Primary': 'still-tag'};
+
+  testWidgets('the buttons keep focus when they move under the still', (
+    tester,
+  ) async {
+    seriesWithSeasons(3);
+    await pumpContent(
+      tester,
+      viewModel('Episode', data: episodeWithStill()),
+      size: const Size(860, 600),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    final actions = find.byKey(const ValueKey('minimalist-actions'));
+    final still = find.byKey(const ValueKey('minimalist-episode-still'));
+    expect(
+      tester.getRect(actions).right,
+      lessThanOrEqualTo(tester.getRect(still).left),
+    );
+
+    final state = tester.state(actions);
+    final node = tester
+        .widgetList<Focus>(
+          find.descendant(of: actions, matching: find.byType(Focus)),
+        )
+        .map((focus) => focus.focusNode)
+        .nonNulls
+        .where((node) => node.canRequestFocus)
+        .last;
+    node.requestFocus();
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, same(node));
+
+    tester.view.physicalSize = const Size(780, 600);
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(actions).top,
+      greaterThanOrEqualTo(tester.getRect(still).bottom),
+    );
+    expect(tester.state(actions), same(state));
+    expect(FocusManager.instance.primaryFocus, same(node));
+  });
+
+  testWidgets('a longer button row goes under the still sooner', (
+    tester,
+  ) async {
+    Future<bool> under() async {
+      seriesWithSeasons(3);
+      await pumpContent(
+        tester,
+        viewModel('Episode', data: episodeWithStill()),
+        size: const Size(880, 600),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      return tester
+              .getRect(find.byKey(const ValueKey('minimalist-actions')))
+              .top >=
+          tester
+              .getRect(find.byKey(const ValueKey('minimalist-episode-still')))
+              .bottom;
+    }
+
+    expect(await under(), isFalse);
+    await prefs.set(UserPreferences.detailButtonsMaxVisible, 5);
+    expect(await under(), isTrue);
+  });
+
+  testWidgets('Kids Mode keeps its buttons beside the still while they fit', (
+    tester,
+  ) async {
+    await prefs.set(UserPreferences.kidsModeEnabled, true);
+    seriesWithSeasons(3);
+    await pumpContent(
+      tester,
+      viewModel('Episode', data: episodeWithStill()),
+      size: const Size(700, 600),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final actions = find.byKey(const ValueKey('minimalist-actions'));
+    final still = find.byKey(const ValueKey('minimalist-episode-still'));
+    expect(
+      tester.getRect(actions).right,
+      lessThanOrEqualTo(tester.getRect(still).left),
+    );
+  });
+
+  testWidgets('a short phone held upright scrolls to the rail', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.phone);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    const size = Size(466, 560);
+    seriesWithSeasons(3);
+    final data = itemData('Episode')
+      ..['Name'] = 'A long episode name of two lines'
+      ..['SeriesId'] = 'series-1'
+      ..['ParentIndexNumber'] = 1
+      ..['CommunityRating'] = 6.4;
+    await pumpContent(tester, viewModel('Episode', data: data), size: size);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.takeException(), isNull);
+    final rail = find.byKey(const ValueKey('minimalist-episode-rail'));
+    expect(tester.getRect(rail).bottom, greaterThan(size.height));
+
+    await tester.drag(
+      find.byKey(const ValueKey('minimalist-branding')),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(rail).bottom, lessThan(size.height));
+  });
+
+  testWidgets('an episode keeps its buttons beside its still on a tablet', (
+    tester,
+  ) async {
+    seriesWithSeasons(3);
+    final data = itemData('Episode')
+      ..['SeriesId'] = 'series-1'
+      ..['ParentIndexNumber'] = 1
+      ..['ImageTags'] = {'Primary': 'still-tag'};
+    await pumpContent(
+      tester,
+      viewModel('Episode', data: data),
+      size: const Size(1180, 820),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final still = tester.getRect(
+      find.byKey(const ValueKey('minimalist-episode-still')),
+    );
+    final actions = tester.getRect(
+      find.byKey(const ValueKey('minimalist-actions')),
+    );
+    expect(actions.bottom, moreOrLessEquals(still.bottom, epsilon: 1));
+    expect(actions.right, lessThanOrEqualTo(still.left));
+  });
+
   testWidgets('a small canvas gets more than three cards', (tester) async {
     // A 1080p Android TV hands Flutter 960 points. A card sized for a wider
     // canvas takes better than a quarter of that, which fits three.

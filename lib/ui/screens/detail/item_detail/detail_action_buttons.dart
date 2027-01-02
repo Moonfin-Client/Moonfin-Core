@@ -1252,6 +1252,22 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
     return count;
   }
 
+  /// Whether a modern row capped at [maxVisible] stays on one line in [width].
+  static bool modernRowFits(
+    BuildContext context,
+    double width, {
+    required int maxVisible,
+    required bool overflowAsMenu,
+  }) {
+    if (_isCompact(context)) {
+      // A menu's More comes on top of the cap here.
+      final tiles = maxVisible + (overflowAsMenu ? 1 : 0);
+      return tiles * _kMobileActionTileWidth + (tiles - 1) * 4.0 <= width;
+    }
+    final scale = _desktopUiScale();
+    return inlineRowCapacity(width, 8.0 * scale, scale: scale) >= maxVisible;
+  }
+
   /// The count that fits the host's column on a desktop or TV: the [stacked]
   /// line under a full-width Play plus Play's own slot when there's one, or
   /// what a row holds inline with Play and its ellipsis or More at the end.

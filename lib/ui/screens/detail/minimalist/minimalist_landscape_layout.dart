@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../util/platform_detection.dart';
@@ -21,8 +23,15 @@ class MinimalistLandscapeLayout extends StatelessWidget {
   /// tighten along with everything else.
   static const double _kShortCanvas = 640;
 
-  final Widget branding;
+  static const double _kAsideGap = 48;
+
+  /// Built knowing whether the [aside] leaves the column beside it too narrow
+  /// for a row of buttons.
+  final Widget Function({required bool narrow}) branding;
   final Widget actions;
+
+  /// Whether [actions] stay in one row at a width.
+  final bool Function(double width) actionsFit;
 
   final Widget? ratings;
 
@@ -34,14 +43,17 @@ class MinimalistLandscapeLayout extends StatelessWidget {
   /// puts its own still here, since the backdrop behind is the whole show and
   /// says nothing about which part of it you're on.
   final Widget? aside;
+  final double asideWidth;
 
   const MinimalistLandscapeLayout({
     super.key,
     required this.branding,
     required this.actions,
+    required this.actionsFit,
     this.ratings,
     this.episodes,
     this.aside,
+    this.asideWidth = 0,
   });
 
   @override
@@ -78,19 +90,34 @@ class MinimalistLandscapeLayout extends StatelessWidget {
           );
 
           const measure = BoxConstraints(maxWidth: 760);
-          final content = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ConstrainedBox(constraints: measure, child: branding),
-              if (ratings != null) ...[
-                SizedBox(height: short ? 10 : 14),
-                ratings!,
-              ],
-              SizedBox(height: brandingToActions),
-              ConstrainedBox(constraints: measure, child: actions),
+          // The buttons go under the aside rather than wrap beside it.
+          final narrow =
+              aside != null &&
+              !PlatformDetection.isTV &&
+              !actionsFit(
+                math.min(
+                  measure.maxWidth,
+                  constraints.maxWidth -
+                      sides.horizontal -
+                      _kAsideGap -
+                      asideWidth,
+                ),
+              );
+
+          final heading = [
+            ConstrainedBox(
+              constraints: measure,
+              child: branding(narrow: narrow),
+            ),
+            if (ratings != null) ...[
+              SizedBox(height: short ? 10 : 14),
+              ratings!,
             ],
-          );
+          ];
+          final buttons = [
+            SizedBox(height: brandingToActions),
+            ConstrainedBox(constraints: measure, child: actions),
+          ];
 
           return SingleChildScrollView(
             clipBehavior: Clip.none,
@@ -104,19 +131,28 @@ class MinimalistLandscapeLayout extends StatelessWidget {
                   children: [
                     Padding(
                       padding: sides,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.bottomLeft,
-                              child: content,
-                            ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    ...heading,
+                                    if (!narrow) ...buttons,
+                                  ],
+                                ),
+                              ),
+                              if (aside != null) ...[
+                                const SizedBox(width: _kAsideGap),
+                                aside!,
+                              ],
+                            ],
                           ),
-                          if (aside != null) ...[
-                            const SizedBox(width: 48),
-                            aside!,
-                          ],
+                          if (narrow) ...buttons,
                         ],
                       ),
                     ),
