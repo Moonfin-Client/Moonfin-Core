@@ -1065,7 +1065,7 @@ class RowDataSource {
 
       final displayItems = showEpisodes
           ? _capItems(flatItems)
-          : _collapseEpisodesToSeries(flatItems, serverId);
+          : await _collapseEpisodesToSeries(flatItems, serverId);
 
       return HomeRow(
         id: rowId,
@@ -1156,7 +1156,7 @@ class RowDataSource {
     );
     final items = showEpisodes
         ? _capItems(row.items)
-        : _collapseEpisodesToSeries(row.items, serverId);
+        : await _collapseEpisodesToSeries(row.items, serverId);
     return row.copyWith(items: items, totalCount: items.length);
   }
 
@@ -2996,12 +2996,19 @@ class RowDataSource {
   /// Replaces the episodes in [items] with one card for each series they came
   /// from, sitting where that series first appeared. Anything else is left
   /// alone, including an episode with no series to fold into.
-  List<AggregatedItem> _collapseEpisodesToSeries(
+  ///
+  /// An episode says little about its series, so the cards built here are
+  /// then swapped for the series themselves, read by id in batches. A card
+  /// stays as built when its batch fails or its series is missing from the
+  /// answer. That includes a series [_parseItems] drops as blocked: its card
+  /// was shown before this read existed and still is.
+  Future<List<AggregatedItem>> _collapseEpisodesToSeries(
     List<AggregatedItem> items,
     String serverId,
-  ) {
+  ) async {
     final result = <AggregatedItem>[];
     final seenSeriesIds = <String>{};
+    final builtIds = <String>[];
     for (final item in items) {
       // Track series that arrive whole too, so a playlist holding both a series
       // and one of its episodes still shows a single card.
@@ -3019,6 +3026,7 @@ class RowDataSource {
         continue;
       }
       if (!seenSeriesIds.add(seriesId)) continue;
+      builtIds.add(seriesId);
       // Only the fields an episode carries about its series are safe to lift.
       // Anything describing the episode itself, its watched state above all,
       // would read as the whole series being part watched.
@@ -3038,7 +3046,29 @@ class RowDataSource {
         },
       ));
     }
-    return result;
+    if (builtIds.isEmpty) return result;
+
+    final series = <String, AggregatedItem>{};
+    await Future.wait([
+      for (var i = 0; i < builtIds.length; i += _libraryCopyBatch)
+        () async {
+          try {
+            final response = await _client.itemsApi.getItems(
+              ids: builtIds.skip(i).take(_libraryCopyBatch).toList(),
+              fields: _fields,
+              enableImageTypes: _imageTypes,
+              imageTypeLimit: _imageTypeLimit,
+              enableTotalRecordCount: false,
+            ).timeout(const Duration(seconds: 6));
+            for (final item in _parseItems(response, serverId)) {
+              series[item.id] = item;
+            }
+          } catch (e) {
+            debugPrint('[RowDataSource] Series for folded episodes failed: $e');
+          }
+        }(),
+    ]);
+    return [for (final item in result) series[item.id] ?? item];
   }
 
   Future<List<AggregatedItem>> _enrichNextUpItemsWithSeriesLastPlayed(
