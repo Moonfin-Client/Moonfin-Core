@@ -872,6 +872,7 @@ void setActiveStreamResolver(MediaServerClient client) {
     canReachServer: () =>
         !_getIt.isRegistered<ConnectivityService>() ||
         _getIt<ConnectivityService>().canReachServer,
+    userId: () => client.userId,
     onStopped: _onItemStopped,
   );
 

@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
+import 'package:dio/dio.dart';
 import 'package:playback_core/playback_core.dart';
 
 import '../data/repositories/offline_repository.dart';
@@ -24,10 +28,14 @@ class LocalAwarePlayerService implements PlayerService {
   )?
   _onStopped;
 
+  /// The account on the server that reports go out under.
+  final String? Function() _userId;
+
   LocalAwarePlayerService(
     this._inner,
     this._offlineRepo, {
     required bool Function() canReachServer,
+    required String? Function() userId,
     void Function(
       dynamic mediaItem,
       StreamResolutionResult resolution,
@@ -35,7 +43,61 @@ class LocalAwarePlayerService implements PlayerService {
     )?
     onStopped,
   }) : _canReachServer = canReachServer,
+       _userId = userId,
        _onStopped = onStopped;
+
+  static const _resendEvery = Duration(seconds: 10);
+
+  /// By then someone may have gone on watching on another device, and the old
+  /// position would replace theirs.
+  static const _resendFor = Duration(minutes: 10);
+
+  /// The stop report the server didn't get. Without it the server counts on
+  /// by itself and keeps a resume point nobody reached.
+  ({
+    String itemId,
+    String? userId,
+    Future<void> Function() send,
+    DateTime until,
+  })?
+  _unsentStop;
+  Timer? _resend;
+
+  /// A server that's down or starting up can also cut the connection or have
+  /// the proxy in front of it answer with a 5xx.
+  static bool _neverArrived(Object error) =>
+      error is DioException && (error.response?.statusCode ?? 500) >= 500;
+
+  void _keepStop(String itemId, String? userId, Future<void> Function() send) {
+    _unsentStop = (
+      itemId: itemId,
+      userId: userId,
+      send: send,
+      until: clock.now().add(_resendFor),
+    );
+    _resendLater();
+  }
+
+  void _resendLater() {
+    _resend?.cancel();
+    _resend = Timer(_resendEvery, _sendKeptStop);
+  }
+
+  Future<void> _sendKeptStop() async {
+    _resend?.cancel();
+    final stop = _unsentStop;
+    if (stop == null) return;
+    // Once someone else is signed in it would change their resume point.
+    if (stop.userId == _userId() && clock.now().isBefore(stop.until)) {
+      try {
+        await stop.send();
+      } catch (error) {
+        if (!identical(_unsentStop, stop)) return;
+        if (_neverArrived(error)) return _resendLater();
+      }
+    }
+    if (identical(_unsentStop, stop)) _unsentStop = null;
+  }
 
   /// Skips a zero position, which would overwrite the row's resume point.
   Future<void> _recordLocal(dynamic mediaItem, int positionTicks) async {
@@ -61,6 +123,15 @@ class LocalAwarePlayerService implements PlayerService {
     int? audioStreamIndex,
     int? subtitleStreamIndex,
   }) async {
+    // The same item says where it is from here on. Another one would make the
+    // server forget that the last stop is still missing.
+    final unsent = _unsentStop;
+    if (unsent != null) {
+      if (unsent.itemId == MediaStreamResolver.extractItemId(mediaItem)) {
+        _unsentStop = null;
+      }
+      await _sendKeptStop();
+    }
     if (!resolution.isLocalMedia) {
       return _inner.onPlaybackStart(
         mediaItem,
@@ -128,12 +199,26 @@ class LocalAwarePlayerService implements PlayerService {
   }) async {
     try {
       if (!resolution.isLocalMedia) {
-        return await _inner.onPlaybackStop(
-          mediaItem,
-          resolution,
-          position,
-          releaseLiveStream: releaseLiveStream,
-        );
+        final userId = _userId();
+        Future<void> send({required bool releaseLiveStream}) =>
+            _inner.onPlaybackStop(
+              mediaItem,
+              resolution,
+              position,
+              releaseLiveStream: releaseLiveStream,
+            );
+        try {
+          return await send(releaseLiveStream: releaseLiveStream);
+        } catch (error) {
+          if (_neverArrived(error)) {
+            _keepStop(
+              MediaStreamResolver.extractItemId(mediaItem),
+              userId,
+              () => send(releaseLiveStream: false),
+            );
+          }
+          rethrow;
+        }
       }
       await _recordLocal(mediaItem, position.inMicroseconds * 10);
       await _forward(
@@ -160,5 +245,8 @@ class LocalAwarePlayerService implements PlayerService {
   }
 
   @override
-  void dispose() => _inner.dispose();
+  void dispose() {
+    _resend?.cancel();
+    _inner.dispose();
+  }
 }
