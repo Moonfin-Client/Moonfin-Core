@@ -819,12 +819,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     return raw.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
   }
 
-  bool get _hasSubtitleStreams =>
+  bool get _hasSubtitles =>
+      TrackPicker.hasCaptions ||
       _currentPlaybackMediaStreams().any((s) => s['Type'] == 'Subtitle');
 
   bool get _hasSubtitleChoices {
     final item = _queue.currentItem;
-    return _hasSubtitleStreams ||
+    return _hasSubtitles ||
         item is AggregatedItem && TrackPicker.canDownloadRemoteSubtitles(item);
   }
 
@@ -1049,6 +1050,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       _showThrottledPlaybackError(
         AppLocalizations.of(context).transcodeAudioCodecNotSupported,
       );
+    });
+    TrackPicker.followCaptions(_manager, () {
+      if (mounted) setState(() {});
     });
     void leavePlayer(void _) {
       if (!mounted || _isStopping) return;
@@ -1355,7 +1359,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _tvTransportLastFocus.dispose();
     _tvSecondaryLastFocus.dispose();
     if (!_isMinimizing) unawaited(_autoHdrSwitcher.restore());
-    if (!_isMinimizing) TrackPicker.resetDelays();
+    if (!_isMinimizing) TrackPicker.reset();
     _themeMusicService.setExternalAudioActive(false);
     if (!PlatformDetection.isTV) _pipService.enableAutoPiP(false);
     if (_wasAlwaysOnTopOnEntry == false && _isAlwaysOnTop) {
@@ -6426,9 +6430,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         final showSubtitleButton = _hasSubtitleChoices;
         final quickSubtitles =
             !PlatformDetection.isTV &&
-            _hasSubtitleStreams &&
+            _hasSubtitles &&
             _prefs.get(UserPreferences.quickSubtitleToggle);
-        final subtitleButtonIcon = _hasSubtitleStreams
+        final subtitleButtonIcon = _hasSubtitles
             ? Icons.subtitles_outlined
             : Icons.download_rounded;
         final hidden = osdButtonLayout.hidden(_prefs);

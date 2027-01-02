@@ -15,6 +15,7 @@ import '../../../data/models/aggregated_item.dart';
 import '../../../data/services/log_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../playback/delay_limits.dart';
+import '../../../playback/live_captions.dart';
 import '../../../playback/subtitle_cue_loader.dart';
 import '../../../playback/subtitle_style.dart';
 import '../../../preference/user_preferences.dart';
@@ -45,14 +46,27 @@ abstract final class TrackPicker {
   /// video moves between them.
   static double audioDelay = 0;
 
-  static void resetDelays() {
+  static void reset() {
     // Backends outlive the player, so the next playback would otherwise keep
     // this delay while the picker shows none.
     if (audioDelay != 0 && GetIt.instance.isRegistered<PlaybackManager>()) {
       unawaited(GetIt.instance<PlaybackManager>().backend?.setAudioDelay(0));
     }
     audioDelay = 0;
+    _captions?.dispose();
+    _captions = null;
   }
+
+  /// The captions inside the video, held here for the same reason. None is on
+  /// until the viewer picks one.
+  static LiveCaptions? _captions;
+
+  static bool get hasCaptions => _captions?.tracks.isNotEmpty ?? false;
+
+  /// Offers the captions inside the video from here on, and calls [onChanged]
+  /// when they come or go.
+  static void followCaptions(PlaybackManager manager, VoidCallback onChanged) =>
+      (_captions ??= LiveCaptions(manager)..pick(null)).listen(onChanged);
 
   /// Doesn't look at the item's media sources, since a queued episode often
   /// arrives without them.
@@ -119,6 +133,12 @@ abstract final class TrackPicker {
           : '',
     );
     final streams = choices.streams;
+    final captions = audio || secondary
+        ? const <EmbeddedCaptionTrack>[]
+        : _captions?.tracks ?? const [];
+    final captionPosition = (manager.subtitleStreamIndex ?? -1) >= 0
+        ? -1
+        : captions.indexWhere((track) => track.id == _captions?.activeId);
     final showSlots =
         !audio &&
         !secondary &&
@@ -155,7 +175,9 @@ abstract final class TrackPicker {
       if (showSlots) ...[
         TrackOption(
           label: l10n.primarySubtitleSlot,
-          subtitle: trackLabel(manager.subtitleStreamIndex),
+          subtitle: captionPosition >= 0
+              ? captions[captionPosition].label
+              : trackLabel(manager.subtitleStreamIndex),
         ),
         TrackOption(
           label: l10n.secondarySubtitleSlot,
@@ -163,6 +185,7 @@ abstract final class TrackPicker {
         ),
       ] else ...[
         ...choices.options,
+        for (final track in captions) captionOption(track, l10n),
         if (canDownloadRemote)
           TrackOption(
             label: l10n.downloadSubtitlesLabel,
@@ -331,7 +354,15 @@ abstract final class TrackPicker {
             ? l10n.secondarySubtitleTrack
             : l10n.subtitleTrack,
         options: options,
-        selectedIndex: showSlots ? null : choices.selectedIndex,
+        selectedIndex: showSlots
+            ? null
+            : captions.isEmpty
+            ? choices.selectedIndex
+            : subtitleMenuSelectedRow(
+                streamPosition: (choices.selectedIndex ?? 0) - 1,
+                captionPosition: captionPosition,
+                streamCount: streams.length,
+              ),
         dividerBefore:
             syncRow ?? (delayLimits == null ? null : options.length - 1),
         useRootNavigator: useRootNavigator,
@@ -439,12 +470,23 @@ abstract final class TrackPicker {
       return;
     }
     if (!audio) {
+      final target = subtitleMenuRowTarget(
+        row: result,
+        streamCount: streams.length,
+        captionCount: captions.length,
+      ).captionPosition;
+      if (target != null) {
+        await mutate('captions', () => _captions?.pick(captions[target].id));
+        onSubtitlesChanged?.call();
+        return;
+      }
+      if (streamIndex != null) unawaited(_captions?.pick(null));
       if (streamIndex == -1) {
         await mutate('subtitles_off', manager.disableSubtitles);
         onSubtitlesChanged?.call();
         return;
       }
-      if (canDownloadRemote && result - 1 == streams.length) {
+      if (canDownloadRemote && result - 1 == streams.length + captions.length) {
         await _downloadRemoteSubtitles(
           context,
           manager: manager,

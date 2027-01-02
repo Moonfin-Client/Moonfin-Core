@@ -49,6 +49,7 @@ import '../../widgets/prismatic_video_view.dart';
 import '../../widgets/playback/player_loading_overlay.dart';
 import '../../widgets/playback/stream_info_dialog.dart';
 import '../../widgets/playback/subtitle_lift.dart';
+import '../../widgets/playback/track_choices.dart';
 import '../../widgets/player_volume_control.dart';
 import '../../widgets/track_selector_dialog.dart';
 import '../../widgets/live_tv/channel_carousel_overlay.dart';
@@ -1725,14 +1726,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
         ),
       );
     }
-    for (final track in captions) {
-      options.add(
-        TrackOption(
-          label: track.label,
-          subtitle: track.language ?? l10n.embedded,
-        ),
-      );
-    }
+    options.addAll(captions.map((track) => captionOption(track, l10n)));
 
     unawaited(() async {
       final result = await TrackSelectorDialog.show(

@@ -105,6 +105,42 @@ class _Manager extends PlaybackManager {
       false;
 }
 
+class _CaptionedBackend extends Fake implements PlayerBackend {
+  final on = <int>[];
+
+  @override
+  final embeddedCaptionTracks = const [EmbeddedCaptionTrack(id: 1, label: 'CC1')];
+
+  @override
+  Stream<void> get tracksChangedStream => const Stream.empty();
+
+  @override
+  double get subtitleDelaySeconds => 0;
+
+  @override
+  Future<void> setEmbeddedCaptionTrack(int id) async => on.add(id);
+}
+
+class _CaptionedManager extends _Manager {
+  _CaptionedManager(super.backend, {super.resolution});
+
+  @override
+  int? subtitleStreamIndex = -1;
+
+  @override
+  Future<int?> getSubtitleStreamIndexAsync() async => subtitleStreamIndex;
+
+  @override
+  Future<void> disableSubtitles() async => subtitleStreamIndex = -1;
+
+  @override
+  Future<void> changeSubtitleTrack(
+    int index, {
+    bool userInitiated = true,
+    bool refreshStreams = false,
+  }) async => subtitleStreamIndex = index;
+}
+
 void main() {
   late AppLocalizations l10n;
 
@@ -118,7 +154,7 @@ void main() {
     final store = PreferenceStore();
     await store.init();
     GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
-    TrackPicker.resetDelays();
+    TrackPicker.reset();
   });
 
   tearDown(() => GetIt.instance.reset());
@@ -185,6 +221,56 @@ void main() {
     expect(canDownload('Audio'), isFalse);
   });
 
+  testWidgets('captions inside the film follow its subtitles', (tester) async {
+    final backend = _CaptionedBackend();
+    final manager = _CaptionedManager(
+      backend,
+      resolution: const StreamResolutionResult(
+        streamUrl: 'http://server/film',
+        mediaSourceId: 'film',
+        playMethod: StreamPlayMethod.directPlay,
+        mediaStreams: [
+          {'Index': 2, 'Type': 'Subtitle', 'Codec': 'srt', 'Title': 'English'},
+        ],
+      ),
+    );
+    addTearDown(TrackPicker.reset);
+    TrackPicker.followCaptions(manager, () {});
+    expect(TrackPicker.hasCaptions, isTrue);
+
+    final rows = [l10n.off, '1 - English', 'CC1'];
+
+    /// The row the menu marks as it opens, before [then] is tapped.
+    Future<String> marked(String then) async {
+      await openPicker(tester, manager, audio: false);
+      double height(Finder row) => tester.getCenter(row).dy;
+      final heights = [for (final row in rows) height(find.text(row))];
+      expect(heights, [...heights]..sort());
+      final mark = height(find.byIcon(Icons.check_circle));
+      await tester.tap(find.text(then));
+      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+      return rows[heights.lastIndexWhere((row) => row <= mark)];
+    }
+
+    expect(await marked('CC1'), l10n.off);
+    expect(backend.on, [1]);
+    expect(await marked('1 - English'), 'CC1');
+    expect(manager.subtitleStreamIndex, 2);
+    expect(await marked('CC1'), '1 - English');
+    expect(manager.subtitleStreamIndex, -1);
+    expect(backend.on, [1, 1]);
+    expect(await marked(l10n.off), 'CC1');
+    expect(await marked('CC1'), l10n.off);
+
+    // The next episode starts with a subtitle of its own.
+    manager.subtitleStreamIndex = 2;
+    expect(await marked(l10n.off), '1 - English');
+    expect(await marked(l10n.off), l10n.off);
+
+    TrackPicker.reset();
+    expect(TrackPicker.hasCaptions, isFalse);
+  });
+
   testWidgets('reports its dialog opening and closing', (tester) async {
     final events = <bool>[];
     await openPicker(tester, PlaybackManager(), onDialogOpenChanged: events.add);
@@ -231,11 +317,11 @@ void main() {
     GetIt.instance.registerSingleton<PlaybackManager>(_Manager(backend));
     TrackPicker.audioDelay = 0.2;
 
-    TrackPicker.resetDelays();
+    TrackPicker.reset();
     expect(backend.audioDelays, [0.0]);
     expect(TrackPicker.audioDelay, 0);
 
-    TrackPicker.resetDelays();
+    TrackPicker.reset();
     expect(backend.audioDelays, [0.0]);
   });
 
@@ -345,7 +431,7 @@ void main() {
   testWidgets('the audio delay shows the saved default and edits around it', (
     tester,
   ) async {
-    TrackPicker.resetDelays();
+    TrackPicker.reset();
     final backend = _Backend()..audioDelayBaseSeconds = -0.12;
     await openPicker(tester, _Manager(backend));
     // The saved default shows even though nothing was dialed in yet.
@@ -365,7 +451,7 @@ void main() {
     await tester.pump();
     expect(find.text('-120 ms'), findsOneWidget);
     expect(backend.audioDelays, [0.01, 0.0]);
-    TrackPicker.resetDelays();
+    TrackPicker.reset();
   });
 
   testWidgets('unnamed subtitle slots show labels and keep controls above the track list', (tester) async {

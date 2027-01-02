@@ -157,6 +157,32 @@ void main() {
     expect(manager.calls, ['caption 1', 'caption 1']);
   });
 
+  captionsTest('wait while a server subtitle is on', (tester) async {
+    report(_tracks());
+    captions.pick(1);
+    await tester.pump(settled);
+    manager.subtitleStreamIndex = 2;
+    manager.openStream();
+    report(_tracks());
+    await tester.pump(settled);
+    expect(manager.calls, ['caption 1']);
+
+    manager.subtitleStreamIndex = -1;
+    manager.openStream();
+    report(_tracks());
+    await tester.pump(settled);
+    expect(manager.calls, ['caption 1', 'caption 1']);
+  });
+
+  captionsTest('tell only the last one listening', (tester) async {
+    var later = 0;
+    captions.listen(() => later++);
+    report(_tracks());
+
+    expect(changes, 0);
+    expect(later, 1);
+  });
+
   captionsTest('follow the manager to another backend', (tester) async {
     final first = manager.backend;
     manager.backend = _Backend(manager.calls);

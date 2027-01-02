@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:playback_core/playback_core.dart';
 
-/// The captions a live channel carries inside its video, and the one that is
-/// on. The choice lives here because they have no stream index the manager
-/// could hold.
+/// The captions a live channel or a film carries inside its video, and the one
+/// that's on. The choice lives here because they have no stream index the
+/// manager could hold.
 class LiveCaptions {
   LiveCaptions(this._manager);
 
@@ -34,8 +34,9 @@ class LiveCaptions {
       );
 
   /// Keeps the selection on through new streams and other backends, and calls
-  /// [onChanged] each time the tracks change.
+  /// [onChanged], in place of an earlier one, each time the tracks change.
   void listen(void Function() onChanged) {
+    _stopListening();
     void follow(PlayerBackend? backend) {
       _tracksSub?.cancel();
       _tracksSub = backend?.tracksChangedStream.listen((_) {
@@ -80,7 +81,9 @@ class LiveCaptions {
     }
     if (tracks.isEmpty) {
       _applied = false;
-    } else if (!_applied && tracks.any((track) => track.id == activeId)) {
+    } else if (!_applied &&
+        (_manager.subtitleStreamIndex ?? -1) < 0 &&
+        tracks.any((track) => track.id == activeId)) {
       _applied = true;
       unawaited(_apply(activeId!));
     }
@@ -95,10 +98,14 @@ class LiveCaptions {
     }
   }
 
-  void dispose() {
+  void _stopListening() {
     _backendSub?.cancel();
     _bringupSub?.cancel();
     _tracksSub?.cancel();
+  }
+
+  void dispose() {
+    _stopListening();
     unawaited(pick(null));
   }
 }

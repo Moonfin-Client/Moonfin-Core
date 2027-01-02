@@ -5,6 +5,10 @@ import '../../../util/secondary_subtitle_track_selection.dart';
 import '../../../util/subtitle_track_logic.dart';
 import '../track_selector_dialog.dart';
 
+/// A caption the player found inside the video, as a subtitle menu lists it.
+TrackOption captionOption(EmbeddedCaptionTrack track, AppLocalizations l10n) =>
+    TrackOption(label: track.label, subtitle: track.language ?? l10n.embedded);
+
 /// The audio or subtitle tracks of what is playing, as the track picker lists
 /// them, with the current one picked out. Shared by the full player and the
 /// mini player so both offer the same list in the same order.

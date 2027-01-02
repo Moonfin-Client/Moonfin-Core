@@ -198,7 +198,7 @@ class VideoMiniPlayerController {
     if (backend != null) unawaited(backend.releaseNativeHdrPresenter(this));
     unawaited(autoHdrSwitcher.restore());
     GetIt.instance<PlaybackManager>().autoAdvanceEnabled = true;
-    TrackPicker.resetDelays();
+    TrackPicker.reset();
   }
 }
 
@@ -292,6 +292,7 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
         _persistVolume();
       }),
     ]);
+    TrackPicker.followCaptions(_manager, _rebuild);
     unawaited(_loadTrickplay());
     unawaited(_loadSegments());
   }
@@ -368,7 +369,7 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
   /// plus room for the skip label when it shows.
   double _rightSideWidth(double scale) {
     var buttons = 3; // audio, volume or mute, and open player
-    if (_streamCount('Subtitle') > 0 || _canDownloadSubtitles) buttons++;
+    if (_hasSubtitles || _canDownloadSubtitles) buttons++;
     if (GetIt.instance.isRegistered<SyncPlayManager>() &&
         GetIt.instance<SyncPlayManager>().state.enabled) {
       buttons++;
@@ -376,11 +377,11 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
     return buttons * 44 * scale + (_askSegment != null ? 160 : 0);
   }
 
-  int _streamCount(String type) =>
-      _manager.currentResolution?.mediaStreams
-          .where((s) => s['Type'] == type)
-          .length ??
-      0;
+  bool get _hasSubtitles =>
+      TrackPicker.hasCaptions ||
+      (_manager.currentResolution?.mediaStreams ?? const []).any(
+        (s) => s['Type'] == 'Subtitle',
+      );
 
   bool get _canDownloadSubtitles {
     final item = _queue.currentItem;
@@ -775,11 +776,11 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
                           onPressed: _skipAskedSegment,
                         ),
                       ),
-                    if (_streamCount('Subtitle') > 0 || _canDownloadSubtitles)
+                    if (_hasSubtitles || _canDownloadSubtitles)
                       _TransportButton(
-                        icon: _streamCount('Subtitle') == 0
-                            ? Icons.download_rounded
-                            : Icons.subtitles_outlined,
+                        icon: _hasSubtitles
+                            ? Icons.subtitles_outlined
+                            : Icons.download_rounded,
                         tooltip: l10n.subtitles,
                         size: 22 * scale,
                         extent: 44 * scale,
