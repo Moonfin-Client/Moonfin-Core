@@ -1946,6 +1946,33 @@ void main() {
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   });
 
+  testWidgets('an Android TV player is still there after Home', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.tv);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    manager.setBackend(_Player(const Duration(minutes: 12)));
+    await mountRoutedPlayer(tester);
+    manager.state.setPlaying(true);
+    await tester.pump();
+
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pump(const Duration(seconds: 5));
+    expect(manager.stopCalls, 0);
+    [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pump();
+    expect(find.byType(VideoPlayerScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   testWidgets('a quick seek doesn\'t carry over to the next queued item', (
     tester,
   ) async {

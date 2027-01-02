@@ -1686,6 +1686,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           // Apple TV comes back to the player ([PlaybackLifecycleHandler]).
           if (_state.isPlaying &&
               _activeMedia3Backend == null &&
+              _activePrismaticBackend == null &&
               !PlatformDetection.isAppleTV) {
             _scheduleTvBackgroundExit();
           }
