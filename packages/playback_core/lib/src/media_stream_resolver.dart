@@ -443,6 +443,27 @@ abstract class MediaStreamResolver {
     return subs;
   }
 
+  /// Links to the fonts among a file's attachments. Covers and other files are
+  /// left out, since muxers don't agree on one MIME type for a font.
+  static List<String> extractSubtitleFontUrls(
+    List<Map<String, dynamic>> attachments,
+    String baseUrl,
+  ) {
+    return [
+      for (final attachment in attachments)
+        if (attachment['DeliveryUrl'] case final String url
+            when url.isNotEmpty && _isFontAttachment(attachment))
+          '$baseUrl$url',
+    ];
+  }
+
+  static bool _isFontAttachment(Map<String, dynamic> attachment) {
+    final name = attachment['FileName']?.toString().toLowerCase() ?? '';
+    if (const ['.ttf', '.otf', '.ttc'].any(name.endsWith)) return true;
+    final type = attachment['MimeType']?.toString().toLowerCase() ?? '';
+    return type.contains('font') || type.contains('opentype');
+  }
+
   /// Embedded SRT and WebVTT tracks the server can also hand out as a file,
   /// for the secondary subtitle overlay, which fetches its track itself. Kept
   /// apart from [extractExternalSubtitles] so the primary subtitle paths keep

@@ -109,6 +109,9 @@ class PlaybackMediaSource {
   final String? liveStreamId;
   final PlayMethod? defaultPlayMethod;
   final List<Map<String, dynamic>> mediaStreams;
+
+  /// Files embedded in the container, the fonts its subtitles use among them.
+  final List<Map<String, dynamic>> mediaAttachments;
   final int? defaultAudioStreamIndex;
   final int? defaultSubtitleStreamIndex;
   final List<String> transcodingReasons;
@@ -137,6 +140,7 @@ class PlaybackMediaSource {
     this.liveStreamId,
     this.defaultPlayMethod,
     this.mediaStreams = const [],
+    this.mediaAttachments = const [],
     this.defaultAudioStreamIndex,
     this.defaultSubtitleStreamIndex,
     this.transcodingReasons = const [],
@@ -162,6 +166,10 @@ class PlaybackMediaSource {
         liveStreamId: json['LiveStreamId'] as String?,
         mediaStreams: (json['MediaStreams'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
+            const [],
+        mediaAttachments: (json['MediaAttachments'] as List?)
+                ?.whereType<Map<String, dynamic>>()
+                .toList() ??
             const [],
         defaultAudioStreamIndex: json['DefaultAudioStreamIndex'] as int?,
         defaultSubtitleStreamIndex: json['DefaultSubtitleStreamIndex'] as int?,

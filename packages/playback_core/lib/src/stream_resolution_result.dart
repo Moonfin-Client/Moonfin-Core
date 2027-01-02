@@ -50,6 +50,10 @@ class StreamResolutionResult {
   /// Embedded SRT and WebVTT tracks the server can serve as files, offered
   /// only as a secondary subtitle.
   final List<ExternalSubtitle> embeddedTextSubtitles;
+
+  /// Where the server hands out the fonts embedded in the file. A transcode
+  /// leaves them behind, and its styled subtitles still ask for them.
+  final List<String> subtitleFontUrls;
   final List<Map<String, dynamic>> mediaStreams;
   final int? selectedAudioStreamIndex;
   final int? selectedSubtitleStreamIndex;
@@ -115,6 +119,7 @@ class StreamResolutionResult {
     this.normalizationGainDb,
     this.externalSubtitles = const [],
     this.embeddedTextSubtitles = const [],
+    this.subtitleFontUrls = const [],
     this.mediaStreams = const [],
     this.selectedAudioStreamIndex,
     this.selectedSubtitleStreamIndex,

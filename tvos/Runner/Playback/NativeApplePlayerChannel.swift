@@ -612,6 +612,8 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
                 dolbyVisionBaseLayerOnly: (args["dolbyVisionBaseLayerOnly"] as? Bool) ?? false,
                 externalSubtitles: AetherPlayerWrapper.externalSubtitleTracks(
                     from: args["externalSubtitles"]),
+                subtitleFonts: (args["subtitleFontUrls"] as? [String] ?? [])
+                    .compactMap(URL.init(string:)),
                 subtitleDelay: ((args["subtitleDelayMs"] as? NSNumber)?.doubleValue ?? 0) / 1000,
                 audioDelay: ms(args["audioDelayMs"]),
                 secondarySubtitle: AetherPlayerWrapper.secondarySubtitleConfiguration(from: args),
