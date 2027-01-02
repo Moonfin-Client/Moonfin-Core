@@ -2010,17 +2010,19 @@ void main() {
       expect(_transcodingMaxAudioChannels(profile), isEmpty);
     });
 
-    test('an explicit stereo channel cap also caps the transcode target', () {
-      final profile = DeviceProfileBuilder.build(
-        settings: DeviceProfileSettings(maxAudioChannels: 2),
-        universalAudioDecode: true,
-      );
+    for (final cap in [1, 2, 6]) {
+      test('an explicit cap of $cap channels also caps the transcode target', () {
+        final profile = DeviceProfileBuilder.build(
+          settings: DeviceProfileSettings(maxAudioChannels: cap),
+          universalAudioDecode: true,
+        );
 
-      final channels = _transcodingMaxAudioChannels(profile);
-      expect(channels, isNotEmpty);
-      expect(channels, everyElement('2'));
-      expect(_videoAudioChannelsConditionValue(profile), '2');
-    });
+        final channels = _transcodingMaxAudioChannels(profile);
+        expect(channels, isNotEmpty);
+        expect(channels, everyElement('$cap'));
+        expect(_videoAudioChannelsConditionValue(profile), '$cap');
+      });
+    }
 
     test('multichannel routes do not cap the transcode target', () {
       final profile = DeviceProfileBuilder.build(universalAudioDecode: true);

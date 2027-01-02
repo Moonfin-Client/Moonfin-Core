@@ -372,11 +372,9 @@ class DeviceProfileBuilder {
     // Transcode-target channel cap. A universal-decode player that downmixes
     // on its own delivers stereo itself, so its transcodes stay uncapped
     // (a video-forced transcode would otherwise collapse to 2ch and
-    // contradict the 8ch direct-play advertisement). An explicit user cap of
-    // 1-2 channels is a stated intent and stays honored end to end.
-    final capTranscodeToStereo =
-        limitStereoDirectPlay ||
-        (maxAudioChannels > 0 && maxAudioChannels <= 2);
+    // contradict the 8ch direct-play advertisement). An explicit user cap is a
+    // stated intent and stays honored end to end. 0 is no cap.
+    final transcodeMaxChannels = limitStereoDirectPlay ? 2 : maxAudioChannels;
     final effectiveAudioFallbackCodec = _resolveAudioFallbackCodec(
       requested: audioFallbackCodec,
       capabilityProfile: capabilityProfile,
@@ -507,7 +505,8 @@ class DeviceProfileBuilder {
         'AudioCodec': mpegTsAudioCodecs.join(','),
         'CopyTimestamps': false,
         'EnableSubtitlesInManifest': true,
-        if (capTranscodeToStereo) 'MaxAudioChannels': '2',
+        if (transcodeMaxChannels > 0)
+          'MaxAudioChannels': '$transcodeMaxChannels',
       };
       final fmp4VideoProfile = <String, dynamic>{
         'Type': 'Video',
@@ -524,7 +523,8 @@ class DeviceProfileBuilder {
         ).join(','),
         'CopyTimestamps': false,
         'EnableSubtitlesInManifest': true,
-        if (capTranscodeToStereo) 'MaxAudioChannels': '2',
+        if (transcodeMaxChannels > 0)
+          'MaxAudioChannels': '$transcodeMaxChannels',
       };
       transcodingProfiles = <Map<String, dynamic>>[
         // The server takes the first profile it can satisfy, so the order
@@ -538,7 +538,8 @@ class DeviceProfileBuilder {
           'Container': 'ts',
           'Protocol': 'hls',
           'AudioCodec': 'aac',
-          if (capTranscodeToStereo) 'MaxAudioChannels': '2',
+          if (transcodeMaxChannels > 0)
+            'MaxAudioChannels': '$transcodeMaxChannels',
         },
       ];
     } else {
