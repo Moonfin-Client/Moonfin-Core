@@ -144,6 +144,8 @@ Future<bool> _runWithDolbyVisionStartupFallbackPrompt(
       if (!needsFallback &&
           HdrStreamCapability.needsDolbyVisionFallback(
             stream,
+            allowDolbyVisionProfile7ElDirectPlay:
+                allowDolbyVisionProfile7ElDirectPlay,
             playsProfile8BaseLayer: playsProfile8BaseLayer,
           )) {
         needsFallback = true;

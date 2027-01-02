@@ -64,9 +64,13 @@ bool _needsDolbyVisionFallback(
   UserPreferences prefs,
 ) {
   final playsProfile8BaseLayer = PrismaticBackend.pickedIn(prefs);
+  final allowDolbyVisionProfile7ElDirectPlay =
+      _allowDolbyVisionProfile7ElDirectPlay(prefs);
   for (final stream in resolution.mediaStreams) {
     if (HdrStreamCapability.needsDolbyVisionFallback(
       stream,
+      allowDolbyVisionProfile7ElDirectPlay:
+          allowDolbyVisionProfile7ElDirectPlay,
       playsProfile8BaseLayer: playsProfile8BaseLayer,
     )) {
       return true;
@@ -190,17 +194,20 @@ String? dolbyVisionTranscodeReason(
   return null;
 }
 
+bool _allowDolbyVisionProfile7ElDirectPlay(UserPreferences prefs) =>
+    KnownDefects.shouldAllowDolbyVisionProfile7ElDirectPlay(
+      behavior: prefs.get(
+        UserPreferences.dolbyVisionProfile7DirectPlayBehavior,
+      ),
+      // The media3 backend carries the DoVi compat chain, so P7 renders
+      // through conversion or stripping wherever it plays.
+      hasDoviCompat: PlatformDetection.isAndroid,
+    );
+
 bool _hasUnsupportedDolbyVisionProfile(StreamResolutionResult resolution) {
   final prefs = _getIt<UserPreferences>();
   final allowDolbyVisionProfile7ElDirectPlay =
-      KnownDefects.shouldAllowDolbyVisionProfile7ElDirectPlay(
-        behavior: prefs.get(
-          UserPreferences.dolbyVisionProfile7DirectPlayBehavior,
-        ),
-        // The media3 backend carries the DoVi compat chain, so P7 renders
-        // through conversion or stripping wherever it plays.
-        hasDoviCompat: PlatformDetection.isAndroid,
-      );
+      _allowDolbyVisionProfile7ElDirectPlay(prefs);
   for (final stream in resolution.mediaStreams) {
     if (HdrStreamCapability.streamNeedsDolbyVisionProfileTranscode(
       stream,

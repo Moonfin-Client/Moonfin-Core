@@ -78,6 +78,8 @@ String? checkClientDolbyVisionTranscodeReason(
   final needsFallback = streams.any(
     (stream) => HdrStreamCapability.needsDolbyVisionFallback(
       stream,
+      allowDolbyVisionProfile7ElDirectPlay:
+          allowDolbyVisionProfile7ElDirectPlay,
       playsProfile8BaseLayer: playsProfile8BaseLayer,
     ),
   );
