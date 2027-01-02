@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -25,6 +26,8 @@ class _Repository extends Mock implements MediaBarRepository {}
 class _MdbList extends Mock implements MdbListRepository {}
 
 class _Client extends Mock implements MediaServerClient {}
+
+class _ItemsApi extends Mock implements ItemsApi {}
 
 class _Cache implements MediaBarCacheStore {
   final saved = <String, List<MediaBarSlideItem>>{};
@@ -61,6 +64,7 @@ void main() {
   late _Sync sync;
   late List<Completer<MediaBarState>> loads;
   late _Cache cache;
+  late Future<Map<String, dynamic>> Function() heldTitles;
 
   setUpAll(() => registerFallbackValue(<MediaBarSlideItem>[]));
 
@@ -73,6 +77,11 @@ void main() {
     GetIt.instance.registerSingleton<PluginSyncService>(sync);
     loads = [];
     cache = _Cache();
+    heldTitles = () async => {
+      'Items': [
+        {'Id': 'cached'},
+      ],
+    };
     repository = _Repository();
     when(() => repository.loadItems()).thenAnswer((_) {
       final load = Completer<MediaBarState>();
@@ -90,6 +99,16 @@ void main() {
     final client = _Client();
     when(() => client.baseUrl).thenReturn('http://server');
     when(() => client.userId).thenReturn('user');
+    final itemsApi = _ItemsApi();
+    when(() => client.itemsApi).thenReturn(itemsApi);
+    when(
+      () => itemsApi.getItems(
+        ids: any(named: 'ids'),
+        recursive: any(named: 'recursive'),
+        limit: any(named: 'limit'),
+        enableTotalRecordCount: any(named: 'enableTotalRecordCount'),
+      ),
+    ).thenAnswer((_) => heldTitles());
     return MediaBarViewModel(
       repository,
       mdbList ?? _MdbList(),
@@ -140,6 +159,44 @@ void main() {
     expect(viewModel.items.single.itemId, 'cached');
     expect(cache.saved.values.single.single.itemId, 'fresh');
     viewModel.dispose();
+  });
+
+  Future<String> shownWhen(
+    Future<Map<String, dynamic>> Function() reply,
+  ) async {
+    await seedCache();
+    heldTitles = reply;
+    final viewModel = create();
+    unawaited(viewModel.load());
+    await pumpEventQueue();
+    loads.single.complete(const MediaBarReady([fresh]));
+    await pumpEventQueue();
+    final shown = viewModel.items.single.itemId;
+    viewModel.dispose();
+    return shown;
+  }
+
+  Future<Map<String, dynamic>> failWith(int status) {
+    final request = RequestOptions();
+    return Future.error(
+      DioException(
+        requestOptions: request,
+        response: Response(requestOptions: request, statusCode: status),
+      ),
+    );
+  }
+
+  test('a random draw shows at once when a saved title was removed', () async {
+    expect(await shownWhen(() async => {'Items': []}), 'fresh');
+    expect(cache.saved.values.single.single.itemId, 'fresh');
+  });
+
+  test('a random draw shows at once when the server has none left', () async {
+    expect(await shownWhen(() => failWith(404)), 'fresh');
+  });
+
+  test('the saved slides stay when the server cannot be asked', () async {
+    expect(await shownWhen(() => failWith(503)), 'cached');
   });
 
   test('a dated source swaps in the fresh slides', () async {

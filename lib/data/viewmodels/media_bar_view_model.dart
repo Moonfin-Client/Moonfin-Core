@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
@@ -233,8 +234,12 @@ class MediaBarViewModel extends ChangeNotifier {
       // A new random draw would swap the slide out from under the viewer, so
       // it waits on disk for the next start instead.
       if (fromCache && nextState is MediaBarReady && _isRandomSource) {
-        unawaited(_saveForNextStart(cacheKey, nextState.items));
-        return;
+        final removed = await _hasRemovedTitle(previousReady!.items);
+        if (loadGeneration != _loadGeneration || _reloadAfterLoad) return;
+        if (!removed) {
+          unawaited(_saveForNextStart(cacheKey, nextState.items));
+          return;
+        }
       }
 
       if (nextState is MediaBarError &&
@@ -260,6 +265,32 @@ class MediaBarViewModel extends ChangeNotifier {
       }
     }
   }
+
+  Future<bool> _hasRemovedTitle(List<MediaBarSlideItem> items) async {
+    final ids = [
+      for (final item in items)
+        if (!item.isExternal) item.itemId,
+    ];
+    if (ids.isEmpty) return false;
+    try {
+      final response = await _client.itemsApi.getItems(
+        ids: ids,
+        recursive: true,
+        limit: ids.length,
+        enableTotalRecordCount: false,
+      );
+      final held = {
+        for (final raw in response['Items'] as List) _bareId('${raw['Id']}'),
+      };
+      return !ids.every((id) => held.contains(_bareId(id)));
+    } on DioException catch (e) {
+      return e.response?.statusCode == 404;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static String _bareId(String id) => id.replaceAll('-', '').toLowerCase();
 
   bool get _isRandomSource =>
       _prefs.get(UserPreferences.mediaBarSourceType) ==
