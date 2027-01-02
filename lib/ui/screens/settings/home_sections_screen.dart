@@ -3607,5 +3607,6 @@ String homeSectionTypeLabel(HomeSectionType type, AppLocalizations l10n) =>
       HomeSectionType.sinceYouWatched5 => l10n.sinceYouWatchedRowNumber(5),
       HomeSectionType.rewatch => l10n.rewatchRowTitle,
       HomeSectionType.seasonal => l10n.seasonalRow,
+      HomeSectionType.leavingSoon => l10n.leavingSoon,
       HomeSectionType.none => l10n.none,
     };

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/models/home_row.dart';
 import 'package:moonfin/data/services/home_row_cache_store.dart';
+import 'package:moonfin/data/services/leaving_soon.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
@@ -55,6 +56,43 @@ void main() {
     final rows = await store.read('key');
 
     expect(rows?.map((r) => r.rowType), [HomeRowType.resume]);
+  });
+
+  // A title kept since the save would come back with the cached row.
+  test('does not persist the Leaving Soon row', () async {
+    await store.write('key', [
+      _row(leavingSoonRowId, HomeRowType.pluginDynamic),
+      _row('resume', HomeRowType.resume),
+    ]);
+
+    final rows = await store.read('key');
+
+    expect(rows?.map((r) => r.id), ['resume']);
+  });
+
+  // Home hides a section the cache has nothing for as empty, so the rows the
+  // cache leaves out on purpose must answer the same way there.
+  test('the rows it never saves are the ones it calls never cached', () {
+    expect(
+      HomeRowCacheStore.isNeverCached(
+        _row(leavingSoonRowId, HomeRowType.pluginDynamic),
+      ),
+      isTrue,
+    );
+    expect(
+      HomeRowCacheStore.isNeverCached(
+        _row('liveTvOnNow', HomeRowType.liveTvOnNow),
+      ),
+      isTrue,
+    );
+    expect(
+      HomeRowCacheStore.isNeverCached(_row('seasonal', HomeRowType.pluginDynamic)),
+      isFalse,
+    );
+    expect(
+      HomeRowCacheStore.isNeverCached(_row('resume', HomeRowType.resume)),
+      isFalse,
+    );
   });
 
   // The home saves once its sections load and again when the resume row

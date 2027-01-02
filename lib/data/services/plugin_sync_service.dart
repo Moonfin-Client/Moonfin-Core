@@ -18,6 +18,7 @@ import '../../data/repositories/seerr_repository.dart';
 import '../models/notification_history_item.dart';
 import 'seerr/seerr_discover_sliders.dart';
 import 'incomplete_recordings_service.dart';
+import 'leaving_soon.dart';
 import 'recording_owners_service.dart';
 import 'moonbase_endpoint.dart';
 import 'server_messages_service.dart';
@@ -146,6 +147,11 @@ class PluginSyncService extends ChangeNotifier {
 
   /// Whether the plugin serves the JustWatch and TMDB discover chart rows.
   bool _discoverChartsSupported = false;
+
+  /// Whether the admin turned on Moonbase's Leaving Soon countdown. Older
+  /// plugins leave it out.
+  bool _leavingSoonSupported = false;
+  bool get leavingSoonSupported => _pluginAvailable && _leavingSoonSupported;
   bool _recommendationsSupported = false;
   bool get recommendationsSupported =>
       _pluginAvailable && _recommendationsSupported;
@@ -158,8 +164,9 @@ class PluginSyncService extends ChangeNotifier {
   bool get calendarAvailable => _pluginAvailable && _calendarAvailable;
 
   /// Whether the server can fill the external row [type] (IMDb, TMDB, MDBList
-  /// Watching Now, seasonal and the calendars), which decides both whether the
-  /// row picker offers it and whether Home draws it. Null for every other row.
+  /// Watching Now, seasonal, Leaving Soon and the calendars), which decides
+  /// both whether the row picker offers it and whether Home draws it. Null for
+  /// every other row.
   /// [serverBuildsSeasonal] says whether the server makes its own seasonal row
   /// (Silo), and it's only asked when the plugin can't fill that row.
   bool? externalRowAvailable(
@@ -190,6 +197,7 @@ class PluginSyncService extends ChangeNotifier {
                 _prefs.get(UserPreferences.mdblistApiKey).trim().isNotEmpty),
       prefs.HomeSectionType.seasonal =>
         _pluginAvailable || (serverBuildsSeasonal?.call() ?? false),
+      prefs.HomeSectionType.leavingSoon => leavingSoonSupported,
       prefs.HomeSectionType.radarrCalendar ||
       prefs.HomeSectionType.sonarrCalendar => calendarAvailable,
       _ => null,
@@ -372,6 +380,7 @@ class PluginSyncService extends ChangeNotifier {
     _tmdbReviewsSupported = false;
     _tmdbDetailsSupported = false;
     _discoverChartsSupported = false;
+    _leavingSoonSupported = false;
     _recommendationsSupported = false;
     _smartSearchEnabled = false;
     _calendarAvailable = false;
@@ -495,6 +504,8 @@ class PluginSyncService extends ChangeNotifier {
           _readBool(pingResult, 'tmdbDetailsSupported') ?? false;
       _discoverChartsSupported =
           _readBool(pingResult, 'discoverChartsSupported') ?? false;
+      _leavingSoonSupported =
+          _readBool(pingResult, 'leavingSoonSupported') ?? false;
       _recommendationsSupported =
           _readBool(pingResult, 'recommendationsSupported') ?? false;
       _smartSearchEnabled =
@@ -1776,6 +1787,92 @@ class PluginSyncService extends ChangeNotifier {
     return null;
   }
 
+  /// The Leaving Soon Home row Moonbase built for this user.
+  Future<Map<String, dynamic>?> fetchLeavingSoonRow(
+    MediaServerClient client,
+  ) async {
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+
+    try {
+      final response = await _dio.get(
+        '${ep.base}/Moonfin/LeavingSoon/Row',
+        options: Options(headers: ep.headers),
+      );
+      final data = response.data;
+      if (data is Map<String, dynamic>) return data;
+    } catch (e) {
+      debugPrint('[PluginSyncService] fetchLeavingSoonRow failed: $e');
+    }
+    return null;
+  }
+
+  /// Whether one title is leaving, and whether this user may keep it. Null
+  /// when Moonbase couldn't be asked. A 403 or 404 means there is nothing
+  /// here for this user to act on, so it reads as not leaving.
+  Future<LeavingSoonStatus?> fetchLeavingSoonItem(
+    MediaServerClient client,
+    String itemId,
+  ) async {
+    final ep = await moonbaseEndpoint(client, _dio);
+    if (ep == null) return null;
+
+    try {
+      final response = await _dio.get(
+        '${ep.base}/Moonfin/LeavingSoon/Item/$itemId',
+        options: Options(headers: ep.headers),
+      );
+      final data = response.data;
+      if (data is Map<String, dynamic>) return LeavingSoonStatus.fromJson(data);
+    } on DioException catch (e) {
+      final reply = LeavingSoonKeepResult.fromReply(
+        e.response?.statusCode,
+        e.response?.data,
+      );
+      debugPrint(
+        '[PluginSyncService] fetchLeavingSoonItem failed: '
+        '${reply.statusCode} ${reply.error ?? e.message}',
+      );
+      if (reply.staleStatus) return const LeavingSoonStatus();
+    } catch (e) {
+      debugPrint('[PluginSyncService] fetchLeavingSoonItem failed: $e');
+    }
+    return null;
+  }
+
+  /// Keeps a leaving title, which starts its countdown over. The result keeps
+  /// the HTTP status and Moonbase's own message for the caller to show.
+  Future<LeavingSoonKeepResult> keepLeavingSoonItem(
+    MediaServerClient client,
+    String itemId,
+  ) async {
+    try {
+      final ep = await moonbaseEndpoint(client, _dio);
+      if (ep == null) return const LeavingSoonKeepResult(success: false);
+      final response = await _dio.post(
+        '${ep.base}/Moonfin/LeavingSoon/Keep/$itemId',
+        options: Options(headers: ep.headers),
+      );
+      return LeavingSoonKeepResult.fromReply(
+        response.statusCode,
+        response.data,
+      );
+    } on DioException catch (e) {
+      final reply = LeavingSoonKeepResult.fromReply(
+        e.response?.statusCode,
+        e.response?.data,
+      );
+      debugPrint(
+        '[PluginSyncService] LeavingSoon/Keep failed: '
+        '${reply.statusCode} ${reply.error ?? e.message}',
+      );
+      return reply;
+    } catch (e) {
+      debugPrint('[PluginSyncService] LeavingSoon/Keep failed: $e');
+      return const LeavingSoonKeepResult(success: false);
+    }
+  }
+
   Future<dynamic> _fetchThemesPayload(MediaServerClient client) async {
     final ep = await moonbaseEndpoint(client, _dio);
     if (ep == null) return null;
@@ -2388,7 +2485,9 @@ class PluginSyncService extends ChangeNotifier {
   /// defaults to on. The preferences stay untouched because the profile's own
   /// synced fields already set them, and writing false would push that back.
   /// The seasonal row is the exception: a layout that leaves it out still
-  /// travels with its synced toggle, so the toggle decides.
+  /// travels with its synced toggle, so the toggle decides. Leaving Soon keeps
+  /// its local state, since apps from before it drop it from the layouts they
+  /// save.
   int _appendDisabledBuiltinSections(
     List<HomeSectionConfig> sections,
     int order,
@@ -2401,7 +2500,11 @@ class PluginSyncService extends ChangeNotifier {
       final enabled = (type == prefs.HomeSectionType.seasonal &&
               _prefs.get(UserPreferences.seasonalRowEnabled)) ||
           (type == prefs.HomeSectionType.mdblistWatchingNow &&
-              _prefs.get(UserPreferences.mdblistWatchingNowEnabled));
+              _prefs.get(UserPreferences.mdblistWatchingNowEnabled)) ||
+          (type == prefs.HomeSectionType.leavingSoon &&
+              _prefs.homeSectionsConfig.any(
+                (c) => c.isBuiltin && c.type == type && c.enabled,
+              ));
       sections.add(
         HomeSectionConfig(type: type, enabled: enabled, order: order++),
       );
