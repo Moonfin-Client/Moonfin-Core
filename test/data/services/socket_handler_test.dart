@@ -73,6 +73,11 @@ class _FakeSocket implements ServerWebSocketClient {
   @override
   Stream<void> get connections => _connections.stream;
 
+  final _drops = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get drops => _drops.stream;
+
   @override
   Future<void> connect() async => connectCalls++;
 
@@ -93,9 +98,12 @@ class _FakeSocket implements ServerWebSocketClient {
     disposed = true;
     _messages.close();
     _connections.close();
+    _drops.close();
   }
 
   void announceConnected() => _connections.add(null);
+
+  void announceDropped() => _drops.add(null);
 }
 
 void main() {
@@ -174,6 +182,64 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(socket.sent, [('SessionsStart', '0,1000')]);
+  });
+
+  test('a dropped socket reaches the listeners', () async {
+    var drops = 0;
+    handler.connectTo(_FakeClient());
+    handler.drops.listen((_) => drops++);
+
+    socket.announceDropped();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(drops, 1);
+  });
+
+  group('drops', () {
+    late HttpServer server;
+    late List<WebSocket> open;
+
+    setUp(() async {
+      open = [];
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        open.add(await WebSocketTransformer.upgrade(request));
+      });
+    });
+
+    tearDown(() => server.close(force: true));
+
+    test('the server closing the socket counts as a drop', () async {
+      final client = JellyfinWebSocketClient(
+        _FakeClient(baseUrl: 'http://127.0.0.1:${server.port}'),
+      );
+      addTearDown(client.dispose);
+      var drops = 0;
+      client.drops.listen((_) => drops++);
+      await client.connect();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      await open.single.close();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(drops, 1);
+    });
+
+    test('disconnecting on purpose is not a drop', () async {
+      final client = JellyfinWebSocketClient(
+        _FakeClient(baseUrl: 'http://127.0.0.1:${server.port}'),
+      );
+      addTearDown(client.dispose);
+      var drops = 0;
+      client.drops.listen((_) => drops++);
+      await client.connect();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      await client.disconnect();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(drops, 0);
+    });
   });
 
   test('a message sent while the socket is still opening is dropped', () async {

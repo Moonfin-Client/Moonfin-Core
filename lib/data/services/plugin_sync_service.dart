@@ -89,6 +89,11 @@ class PluginSyncService extends ChangeNotifier {
   bool _pluginAvailable = false;
   bool get pluginAvailable => _pluginAvailable;
 
+  /// Whether the last sign-in sync got no answer from the server, so its
+  /// settings are still unread.
+  bool _signInSyncUnanswered = false;
+  bool get signInSyncUnanswered => _signInSyncUnanswered;
+
   String? _pluginVersion;
   String? get pluginVersion => _pluginVersion;
 
@@ -387,6 +392,7 @@ class PluginSyncService extends ChangeNotifier {
     if (!keepIncompleteRecordings) _recordingOwners?.setSupported(false);
     _activeThemeCacheServerId = null;
     if (notify) {
+      _signInSyncUnanswered = false;
       _siloRequestsAvailable = false;
       _siloIssuesOnly = false;
       _setLocalSeerrEnabled(false);
@@ -659,12 +665,21 @@ class PluginSyncService extends ChangeNotifier {
     _syncRetryCount++;
     _syncRetryTimer?.cancel();
     _syncRetryTimer = Timer(const Duration(seconds: 5), () {
-      syncOnLogin(client, serverId: serverId);
+      _syncOnLogin(client, serverId: serverId);
     });
     return true;
   }
 
-  Future<void> syncOnLogin(MediaServerClient client, {String? serverId}) async {
+  Future<void> syncOnLogin(MediaServerClient client, {String? serverId}) {
+    _syncRetryTimer?.cancel();
+    _syncRetryCount = 0;
+    return _syncOnLogin(client, serverId: serverId);
+  }
+
+  Future<void> _syncOnLogin(
+    MediaServerClient client, {
+    String? serverId,
+  }) async {
     _readingProfileOnSignIn = true;
     final userKey = _userSyncKey(client, serverId: serverId);
     _signInSettingsRead.remove(userKey);
@@ -674,6 +689,9 @@ class PluginSyncService extends ChangeNotifier {
       await _hydrateCachedThemes(client, serverId: serverId);
 
       final availability = await _refreshAvailabilityStatus(client);
+      _signInSyncUnanswered =
+          availability == _PluginAvailabilityStatus.unknown &&
+          !_lastPingNotFound;
       if (availability == _PluginAvailabilityStatus.available) {
         _syncRetryCount = 0;
       }
