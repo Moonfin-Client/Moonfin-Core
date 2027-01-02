@@ -80,12 +80,16 @@ class ProfileAvatar extends StatelessWidget {
                 ),
               )
             : ColoredBox(
-                color: profileInitialsColor(entry.id),
+                color: ThemeRegistry.cinemaPresentation
+                    ? AppColorScheme.surfaceVariant
+                    : profileInitialsColor(entry.id),
                 child: Center(
                   child: Text(
                     initial.toUpperCase(),
                     style: TextStyle(
-                      color: Colors.white,
+                      color: ThemeRegistry.cinemaPresentation
+                          ? AppColorScheme.onSurface
+                          : Colors.white,
                       fontSize: size * 0.43,
                       fontWeight: FontWeight.w600,
                       height: 1,
@@ -173,16 +177,20 @@ class _Badge extends StatelessWidget {
         shape: BoxShape.circle,
         color: active
             ? Theme.of(context).colorScheme.primary
+            : ThemeRegistry.cinemaPresentation
+            ? AppColorScheme.surfaceVariant
             : const Color(0xFF1C2238),
         border: Border.all(
-          color: _badgeCutout,
+          color: ThemeRegistry.cinemaPresentation ? AppColorScheme.background : _badgeCutout,
           width: (diameter * 0.09).clamp(2.0, 4.0),
         ),
       ),
       child: Icon(
         active ? Icons.check_rounded : Icons.lock_outline,
         size: diameter * 0.55,
-        color: active ? const Color(0xFF04131A) : Colors.white,
+        color: ThemeRegistry.cinemaPresentation
+            ? (active ? AppColorScheme.onAccent : AppColorScheme.onSurface)
+            : active ? const Color(0xFF04131A) : Colors.white,
       ),
     );
   }
@@ -252,8 +260,15 @@ class _EditPictureButton extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF1C2238),
-                border: Border.all(color: _badgeCutout, width: 3),
+                color: ThemeRegistry.cinemaPresentation
+                    ? AppColorScheme.surfaceVariant
+                    : const Color(0xFF1C2238),
+                border: Border.all(
+                  color: ThemeRegistry.cinemaPresentation
+                      ? AppColorScheme.background
+                      : _badgeCutout,
+                  width: 3,
+                ),
               ),
               child: const Icon(
                 Icons.photo_camera_outlined,
@@ -476,7 +491,10 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
           if (entries.isNotEmpty) ...[
             const SizedBox(height: 20),
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 150),
+              duration: ThemeRegistry.cinemaPresentation &&
+                  MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
               child: Column(
                 key: ValueKey(selected),
                 mainAxisSize: MainAxisSize.min,
@@ -559,14 +577,20 @@ class _ProfileCarouselState extends State<ProfileCarousel> {
     );
     return AnimatedPositioned(
       key: ValueKey(index),
-      duration: _slide,
+      duration: ThemeRegistry.cinemaPresentation &&
+                  MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : _slide,
       curve: Curves.easeOutCubic,
       left: center + dx - size / 2,
       top: _ringRoom + (ProfileCarousel.heroSize - size) / 2,
       width: size,
       height: size,
       child: AnimatedOpacity(
-        duration: _slide,
+        duration: ThemeRegistry.cinemaPresentation &&
+                  MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : _slide,
         opacity: opacity,
         child: IgnorePointer(
           ignoring: !visible,
@@ -684,7 +708,10 @@ class ProfileDots extends StatelessWidget {
         children: [
           for (var i = 0; i < count; i++)
             AnimatedContainer(
-              duration: _slide,
+              duration: ThemeRegistry.cinemaPresentation &&
+                  MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : _slide,
               margin: const EdgeInsets.symmetric(horizontal: 3.5),
               width: i == selected ? 24 : 7,
               height: 7,
@@ -777,7 +804,10 @@ class ProfileHero extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
+          duration: ThemeRegistry.cinemaPresentation &&
+                  MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
           child: Column(
             key: ValueKey(entry.id),
             mainAxisSize: MainAxisSize.min,
@@ -920,7 +950,9 @@ class _ProfileStripState extends State<ProfileStrip> {
     final target =
         (widget.selected * _slot + _slot / 2 - position.viewportDimension / 2)
             .clamp(0.0, position.maxScrollExtent);
-    if (animate) {
+    if (animate &&
+        !(ThemeRegistry.cinemaPresentation &&
+            MediaQuery.disableAnimationsOf(context))) {
       _controller.animateTo(
         target,
         duration: const Duration(milliseconds: 200),

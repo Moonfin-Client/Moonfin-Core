@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'cinema/cinema_episode_row.dart';
+
 import '../../theme/focus_foreground.dart';
 import '../../widgets/baked_gradient.dart';
 import '../../widgets/bidi_text.dart';

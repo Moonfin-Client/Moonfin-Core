@@ -95,12 +95,16 @@ class _TrickplayTileChrome extends StatelessWidget {
       decoration: fillFrame
           ? const BoxDecoration(color: Colors.black)
           : BoxDecoration(
-              color: Colors.black,
+              color: ThemeRegistry.cinemaPresentation
+                  ? AppColorScheme.surface
+                  : Colors.black,
               borderRadius: AppRadius.circular(8),
               border: active
                   ? Border.all(color: AppColorScheme.accent, width: 2)
                   : Border.fromBorderSide(borderTokens.cardBorder),
-              boxShadow: active && borderTokens.focusGlow.isNotEmpty
+              boxShadow: active && ThemeRegistry.cinemaPresentation
+                  ? const [BoxShadow(color: Colors.black54, blurRadius: 16)]
+                  : active && borderTokens.focusGlow.isNotEmpty
                   ? borderTokens.focusGlow
                   : null,
             ),
@@ -137,8 +141,10 @@ class _TrickplayTileChrome extends StatelessWidget {
                                 child: Text(
                                   label!,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.white70,
+                                  style: TextStyle(
+                                    color: ThemeRegistry.cinemaPresentation
+                                        ? AppColorScheme.accent
+                                        : Colors.white70,
                                     fontSize: AppTypography.fontSizeXs,
                                   ),
                                 ),

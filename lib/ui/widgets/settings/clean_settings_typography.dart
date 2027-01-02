@@ -7,23 +7,27 @@ const String kCleanSettingsFontFamily = 'NotoSans';
 
 Widget withCleanSettingsTypography(BuildContext context, Widget child) {
   final theme = Theme.of(context);
+  final cinema = ThemeRegistry.cinemaPresentation;
+  final settingsFont = cinema
+      ? theme.textTheme.bodyLarge?.fontFamily
+      : kCleanSettingsFontFamily;
   final apple = AppUiIdiomResolver.isApple;
-  final cleanTextTheme = theme.textTheme.apply(
-    fontFamily: kCleanSettingsFontFamily,
-  );
-  final cleanPrimaryTextTheme = theme.primaryTextTheme.apply(
-    fontFamily: kCleanSettingsFontFamily,
-  );
+  final cleanTextTheme = cinema
+      ? theme.textTheme
+      : theme.textTheme.apply(fontFamily: settingsFont);
+  final cleanPrimaryTextTheme = cinema
+      ? theme.primaryTextTheme
+      : theme.primaryTextTheme.apply(fontFamily: settingsFont);
 
   TextStyle? cleanStyle(TextStyle? style, TextStyle? fallback) {
     final base = style ?? fallback;
     if (base == null) return null;
-    return base.copyWith(fontFamily: kCleanSettingsFontFamily);
+    return base.copyWith(fontFamily: settingsFont);
   }
 
   return Theme(
     data: theme.copyWith(
-      scaffoldBackgroundColor: apple
+      scaffoldBackgroundColor: apple && !cinema
           ? Color.alphaBlend(
               Colors.white.withValues(alpha: 0.05),
               theme.scaffoldBackgroundColor,
@@ -52,18 +56,18 @@ Widget withCleanSettingsTypography(BuildContext context, Widget child) {
         ),
       ),
     ),
-    // NotoSans stands in for the theme's font here, so the pixel font's
-    // shrink is undone. The wrapper is always present so a theme change
+    // Outside Cinema, NotoSans replaces the theme's font, so the pixel
+    // font's shrink is undone. The wrapper is always present so a theme change
     // never rebuilds the screen below it.
     child: MediaQuery(
       data: MediaQuery.of(context).copyWith(
         textScaler: TextScaler.linear(
           MediaQuery.textScalerOf(context).scale(1) /
-              ThemeRegistry.active.textScale,
+              (cinema ? 1 : ThemeRegistry.active.textScale),
         ),
       ),
       child: DefaultTextStyle.merge(
-        style: const TextStyle(fontFamily: kCleanSettingsFontFamily),
+        style: TextStyle(fontFamily: settingsFont),
         child: child,
       ),
     ),

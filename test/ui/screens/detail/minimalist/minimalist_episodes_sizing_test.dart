@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin_design/moonfin_design.dart';
+import 'package:moonfin/ui/screens/detail/cinema/cinema_episode_row.dart';
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:mocktail/mocktail.dart';
@@ -90,6 +92,34 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('Cinema uses episode rows and switching back restores cards',
+      (tester) async {
+    addTearDown(() => ThemeRegistry.setActiveById(ThemeRegistry.moonfinId));
+    final episodes = [for (var i = 1; i <= 8; i++) _episode(i)];
+    when(() => vm.episodes).thenReturn(episodes);
+    when(() => vm.seasonsOf(episodes)).thenReturn([1]);
+    for (final episode in episodes) {
+      when(() => vm.seasonOf(episode)).thenReturn(1);
+    }
+    registerFallbackValue(_episode(1));
+    when(() => vm.compareEpisodes(any(), any())).thenAnswer((invocation) {
+      final a = invocation.positionalArguments[0] as AggregatedItem;
+      final b = invocation.positionalArguments[1] as AggregatedItem;
+      return a.indexNumber!.compareTo(b.indexNumber!);
+    });
+    ThemeRegistry.setActiveById(ThemeRegistry.cinemaId);
+    await pumpRail(tester, landscape: false, details: true);
+    expect(find.byType(CinemaEpisodeRow), findsWidgets);
+    expect(find.byType(MinimalistEpisodeCard), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    ThemeRegistry.setActiveById(ThemeRegistry.moonfinId);
+    await pumpRail(tester, landscape: false, details: true);
+    expect(find.byType(CinemaEpisodeRow), findsNothing);
+    expect(find.byType(MinimalistEpisodeCard), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 
   MinimalistEpisodeCard card(WidgetTester tester) =>
       tester.widget(find.byType(MinimalistEpisodeCard).first);

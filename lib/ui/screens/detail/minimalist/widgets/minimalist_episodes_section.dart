@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 import 'package:moonfin/util/season_queue_context.dart';
 
 import '../../../../../data/models/aggregated_item.dart';
@@ -23,6 +24,7 @@ import '../../../../widgets/seerr/seerr_request_dialog.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/sliding_pill_tabs.dart';
 import '../../detail_episode_images.dart';
+import '../../cinema/cinema_episode_row.dart';
 import '../../detail_layout_metrics.dart';
 import '../../open_season_page.dart';
 import '../../play_item_on_screen.dart';
@@ -273,8 +275,10 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     double cardWidth, {
     required bool description,
   }) =>
-      cardWidth * 9 / 16 +
-      _textBlockHeight(context, cardWidth, description: description);
+      ThemeRegistry.cinemaPresentation && !_isSeerrShow
+          ? CinemaEpisodeRow.height(context, cardWidth)
+          : cardWidth * 9 / 16 +
+              _textBlockHeight(context, cardWidth, description: description);
 
   /// How tall the still may be, once the tabs and the text have taken their
   /// share of whatever the layout allowed.
@@ -304,6 +308,13 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
     BoxConstraints constraints,
     bool showTabs,
   ) {
+    if (ThemeRegistry.cinemaPresentation && !_isSeerrShow) {
+      return math.min(
+        620.0,
+        math.max(240.0,
+            constraints.maxWidth - MinimalistRailInsets.of(context).horizontal),
+      );
+    }
     double width({required bool description}) => minimalistEpisodeCardWidth(
       math.max(
         0,
@@ -534,6 +545,24 @@ class _MinimalistEpisodesSectionState extends State<MinimalistEpisodesSection> {
                     return widget.onVerticalNavigation?.call(isUp) ?? false;
                   },
                   itemBuilder: (context, episode, index, isFocused) {
+                    if (ThemeRegistry.cinemaPresentation) {
+                      return CinemaEpisodeRow(
+                        episode: episode,
+                        current: _isEpisode && episode.id == _vm.item?.id,
+                        externalIsFocused: isFocused,
+                        description: descriptions
+                            ? detailOverview(episode, widget.prefs,
+                                isSeerr: _vm.isSeerrOnly)
+                            : null,
+                        imageUrl: minimalistEpisodeImageUrl(
+                          episode, _vm, prefs: widget.prefs,
+                          cardWidth: cardWidth,
+                          devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+                        ),
+                        onTap: () => _openEpisode(context, episode),
+                        onLongPress: () => _showEpisodeMenu(context, episode),
+                      );
+                    }
                     return MinimalistEpisodeCard(
                       episode: episode,
                       width: cardWidth,

@@ -5774,6 +5774,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                                   // Over the slider, so a mark stays visible
                                   // where it crosses the played part.
                                   ChapterMarkerTrack(
+                                    color: ThemeRegistry.cinemaPresentation
+                                        ? AppColorScheme.accent
+                                        : null,
                                     positionsMs: showChapterMarks
                                         ? chapterMarkerPositions(
                                             _chapters,
@@ -7745,6 +7748,22 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     Color iconColor = Colors.white,
     VoidCallback? onRightBoundary,
   }) {
+    // Keep transport ordering, focus targets and callbacks owned by the OSD.
+    final episodeTransport = ThemeRegistry.cinemaPresentation &&
+        (icon == Icons.skip_previous_rounded || icon == Icons.skip_next_rounded);
+    final glyph = AdaptiveIcon(icon,
+        color: episodeTransport ? AppColorScheme.accent : iconColor, size: size);
+    final face = episodeTransport
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColorScheme.surface.withValues(alpha: 0.88),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColorScheme.accent.withValues(alpha: 0.4)),
+            ),
+            child: SizedBox.square(dimension: extent, child: Center(child: glyph)),
+          )
+        : glyph;
     if (PlatformDetection.isTV) {
       return _TvFocusButton(
         focusNode: focusNode,
@@ -7752,7 +7771,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         tooltip: tooltip,
         onPressed: () => _handleControlButtonPress(onPressed),
         onRightBoundary: onRightBoundary,
-        child: AdaptiveIcon(icon, color: iconColor, size: size),
+        child: face,
       );
     }
     final button = SizedBox(
@@ -7762,7 +7781,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         focusNode: focusNode,
         onPressed: () => _handleControlButtonPress(onPressed),
         tooltip: PlatformDetection.useDesktopUi ? tooltip : null,
-        icon: AdaptiveIcon(icon, color: iconColor, size: size),
+        icon: face,
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(),
       ),
@@ -9107,7 +9126,10 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
         Scrollable.ensureVisible(
           context,
           alignment: 0.5,
-          duration: const Duration(milliseconds: 120),
+          duration: ThemeRegistry.cinemaPresentation &&
+                  MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 120),
           curve: Curves.easeOut,
         );
       });
@@ -9145,7 +9167,10 @@ class _TvFocusButtonState extends State<_TvFocusButton> {
         return KeyEventResult.ignored;
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: ThemeRegistry.cinemaPresentation &&
+                MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 150),
         width: widget.extent,
         height: widget.extent,
         decoration: BoxDecoration(

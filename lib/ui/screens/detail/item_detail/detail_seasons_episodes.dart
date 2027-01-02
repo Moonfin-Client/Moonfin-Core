@@ -1027,6 +1027,27 @@ class DetailEpisodeCardState extends State<DetailEpisodeCard>
               )
             : null);
 
+    if (ThemeRegistry.cinemaPresentation) {
+      return CinemaEpisodeRow(
+        episode: episode,
+        imageUrl: epImageUrl,
+        description: _episodeOverview(episode, prefs),
+        current: widget.isActive,
+        focusNode: widget.focusNode,
+        onKeyEvent: (node, event) {
+          if (handlePlayKey(context, episode, event)) {
+            return KeyEventResult.handled;
+          }
+          final result = widget.onKeyEvent?.call(node, event);
+          if (result != null && result != KeyEventResult.ignored) return result;
+          return _selectKeyHandler.handleKeyEvent(
+            event, onTap: _open, onLongPress: _handleLongPress);
+        },
+        onTap: _open,
+        onLongPress: _handleLongPress,
+      );
+    }
+
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setHovered(true),

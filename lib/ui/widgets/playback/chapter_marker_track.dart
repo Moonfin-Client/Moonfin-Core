@@ -14,10 +14,13 @@ class ChapterMarkerTrack extends StatelessWidget {
 
   final int durationMs;
 
+  final Color? color;
+
   const ChapterMarkerTrack({
     super.key,
     required this.positionsMs,
     required this.durationMs,
+    this.color,
   });
 
   /// Taller than the 4px track so a mark reads as one rather than a gap.
@@ -48,7 +51,7 @@ class ChapterMarkerTrack extends StatelessWidget {
             // The OSD sits over video rather than a themed surface, so
             // white reads under every theme, and it's what the Apple TV
             // overlay uses.
-            color: Colors.white.withValues(alpha: 0.9),
+            color: color ?? Colors.white.withValues(alpha: 0.9),
           ),
         ),
       ),

@@ -132,6 +132,7 @@ class AppTheme {
     // Pixel themes use blocky zero-radius chrome; other themes stay rounded.
     // Apple idioms get continuous-corner squircles instead of round-rects.
     final pixel = spec.isPixel;
+    final cinema = spec.id == ThemeRegistry.cinemaId;
     final apple = AppUiIdiomResolver.current != AppUiIdiom.material;
     final OutlinedBorder buttonShape = pixel
         ? const RoundedRectangleBorder(borderRadius: BorderRadius.zero)
@@ -153,7 +154,7 @@ class AppTheme {
       fontFamilyFallback: _fontFallback,
       colorScheme: ColorScheme.dark(
         primary: c.accent,
-        secondary: JellyfinTokens.colors.secondary,
+        secondary: cinema ? c.accentSecondary : JellyfinTokens.colors.secondary,
         surface: c.surface,
         surfaceContainerHighest: c.surfaceVariant,
         error: c.error ?? JellyfinTokens.colors.error,
@@ -173,8 +174,23 @@ class AppTheme {
         // Blended from the spec, so OLED Mode reaches it and a see-through
         // Glass color can't show the page behind a dialog or sheet.
         color: Color.alphaBlend(c.surfaceVariant, c.background),
-        shape: buttonShape,
+        shape: cinema
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: c.onSurface.withValues(alpha: 0.10)),
+              )
+            : buttonShape,
       ),
+      listTileTheme: cinema
+          ? ListTileThemeData(
+              tileColor: c.surface,
+              iconColor: c.accent,
+              textColor: c.onSurface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            )
+          : null,
       appBarTheme: AppBarTheme(
         backgroundColor: c.background,
         elevation: 0,

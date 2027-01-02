@@ -48,7 +48,9 @@ class DetailCastRow extends StatelessWidget {
     final avatarRadius = isMobile ? 35.0 : 45.0 * desktopScale;
 
     return SizedBox(
-      height: isMobile ? 172 : 196 * desktopScale,
+      height: ThemeRegistry.cinemaPresentation
+          ? avatarRadius * 2 + 42 + MediaQuery.textScalerOf(context).scale(76)
+          : isMobile ? 172 : 196 * desktopScale,
       child: ListView.separated(
         controller: scrollController,
         scrollDirection: Axis.horizontal,
@@ -183,7 +185,10 @@ class _CastPersonCardState extends State<_CastPersonCard> with FocusStateMixin {
             child: Column(
               children: [
                 AnimatedContainer(
-                  duration: const Duration(milliseconds: 120),
+                  duration: ThemeRegistry.cinemaPresentation &&
+                          MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 120),
                   padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -198,7 +203,9 @@ class _CastPersonCardState extends State<_CastPersonCard> with FocusStateMixin {
                   ),
                   child: CircleAvatar(
                     radius: widget.avatarRadius,
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
+                    backgroundColor: ThemeRegistry.cinemaPresentation
+                        ? AppColorScheme.surfaceVariant
+                        : Colors.white.withValues(alpha: 0.1),
                     backgroundImage: widget.imageUrl != null
                         ? offlineAwareImageProvider(widget.imageUrl!)
                         : null,
@@ -306,6 +313,7 @@ class DetailSimilarRow extends StatelessWidget {
           final isSeerrItem =
               item.id.startsWith('tmdb:') || item.serverId == 'seerr';
           return MediaCard(
+            cinemaMotion: ThemeRegistry.cinemaPresentation,
             posterBadgeItemId: isSeerrItem ? null : item.id,
             title: item.name,
             titleColor: titleColor,

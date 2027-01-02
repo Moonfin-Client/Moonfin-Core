@@ -215,7 +215,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
       Scrollable.ensureVisible(
         ctx,
         alignment: 0.5,
-        duration: const Duration(milliseconds: 200),
+        duration: ThemeRegistry.cinemaPresentation &&
+            MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
         curve: Curves.easeOut,
       );
     });
@@ -515,7 +518,10 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
               children: [
                 if (hasThumb)
                   AnimatedPositioned(
-                    duration: const Duration(milliseconds: 200),
+                    duration: ThemeRegistry.cinemaPresentation &&
+                            MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
                     top: -swell,
                     bottom: -swell,
@@ -525,7 +531,11 @@ class _SlidingPillTabsState extends State<SlidingPillTabs> {
                       decoration: BoxDecoration(
                         color: thumbColor,
                         borderRadius: AppRadius.circular(999),
-                        border: glass
+                        border: ThemeRegistry.cinemaPresentation
+                            ? Border.all(
+                                color: AppColorScheme.accent.withValues(alpha: 0.6),
+                              )
+                            : glass
                             ? Border.all(
                                 color: onSurface.withValues(alpha: 0.25),
                                 width: 0.5,

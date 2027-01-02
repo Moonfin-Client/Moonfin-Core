@@ -951,6 +951,10 @@ class _SearchScreenState extends State<SearchScreen>
         : AppColorScheme.onSurface.withValues(alpha: 0.7);
     final searchFontSize = PlatformDetection.isTV ? 22.0 : 16.0;
     final searchHeight = PlatformDetection.isTV ? 64.0 : 52.0;
+    final searchRadius = ThemeRegistry.cinemaPresentation ? 12.0 : searchHeight / 2;
+    final searchFill = ThemeRegistry.cinemaPresentation
+        ? AppColorScheme.surface
+        : AppColorScheme.surfaceVariant;
     final searchIcon = Icon(
       Icons.search,
       color: searchIconColor,
@@ -961,7 +965,7 @@ class _SearchScreenState extends State<SearchScreen>
         ? l10n.searchThisLibrary
         : l10n.searchEllipsis;
     OutlineInputBorder searchBorder(BorderSide side) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(searchHeight / 2),
+      borderRadius: BorderRadius.circular(searchRadius),
       borderSide: side,
     );
 
@@ -1025,8 +1029,8 @@ class _SearchScreenState extends State<SearchScreen>
                                     ? _buildVoiceActivation(searchIconColor)
                                     : null,
                                 filled: true,
-                                fillColor: AppColorScheme.surfaceVariant,
-                                borderRadius: searchHeight / 2,
+                                fillColor: searchFill,
+                                borderRadius: searchRadius,
                                 borderColor: searchBorders.chipBorder.color,
                                 focusedBorderColor:
                                     searchBorders.focusBorder.color,
@@ -1058,7 +1062,7 @@ class _SearchScreenState extends State<SearchScreen>
                               hintText: searchHint,
                               hintStyle: TextStyle(color: searchHintColor),
                               filled: true,
-                              fillColor: AppColorScheme.surfaceVariant,
+                              fillColor: searchFill,
                               enabledBorder: searchBorder(
                                 searchBorders.chipBorder,
                               ),
@@ -1671,6 +1675,7 @@ class _SearchScreenState extends State<SearchScreen>
     // the line under the name instead.
     final serverOnSubtitle = serverName != null && item.type == 'Person';
     return MediaCard(
+      cinemaMotion: ThemeRegistry.cinemaPresentation,
       // A person has no file to read labels from.
       posterBadgeItemId: item.type == 'Person' ? null : item.id,
       title: item.name,
@@ -1733,6 +1738,7 @@ class _SearchScreenState extends State<SearchScreen>
         ? year.substring(0, 4)
         : null;
     return MediaCard(
+      cinemaMotion: ThemeRegistry.cinemaPresentation,
       title: item.displayTitle,
       subtitle: yearStr,
       imageUrl: item.posterPath != null
@@ -1894,6 +1900,7 @@ class _SearchScreenState extends State<SearchScreen>
     final result = _vm.gameResults[index];
     final game = result.game;
     return MediaCard(
+      cinemaMotion: ThemeRegistry.cinemaPresentation,
       title: gameDisplayTitle(game.title, game.fileName),
       subtitle: game.system,
       imageUrl: gameThumbUrl(result.libraryId, game.id),
