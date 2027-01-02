@@ -15,7 +15,9 @@ import 'game_artwork_cache.dart';
 import 'image_cache_index.dart';
 import 'image_fetch_priority.dart';
 import 'image_file_service.dart';
+import 'native_transport_io.dart';
 import 'platform_detection.dart';
+import 'routing_image_client.dart';
 
 final Set<String> _sweepingCacheKeys = <String>{};
 final Map<String, DateTime> _lastSweepByCacheKey = <String, DateTime>{};
@@ -438,7 +440,9 @@ BoundedImageFileService buildImageFileService({
   final scheduler = ArtworkRequestScheduler(slots: imageRequestSlotsFor(tier));
   artworkRequestPromoter = scheduler.promote;
   return BoundedImageFileService(
-    _ServerUserAgentHttpClient(IOClient(buildImageHttpClient())),
+    _ServerUserAgentHttpClient(
+      RoutingImageClient(IOClient(buildImageHttpClient()), createCronetClient),
+    ),
     concurrentFetches: _schedulerBypassFetches,
     scheduler: scheduler,
   );

@@ -16,6 +16,13 @@ const _headerTimeout = Duration(seconds: 20);
 /// How long a transfer already under way may go without delivering anything.
 const _stallTimeout = Duration(seconds: 20);
 
+/// A native send failure that must not be replayed through a different
+/// transport if certificate policy changes between attempts.
+class ImageRequestFailure implements Exception {
+  ImageRequestFailure(this.cause);
+  final Object cause;
+}
+
 /// Fetches artwork in a way that always gives its slot back.
 ///
 /// The stock service bounds neither the request nor the transfer, so artwork
@@ -76,6 +83,11 @@ class BoundedImageFileService extends FileService {
 
     try {
       return await _send(url, sent, timing, release);
+    } on ImageRequestFailure catch (e, stack) {
+      timing?.failed(e.cause);
+      ArtworkTimings.finish(timing);
+      release();
+      Error.throwWithStackTrace(e.cause, stack);
     } on TimeoutException catch (e) {
       // Already waited the full budget once, so asking again only doubles it.
       timing?.failed(e);
@@ -88,11 +100,12 @@ class BoundedImageFileService extends FileService {
       // Artwork is only ever read, so asking twice changes nothing.
       try {
         return await _send(url, sent, timing, release);
-      } catch (e) {
-        timing?.failed(e);
+      } catch (e, stack) {
+        final cause = e is ImageRequestFailure ? e.cause : e;
+        timing?.failed(cause);
         ArtworkTimings.finish(timing);
         release();
-        rethrow;
+        Error.throwWithStackTrace(cause, stack);
       }
     }
   }

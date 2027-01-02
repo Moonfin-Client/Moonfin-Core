@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart' as pkg;
 import 'package:server_core/server_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../auth/repositories/server_repository.dart';
 import '../auth/store/authentication_store.dart';
 import '../auth/store/client_certificate_store.dart';
 import '../data/database/database_connection.dart';
@@ -26,6 +27,8 @@ import '../preference/user_preferences.dart';
 import '../util/app_beta.dart';
 import '../util/http_overrides_stub.dart'
     if (dart.library.io) '../util/http_overrides_io.dart';
+import '../util/native_transport_stub.dart'
+    if (dart.library.io) '../util/native_transport_io.dart';
 import '../util/platform_detection.dart';
 import 'modules/app_module.dart';
 import 'modules/auth_module.dart';
@@ -501,6 +504,22 @@ Future<void> configureDependencies() async {
   // Waits on the native player, so it goes after the modules a boot-time
   // connectivity check may already be reaching for.
   await installClientCertificates(getIt<ClientCertificateStore>());
+  installNativeTransport((uri) {
+    // The trust callback also knows about typed and departing hosts. Only
+    // saved server origins (including their port) qualify for native reads.
+    for (final server in getIt<ServerRepository>().servers) {
+      for (final address in [server.address, ...server.candidateAddresses]) {
+        final base = Uri.tryParse(address);
+        if (base != null &&
+            base.isScheme('https') &&
+            base.host.isNotEmpty &&
+            base.origin == uri.origin) {
+          return true;
+        }
+      }
+    }
+    return false;
+  });
 
   getIt.registerSingleton<LogService>(
     LogService(

@@ -75,6 +75,7 @@ echo "Building Android release APK for phones, tablets and TVs (arm64-v8a, armea
   --flavor mobile \
   --build-name "$APP_VERSION" \
   --build-number "$APP_BUILD_NUMBER" \
+  --dart-define=cronetHttpNoPlay=true \
   --dart-define=DISTRIBUTION_CHANNEL=apk
 
 if [ ! -f "$APK_SOURCE" ]; then
@@ -98,11 +99,15 @@ if ! "$FLUTTER" build appbundle --release \
   --flavor mobile \
   --build-name "$APP_VERSION" \
   --build-number "$APP_BUILD_NUMBER" \
+  --dart-define=cronetHttpNoPlay=true \
   --dart-define=DISTRIBUTION_CHANNEL=aab; then
   echo "Flutter appbundle build failed. Retrying with Gradle bundleRelease fallback..."
   (
     cd "$REPO_ROOT/android"
-    ./gradlew bundleMobileRelease
+    # Gradle expects each Flutter define as a separate base64 string.
+    cronet_define=$(printf %s cronetHttpNoPlay=true | base64)
+    channel_define=$(printf %s DISTRIBUTION_CHANNEL=aab | base64)
+    ./gradlew bundleMobileRelease -Pdart-defines="$cronet_define,$channel_define"
   )
 fi
 

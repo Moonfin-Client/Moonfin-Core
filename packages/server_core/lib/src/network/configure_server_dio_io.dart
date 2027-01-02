@@ -9,6 +9,7 @@ import 'package:dio/io.dart';
 import '../diagnostics/server_log_sink.dart';
 import 'client_certificates.dart';
 import 'insecure_certificates.dart';
+import 'native_server_transport.dart';
 import 'request_priority.dart';
 import 'server_user_agent.dart';
 
@@ -66,8 +67,14 @@ void configureServerDio(
       return client;
     },
   );
+  // Probes without a limiter and download clients with custom idle budgets
+  // keep their own pools. Admission still precedes every routing decision.
+  final transport = nativeServerTransport;
+  final inner = transport != null && idleTimeout == null && limitRequests
+      ? RoutingServerAdapter(adapter, transport)
+      : adapter;
   dio.httpClientAdapter = limitRequests
-      ? _SlotLimitedAdapter(adapter, _requestSlots)
+      ? _SlotLimitedAdapter(inner, _requestSlots)
       : adapter;
 
   dio.interceptors.add(_retryDeadConnection(dio));

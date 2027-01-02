@@ -170,7 +170,7 @@ jobs:
               ;;
             kotlin)
               # gradlew is gitignored, and only a Flutter build writes it.
-              (flutter build apk --config-only && cd android && ./gradlew --continue :app:testMobileDebugUnitTest :moonfin_native_video:testDebugUnitTest) || status=1
+              (flutter build apk --dart-define=cronetHttpNoPlay=true --config-only && cd android && ./gradlew --continue -Pdart-defines="$(printf %s cronetHttpNoPlay=true | base64)" :app:testMobileDebugUnitTest :moonfin_native_video:testDebugUnitTest) || status=1
               ;;
           esac
 
@@ -345,7 +345,7 @@ jobs:
           org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G -XX:ReservedCodeCacheSize=256m -XX:+HeapDumpOnOutOfMemoryError
           kotlin.daemon.jvmargs=-Xmx2G
           EOF
-          flutter build apk --release --flavor mobile --dart-define=DISTRIBUTION_CHANNEL=apk
+          flutter build apk --dart-define=cronetHttpNoPlay=true --release --flavor mobile --dart-define=DISTRIBUTION_CHANNEL=apk
 
       # This is the one writer of the Gradle cache, so an entry under the exact
       # key always holds what the kotlin tests and the release build resolve.

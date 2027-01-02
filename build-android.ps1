@@ -59,7 +59,7 @@ try {
   }
 
   Write-Host "Building Android release APK (arm64-v8a only)..."
-  & $flutterExe build apk --release --target-platform android-arm64
+  & $flutterExe build apk --release --target-platform android-arm64 --dart-define=cronetHttpNoPlay=true
   if ($LASTEXITCODE -ne 0) {
     throw "flutter build apk failed with exit code $LASTEXITCODE"
   }
