@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   final _completed = StreamController<bool>.broadcast();
   final _playing = StreamController<bool>.broadcast();
   final _buffering = StreamController<bool>.broadcast();
+  final _positions = StreamController<Duration>.broadcast();
   final List<String> playedUrls = <String>[];
   int stopCalls = 0;
   int resumeLiveEdgeCalls = 0;
@@ -74,7 +76,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   bool get isBuffering => buffering;
 
   @override
-  Stream<Duration> get positionStream => const Stream<Duration>.empty();
+  Stream<Duration> get positionStream => _positions.stream;
 
   @override
   Stream<Duration> get durationStream => const Stream<Duration>.empty();
@@ -190,6 +192,12 @@ class _TestBackend extends Fake implements PlayerBackend {
   }
 
   @override
+  Future<void> seekTo(Duration position) async {
+    currentPosition = position < reportedDuration ? position : reportedDuration;
+    _positions.add(currentPosition);
+  }
+
+  @override
   Future<void> stop() async {
     stopCalls++;
     playing = false;
@@ -210,6 +218,7 @@ class _TestBackend extends Fake implements PlayerBackend {
     _completed.close();
     _playing.close();
     _buffering.close();
+    _positions.close();
   }
 }
 
@@ -363,6 +372,13 @@ const _movie = <String, dynamic>{
   'Type': 'Movie',
   'Name': 'A Film',
 };
+
+/// An episode the server states a length for.
+class _Episode extends MapView<String, dynamic> {
+  _Episode(String id, this.runtime) : super({'Id': id, 'Type': 'Episode'});
+
+  final Duration runtime;
+}
 
 void main() {
   group('live end-of-stream never means finished', () {
@@ -1300,6 +1316,35 @@ void main() {
         });
       },
     );
+
+    test('a film that runs out at the same place each time it is reopened '
+        'fails instead of staying there', () {
+      fakeAsync((async) {
+        final backend = _TestBackend()..canResumeLiveEdge = false;
+        final resolver = _TestResolver()
+          ..playMethod = StreamPlayMethod.directPlay;
+        final manager = fakeManager(backend, resolver, _TestService(), async);
+        try {
+          unawaited(manager.playItems(<dynamic>[_movie]));
+          async.flushMicrotasks();
+          backend.reportedDuration = const Duration(minutes: 90);
+          backend.currentPosition = const Duration(minutes: 10);
+          async.elapse(const Duration(seconds: 10));
+
+          for (var opened = 1; opened <= 4; opened++) {
+            expect(resolver.calls, opened);
+            backend.emitCompleted();
+            async.elapse(const Duration(seconds: 1));
+            if (opened > 1) async.elapse(const Duration(seconds: 20));
+          }
+
+          expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+          expect(manager.bringupState.error, streamStarvedError);
+        } finally {
+          manager.dispose();
+        }
+      });
+    });
   });
 
   group('attempt 3 escalation follows the channel\'s current route', () {
@@ -1449,6 +1494,65 @@ void main() {
         }
       },
     );
+  });
+
+  group('an end within 5 seconds of a start', () {
+    const length = Duration(minutes: 21);
+
+    /// Whether the queue moved on after [jump], with an end right behind it, in
+    /// a file [real] long.
+    Future<bool> movesOn({
+      Duration from = Duration.zero,
+      Duration? jump,
+      Duration real = length,
+    }) async {
+      final backend = _TestBackend()..reportedDuration = real;
+      final clock = _Clock();
+      final resolver = _TestResolver()..playMethod = StreamPlayMethod.directPlay;
+      final manager = _manager(backend, resolver, _TestService(), clock);
+      try {
+        await manager.playItems(<dynamic>[
+          _Episode('first', length),
+          _Episode('second', length),
+        ], startPosition: from);
+        clock.advance(const Duration(seconds: 2));
+        if (jump != null) await manager.seekTo(jump);
+        await _settle();
+        clock.advance(const Duration(seconds: 1));
+        backend.emitCompleted();
+        await _settle();
+        return (manager.queueService.currentItem as Map)['Id'] == 'second';
+      } finally {
+        manager.dispose();
+      }
+    }
+
+    test('counts after a jump to the end', () async {
+      expect(
+        await movesOn(from: const Duration(minutes: 11), jump: length),
+        isTrue,
+      );
+    });
+
+    test('counts after a resume close to the end', () async {
+      expect(
+        await movesOn(from: length - const Duration(seconds: 3)),
+        isTrue,
+      );
+    });
+
+    test('counts after a jump to the end of a shorter file', () async {
+      expect(
+        await movesOn(jump: length, real: length - const Duration(minutes: 1)),
+        isTrue,
+      );
+    });
+
+    test('is ignored anywhere else', () async {
+      expect(await movesOn(), isFalse);
+      expect(await movesOn(from: const Duration(minutes: 11)), isFalse);
+      expect(await movesOn(jump: const Duration(minutes: 11)), isFalse);
+    });
   });
 
   group('live stall watchdog', () {

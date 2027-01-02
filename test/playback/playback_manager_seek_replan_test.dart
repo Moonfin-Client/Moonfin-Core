@@ -7,6 +7,7 @@ import 'package:playback_core/playback_core.dart';
 class _TestBackend extends Fake implements PlayerBackend {
   final positions = StreamController<Duration>.broadcast(sync: true);
   final durations = StreamController<Duration>.broadcast(sync: true);
+  final completed = StreamController<bool>.broadcast(sync: true);
   final List<Duration> playStarts = <Duration>[];
   final List<Map<String, dynamic>> payloads = <Map<String, dynamic>>[];
   final List<Duration> seeks = <Duration>[];
@@ -56,7 +57,7 @@ class _TestBackend extends Fake implements PlayerBackend {
   Stream<bool> get bufferingStream => const Stream<bool>.empty();
 
   @override
-  Stream<bool> get completedStream => const Stream<bool>.empty();
+  Stream<bool> get completedStream => completed.stream;
 
   @override
   Stream<Map<String, dynamic>>? get errorStream => null;
@@ -259,6 +260,21 @@ void main() {
       'https://example.test/replan-1',
     );
     expect(service.stops, isEmpty);
+  });
+
+  test('the end right after a seek to it moves the queue on', () async {
+    await manager.playItems(<dynamic>[
+      <String, dynamic>{'Id': 'first', 'Type': 'Episode'},
+      <String, dynamic>{'Id': 'second', 'Type': 'Episode'},
+    ]);
+    now = now.add(const Duration(minutes: 20));
+    await manager.seekTo(const Duration(minutes: 21));
+    // The new stream has the last 2 s.
+    backend.currentDuration = const Duration(seconds: 2);
+    now = now.add(const Duration(seconds: 1));
+    backend.completed.add(true);
+    await pumpEventQueue();
+    expect((manager.queueService.currentItem as Map)['Id'], 'second');
   });
 
   test('a scrub is one replan per settled target', () async {

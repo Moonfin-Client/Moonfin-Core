@@ -1870,7 +1870,13 @@ class PlaybackManager implements AudioOwnable {
       });
       return;
     }
-    if (_playbackStartTime != null &&
+    // A player can report an end while it's still opening, so one this early
+    // only counts where the item really ends, or where the stream already ran
+    // out before.
+    if (endsEarly &&
+        !(_jumpedSinceStart && isShorterThanKnown) &&
+        _liveRecoveryAttempts == 0 &&
+        _playbackStartTime != null &&
         clock().difference(_playbackStartTime!).inSeconds < 5) {
       _logCompletion('too-soon');
       return;
