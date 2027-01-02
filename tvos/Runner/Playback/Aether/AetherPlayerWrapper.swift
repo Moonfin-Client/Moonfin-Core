@@ -692,7 +692,7 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
                 let info = Self.sharedEngine()?.errorInfo
                 let kind = Self.classifySessionError(
                     engineKind: info?.kind.rawValue, underlyingDomain: info?.underlyingDomain,
-                    afterPlayback: sawPlaybackThisLoad)
+                    underlyingCode: info?.underlyingCode, afterPlayback: sawPlaybackThisLoad)
                 emitError(kind: kind, recoverable: true, message: message)
             }
         }
@@ -1426,15 +1426,25 @@ final class AetherPlayerWrapper: NSObject, ObservableObject {
         PlaybackErrorKind.liveSourceUnavailable.rawValue,
     ]
 
+    /// `AVError.Code.mediaServicesWereReset`, which macOS doesn't declare.
+    private nonisolated static let mediaServicesWereResetCode = -11819
+
     /// A mid-play failure only carries a message, so the engine's `errorInfo`
     /// is the only way to tell a dropped connection from a stream it can't
     /// play. Only the second is worth a server transcode. A refusal before
     /// the stream ever played still goes to one: the server may only be
     /// refusing this route.
     nonisolated static func classifySessionError(
-        engineKind: String?, underlyingDomain: String?, afterPlayback: Bool = false
+        engineKind: String?, underlyingDomain: String?, underlyingCode: Int? = nil,
+        afterPlayback: Bool = false
     ) -> String {
         if underlyingDomain == NSURLErrorDomain { return "network" }
+        // The system's media service died under a stream that was playing. The
+        // stream is fine and only has to be opened again.
+        if afterPlayback, underlyingDomain == AVFoundationErrorDomain,
+           underlyingCode == mediaServicesWereResetCode {
+            return "network"
+        }
         if afterPlayback, let engineKind, credentialErrorKinds.contains(engineKind) {
             return "source_refused"
         }

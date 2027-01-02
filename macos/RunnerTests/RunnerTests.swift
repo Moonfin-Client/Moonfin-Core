@@ -209,10 +209,23 @@ final class StalledStateTests: XCTestCase {
 final class SessionErrorClassificationTests: XCTestCase {
 
     private func kind(
-        _ engineKind: String?, domain: String? = nil, afterPlayback: Bool = false
+        _ engineKind: String?, domain: String? = nil, code: Int? = nil,
+        afterPlayback: Bool = false
     ) -> String {
         AetherPlayerWrapper.classifySessionError(
-            engineKind: engineKind, underlyingDomain: domain, afterPlayback: afterPlayback)
+            engineKind: engineKind, underlyingDomain: domain, underlyingCode: code,
+            afterPlayback: afterPlayback)
+    }
+
+    func testTheMediaServiceDyingMidPlayIsALostStream() {
+        let domain = "AVFoundationErrorDomain"
+        XCTAssertEqual(
+            kind("nativeItemFailed", domain: domain, code: -11819, afterPlayback: true), "network")
+        XCTAssertEqual(
+            kind("nativeItemFailed", domain: domain, code: -11819), "unsupported_container")
+        XCTAssertEqual(
+            kind("nativeItemFailed", domain: domain, code: -11828, afterPlayback: true),
+            "unsupported_container")
     }
 
     func testADeadVODSourceIsANetworkFailure() {
