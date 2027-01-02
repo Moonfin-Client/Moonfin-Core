@@ -19,6 +19,7 @@ import '../../../playback/live_captions.dart';
 import '../../../playback/native_apple_player_backend.dart';
 import '../../../playback/native_player_strings.dart';
 import '../../../playback/appletv_subtitles.dart';
+import '../../../playback/appletv_track_options.dart';
 import '../../../playback/playback_info_sections.dart';
 import '../../../preference/preference_constants.dart';
 import '../../../preference/user_preferences.dart';
@@ -92,10 +93,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   NativePlayerPicture? _recordingPicture;
 
   // Captions the player found inside the video, which the server never lists
-  // as subtitle streams. The native subtitle menu round-trips a plain index
-  // int, so caption rows ride above _ccMenuIndexBase to stay clear of every
-  // real server stream index.
-  static const _ccMenuIndexBase = 100000;
+  // as subtitle streams.
   late final _captions = LiveCaptions(_manager);
 
   GuideProgram? _currentProgram;
@@ -825,7 +823,11 @@ class _AppleTvLiveTvPlayerHostScreenState
           // row must not stay marked as the active one.
           _captions.activeId == null ? _manager.subtitleStreamIndex : null,
         ),
-        ..._captionTrackOptions(),
+        ...appleTvCaptionOptions(
+          _captions.tracks,
+          _captions.activeId,
+          AppLocalizations.of(context),
+        ),
       ],
       subtitleControls: appleTvSubtitleMetadata(
         manager: _manager,
@@ -876,22 +878,6 @@ class _AppleTvLiveTvPlayerHostScreenState
       });
     }
     return options;
-  }
-
-  /// Caption rows follow the server streams in the native menu, carrying a
-  /// sentinel index the selection handler maps back to the backend's own
-  /// caption id.
-  List<Map<String, dynamic>> _captionTrackOptions() {
-    final l10n = AppLocalizations.of(context);
-    return [
-      for (final track in _captions.tracks)
-        {
-          'index': _ccMenuIndexBase + track.id,
-          'label': track.label,
-          'subtitle': track.language ?? l10n.embedded,
-          'selected': track.id == _captions.activeId,
-        },
-    ];
   }
 
   /// Only the Mac player asks for this in live TV, with its C key.
@@ -966,8 +952,8 @@ class _AppleTvLiveTvPlayerHostScreenState
       case 'selectSubtitle':
         final index = (action['index'] as num?)?.toInt();
         if (index == null) break;
-        if (index >= _ccMenuIndexBase) {
-          unawaited(_captions.pick(index - _ccMenuIndexBase));
+        if (index >= appleTvCaptionBase) {
+          unawaited(_captions.pick(index - appleTvCaptionBase));
         } else if (index < 0) {
           unawaited(_captions.pick(null));
           unawaited(_manager.disableSubtitles());

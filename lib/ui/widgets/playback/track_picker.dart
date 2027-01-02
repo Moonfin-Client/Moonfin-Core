@@ -61,6 +61,8 @@ abstract final class TrackPicker {
   /// until the viewer picks one.
   static LiveCaptions? _captions;
 
+  static LiveCaptions? get captions => _captions;
+
   static bool get hasCaptions => _captions?.tracks.isNotEmpty ?? false;
 
   /// Offers the captions inside the video from here on, and calls [onChanged]

@@ -16,6 +16,7 @@ import 'package:moonfin/playback/playback_lifecycle_handler.dart';
 import 'package:moonfin/ui/screens/playback/appletv_livetv_player_host_screen.dart';
 import 'package:moonfin/ui/screens/playback/appletv_player_host_screen.dart';
 import 'package:moonfin/ui/widgets/playback/player_loading_overlay.dart';
+import 'package:moonfin/ui/widgets/playback/track_picker.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/watch_party/silo_watch_party_manager.dart';
 import 'package:playback_core/playback_core.dart';
@@ -86,6 +87,14 @@ class _CaptionEngine extends Fake implements PlayerBackend {
   @override
   Stream<void> get tracksChangedStream => _tracksChanged.stream;
 
+  final on = <int>[];
+
+  @override
+  Duration get duration => Duration.zero;
+
+  @override
+  Future<void> setEmbeddedCaptionTrack(int id) async => on.add(id);
+
   void findCaptions() {
     embeddedCaptionTracks = const [EmbeddedCaptionTrack(id: 1, label: 'CC1')];
     _tracksChanged.add(null);
@@ -141,6 +150,9 @@ void main() {
     when(
       () => manager.reconnectingStream,
     ).thenAnswer((_) => const Stream<bool>.empty());
+    when(
+      () => manager.backendChangedStream,
+    ).thenAnswer((_) => const Stream<PlayerBackend>.empty());
     when(() => manager.state).thenReturn(playerState);
     when(() => manager.secondarySubtitleOffset).thenReturn(0.0);
     when(
@@ -203,9 +215,6 @@ void main() {
     GetIt.instance.registerSingleton<MediaServerClient>(_ArtClient());
     final engine = _CaptionEngine();
     when(() => manager.backend).thenReturn(engine);
-    when(
-      () => manager.backendChangedStream,
-    ).thenAnswer((_) => const Stream<PlayerBackend>.empty());
     when(
       () => manager.liveRecoveryStatusStream,
     ).thenAnswer((_) => const Stream<LiveRecoveryStatus?>.empty());
@@ -358,6 +367,77 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('lists the captions inside a film after its subtitles', (
+    tester,
+  ) async {
+    final calls = await registerBackend(tester);
+    final engine = _CaptionEngine();
+    var subtitle = 2;
+    when(() => manager.backend).thenReturn(engine);
+    when(() => manager.subtitleStreamIndex).thenAnswer((_) => subtitle);
+    when(() => manager.disableSubtitles()).thenAnswer((_) async {
+      subtitle = -1;
+    });
+    when(() => manager.changeSubtitleTrack(any())).thenAnswer((call) async {
+      subtitle = call.positionalArguments.single as int;
+    });
+    when(() => manager.currentOfflineMetadata).thenReturn({
+      'MediaStreams': [
+        {'Type': 'Subtitle', 'Index': 2, 'DisplayTitle': 'English'},
+      ],
+    });
+    queue.setQueue([
+      {'Id': 'movie', 'RunTimeTicks': 900000000},
+    ]);
+    await pumpHost(tester);
+    engine.findCaptions();
+    await tester.pump();
+
+    List<Map> rows() {
+      final metadata = calls.lastWhere((c) => c.method == 'setUiMetadata');
+      return ((metadata.arguments as Map)['subtitleTracks'] as List).cast();
+    }
+
+    /// The row the menu marks once [index] is picked.
+    Future<String?> pick(int index) async {
+      await sendEvent(tester, {'event': 'selectSubtitle', 'index': index});
+      await tester.pump(const Duration(milliseconds: 400));
+      return rows().where((row) => row['selected'] == true).singleOrNull?['label']
+          as String?;
+    }
+
+    expect(rows().map((row) => row['label']), ['English', 'CC1']);
+    expect(rows().map((row) => row['selected']), [true, false]);
+    final caption = rows().last['index'] as int;
+    expect(await pick(caption), 'CC1');
+    expect(subtitle, -1);
+    expect(engine.on, [1]);
+    expect(await pick(2), 'English');
+    expect(await pick(caption), 'CC1');
+    expect(await pick(-1), isNull);
+
+    await tester.pumpWidget(const SizedBox());
+    expect(TrackPicker.captions, isNull);
+  });
+
+  testWidgets('the subtitle switch opens the menu for a film that only has '
+      'captions', (tester) async {
+    final calls = await registerBackend(tester);
+    final engine = _CaptionEngine();
+    when(() => manager.backend).thenReturn(engine);
+    queue.setQueue([
+      {'Id': 'movie', 'RunTimeTicks': 900000000},
+    ]);
+    await pumpHost(tester);
+    expect(await pressC(tester, calls), ['showToast']);
+
+    engine.findCaptions();
+    await tester.pump();
+    expect(await pressC(tester, calls), ['showSubtitleMenu']);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('C opens the subtitle menu once a live channel has captions', (
     tester,

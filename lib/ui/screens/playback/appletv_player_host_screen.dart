@@ -270,6 +270,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       _queueSub = manager.queueService.queueChangedStream.listen(
         (_) => _onQueueChanged(),
       );
+      TrackPicker.followCaptions(manager, () {
+        if (mounted) _pushMetadata();
+      });
       _endedByServerSub = manager.endedByServerStream.listen((message) {
         if (mounted) showPlaybackEndedByServer(context, message);
       });
@@ -1402,6 +1405,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     final subtitleStreams = allStreams
         .where((s) => s['Type'] == 'Subtitle')
         .toList();
+    final captions = TrackPicker.captions;
 
     final skipForwardMs = _prefInt(
       UserPreferences.skipForwardLength,
@@ -1432,11 +1436,18 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         manager.audioStreamIndex,
         audio: true,
       ),
-      subtitleTracks: appleTvTrackOptions(
-        subtitleStreams,
-        manager.subtitleStreamIndex,
-        audio: false,
-      ),
+      subtitleTracks: [
+        ...appleTvTrackOptions(
+          subtitleStreams,
+          manager.subtitleStreamIndex,
+          audio: false,
+        ),
+        ...appleTvCaptionOptions(
+          captions?.tracks ?? const [],
+          (manager.subtitleStreamIndex ?? -1) < 0 ? captions?.activeId : null,
+          AppLocalizations.of(context),
+        ),
+      ],
       subtitleControls: appleTvSubtitleMetadata(
         manager: manager,
         prefs: GetIt.instance<UserPreferences>(),
@@ -2012,7 +2023,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         final hasChoices =
             streams.any((s) => s['Type'] == 'Subtitle') ||
             _canDownloadSubtitles(_manager?.queueService.currentItem);
-        if (PlatformDetection.isMacOS && hasChoices) {
+        if (TrackPicker.hasCaptions ||
+            PlatformDetection.isMacOS && hasChoices) {
           unawaited(_backend?.showSubtitleMenu());
         } else {
           notify(l10n.playerNoSubtitlesAvailable);
@@ -2367,6 +2379,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       case 'selectSubtitle':
         final index = (action['index'] as num?)?.toInt();
         if (index == null) break;
+        final caption = index - appleTvCaptionBase;
+        unawaited(TrackPicker.captions?.pick(caption < 0 ? null : caption));
+        if (caption >= 0) break;
         if (index < 0) {
           unawaited(manager.disableSubtitles());
         } else {
@@ -2520,6 +2535,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       super.dispose();
       return;
     }
+    TrackPicker.reset();
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
     try {
       final manager = GetIt.instance<PlaybackManager>();

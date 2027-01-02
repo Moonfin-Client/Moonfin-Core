@@ -1,3 +1,7 @@
+import 'package:playback_core/playback_core.dart';
+
+import '../l10n/app_localizations.dart';
+
 /// Builds the audio or subtitle entries for the native Apple TV player menu.
 /// Subtitle entries also carry what system remotes need to list the track.
 List<Map<String, dynamic>> appleTvTrackOptions(
@@ -45,3 +49,22 @@ List<Map<String, dynamic>> appleTvTrackOptions(
   }
   return options;
 }
+
+/// The native menu hands back a plain index. Captions found inside the video
+/// have none, so their rows carry their id above this one, clear of every
+/// stream the server lists.
+const appleTvCaptionBase = 100000;
+
+List<Map<String, dynamic>> appleTvCaptionOptions(
+  List<EmbeddedCaptionTrack> captions,
+  int? selectedId,
+  AppLocalizations l10n,
+) => [
+  for (final track in captions)
+    {
+      'index': appleTvCaptionBase + track.id,
+      'label': track.label,
+      'subtitle': track.language ?? l10n.embedded,
+      'selected': track.id == selectedId,
+    },
+];
