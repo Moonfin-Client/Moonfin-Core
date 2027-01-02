@@ -1092,6 +1092,29 @@ void main() {
       });
     });
 
+    test('play reopens a stream that was given up where it stopped', () {
+      final resolver = _Resolver();
+      _withPlayback(resolver, (async, manager, backend, service) {
+        resolver.unreachable = true;
+        backend.errors.add({
+          'event': 'playerError',
+          'kind': 'network',
+          'recoverable': true,
+        });
+        async.elapse(const Duration(minutes: 3));
+        expect(manager.bringupState.error, streamStarvedError);
+        resolver.unreachable = false;
+
+        unawaited(manager.resume());
+        async.elapse(const Duration(seconds: 2));
+
+        expect(resolver.resolves, 2);
+        expect(backend.playStarts.last, const Duration(minutes: 20));
+        expect(backend.playAutoPlays.last, isTrue);
+        expect(manager.bringupState.phase, PlaybackBringupPhase.ready);
+      });
+    });
+
     test('play doesn\'t retry a stream the player can\'t play', () {
       final resolver = _Resolver();
       _withPlayback(resolver, (async, manager, backend, service) {

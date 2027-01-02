@@ -4798,12 +4798,16 @@ class PlaybackManager implements AudioOwnable {
     _viewerPaused = false;
     _viewerPausedAt = null;
     if (await _maybeIntercept(TransportAction.resume)) return;
-    // A reconnect under way plays once it reopens; a stream that failed on a
-    // lost connection is reopened where it was.
+    // A reconnect under way plays once it reopens, and a stream that failed on
+    // a lost connection is reopened where it was. Giving one up forgets the
+    // stream, but its item is still in the queue.
     if (_reconnecting) return;
-    if (_failedOnConnection &&
-        !_waitingForMedia &&
-        _canReconnect(_currentResolution ?? _lastPlaybackResolution)) {
+    final gaveUp =
+        _bringupState.error == streamStarvedError && !_isOfflinePlayback;
+    if (gaveUp ||
+        (_failedOnConnection &&
+            !_waitingForMedia &&
+            _canReconnect(_currentResolution ?? _lastPlaybackResolution))) {
       _beginReconnect('play-after-failure');
       return;
     }
