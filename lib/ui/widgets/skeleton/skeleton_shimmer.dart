@@ -27,6 +27,11 @@ class SkeletonShimmer extends StatelessWidget {
     if (context.getInheritedWidgetOfExactType<_ShimmerScope>() != null) {
       return child;
     }
+    if (ThemeRegistry.cinemaPresentation &&
+        (MediaQuery.disableAnimationsOf(context) ||
+            MediaQuery.accessibleNavigationOf(context))) {
+      return _ShimmerScope(child: child);
+    }
     return _ShimmerScope(child: _ShimmerAnimation(child: child));
   }
 }
@@ -68,6 +73,26 @@ class _ShimmerAnimationState extends State<_ShimmerAnimation>
 
   @override
   Widget build(BuildContext context) {
+    if (ThemeRegistry.cinemaPresentation) {
+      return AnimatedBuilder(
+        animation: _controller,
+        child: widget.child,
+        builder: (context, child) => ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) => LinearGradient(
+            begin: Alignment(-3 + 6 * _controller.value, -0.3),
+            end: Alignment(-1 + 6 * _controller.value, 0.3),
+            colors: [
+              Colors.transparent,
+              ThemeRegistry.active.colors.accent.withValues(alpha: 0.2),
+              Colors.transparent,
+            ],
+            stops: const [0, 0.5, 1],
+          ).createShader(bounds),
+          child: child,
+        ),
+      );
+    }
     return FadeTransition(
       opacity: _animation,
       child: widget.child,
@@ -95,7 +120,9 @@ class SkeletonBox extends StatelessWidget {
     final effectiveRadius = borderRadius ?? BorderRadius.circular(8);
     final onSurface = Theme.of(context).colorScheme.onSurface;
     final baseColor = color ??
-        (ThemeRegistry.active.isGlass
+        (ThemeRegistry.cinemaPresentation
+            ? ThemeRegistry.active.colors.surfaceVariant
+            : ThemeRegistry.active.isGlass
             ? Colors.white.withValues(alpha: 0.16)
             : onSurface.withValues(alpha: 0.14));
 

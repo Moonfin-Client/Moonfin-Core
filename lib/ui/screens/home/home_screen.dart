@@ -21,6 +21,9 @@ import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart' hide ImageType;
 import 'package:window_manager/window_manager.dart';
 
+import '../../widgets/cinema_empty_state.dart';
+import '../../widgets/focus/cinema_focus_region.dart';
+import '../../widgets/focus/hub_focus_memory.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/aggregated_library.dart';
 import '../../../data/models/home_row.dart';
@@ -667,15 +670,18 @@ class _HomeShellState extends State<_HomeShell>
                   Positioned.fill(
                     child: RouteListener(
                       listener: this,
-                      child: HomeRowList(
-                        key: _contentRowsKey,
-                        viewModel: _viewModel,
-                        mediaBarViewModel: _viewModel.mediaBarViewModel,
-                        prefs: _userPrefs,
-                        selectedItemNotifier: _selection.item,
-                        onItemSelected: _selection.select,
-                        isHoverPausedNotifier: _isHoverPausedNotifier,
-                        isScrolledToTopNotifier: _isScrolledToTopNotifier,
+                      child: CinemaFocusRegion(
+                        restoreFocus: false,
+                        child: HomeRowList(
+                          key: _contentRowsKey,
+                          viewModel: _viewModel,
+                          mediaBarViewModel: _viewModel.mediaBarViewModel,
+                          prefs: _userPrefs,
+                          selectedItemNotifier: _selection.item,
+                          onItemSelected: _selection.select,
+                          isHoverPausedNotifier: _isHoverPausedNotifier,
+                          isScrolledToTopNotifier: _isScrolledToTopNotifier,
+                        ),
                       ),
                     ),
                   ),
@@ -3384,6 +3390,7 @@ class HomeRowListState extends State<HomeRowList>
   double _staticRowHeight(int rowIndex) {
     final row = rowIndex < widget.viewModel.rows.length ? widget.viewModel.rows[rowIndex] : null;
     if (row == null) return 0.0;
+    if (_isCinemaEmptyResume(row)) return 220;
 
     final cached = _staticRowHeightCache[rowIndex];
     if (cached != null) {
@@ -3763,7 +3770,9 @@ class HomeRowListState extends State<HomeRowList>
           : rows[rowIndex].items.indexWhere((i) => i.id == itemId);
       _requestRowFocusFromMemory(
         rowIndex,
-        preferredIndex: itemIndex >= 0 ? itemIndex : null,
+        preferredIndex: ThemeRegistry.cinemaPresentation
+            ? null
+            : itemIndex >= 0 ? itemIndex : null,
       );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _realignScrollAfterReturn();
@@ -3913,7 +3922,10 @@ class HomeRowListState extends State<HomeRowList>
       return;
     }
     final isDesktop = !PlatformDetection.isTV && !PlatformDetection.useMobileUi;
-    if (isDesktop && !widget.autofocusFirstRow) {
+    final rememberedRail = ThemeRegistry.cinemaPresentation
+        ? HubFocusMemory.cinemaRail(_cinemaMemoryPage)
+        : null;
+    if (isDesktop && !widget.autofocusFirstRow && rememberedRail == null) {
       _initialFocusResolved = true;
       return;
     }
@@ -3955,6 +3967,16 @@ class HomeRowListState extends State<HomeRowList>
       focusRowIndex = firstRowIndex;
     }
 
+    if (rememberedRail != null) {
+      final rememberedIndex = rows.indexWhere((r) => r.id == rememberedRail);
+      if (rememberedIndex >= 0 && _rowHasFocusableItems(rows[rememberedIndex])) {
+        focusMediaBar = false;
+        focusRowIndex = rememberedIndex;
+      } else if (widget.viewModel.isLoading) {
+        return;
+      }
+    }
+
     if (!focusMediaBar && focusRowIndex == null) {
       return;
     }
@@ -3979,7 +4001,7 @@ class HomeRowListState extends State<HomeRowList>
       }
 
       final rowIndex = focusRowIndex!;
-      if (_isMediaBarIncluded() &&
+      if ((_isMediaBarIncluded() || rememberedRail != null) &&
           _scrollController.hasClients &&
           rowIndex >= 0 &&
           rowIndex < _rowTopOffsets.length) {
@@ -4006,7 +4028,12 @@ class HomeRowListState extends State<HomeRowList>
     });
   }
 
-  String _hubKeyForRow(HomeRow row) => '${widget.focusMemoryPrefix}${row.id}';
+  String get _cinemaMemoryPage =>
+      '${widget.prefs.activeProfileScopeSuffix() ?? 'device'}:${widget.focusMemoryPrefix}';
+
+  String _hubKeyForRow(HomeRow row) => ThemeRegistry.cinemaPresentation
+      ? 'cinema_${_cinemaMemoryPage}${row.id}'
+      : '${widget.focusMemoryPrefix}${row.id}';
 
   Future<void> _focusAdjacentRowItem(
     List<HomeRow> rows,
@@ -4169,6 +4196,9 @@ class HomeRowListState extends State<HomeRowList>
       final rows = widget.viewModel.rows;
       if (rowIndex >= 0 && rowIndex < rows.length) {
         _lastFocusedRowId = rows[rowIndex].id;
+        if (ThemeRegistry.cinemaPresentation) {
+          HubFocusMemory.rememberCinemaRail(_cinemaMemoryPage, rows[rowIndex].id);
+        }
       }
       _scheduleRowPrefetch();
 
@@ -4611,11 +4641,15 @@ class HomeRowListState extends State<HomeRowList>
       ? MediaCard.focusGap(itemExtent)
       : 12.0;
 
+  bool _isCinemaEmptyResume(HomeRow row) =>
+      ThemeRegistry.cinemaPresentation && row.id == 'resume' && row.isEmpty;
+
   double _rowContentHeight(
     HomeRow row,
     PosterSize posterSize,
     UserPreferences prefs,
   ) {
+    if (_isCinemaEmptyResume(row)) return 220;
     final desktopScale = _desktopUiScaleFactor();
     final metadataScale = desktopScale;
     if (row.isLoading) {
@@ -5415,6 +5449,17 @@ class HomeRowListState extends State<HomeRowList>
       final emptyBuilder = widget.emptyBuilder;
       if (emptyBuilder != null) return emptyBuilder(context);
       final l10n = AppLocalizations.of(context);
+      if (ThemeRegistry.cinemaPresentation) {
+        return CinemaEmptyState(
+          title: l10n.noHomeRowsLoaded,
+          message: l10n.noHomeRowsHint,
+          icon: Icons.video_library_outlined,
+          action: ElevatedButton(
+            onPressed: () => widget.viewModel.refresh(preserveExisting: false),
+            child: Text(l10n.retryHomeRows),
+          ),
+        );
+      }
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -5613,7 +5658,16 @@ class HomeRowListState extends State<HomeRowList>
                     }
                     final l10n = AppLocalizations.of(context);
                     late final Widget rowChild;
-                    if (row.isLoading) {
+                    if (_isCinemaEmptyResume(row)) {
+                      rowChild = SizedBox(
+                        height: 220,
+                        child: CinemaEmptyState(
+                          title: l10n.continueWatching,
+                          message: l10n.noItemsFound,
+                          icon: Icons.play_circle_outline,
+                        ),
+                      );
+                    } else if (row.isLoading) {
                       rowChild = LibraryRow(
                         title: _localizedRowTitle(row, l10n),
                         isLoading: true,

@@ -1008,6 +1008,14 @@
     "@themeCinemaSubtitle": {
         "description": "Description of the Cinema theme in the appearance picker"
     },
+    "themeCinemaNavigationSounds": "Cinema navigation sounds",
+    "@themeCinemaNavigationSounds": {
+        "description": "Label for the Cinema navigation sounds switch in appearance settings"
+    },
+    "themeCinemaNavigationSoundsSubtitle": "System clicks for remote and keyboard navigation, where supported.",
+    "@themeCinemaNavigationSoundsSubtitle": {
+        "description": "Subtitle for the Cinema navigation sounds switch in appearance settings"
+    },
     "theme8BitHero": "8-bit Hero",
     "@theme8BitHero": {
         "description": "Display name for the 8-bit Hero theme"

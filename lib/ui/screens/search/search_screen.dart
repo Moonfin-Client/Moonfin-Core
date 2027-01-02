@@ -10,6 +10,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../widgets/cinema_empty_state.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/offline/connectivity_aware_media_server_client.dart';
 import '../../../data/repositories/multi_server_repository.dart';
@@ -1140,6 +1141,12 @@ class _SearchScreenState extends State<SearchScreen>
               _vm.seerrResults.isEmpty &&
               !_hasGames &&
               !_hasSmart:
+        if (ThemeRegistry.cinemaPresentation) {
+          return CinemaEmptyState(
+            title: AppLocalizations.of(context).noResultsForQuery(_vm.query),
+            icon: Icons.search_off_outlined,
+          );
+        }
         return Center(
           child: Text(
             AppLocalizations.of(context).noResultsForQuery(_vm.query),

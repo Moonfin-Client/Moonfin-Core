@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 
+import '../../widgets/cinema_empty_state.dart';
+import '../../widgets/focus/cinema_focus_region.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/utils/alphabet_bucket.dart';
 import '../../../data/repositories/mdblist_repository.dart';
@@ -273,7 +275,9 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
 
   void _rememberCinemaCard(AggregatedItem item, int position) {
     if (_cinemaUniformGrid) {
-      _cinemaAnchor = LibraryFocusAnchor(item, position);
+      _cinemaAnchor = LibraryFocusAnchor(item, position,
+        scrollOffset: _scrollController.hasClients ? _scrollController.offset : null,
+      );
       _cinemaRestoreGeneration++;
     }
   }
@@ -296,6 +300,16 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
         : position;
     if (nodeIndex < 0) return;
     var target = gridItemFocusNodes[nodeIndex];
+    final rememberedOffset = _cinemaAnchor?.scrollOffset;
+    if (!_isShown(target) && rememberedOffset != null && _scrollController.hasClients) {
+      final scroll = _scrollController.position;
+      _scrollController.jumpTo(rememberedOffset.clamp(
+        scroll.minScrollExtent, scroll.maxScrollExtent,
+      ));
+      await WidgetsBinding.instance.endOfFrame;
+      if (!canRestore()) return;
+      target = gridItemFocusNodes[nodeIndex];
+    }
     final geometry = _gridGeometry;
     if (!_isShown(target) && geometry != null && _scrollController.hasClients) {
       final scroll = _scrollController.position;
@@ -1082,7 +1096,10 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
       listener: this,
       child: RequestInitialFocus(
         targetNode: _homeButtonFocusNode,
-        child: screen,
+        child: CinemaFocusRegion(
+          restoreFocus: !_cinemaUniformGrid,
+          child: screen,
+        ),
       ),
     );
   }
@@ -1605,6 +1622,13 @@ class _LibraryBrowseScreenState extends State<LibraryBrowseScreen>
   Widget _buildNothingFound() => Center(
     child: _vm.searchFilling
         ? CircularProgressIndicator(color: _jellyfinBlue)
+        : _cinema
+        ? CinemaEmptyState(
+            title: AppLocalizations.of(context).noItemsFound,
+            icon: _searchController.text.trim().isEmpty
+                ? Icons.video_library_outlined
+                : Icons.search_off_outlined,
+          )
         : Text(
             AppLocalizations.of(context).noItemsFound,
             style: const TextStyle(color: Colors.white70),

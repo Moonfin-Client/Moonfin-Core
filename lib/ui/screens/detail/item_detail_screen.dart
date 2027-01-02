@@ -10,6 +10,7 @@ import '../../widgets/bounded_network_image.dart';
 import '../../widgets/offline_aware_image.dart';
 import '../../widgets/anime_marker_badge.dart';
 import '../../widgets/poster_badges.dart';
+import '../../widgets/focus/cinema_focus_region.dart';
 import '../../../data/repositories/anime_marker_repository.dart';
 import '../../widgets/identify_dialog.dart';
 import '../../widgets/media_badge.dart';
@@ -887,7 +888,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen>
       listener: this,
       child: RequestInitialFocus(
         targetNode: node,
-        child: Scaffold(backgroundColor: Colors.black, body: body),
+        child: CinemaFocusRegion(
+          child: Scaffold(backgroundColor: Colors.black, body: body),
+        ),
       ),
     );
   }

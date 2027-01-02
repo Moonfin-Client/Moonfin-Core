@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 import '../../../data/models/aggregated_item.dart';
 import '../../../util/focus/dpad_keys.dart';
@@ -136,6 +137,25 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
   /// comes in alone and builds right away.
   bool _arriving = true;
 
+  int _rememberedIndex() {
+    final identityOf = widget.itemKey;
+    if (!ThemeRegistry.cinemaPresentation || identityOf == null) {
+      return HubFocusMemory.getForHub(widget.hubKey, widget.items.length);
+    }
+    return HubFocusMemory.cinemaIndex(widget.hubKey, [
+      for (var i = 0; i < widget.items.length; i++) identityOf(widget.items[i], i),
+    ]);
+  }
+
+  void _rememberCinemaItem() {
+    final identityOf = widget.itemKey;
+    if (ThemeRegistry.cinemaPresentation && identityOf != null &&
+        _focusedIndex >= 0 && _focusedIndex < widget.items.length) {
+      HubFocusMemory.rememberCinemaItem(widget.hubKey,
+        identityOf(widget.items[_focusedIndex], _focusedIndex));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -144,7 +164,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     _ownsFocusNode = widget.focusNode == null;
     _scrollController = widget.controller ?? ScrollController();
     _ownsScrollController = widget.controller == null;
-    _focusedIndex = HubFocusMemory.getForHub(widget.hubKey, widget.items.length);
+    _focusedIndex = _rememberedIndex();
     widget.glide?.reset(_focusedIndex);
     _syncItemKeys();
     _focusNode.addListener(_onRowFocusChange);
@@ -154,6 +174,19 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
   @override
   void didUpdateWidget(covariant LockedFocusRow<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (ThemeRegistry.cinemaPresentation && widget.itemKey != null &&
+        !identical(widget.items, oldWidget.items)) {
+      final previousIndex = _focusedIndex;
+      _focusedIndex = _rememberedIndex();
+      widget.glide?.jumpTo(_focusedIndex);
+      if (_focusedIndex != previousIndex) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _hasRowFocus && widget.items.isNotEmpty) {
+            _scrollToIndex(_focusedIndex);
+          }
+        });
+      }
+    }
     if (oldWidget.focusNode != widget.focusNode) {
       _focusNode.removeListener(_onRowFocusChange);
       if (_ownsFocusNode) {
@@ -253,7 +286,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
   /// its own place.
   void showFromMemory() {
     if (_hasRowFocus || widget.items.isEmpty) return;
-    final idx = HubFocusMemory.getForHub(widget.hubKey, widget.items.length);
+    final idx = _rememberedIndex();
     widget.glide?.jumpTo(idx);
     _focusedIndex = idx;
     scrollListToOffset(
@@ -264,7 +297,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
   }
 
   void requestFocusFromMemory() {
-    final idx = HubFocusMemory.getForHub(widget.hubKey, widget.items.length);
+    final idx = _rememberedIndex();
     requestFocusAt(idx);
   }
 
@@ -284,6 +317,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
       _runGlide();
     }
     if (has) {
+      _rememberCinemaItem();
       _scrollToIndex(_focusedIndex);
       final idx = _focusedIndex;
       if (idx >= 0 && idx < widget.items.length) {
@@ -297,6 +331,7 @@ class LockedFocusRowState<T> extends State<LockedFocusRow<T>>
     if (index == _focusedIndex) return;
     _focusedIndex = index;
     HubFocusMemory.set(widget.hubKey, index);
+    _rememberCinemaItem();
     if (index >= 0 && index < widget.items.length) {
       widget.onIndexChanged?.call(index, widget.items[index]);
     }

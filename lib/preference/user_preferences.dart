@@ -1779,6 +1779,12 @@ class UserPreferences extends ChangeNotifier {
     defaultValue: true,
   );
 
+  /// Device-local platform clicks, used only by Cinema browsing pages.
+  static final cinemaSoundFeedback = Preference(
+    key: 'pref_cinema_sound_feedback',
+    defaultValue: false,
+  );
+
   static final homeBackdropEnabled = Preference(
     key: 'pref_show_home_backdrop',
     defaultValue: true,

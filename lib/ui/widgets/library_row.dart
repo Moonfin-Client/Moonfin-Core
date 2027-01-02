@@ -7,6 +7,7 @@ import '../../preference/user_preferences.dart';
 import '../../util/platform_detection.dart';
 import 'horizontal_scroll_section.dart';
 import 'media_card.dart';
+import 'skeleton/skeleton_home_row.dart';
 
 class LibraryRow extends StatefulWidget {
   final String title;
@@ -76,13 +77,20 @@ class _LibraryRowState extends State<LibraryRow> {
       builder: (_, scrollController) => SizedBox(
         height: rowHeight + (10 * desktopScale),
         child: widget.isLoading
-            ? Center(
-                child: SizedBox(
-                  width: 24 * desktopScale,
-                  height: 24 * desktopScale,
-                  child: const CircularProgressIndicator(strokeWidth: 2),
-                ),
-              )
+            ? ThemeRegistry.cinemaPresentation
+                ? SkeletonHomeRow(
+                    cardWidth: (rowHeight - 44 * desktopScale) * 2 / 3,
+                    imageHeight: rowHeight - 44 * desktopScale,
+                    leadingPadding: 20 * desktopScale,
+                    itemSpacing: itemSpacing,
+                  )
+                : Center(
+                    child: SizedBox(
+                      width: 24 * desktopScale,
+                      height: 24 * desktopScale,
+                      child: const CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
             : hasItems
                 ? ListView.separated(
                     controller: scrollController,

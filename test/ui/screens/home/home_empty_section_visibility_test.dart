@@ -19,6 +19,7 @@ import 'package:moonfin/preference/seerr_preferences.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/home/home_view_model.dart';
 import 'package:server_core/server_core.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Client extends Mock implements MediaServerClient {}
@@ -86,6 +87,7 @@ void main() {
   setUpAll(() => registerFallbackValue(emptyResume));
 
   setUp(() async {
+    ThemeRegistry.setActiveById(ThemeRegistry.moonfinId);
     SharedPreferences.setMockInitialValues({});
     final store = PreferenceStore();
     await store.init();
@@ -122,7 +124,10 @@ void main() {
     );
   });
 
-  tearDown(() => GetIt.instance.reset());
+  tearDown(() async {
+    ThemeRegistry.setActiveById(ThemeRegistry.moonfinId);
+    await GetIt.instance.reset();
+  });
 
   HomeViewModel model({List<HomeRow>? cached}) {
     final client = _Client();
@@ -490,4 +495,55 @@ void main() {
     await vm.load();
     expect(ids(vm), ['recently_released_movies', 'nextUp']);
   });
+  test('Cinema shows an empty resume only after success and switches back cleanly', () async {
+    ThemeRegistry.setActiveById(ThemeRegistry.cinemaId);
+    final vm = model();
+    final loading = vm.load();
+    await resumeStarted.future;
+    expect(vm.rows.first.isLoading, isTrue);
+    resume.complete(emptyResume);
+    await loading;
+    expect(ids(vm), ['resume', 'nextUp']);
+    expect(vm.rows.first.isEmpty, isTrue);
+    ThemeRegistry.setActiveById(ThemeRegistry.moonfinId);
+    expect(ids(vm), ['nextUp']);
+    ThemeRegistry.setActiveById(ThemeRegistry.cinemaId);
+    expect(ids(vm), ['resume', 'nextUp']);
+    await prefs.setHomeSectionsConfig([
+      for (final cfg in prefs.homeSectionsConfig)
+        cfg.type == HomeSectionType.resume ? cfg.copyWith(enabled: false) : cfg,
+    ]);
+    expect(ids(vm), ['nextUp']);
+  });
+
+  test('Cinema never presents a failed cold resume load as empty', () async {
+    ThemeRegistry.setActiveById(ThemeRegistry.cinemaId);
+    final vm = model(cached: [populated('nextUp', HomeRowType.nextUp)]);
+    final loading = vm.load();
+    await resumeStarted.future;
+    resume.completeError(Exception('offline'));
+    await loading;
+    expect(ids(vm), ['nextUp']);
+  });
+
+  test('Cinema keeps a successful empty merged resume and refresh replaces it', () async {
+    ThemeRegistry.setActiveById(ThemeRegistry.cinemaId);
+    await prefs.set(UserPreferences.mergeContinueWatchingNextUp, true);
+    when(() => source.loadNextUp('http://server')).thenAnswer((_) async =>
+      const HomeRow(id: 'nextUp', title: 'Next Up', rowType: HomeRowType.nextUp));
+    final vm = model();
+    await vm.load();
+    await resumeStarted.future;
+    resume.complete(emptyResume);
+    await pumpEventQueue();
+    expect(ids(vm), ['resume']);
+    expect(vm.rows.single.isEmpty, isTrue);
+    expectResumeLoad();
+    final refreshing = vm.refreshResumeAndNextUp();
+    await resumeStarted.future;
+    resume.complete(resumeWith('new'));
+    await refreshing;
+    expect(vm.rows.single.items.single.id, 'new');
+  });
+
 }

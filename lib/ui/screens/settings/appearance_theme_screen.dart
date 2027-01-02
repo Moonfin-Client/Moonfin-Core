@@ -76,6 +76,13 @@ class _AppearanceThemeScreenState extends State<AppearanceThemeScreen> {
                     20 + MediaQuery.paddingOf(context).bottom,
                   ),
                   children: [
+                    if (ThemeRegistry.cinemaPresentation)
+                      SwitchPreferenceTile(
+                        preference: UserPreferences.cinemaSoundFeedback,
+                        title: l10n.themeCinemaNavigationSounds,
+                        subtitle: l10n.themeCinemaNavigationSoundsSubtitle,
+                        icon: Icons.volume_up_outlined,
+                      ),
                     _SectionHeader(l10n.customThemeTitle, topPadding: 0),
                     const SizedBox(height: 4),
                     Text(

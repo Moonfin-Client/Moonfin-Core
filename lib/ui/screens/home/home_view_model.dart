@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+import 'package:moonfin_design/moonfin_design.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
@@ -84,12 +85,32 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
   List<HomeRow> _rows = [];
   @override
   List<HomeRow> get rows {
-    final base = _emptySectionIds.isEmpty
+    var base = _emptySectionIds.isEmpty
         ? _rows
         : _rows.where((row) => !_isEmptySectionPlaceholder(row)).toList();
+    // Presentation only: keep a successfully loaded empty Continue Watching
+    // section in Cinema. This synthetic row is never cached or paged.
+    if (ThemeRegistry.cinemaPresentation && !_isLoading &&
+        _cinemaResumeLoadedEmpty &&
+        !base.any((r) => r.id == 'resume')) {
+      final configs = _prefs.activeHomeSectionConfigs;
+      final config = configs.firstWhereOrNull(
+        (c) => c.isBuiltin && c.type == HomeSectionType.resume,
+      );
+      if (config != null) {
+        final after = base.indexWhere((r) =>
+            (sectionConfigForRow(r, configs)?.order ?? -1) > config.order);
+        base = List.of(base)..insert(after < 0 ? base.length : after,
+          _emptyCinemaResume);
+      }
+    }
     final party = _watchPartyRow;
     return party == null ? base : [party, ...base];
   }
+
+  static const _emptyCinemaResume = HomeRow(
+    id: 'resume', title: '', rowType: HomeRowType.resume,
+  );
 
   /// The Watch Parties row, first while rooms exist. It isn't one of the
   /// layout's sections, so it never reaches the row cache.
@@ -106,6 +127,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
   /// placeholders still hold their place in the order, but aren't shown, so
   /// an empty section doesn't flash its title on every load.
   final Set<String> _emptySectionIds = {};
+  bool _cinemaResumeLoadedEmpty = false;
 
   bool _isEmptySectionPlaceholder(HomeRow row) =>
       row.isLoading && row.items.isEmpty && _emptySectionIds.contains(row.id);
@@ -700,6 +722,9 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
             .toList();
         final placeholder = _placeholderForConfig(cfg);
         if (placeholder != null && !failed) {
+          if (placeholder.id == 'resume') {
+            _cinemaResumeLoadedEmpty = loadedRows.isEmpty;
+          }
           if (loadedRows.isEmpty) {
             _emptySectionIds.add(placeholder.id);
           } else {
@@ -1265,6 +1290,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     final index = _rows.indexWhere((r) => r.id == rowId);
     if (index < 0) return;
     final items = filterEmptyElements(filter(fresh.items));
+    if (rowId == 'resume') _cinemaResumeLoadedEmpty = items.isEmpty;
     // The row is back to its first page, so paging starts over from there.
     _rowOffsets.remove(rowId);
     _rows = List.of(_rows);
@@ -2715,6 +2741,7 @@ class HomeViewModel extends ChangeNotifier implements HomeRowSource {
     // stand in for a per source offset, so the paging cursor starts at one
     // page no matter how many unique items the merge kept.
     _rowOffsets['resume'] = _rowPageSize;
+    _cinemaResumeLoadedEmpty = sorted.isEmpty && resumeRow != null && nextUpRow != null;
     _applyMergedResumeResult(
       sorted,
       totalCount: (resumeRow?.totalCount ?? 0) + (nextUpRow?.totalCount ?? 0),
