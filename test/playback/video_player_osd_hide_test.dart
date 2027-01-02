@@ -187,6 +187,9 @@ class _Player extends PrismaticBackend {
   Duration position;
 
   @override
+  bool pausedByItself = false;
+
+  @override
   Future<void> seekTo(Duration position) async => seeks.add(position);
 }
 
@@ -877,6 +880,30 @@ void main() {
       tearDown(
         () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
       );
+
+      testWidgets('a pause by the engine itself brings the controls up', (
+        tester,
+      ) async {
+        await GetIt.instance<UserPreferences>().set(
+          UserPreferences.unpauseRewindDuration,
+          5000,
+        );
+        final backend = _Player(const Duration(hours: 10));
+        manager.setBackend(backend);
+        await playOnTv(tester);
+        final play = find.byIcon(Icons.play_arrow_rounded);
+        expect(play, findsNothing);
+
+        backend.pausedByItself = true;
+        manager.state.setPlaying(false);
+        await advance(tester, 600);
+        expect(play, findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.select);
+        await advance(tester, 100);
+        expect(manager.transport, ['resume']);
+        expect(manager.seeks, isEmpty);
+        await tester.pumpWidget(const SizedBox());
+      });
 
       testWidgets('a quick Down to the buttons stays there', (tester) async {
         String? focused() => FocusManager.instance.primaryFocus?.debugLabel;

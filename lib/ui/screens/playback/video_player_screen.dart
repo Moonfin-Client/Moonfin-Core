@@ -1191,6 +1191,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       if (playing && _controlsVisible && !_isSeeking) {
         _scheduleHide();
       }
+      if (!playing &&
+          !_showNextUp &&
+          (_activePrismaticBackend?.pausedByItself ?? false)) {
+        _showControls(focusSeekbar: !_routeCovered);
+      }
       if (isMobilePlayback) {
         _pipService.updatePiPActions(isPlaying: playing);
         _syncAirPlayPlaybackState();
@@ -3614,7 +3619,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       return;
     }
     final rewindMs = _prefs.get(UserPreferences.unpauseRewindDuration);
-    if (rewindMs > 0) {
+    // Going back would only have the engine pause at the same place again.
+    final held = _activePrismaticBackend?.pausedByItself ?? false;
+    if (rewindMs > 0 && !held) {
       final rewind = Duration(milliseconds: rewindMs);
       final current = _transportPosition;
       final target = current > rewind ? current - rewind : Duration.zero;

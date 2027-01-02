@@ -1303,6 +1303,18 @@ void main() {
     expect(backend.isPlaying, isFalse);
   });
 
+  test('only a pause nobody asked for counts as the engine\'s own', () async {
+    final backend = await makeBackend(controller);
+    addTearDown(backend.dispose);
+    await backend.play({'url': 'file:///media/pulse.mp4'});
+    expect(backend.pausedByItself, isFalse);
+    await backend.pause();
+    expect(backend.pausedByItself, isFalse);
+    await backend.resume();
+    controller.pause();
+    expect(backend.pausedByItself, isTrue);
+  });
+
   test('play opens a server stream with its headers, trust setting and certificate', () async {
     gAllowSelfSignedCertificates = true;
     gIsOwnServerHost = (host) => host == 'own.test';

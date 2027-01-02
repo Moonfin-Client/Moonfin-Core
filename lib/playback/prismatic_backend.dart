@@ -1092,6 +1092,17 @@ class PrismaticBackend
     return engine != null && engine.isOpen && !engine.isPaused;
   }
 
+  /// Whether the engine paused the video and not the viewer, as it does at the
+  /// end of one whose pictures are far behind its sound.
+  bool get pausedByItself {
+    final engine = _controller;
+    return engine != null &&
+        engine.isOpen &&
+        engine.isPaused &&
+        _playsOnceOpen &&
+        !_ended;
+  }
+
   @override
   bool get supportsPictureInPicture =>
       _inBrowser && (_controller?.canPictureInPicture ?? false);
