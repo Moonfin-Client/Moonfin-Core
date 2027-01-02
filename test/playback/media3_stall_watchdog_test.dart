@@ -163,6 +163,36 @@ void main() {
         isFalse,
       );
     });
+
+    test('counts a full loader as loaded on a rich stream', () {
+      // A 60Mb/s remux fills the 64MB budget with about 9s in it, so a stall
+      // there never reaches the runway floor. These are the numbers from one.
+      expect(
+        Media3PlayerBackend.bufferingNeedsNudge(
+          stuckMs: 11000,
+          bufferedAheadMs: 8188,
+          loaderFull: true,
+        ),
+        isTrue,
+      );
+      // A loader still filling is a network that can't keep up.
+      expect(
+        Media3PlayerBackend.bufferingNeedsNudge(
+          stuckMs: 11000,
+          bufferedAheadMs: 3000,
+        ),
+        isFalse,
+      );
+      // A full loader doesn't shorten the stall window.
+      expect(
+        Media3PlayerBackend.bufferingNeedsNudge(
+          stuckMs: 2000,
+          bufferedAheadMs: 8188,
+          loaderFull: true,
+        ),
+        isFalse,
+      );
+    });
   });
 
   group('the wedge decision', () {
@@ -196,6 +226,24 @@ void main() {
           bufferedAheadMs: 10000,
         ),
         isTrue,
+      );
+    });
+
+    test('counts a full loader as loaded on a rich stream', () {
+      expect(
+        Media3PlayerBackend.bufferingHasWedged(
+          stuckMs: 32000,
+          bufferedAheadMs: 8188,
+          loaderFull: true,
+        ),
+        isTrue,
+      );
+      expect(
+        Media3PlayerBackend.bufferingHasWedged(
+          stuckMs: 32000,
+          bufferedAheadMs: 3000,
+        ),
+        isFalse,
       );
     });
   });

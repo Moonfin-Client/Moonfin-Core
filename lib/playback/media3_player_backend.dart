@@ -1113,6 +1113,7 @@ class Media3PlayerBackend extends PlayerBackend
           bufferingNeedsNudge(
             stuckMs: stuckMs,
             bufferedAheadMs: _bufferedAheadMs,
+            loaderFull: _loaderFull,
           )) {
         _bufferingNudgedAtMs = nowMs;
         _diag(
@@ -1130,6 +1131,7 @@ class Media3PlayerBackend extends PlayerBackend
           bufferingHasWedged(
             stuckMs: stuckMs,
             bufferedAheadMs: _bufferedAheadMs,
+            loaderFull: _loaderFull,
           )) {
         _bufferingFailed = true;
         _diag(
@@ -1153,12 +1155,15 @@ class Media3PlayerBackend extends PlayerBackend
 
   /// Static and pure for tests. Buffering this long with media already loaded
   /// is a renderer that stopped consuming rather than a network that ran dry.
+  /// A full loader counts as loaded whatever the runway, since a rich stream
+  /// fills the byte budget short of the floor.
   static bool bufferingNeedsNudge({
     required int stuckMs,
     required int bufferedAheadMs,
+    bool loaderFull = false,
   }) =>
       stuckMs > _watchdogBufferingNudgeMs &&
-      bufferedAheadMs >= _watchdogBufferingRunwayFloorMs;
+      (bufferedAheadMs >= _watchdogBufferingRunwayFloorMs || loaderFull);
 
   /// Static and pure for tests. A player that sits buffering past the stall
   /// window while holding this much runway has given up rather than run dry,
@@ -1166,9 +1171,23 @@ class Media3PlayerBackend extends PlayerBackend
   static bool bufferingHasWedged({
     required int stuckMs,
     required int bufferedAheadMs,
+    bool loaderFull = false,
   }) =>
       stuckMs > _watchdogBufferingStallMs &&
-      bufferedAheadMs >= _watchdogBufferingRunwayFloorMs;
+      (bufferedAheadMs >= _watchdogBufferingRunwayFloorMs || loaderFull);
+
+  /// Whether the loader holds its whole byte budget, the same test media3
+  /// uses to end buffering. 64MB is only about 9s of a 60Mb/s remux, so on
+  /// rich streams this is reached long before the runway floor.
+  bool get _loaderFull {
+    final stats = _networkStats;
+    final buffered = stats?.bufferedBytes;
+    final target = stats?.targetBufferBytes;
+    return buffered != null &&
+        target != null &&
+        target > 0 &&
+        buffered >= target;
+  }
 
   /// How much play time is loaded past the playhead. The player reports a
   /// buffered position rather than a runway, so the playhead comes off it.
