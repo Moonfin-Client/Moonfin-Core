@@ -3014,9 +3014,11 @@ final class NativeApplePlayerViewController: UIViewController {
             }
         }
         if showControls {
-            sheet.addAction(makePlayerAction(title: subtitleText("delayLabel") + "…", style: .default) {
-                [weak self] _ in self?.presentSubtitleDelayPanel(secondary: secondary)
-            })
+            if subtitleMenu.showsDelay(secondary: secondary) {
+                sheet.addAction(makePlayerAction(title: subtitleText("delayLabel") + "…", style: .default) {
+                    [weak self] _ in self?.presentSubtitleDelayPanel(secondary: secondary)
+                })
+            }
             for field in subtitleMenu.appearanceFields(secondary: secondary) {
                 sheet.addAction(makePlayerAction(title: subtitleMenu.title(of: field) + "…", style: .default) {
                     [weak self] _ in self?.presentSubtitleAppearanceMenu(field: field)

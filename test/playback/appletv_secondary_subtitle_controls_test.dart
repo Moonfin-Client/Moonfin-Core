@@ -6,9 +6,11 @@ import 'package:playback_core/playback_core.dart';
 import '../util/media_segment_fakes.dart' show testPrefs;
 
 class _TrackManager extends PlaybackManager {
-  _TrackManager({this.secondaryIndex});
+  _TrackManager({this.secondaryIndex, this.subtitleIsBurnedIn = false});
 
   final int? secondaryIndex;
+  @override
+  final bool subtitleIsBurnedIn;
 
   @override
   int? get subtitleStreamIndex => 2;
@@ -63,6 +65,24 @@ void main() {
         manager: manager, prefs: prefs, l10n: AppLocalizationsEn(),
         tracks: tracks, sourceStreams: source,
       )['showPrimaryAppearance'], visible);
+    }
+  });
+
+  test('the native menu leaves out what a subtitle in the picture ignores', () async {
+    final prefs = await testPrefs();
+    addTearDown(prefs.dispose);
+    for (final burnedIn in [true, false]) {
+      final manager = _TrackManager(subtitleIsBurnedIn: burnedIn);
+      addTearDown(manager.dispose);
+      final metadata = appleTvSubtitleMetadata(
+        manager: manager,
+        prefs: prefs,
+        l10n: AppLocalizationsEn(),
+        tracks: const [],
+        sourceStreams: [{'Codec': 'ass'}],
+      );
+      expect(metadata['showPrimaryDelay'], !burnedIn);
+      expect(metadata['showPrimaryAppearance'], !burnedIn);
     }
   });
 

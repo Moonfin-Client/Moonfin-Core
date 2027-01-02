@@ -214,7 +214,8 @@ abstract final class TrackPicker {
         secondaryAppearance?.supportsSecondarySubtitleColor ??
         secondaryControls?.supportsSecondarySubtitleStyle ==
             true;
-    final delayLimits = !showControls
+    final burnedIn = !audio && !secondary && manager.subtitleIsBurnedIn;
+    final delayLimits = !showControls || burnedIn
         ? null
         : secondary
         ? secondaryControls?.supportsSecondarySubtitleDelay == true
@@ -263,6 +264,7 @@ abstract final class TrackPicker {
     }
     Widget? footer;
     if (!audio &&
+        !burnedIn &&
         showControls &&
         (secondary || streams.any(isTextSubtitleStream)) &&
         (!secondary ||

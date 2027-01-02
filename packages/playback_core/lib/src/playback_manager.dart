@@ -990,6 +990,11 @@ class PlaybackManager implements AudioOwnable {
         (_secondarySubtitleUrlForStream(streamIndex)?.isNotEmpty ?? false);
   }
 
+  /// Whether the server draws the subtitle into the picture, where the player
+  /// can't move it or change its look.
+  bool get subtitleIsBurnedIn =>
+      _subtitleIsBurnedIntoVideo(subtitleStreamIndex);
+
   int? get subtitleStreamIndex {
     if (_subtitleStreamIndex != null) {
       return _subtitleStreamIndex;

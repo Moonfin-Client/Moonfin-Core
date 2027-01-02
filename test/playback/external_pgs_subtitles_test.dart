@@ -397,6 +397,23 @@ void main() {
     });
   });
 
+  test('only a track drawn by the server counts as burned in', () async {
+    for (final (track, burnedIn) in [(1, true), (2, false), (-1, false)]) {
+      final manager = PlaybackManager()
+        ..setBackend(_Backend())
+        ..setResolver(_NamedSourceResolver());
+      addTearDown(manager.dispose);
+      await manager.playItems(
+        <dynamic>[
+          <String, dynamic>{'Id': 'episode', 'Type': 'Episode'},
+        ],
+        subtitleStreamIndex: track,
+        subtitleSelectionExplicit: true,
+      );
+      expect(manager.subtitleIsBurnedIn, burnedIn, reason: 'track $track');
+    }
+  });
+
   group('picking a PGS track', () {
     test(
       'an embedded track in a transcode asks again and gets burned in',

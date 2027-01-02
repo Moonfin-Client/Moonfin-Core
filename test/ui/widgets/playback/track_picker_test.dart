@@ -79,12 +79,21 @@ class _Backend extends Fake
 }
 
 class _Manager extends PlaybackManager {
-  _Manager(this._backend, {this.resolution, this.primaryIndex, this.secondaryIndex});
+  _Manager(
+    this._backend, {
+    this.resolution,
+    this.primaryIndex,
+    this.secondaryIndex,
+    this.subtitleIsBurnedIn = false,
+  });
 
   final PlayerBackend _backend;
   final StreamResolutionResult? resolution;
   final int? primaryIndex;
   final int? secondaryIndex;
+
+  @override
+  final bool subtitleIsBurnedIn;
 
   @override
   int? get subtitleStreamIndex => primaryIndex;
@@ -544,6 +553,30 @@ void main() {
         }
       }
     }
+  });
+
+  testWidgets('a subtitle in the picture leaves out delay and appearance', (
+    tester,
+  ) async {
+    final manager = _Manager(
+      _Backend(),
+      primaryIndex: 2,
+      subtitleIsBurnedIn: true,
+      resolution: const StreamResolutionResult(
+        streamUrl: 'https://host/stream',
+        mediaSourceId: 'source',
+        playMethod: StreamPlayMethod.transcode,
+        mediaStreams: [
+          {'Type': 'Subtitle', 'Index': 2, 'Codec': 'ass'},
+        ],
+      ),
+    );
+    addTearDown(manager.dispose);
+    await openPicker(tester, manager, audio: false);
+    expect(find.text(l10n.subtitleTrack), findsOneWidget);
+    expect(find.text(l10n.subtitleDelay), findsNothing);
+    expect(find.text(l10n.subtitleSize), findsNothing);
+    expect(find.text(l10n.verticalOffset), findsNothing);
   });
 
   testWidgets('primary offset uses 2% steps and stops at 36%', (tester) async {

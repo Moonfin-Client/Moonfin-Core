@@ -182,6 +182,7 @@ void main() {
     GetIt.instance.registerSingleton<NativeApplePlayerBackend>(backend);
     when(() => manager.isOfflinePlayback).thenReturn(false);
     when(() => manager.isTranscodeForced).thenReturn(false);
+    when(() => manager.subtitleIsBurnedIn).thenReturn(false);
 
     final calls = <MethodCall>[];
     final messenger = tester.binding.defaultBinaryMessenger;

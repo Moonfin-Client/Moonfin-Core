@@ -332,6 +332,10 @@ struct SubtitleMenuModel {
 
     func text(_ key: String) -> String { (values[key] as? String) ?? "" }
 
+    func showsDelay(secondary: Bool) -> Bool {
+        secondary || (values["showPrimaryDelay"] as? Bool ?? true)
+    }
+
     func appearanceFields(secondary: Bool) -> [String] {
         if secondary { return ["sizeAdjustment", "textColor", "verticalOffset"] }
         return (values["showPrimaryAppearance"] as? Bool ?? true)
