@@ -1071,7 +1071,17 @@ class PlaybackManager implements AudioOwnable {
   Map<String, dynamic>? get currentOfflineMetadata {
     final url = queueService.currentItem;
     if (url is! String) return null;
-    return _offlineMetadataByUrl[url];
+    return _offlineMetadataFor(url);
+  }
+
+  /// A download's saved metadata, or for a file opened with no server item
+  /// to describe it, the audio and subtitle tracks the player found in it.
+  Map<String, dynamic>? _offlineMetadataFor(String url) {
+    final saved = _offlineMetadataByUrl[url];
+    if (!_isOfflinePlayback || saved?['MediaStreams'] is List) return saved;
+    final found = _backend?.fileMediaStreams ?? const [];
+    if (found.isEmpty) return saved;
+    return <String, dynamic>{...?saved, 'MediaStreams': found};
   }
 
   void setOfflineMetadataByUrl(Map<String, Map<String, dynamic>> metadata) {
@@ -1109,7 +1119,7 @@ class PlaybackManager implements AudioOwnable {
     if (resStreams != null) return resStreams;
     final url = queueService.currentItem;
     if (url is! String) return const [];
-    final meta = _offlineMetadataByUrl[url];
+    final meta = _offlineMetadataFor(url);
     return (meta?['MediaStreams'] as List?)?.cast<Map<String, dynamic>>() ??
         const [];
   }
@@ -1781,7 +1791,8 @@ class PlaybackManager implements AudioOwnable {
     }
 
     final completedItem = queueService.currentItem;
-    if (completedItem != null) {
+    // An offline source is a bare path, with no item id to report tracks for.
+    if (completedItem != null && !_isOfflinePlayback) {
       final itemId = MediaStreamResolver.extractItemId(completedItem);
       onSubtitleTrackChanged?.call(itemId, null);
       onAudioTrackChanged?.call(itemId, null);
@@ -2912,9 +2923,12 @@ class PlaybackManager implements AudioOwnable {
     // unreachable. An error on local media is a real failure the user should
     // see. Media3's in-player audio offload retry is the one recovery that
     // stays on the file, so it is left to run.
-    if (resolution != null &&
-        resolution.isLocalMedia &&
-        kind != 'video_decoder_failure' &&
+    // A file opened from another app has no resolution at all, and no server
+    // to recover through.
+    if ((_isOfflinePlayback && resolution == null ||
+            resolution != null &&
+                resolution.isLocalMedia &&
+                kind != 'video_decoder_failure') &&
         event['audioOffloadRetryTriggered'] != true) {
       _suppressNextGenericBackendError = true;
       emitFailedBringupState('Playback failed.');
@@ -4760,6 +4774,7 @@ class PlaybackManager implements AudioOwnable {
 
   Future<void> stop({bool userInitiated = true}) async {
     if (userInitiated && await _maybeIntercept(TransportAction.stop)) return;
+    _viewerStops++;
     _abandonLiveRecovery('the viewer stopped playback');
     _viewerPaused = false;
     await _stopAndReportCurrent();
@@ -4770,6 +4785,7 @@ class PlaybackManager implements AudioOwnable {
   /// For a viewer who skipped what was left, its credits: the server then
   /// counts the item played and keeps no resume point.
   Future<void> stopAsFinished() async {
+    _viewerStops++;
     _abandonLiveRecovery('the viewer stopped playback');
     _viewerPaused = false;
     await _stopAndReportCurrent(finished: true);
@@ -5044,7 +5060,8 @@ class PlaybackManager implements AudioOwnable {
     _audioSelectionExplicit = true;
 
     final currentItem = queueService.currentItem;
-    if (currentItem != null) {
+    // A local file has no item to remember the choice for.
+    if (currentItem != null && !_isOfflinePlayback) {
       final itemId = MediaStreamResolver.extractItemId(currentItem);
       onAudioTrackChanged?.call(itemId, streamIndex >= 0 ? streamIndex : null);
       if (userInitiated) onAudioTrackSelected?.call(itemId, streamIndex);
@@ -5514,7 +5531,7 @@ class PlaybackManager implements AudioOwnable {
     if (!brief) {
       _briefSubtitle = false;
       final currentItem = queueService.currentItem;
-      if (currentItem != null) {
+      if (currentItem != null && !_isOfflinePlayback) {
         final itemId = MediaStreamResolver.extractItemId(currentItem);
         onSubtitleTrackChanged?.call(
           itemId,
@@ -5658,7 +5675,7 @@ class PlaybackManager implements AudioOwnable {
     _lastExplicitSubtitleLanguage = null;
 
     final currentItem = queueService.currentItem;
-    if (currentItem != null) {
+    if (currentItem != null && !_isOfflinePlayback) {
       onSubtitleTrackSelected?.call(
         MediaStreamResolver.extractItemId(currentItem),
         -1,
@@ -6107,6 +6124,10 @@ class PlaybackManager implements AudioOwnable {
         embeddedStripped: _embeddedSubtitlesUnavailable,
       );
 
+  /// Counts the viewer's stops, so a start can tell that one joined the
+  /// teardown it was waiting for.
+  int _viewerStops = 0;
+
   Future<void> playOffline(
     String url, {
     Duration startPosition = Duration.zero,
@@ -6116,6 +6137,7 @@ class PlaybackManager implements AudioOwnable {
     Future<void> Function()? onStop,
     Future<void> Function(String url)? onAutoNext,
   }) async {
+    final viewerStops = _viewerStops;
     _beginNewPlaybackSource('the viewer started an offline source');
     _replacementRequests++;
     _deferredStartPosition = Duration.zero;
@@ -6138,6 +6160,8 @@ class PlaybackManager implements AudioOwnable {
     _itemEpoch++;
     _endReconnect();
     await _stopAndReportCurrent();
+    // The viewer closed the player while the previous source was torn down.
+    if (viewerStops != _viewerStops) return;
     _resetBackendSelectionLock();
     _isOfflinePlayback = true;
     _onOfflineStop = onStop;
@@ -6165,6 +6189,30 @@ class PlaybackManager implements AudioOwnable {
         (_offlineMetadataByUrl[url]?['MediaStreams'] as List?)
             ?.cast<Map<String, dynamic>>() ??
         const <Map<String, dynamic>>[];
+    final audioLike = _isAudioLikeItem(url);
+    // Pick the backend the player screen shows, as a server item does, or the
+    // native Apple player opens over a picture playing somewhere else.
+    final selector = _backendSelector;
+    if (selector != null && _backend != null) {
+      final selected = selector(
+        StreamResolutionResult(
+          streamUrl: url,
+          mediaSourceId: '',
+          playMethod: StreamPlayMethod.directPlay,
+          mediaType: audioLike ? 'audio' : 'video',
+          isLocalMedia: true,
+        ),
+        _backend!,
+      );
+      if (!identical(selected, _backend)) {
+        setBackend(selected, disposePrevious: false);
+      }
+    }
+    // Silences a game, trailer or preview, as a server item does.
+    final sessionToken = _playbackSessionToken;
+    await _arbiter?.acquire(AudioProducer.mainPlayback);
+    // Another start took over while the other sound let go.
+    if (sessionToken != _playbackSessionToken) return;
     try {
       await _backend!.play(
         _buildBackendMediaPayload(
@@ -6172,7 +6220,7 @@ class PlaybackManager implements AudioOwnable {
           mediaStreams: offlineStreams,
           audioStreamIndex: _audioStreamIndex,
           subtitleStreamIndex: _subtitleStreamIndex,
-          audioLike: _isAudioLikeItem(url),
+          audioLike: audioLike,
         ),
         startPosition: startPosition,
       );

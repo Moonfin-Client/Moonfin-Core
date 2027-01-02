@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playback_core/playback_core.dart';
 
@@ -8,6 +10,15 @@ import 'package:playback_core/playback_core.dart';
 
 class _CapturingBackend extends Fake implements PlayerBackend {
   Map<String, dynamic>? payload;
+  final plays = <String>[];
+  List<Map<String, dynamic>> fileStreams = const [];
+  bool failOnPlay = false;
+  final _errors = StreamController<Map<String, dynamic>>.broadcast();
+  int? audioTrack;
+  int? subtitleTrack;
+
+  @override
+  List<Map<String, dynamic>> get fileMediaStreams => fileStreams;
 
   @override
   Duration get position => Duration.zero;
@@ -34,7 +45,7 @@ class _CapturingBackend extends Fake implements PlayerBackend {
   @override
   Stream<bool> get completedStream => const Stream<bool>.empty();
   @override
-  Stream<Map<String, dynamic>>? get errorStream => null;
+  Stream<Map<String, dynamic>>? get errorStream => _errors.stream;
   @override
   bool get supportsRuntimeTrackSelection => true;
   @override
@@ -57,6 +68,16 @@ class _CapturingBackend extends Fake implements PlayerBackend {
     Duration startPosition = Duration.zero,
   }) async {
     payload = mediaItem as Map<String, dynamic>;
+    plays.add(payload!['url'] as String);
+    if (failOnPlay) {
+      scheduleMicrotask(
+        () => _errors.add(<String, dynamic>{
+          'event': 'playerError',
+          'kind': 'video_decoder_failure',
+          'recoverable': true,
+        }),
+      );
+    }
   }
 
   @override
@@ -68,7 +89,9 @@ class _CapturingBackend extends Fake implements PlayerBackend {
     String? subtitleCodec,
     bool isExternalSubtitle = false,
     String? externalSubtitleUrl,
-  }) async {}
+  }) async {
+    subtitleTrack = trackId;
+  }
   @override
   Future<void> disableSubtitleTrack() async {}
   @override
@@ -76,7 +99,9 @@ class _CapturingBackend extends Fake implements PlayerBackend {
   @override
   Future<void> waitForEmbeddedSubtitleCount(int count) async {}
   @override
-  Future<void> setAudioTrack(int trackId) async {}
+  Future<void> setAudioTrack(int trackId) async {
+    audioTrack = trackId;
+  }
   @override
   Future<void> addExternalSubtitle(
     String url, {
@@ -208,5 +233,85 @@ void main() {
       });
     await manager.playOffline(url);
     expect(backend.payload?['mediaType'], 'video');
+  });
+
+  test('a local file plays on the backend the selector picks', () async {
+    const url = '/files/opened.mkv';
+    final current = _CapturingBackend();
+    final picked = _CapturingBackend();
+    String? pickedFor;
+    final manager = PlaybackManager()
+      ..setBackend(current)
+      ..setBackendSelector((resolution, _) {
+        pickedFor = resolution.mediaType;
+        return picked;
+      });
+    await manager.playOffline(url);
+    expect(pickedFor, 'video');
+    expect(picked.payload, isNotNull);
+    expect(current.payload, isNull);
+  });
+
+  test('a local file overtaken by another does not play', () async {
+    final backend = _CapturingBackend();
+    final manager = PlaybackManager()..setBackend(backend);
+    await Future.wait([
+      manager.playOffline('/files/first.mkv'),
+      manager.playOffline('/files/second.mkv'),
+    ]);
+    expect(backend.plays, ['/files/second.mkv']);
+  });
+
+  test('a viewer closing the player during a local file start cancels it',
+      () async {
+    final backend = _CapturingBackend();
+    final manager = PlaybackManager()..setBackend(backend);
+    final start = manager.playOffline('/files/opened.mkv');
+    await manager.stop(userInitiated: false);
+    await start;
+    expect(backend.payload, isNull);
+    expect(manager.queueService.currentItem, isNull);
+  });
+
+  test('a local file that fails is reported, not recovered through a server',
+      () async {
+    final backend = _CapturingBackend()..failOnPlay = true;
+    final manager = PlaybackManager()..setBackend(backend);
+    await manager.playOffline('/files/broken.mkv');
+    await Future<void>.delayed(Duration.zero);
+    expect(manager.bringupState.phase, PlaybackBringupPhase.failed);
+    expect(backend.plays, ['/files/broken.mkv']);
+  });
+
+  test('a local file lists the tracks the player found and selects them',
+      () async {
+    final backend = _CapturingBackend()
+      ..fileStreams = fileMediaStreamsFromWire(
+        [
+          {'id': 1, 'name': 'English', 'language': 'eng', 'isDefault': true},
+          {'id': 2, 'name': 'Commentary', 'language': 'eng'},
+        ],
+        [
+          {'id': 1, 'name': 'English', 'language': 'eng', 'codec': 'subrip'},
+          {'id': 2, 'name': 'French', 'language': 'fre', 'codec': 'ass'},
+        ],
+      );
+    final manager = PlaybackManager()..setBackend(backend);
+    await manager.playOffline('/files/opened.mkv');
+
+    final streams =
+        (manager.currentOfflineMetadata?['MediaStreams'] as List)
+            .cast<Map<String, dynamic>>();
+    expect(streams.map((s) => '${s['Type']} ${s['Index']}'), [
+      'Audio 0',
+      'Audio 1',
+      'Subtitle 2',
+      'Subtitle 3',
+    ]);
+
+    await manager.changeAudioTrack(1);
+    expect(backend.audioTrack, 2);
+    await manager.changeSubtitleTrack(3);
+    expect(backend.subtitleTrack, 2);
   });
 }

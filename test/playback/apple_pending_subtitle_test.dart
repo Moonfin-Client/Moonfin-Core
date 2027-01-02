@@ -57,6 +57,45 @@ void main() {
         prefs.dispose();
       });
 
+      test('reports the file\'s audio and subtitle tracks', () async {
+        await messenger.handlePlatformMessage(
+          'moonfin/${prefix}_events',
+          const StandardMethodCodec().encodeSuccessEnvelope({
+            'event': 'tracksChanged',
+            'textTrackCount': 1,
+            'audioTracks': [
+              {'id': 1, 'name': 'English', 'language': 'eng', 'codec': 'aac'},
+            ],
+            'subtitleTracks': [
+              {'id': 1, 'name': '', 'language': 'fre', 'isForced': true},
+            ],
+          }),
+          (_) {},
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(backend.fileMediaStreams, [
+          {
+            'Type': 'Audio',
+            'Index': 0,
+            'DisplayTitle': 'English',
+            'Language': 'eng',
+            'Codec': 'aac',
+            'IsDefault': false,
+            'IsForced': false,
+            'IsExternal': false,
+          },
+          {
+            'Type': 'Subtitle',
+            'Index': 1,
+            'DisplayTitle': 'Subtitle 1',
+            'Language': 'fre',
+            'IsDefault': false,
+            'IsForced': true,
+            'IsExternal': false,
+          },
+        ]);
+      });
+
       test(
         'zero-track readiness retains choice until its track arrives',
         () async {

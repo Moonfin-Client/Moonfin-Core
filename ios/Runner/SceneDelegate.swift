@@ -95,6 +95,44 @@ class SceneDelegate: FlutterSceneDelegate {
   private var registeredEngine: FlutterEngine?
   private var hingeBridge: HingeBridge?
 
+  /// Video files opened in Moonfin from Files or another app's "Open with"
+  /// reach Dart as file:// links through app_links and are played where they
+  /// are, so the access the system lends to them is held until the next files
+  /// open.
+  private static var openedFiles: [URL] = []
+
+  private static func holdAccess(to contexts: Set<UIOpenURLContext>) {
+    let files = contexts.filter { $0.url.isFileURL }
+    guard !files.isEmpty else { return }
+    openedFiles.forEach { $0.stopAccessingSecurityScopedResource() }
+    openedFiles = files.map(\.url)
+    openedFiles.forEach { _ = $0.startAccessingSecurityScopedResource() }
+    // Another app's file arrives as a copy the system makes in Moonfin's
+    // inbox, which the Files app shows. A copy is removed once the next files
+    // open, and only while it is still the file that was received.
+    let defaults = UserDefaults.standard
+    let kept = Set(openedFiles.map { $0.resolvingSymlinksInPath().path })
+    var copies = defaults.dictionary(forKey: receivedCopiesKey) as? [String: Int] ?? [:]
+    for (path, number) in copies where !kept.contains(path) {
+      if fileNumber(atPath: path) == number {
+        try? FileManager.default.removeItem(atPath: path)
+      }
+      copies[path] = nil
+    }
+    // A file opened in place is the viewer's own.
+    for context in files where !context.options.openInPlace {
+      let path = context.url.resolvingSymlinksInPath().path
+      copies[path] = fileNumber(atPath: path)
+    }
+    defaults.set(copies, forKey: receivedCopiesKey)
+  }
+
+  private static let receivedCopiesKey = "moonfin.openedInboxCopies"
+
+  private static func fileNumber(atPath path: String) -> Int? {
+    (try? FileManager.default.attributesOfItem(atPath: path))?[.systemFileNumber] as? Int
+  }
+
   override func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
@@ -135,7 +173,19 @@ class SceneDelegate: FlutterSceneDelegate {
     window = newWindow
     newWindow.makeKeyAndVisible()
 
+    // A secondary window's links never reach Dart, so its files would only
+    // take access away from the file playing.
+    if registeredEngine != nil {
+      SceneDelegate.holdAccess(to: connectionOptions.urlContexts)
+    }
     super.scene(scene, willConnectTo: session, options: connectionOptions)
+  }
+
+  override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    if registeredEngine != nil {
+      SceneDelegate.holdAccess(to: URLContexts)
+    }
+    super.scene(scene, openURLContexts: URLContexts)
   }
 
   override func sceneDidEnterBackground(_ scene: UIScene) {

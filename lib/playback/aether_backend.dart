@@ -76,6 +76,7 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
   Map<String, dynamic>? _pendingEmbeddedSubtitle;
   Completer<void>? _tracksReadyCompleter;
   List<EmbeddedCaptionTrack> _embeddedCaptionTracks = const [];
+  List<Map<String, dynamic>> _fileMediaStreams = const [];
   final _tracksChangedController = StreamController<void>.broadcast();
 
   bool _disposed = false;
@@ -206,6 +207,10 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
         _applyPendingEmbeddedSubtitle();
         _embeddedCaptionTracks = EmbeddedCaptionTrack.listFromWire(
           map['closedCaptionTracks'],
+        );
+        _fileMediaStreams = fileMediaStreamsFromWire(
+          map['audioTracks'],
+          map['subtitleTracks'],
         );
         if (_tracksReadyCompleter != null &&
             !_tracksReadyCompleter!.isCompleted) {
@@ -339,6 +344,7 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
     _pendingEmbeddedSubtitle = null;
     _tracksReadyCompleter = null;
     _embeddedCaptionTracks = const [];
+    _fileMediaStreams = const [];
     _startStallWatchdog();
 
     await _invoke<void>('setClientCertificates', {
@@ -856,6 +862,9 @@ class AetherBackend with SubtitleDelayState, AppleSecondarySubtitleControls
   @override
   List<EmbeddedCaptionTrack> get embeddedCaptionTracks =>
       _embeddedCaptionTracks;
+
+  @override
+  List<Map<String, dynamic>> get fileMediaStreams => _fileMediaStreams;
 
   @override
   Future<void> setEmbeddedCaptionTrack(int id) async {

@@ -2,7 +2,9 @@ import 'stream_resolution_result.dart';
 import 'web_platform.dart';
 
 abstract class MediaStreamResolver {
+  /// Empty for an offline source, which is a bare path with no item id.
   static String extractItemId(dynamic mediaItem) {
+    if (mediaItem is String) return '';
     if (mediaItem is Map) return mediaItem['Id'] as String;
     return mediaItem.id as String;
   }

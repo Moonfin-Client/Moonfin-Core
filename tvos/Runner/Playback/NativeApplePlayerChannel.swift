@@ -38,6 +38,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
     private var stateTimer: Timer?
     private var lastTextTrackCount = -1
     private var lastClosedCaptionCount = -1
+    private var lastAudioTrackCount = -1
     private var didComplete = false
     private var lastLoggedState: PlayerState?
     private var didReportTerminalError = false
@@ -455,6 +456,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         player = nil
         lastTextTrackCount = -1
         lastClosedCaptionCount = -1
+        lastAudioTrackCount = -1
         didComplete = false
         if let vc {
             // A prompt answers for itself when it leaves unanswered, which the
@@ -592,6 +594,7 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         didReportTerminalError = false
         lastTextTrackCount = -1
         lastClosedCaptionCount = -1
+        lastAudioTrackCount = -1
         let startMs = (args["startPositionMs"] as? NSNumber)?.doubleValue ?? 0
         let audioOnly = (args["mediaType"] as? String) == "audio"
         let autoPlay = (args["autoPlay"] as? Bool) ?? true
@@ -709,18 +712,23 @@ final class NativeApplePlayerChannel: NSObject, FlutterStreamHandler {
         send(statePayload(p, isPlaying: isPlaying, isBuffering: isBuffering))
 
         // Captions can turn up part way through a live stream, so a change in
-        // either list re-emits tracksChanged.
+        // any list re-emits tracksChanged.
         let textCount = p.subtitleTracks.count
         let ccCount = p.closedCaptionTracks.count
+        let audioCount = p.audioTracks.count
         if mediaIsOpen(p.state),
             textCount != lastTextTrackCount || ccCount != lastClosedCaptionCount
+                || audioCount != lastAudioTrackCount
         {
             lastTextTrackCount = textCount
             lastClosedCaptionCount = ccCount
+            lastAudioTrackCount = audioCount
             send([
                 "event": "tracksChanged",
                 "textTrackCount": textCount,
                 "closedCaptionTracks": p.closedCaptionTracks.map(\.captionPayload),
+                "audioTracks": p.audioTracks.map(\.trackPayload),
+                "subtitleTracks": p.subtitleTracks.map(\.trackPayload),
             ])
         }
 

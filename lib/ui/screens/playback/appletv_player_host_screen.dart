@@ -100,6 +100,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<PlaybackBringupState>? _bringupSub;
   StreamSubscription<bool>? _reconnectingSub;
   StreamSubscription<Map<String, dynamic>>? _actionSub;
+  StreamSubscription<void>? _tracksChangedSub;
   bool _exiting = false;
   // The item an exit marked finished. A remote can move the queue before
   // dispose stops it, and only this item should count as watched.
@@ -147,7 +148,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   final Set<WatchPartyChatEntry> _partyChatSeen = {};
   AppThemeController? _themeController;
   ScreensaverController? _screensaverController;
-  final _themeMusic = GetIt.instance.isRegistered<ThemeMusicService>()
+  // Theme music needs a server, which a file opened from another app may not
+  // have.
+  final _themeMusic = GetIt.instance.isRegistered<ThemeMusicService>() &&
+          GetIt.instance.isRegistered<MediaServerClient>()
       ? GetIt.instance<ThemeMusicService>()
       : null;
   StreamSubscription<bool>? _screensaverPlayingSub;
@@ -263,6 +267,10 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     }
     _exitSub = _backend?.userExitStream.listen((_) => _handleExit());
     _actionSub = _backend?.uiActionStream.listen(_handleUiAction);
+    // A local file's tracks are only known once the player has opened it.
+    _tracksChangedSub = _backend?.tracksChangedStream.listen((_) {
+      if (_manager?.isOfflinePlayback ?? false) _pushMetadata();
+    });
     final manager = _manager;
     if (manager != null) {
       _bringupState = manager.bringupState;
@@ -1142,7 +1150,13 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     unawaited(_ensureChaptersForCurrentItem());
     unawaited(_loadTrickplayForCurrentItem(item, manager));
     final id = _itemIdForQueueItem(item);
-    if (id == null || id.isEmpty || id == _segmentsLoadedForItemId) return;
+    if (id == null || id.isEmpty) {
+      // A local file has no segments, so the last item's must not carry over.
+      _segmentService = null;
+      _segmentsLoadedForItemId = null;
+      return;
+    }
+    if (id == _segmentsLoadedForItemId) return;
     final client = _clientForQueueItem(item);
     if (client == null) return;
     try {
@@ -2485,6 +2499,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _bringupSub?.cancel();
     _reconnectingSub?.cancel();
     _actionSub?.cancel();
+    _tracksChangedSub?.cancel();
     _screensaverPlayingSub?.cancel();
     _positionSub?.cancel();
     _prompts?.dispose();

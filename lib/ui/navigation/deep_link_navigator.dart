@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
+import 'package:playback_core/playback_core.dart';
 
 import '../../auth/repositories/server_repository.dart';
 import '../../auth/repositories/session_repository.dart';
@@ -73,6 +74,37 @@ void navigateWhenReady(String route) {
       onDeclined: () => finish(navigate: false),
     ),
   );
+}
+
+int _localFileRequest = 0;
+
+/// Plays a video file opened in Moonfin from another app. It needs no server,
+/// so it waits only for startup to settle, which would otherwise replace the
+/// player, and not for a signed-in session.
+Future<void> playLocalFileWhenReady(String path) async {
+  final request = ++_localFileRequest;
+  // Startup replaces whatever opens over it, so the file waits for it however
+  // long a PIN or a warning holds it there.
+  while (_currentPath() == Destinations.startup) {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+  // A file opened later replaces this one, and the system has already taken
+  // back access to this one.
+  if (request != _localFileRequest) return;
+  // The player opens first, as for a server item, so a close or a failure
+  // during the start goes through it. A player already open takes the file;
+  // the top route is read, since a pushed player leaves the configuration's
+  // uri on the page under it.
+  localFileStarting = true;
+  try {
+    final start = GetIt.instance<PlaybackManager>().playOffline(path);
+    if (appRouter.state.uri.path != Destinations.videoPlayer) {
+      unawaited(appRouter.push(Destinations.videoPlayer));
+    }
+    await start;
+  } finally {
+    localFileStarting = false;
+  }
 }
 
 /// Cold-start user pin for a deep link that carried `userId`: establish that
