@@ -54,12 +54,14 @@ import com.google.android.gms.common.images.WebImage
 import com.ryanheise.audioservice.AudioServiceActivity
 import com.ryanheise.audioservice.AudioServicePlugin
 import com.ryanheise.audioservice.AudioServiceState
+import io.flutter.embedding.android.FlutterSurfaceView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import kotlin.concurrent.thread
+import org.moonfin.prismatic.PrismaticTexturePlugin
 
 import android.hardware.input.InputManager
 import org.flame_engine.gamepads_android.GamepadsCompatibleActivity
@@ -316,6 +318,9 @@ class MainActivity : AudioServiceActivity(), GamepadsCompatibleActivity {
             }
         }
     }
+
+    override fun onFlutterSurfaceViewCreated(flutterSurfaceView: FlutterSurfaceView) =
+        PrismaticTexturePlugin.raise(flutterSurfaceView)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before super.onCreate, which starts the engine and picks its renderer.
