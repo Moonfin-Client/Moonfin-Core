@@ -14,6 +14,7 @@ import 'package:screen_brightness_platform_interface/screen_brightness_platform_
 import 'package:volume_controller/volume_controller.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../../data/services/modern_guide_request.dart';
 import '../../../data/services/log_service.dart';
 import '../../../data/services/user_data_sync.dart';
 import '../../../data/repositories/item_mutation_repository.dart';
@@ -53,6 +54,7 @@ import '../../widgets/live_tv/live_tv_recording_dialog.dart';
 import '../../widgets/live_tv/live_tv_recording_icon.dart';
 import 'channel_tune_observer.dart';
 import 'live_tv_guide_screen.dart';
+import 'modern/live_tv_guide_entry.dart';
 import '../../screensaver/screensaver_controller.dart';
 
 const _kGuideResizeDuration = Duration(milliseconds: 250);
@@ -1910,7 +1912,10 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
   Future<void> _openRecordings() =>
       _leavePlayerFor(Destinations.liveTvRecordings);
 
-  Future<void> _openFullGuide() => _leavePlayerFor(Destinations.liveTvGuide);
+  Future<void> _openFullGuide() {
+    requestModernGuideTab();
+    return _leavePlayerFor(Destinations.liveTvGuide);
+  }
 
   /// Stops playback and opens [route] in the player's place.
   Future<void> _leavePlayerFor(String route) async {
@@ -2306,7 +2311,7 @@ class _LiveTvPlayerScreenState extends State<LiveTvPlayerScreen>
 
   Widget _buildGuideOverlay() {
     return Positioned.fill(
-      child: LiveTvGuideScreen(
+      child: LiveTvGuideEntry(
         embedded: true,
         miniPlayerMode: true,
         currentChannel: _currentChannel,

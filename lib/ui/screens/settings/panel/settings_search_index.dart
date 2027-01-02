@@ -1038,6 +1038,13 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
         subtitle: l10n.settingsShowLiveTvButtonInNavigation,
         keywords: ['guide', 'channels'],
       ),
+    if (liveTvOnAnyServer)
+      navigation.leaf(
+        'pref_live_tv_layout',
+        l10n.settingsLiveTvLayout,
+        subtitle: l10n.settingsLiveTvLayoutDescription,
+        keywords: ['live tv', 'guide', 'channels', 'modern'],
+      ),
     navigation.leaf(
       'pref_show_libraries_in_toolbar',
       l10n.showLibrariesInButton,

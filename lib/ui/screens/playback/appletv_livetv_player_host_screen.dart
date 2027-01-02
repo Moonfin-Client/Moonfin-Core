@@ -8,6 +8,7 @@ import 'package:moonfin_design/moonfin_design.dart';
 import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart';
 
+import '../../../data/services/modern_guide_request.dart';
 import '../../../playback/subtitle_style.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/live_tv_recording_state.dart';
@@ -26,7 +27,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../util/clock_format.dart';
 import '../../../util/platform_detection.dart';
 import '../livetv/channel_tune_observer.dart';
-import '../livetv/live_tv_guide_screen.dart';
+import '../livetv/modern/live_tv_guide_entry.dart';
 import '../../navigation/destinations.dart';
 import '../../screensaver/screensaver_controller.dart';
 import '../../theme/app_theme_controller.dart';
@@ -427,7 +428,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     try {
       selectedId = await Navigator.of(context).push<String>(
         MaterialPageRoute(
-          builder: (_) => LiveTvGuideScreen(
+          builder: (_) => LiveTvGuideEntry(
             miniPlayerMode: true,
             currentChannel: _currentChannel,
             appleTvTextureId: _guideTexture,
@@ -1013,6 +1014,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     final below = matches.length < 2
         ? null
         : matches[matches.length - 2].matchedLocation;
+    requestModernGuideTab();
     navigator.pop();
     // A player opened from the guide is already back there once it closes.
     if (below != Destinations.liveTvGuide) {

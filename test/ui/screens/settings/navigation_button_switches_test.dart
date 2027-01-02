@@ -125,6 +125,16 @@ void main() {
     expect(find.text(l10n.showLiveTvButton), findsOneWidget);
   });
 
+  testWidgets('the Live TV layout needs no Live TV library in the views', (
+    tester,
+  ) async {
+    signIn(canDownload: true);
+    // Live TV still plays for a user whose views leave the library out.
+    SetupPreviewData.libraries.value = [library('Films', 'movies')];
+    await pump(tester);
+    expect(find.text(l10n.settingsLiveTvLayout), findsOneWidget);
+  });
+
   testWidgets('SyncPlay is offered only while it is on', (
     tester,
   ) async {

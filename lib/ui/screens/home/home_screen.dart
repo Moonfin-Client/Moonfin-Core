@@ -21,6 +21,7 @@ import 'package:playback_core/playback_core.dart';
 import 'package:server_core/server_core.dart' hide ImageType;
 import 'package:window_manager/window_manager.dart';
 
+import '../../../data/services/modern_guide_request.dart';
 import '../../../data/models/aggregated_item.dart';
 import '../../../data/models/aggregated_library.dart';
 import '../../../data/models/home_row.dart';
@@ -5819,6 +5820,11 @@ class HomeRowListState extends State<HomeRowList>
   );
 }
 
+  void _openLiveTv(String destination) {
+    if (destination == Destinations.liveTvGuide) requestModernGuideTab();
+    context.push(destination);
+  }
+
   Widget _buildLiveTvRow(
     HomeRow row,
     Color focusColor,
@@ -5874,7 +5880,7 @@ class HomeRowListState extends State<HomeRowList>
             isUp: isUp,
           ),
           onLeftEdge: _onRowLeftEdge,
-          onTap: (_, action) => context.push(action.destination),
+          onTap: (_, action) => _openLiveTv(action.destination),
           itemBuilder: (ctx, action, idx, isFocused) {
             return Align(
               alignment: Alignment.topCenter,
@@ -5888,7 +5894,7 @@ class HomeRowListState extends State<HomeRowList>
                   focusColor: focusColor,
                   cardFocusExpansion: cardExpansion,
                   externalIsFocused: isFocused,
-                  onTap: () => context.push(action.destination),
+                  onTap: () => _openLiveTv(action.destination),
                 ),
               ),
             );

@@ -4,6 +4,7 @@ import 'package:app_links/app_links.dart';
 
 import '../../ui/navigation/destinations.dart';
 import '../../util/platform_detection.dart';
+import 'modern_guide_request.dart';
 
 /// Routes OS-registered `moonfin://` deep links into the app. tvOS and web
 /// are gated off, they have no app_links backend.
@@ -90,6 +91,7 @@ class DeepLinkService {
     if (uri.host == 'favorites') return Destinations.allFavorites;
     if (uri.host == 'settings') return Destinations.settings;
     if (uri.host == 'live-tv') {
+      if (uri.path == '/guide') requestModernGuideTab();
       return switch (uri.path) {
         '' || '/' || '/guide' => Destinations.liveTvGuide,
         '/recordings' => Destinations.liveTvRecordings,
