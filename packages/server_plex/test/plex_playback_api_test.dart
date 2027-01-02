@@ -321,6 +321,36 @@ void main() {
     ]);
   });
 
+  test('the limit counts for the average of a film, not for its peaks', () async {
+    final media = (_item['Media'] as List).single as Map<String, dynamic>;
+    final item = {
+      ..._item,
+      'Media': [
+        {...media, 'bitrate': 34087},
+      ],
+    };
+    for (final (limit, decisions) in [
+      (120000000, [null, '120000']),
+      (20000000, ['20000', '20000']),
+    ]) {
+      final (api, server) = _api('transcode', item: item);
+      final info = await api.getPlaybackInfo(
+        '1715',
+        requestBody: {'MaxStreamingBitrate': limit},
+      );
+
+      final asked = server.requests
+          .where((r) => r.uri.path.endsWith('/decision'))
+          .map((r) => r.uri.queryParameters['maxVideoBitrate']);
+      expect(asked, decisions);
+      final source = (info['MediaSources'] as List).single as Map;
+      expect(
+        Uri.parse(source['TranscodingUrl'] as String).queryParameters,
+        containsPair('maxVideoBitrate', decisions.last),
+      );
+    }
+  });
+
   test('a card leaves the selected subtitle out and still selected', () async {
     final item = jsonDecode(jsonEncode(_item));
     item['Media'][0]['Part'][0]['Stream'][2]['selected'] = true;

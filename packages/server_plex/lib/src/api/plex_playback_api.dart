@@ -404,7 +404,16 @@ class PlexPlaybackApi implements PlaybackApi {
       'session': session,
       'X-Plex-Session-Identifier': session,
     };
-    final (:directPlay, :why) = await decide(directPlayable ? params : start);
+    // Plex holds a film's highest peak against the limit, which many 4K films
+    // pass at the app's default. The limit is meant for the average, so a film
+    // that keeps to it is asked about without one.
+    final average = media['bitrate'] as int?;
+    final limit = request['MaxStreamingBitrate'] as int?;
+    final direct = {...params};
+    if (average != null && limit != null && average * 1000 <= limit) {
+      direct.remove('maxVideoBitrate');
+    }
+    final (:directPlay, :why) = await decide(directPlayable ? direct : start);
     // Plex can refuse a start whose session has no decision of its own.
     if (directPlayable && !directPlay) await decide(start);
 
