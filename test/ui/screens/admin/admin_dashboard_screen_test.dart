@@ -128,6 +128,14 @@ class _FakeSessionApi extends Fake implements SessionApi {
     String commandName, {
     Map<String, String>? arguments,
   }) async => commands.add((sessionId, commandName));
+
+  final playStateCommands = <String>[];
+  @override
+  Future<void> sendPlayStateCommand(
+    String sessionId,
+    String command, {
+    int? seekPositionTicks,
+  }) async => playStateCommands.add(command);
 }
 
 class _FakeTasksApi extends Fake implements AdminTasksApi {
@@ -469,6 +477,27 @@ void main() {
       expect(find.text(l10n.adminSendMessage), findsNothing);
       expect(find.text(l10n.adminSessionGoHome), findsNothing);
       expect(find.text(l10n.stop), findsNothing);
+    });
+
+    testWidgets('a session shows only the controls it advertises', (
+      tester,
+    ) async {
+      await pumpSheet(tester, {
+        ..._session('tv'),
+        'SupportedCommands': ['DisplayMessage'],
+        sessionPlaystateCommandsKey: ['Pause', 'Unpause', 'Stop'],
+      });
+
+      expect(find.text(l10n.adminSendMessage), findsOneWidget);
+      expect(find.text(l10n.stop), findsOneWidget);
+      expect(find.text(l10n.adminSessionGoHome), findsNothing);
+      expect(find.text(l10n.sessionPrev), findsNothing);
+      expect(find.text(l10n.sessionVolumeUp), findsNothing);
+      expect(find.text(l10n.volume.toUpperCase()), findsNothing);
+
+      await tester.tap(find.text(l10n.pause));
+      await tester.pumpAndSettle();
+      expect(sessions.playStateCommands, ['Pause']);
     });
   });
 

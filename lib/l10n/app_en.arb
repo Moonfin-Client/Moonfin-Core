@@ -12086,6 +12086,9 @@
     "unknownUser": "Unknown",
     "unknownItem": "Unknown",
     "remoteNothingPlaying": "Nothing playing on this session",
+    "remoteTerminateSession": "End session",
+    "remoteTerminateSessionTitle": "End this session?",
+    "remoteTerminateSessionMessage": "Playback on this device stops and it can't resume this session.",
     "castingStarted": "Casting started on selected device",
     "castingFailed": "Failed to start casting: {error}",
     "@castingFailed": {

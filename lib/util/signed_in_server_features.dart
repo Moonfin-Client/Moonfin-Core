@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 
+import '../auth/repositories/user_repository.dart';
 import '../auth/store/authentication_store.dart';
 import '../data/services/media_server_client_factory.dart';
 
@@ -102,6 +103,24 @@ MediaServerClient? _itemServerClient(String? serverId) {
 /// when no client is set up.
 bool activeServerSupports(bool Function(FeatureDetector features) feature) =>
     itemServerSupports(null, feature);
+
+/// Whether remote control is offered for the active server: it has it
+/// ([FeatureDetector.supportsRemoteControl]), and the signed-in user is an
+/// administrator of that same server where only they can use it (Silo).
+/// Answers true when no client is set up, like [activeServerSupports].
+bool activeServerRemoteControlAvailable() {
+  final getIt = GetIt.instance;
+  final client = _itemServerClient(null);
+  if (client == null) return true;
+  final features = client.features;
+  if (!features.supportsRemoteControl) return false;
+  if (!features.remoteControlNeedsAdmin) return true;
+  if (!getIt.isRegistered<UserRepository>()) return false;
+  final user = getIt<UserRepository>().currentUser;
+  return user != null &&
+      user.isAdministrator &&
+      user.serverId == getIt<MediaServerClientFactory>().serverIdOf(client);
+}
 
 /// Whether [client]'s server can have the full Moonfin plugin at its root
 /// ([FeatureDetector.supportsFullMoonfinPlugin]). Services that call

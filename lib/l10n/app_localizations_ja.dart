@@ -11882,6 +11882,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get remoteNothingPlaying => 'このセッションでは何も再生されていません';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => '選択したデバイスでキャストが開始されました';
 
   @override

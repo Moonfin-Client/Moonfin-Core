@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moonfin/auth/models/server.dart';
 import 'package:moonfin/auth/models/user.dart';
+import 'package:moonfin/auth/repositories/user_repository.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/auth/store/authentication_store.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
@@ -173,6 +174,83 @@ void main() {
       expect(itemIsOnActiveServer('silo'), isFalse);
       expect(itemIsOnActiveServer(null), isTrue);
       expect(itemIsOnActiveServer('unknown'), isTrue);
+    });
+  });
+
+  group('activeServerRemoteControlAvailable', () {
+    const device = DeviceInfo(
+      id: 'device',
+      name: 'Device',
+      appName: 'Moonfin',
+      appVersion: '1.0.0',
+    );
+    final getIt = GetIt.instance;
+
+    tearDown(() async => getIt.reset());
+
+    void activate(ServerType type, {bool? admin, String? userServerId}) {
+      final factory = MediaServerClientFactory(deviceInfo: device);
+      final client = factory.getClient(
+        serverId: type.name,
+        serverType: type,
+        baseUrl: 'https://${type.name}.example',
+      );
+      getIt
+        ..registerSingleton<MediaServerClientFactory>(factory)
+        ..registerSingleton<MediaServerClient>(client);
+      if (admin != null) {
+        getIt.registerSingleton<UserRepository>(
+          UserRepository()..setCurrentUser(
+            PrivateUser(
+              id: 'u1',
+              name: 'Brady',
+              serverId: userServerId ?? type.name,
+              accessToken: 't',
+              lastUsed: DateTime(2026),
+              isAdministrator: admin,
+            ),
+          ),
+        );
+      }
+    }
+
+    test('Jellyfin offers it to everyone', () {
+      activate(ServerType.jellyfin, admin: false);
+      expect(activeServerRemoteControlAvailable(), isTrue);
+    });
+
+    test('Silo offers it only to an administrator', () {
+      activate(ServerType.silo, admin: true);
+      expect(activeServerRemoteControlAvailable(), isTrue);
+    });
+
+    test('Silo hides it from other users, and when nobody is known', () async {
+      activate(ServerType.silo, admin: false);
+      expect(activeServerRemoteControlAvailable(), isFalse);
+      await getIt.reset();
+      activate(ServerType.silo);
+      expect(activeServerRemoteControlAvailable(), isFalse);
+    });
+
+    test("Silo hides it from another server's administrator", () {
+      activate(ServerType.silo, admin: true, userServerId: 'other');
+      expect(activeServerRemoteControlAvailable(), isFalse);
+    });
+
+    test('without a known active server it answers like activeServerSupports', () {
+      getIt.registerSingleton<UserRepository>(
+        UserRepository()..setCurrentUser(
+          PrivateUser(
+            id: 'u1',
+            name: 'Brady',
+            serverId: 'silo',
+            accessToken: 't',
+            lastUsed: DateTime(2026),
+            isAdministrator: true,
+          ),
+        ),
+      );
+      expect(activeServerRemoteControlAvailable(), isTrue);
     });
   });
 }

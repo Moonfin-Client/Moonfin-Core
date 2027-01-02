@@ -12260,6 +12260,16 @@ class AppLocalizationsEt extends AppLocalizations {
   String get remoteNothingPlaying => 'Sellel seansil ei mängita midagi';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Ülekandmine algas valitud seadmes';
 
   @override

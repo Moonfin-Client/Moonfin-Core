@@ -12076,6 +12076,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get remoteNothingPlaying => 'שום דבר לא מתנגן בסשן הזה';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'ההעברה החלה במכשיר שנבחר';
 
   @override

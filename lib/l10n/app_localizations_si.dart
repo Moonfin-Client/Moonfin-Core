@@ -12254,6 +12254,16 @@ class AppLocalizationsSi extends AppLocalizations {
   String get remoteNothingPlaying => 'මෙම සැසියේ කිසිවක් වාදනය නොවේ';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'තෝරාගත් උපාංගය මත විකාශනය ආරම්භ විය';
 
   @override

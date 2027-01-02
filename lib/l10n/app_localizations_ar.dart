@@ -12338,6 +12338,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get remoteNothingPlaying => 'لا يوجد محتوى قيد التشغيل في هذه الجلسة';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'بدأ البث إلى الجهاز المحدد';
 
   @override

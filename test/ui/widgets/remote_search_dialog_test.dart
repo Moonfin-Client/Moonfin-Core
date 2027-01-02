@@ -1,14 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:jellyfin_preference/jellyfin_preference.dart';
 import 'package:moonfin/data/services/socket_handler.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/widgets/remote_control_dialog.dart';
 import 'package:moonfin/ui/widgets/remote_search_sheet.dart';
+import 'package:moonfin/ui/widgets/seerr/seerr_text_field.dart';
+import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/ui/widgets/remote_navigation_pad.dart';
 import 'package:server_core/server_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Api extends Fake implements SessionApi {
   List<Map<String, dynamic>> sessions = [];
@@ -27,12 +33,33 @@ class _Api extends Fake implements SessionApi {
     playCommands.add(command);
   }
 
+  final messages = <(String, String)>[];
+  @override
+  Future<void> sendMessage(
+    String id,
+    String text, {
+    String? header,
+    int? timeoutMs,
+  }) async {
+    messages.add((id, text));
+  }
+
+  final terminated = <String>[];
+  Completer<void>? terminateBarrier;
+  @override
+  Future<void> terminateSession(String sessionId, {String? reason}) async {
+    terminated.add(sessionId);
+    await terminateBarrier?.future;
+  }
+
+  Object? sessionsError;
   @override
   Future<List<Map<String, dynamic>>> getSessions({
     String? controllableByUserId,
     int? activeWithinSeconds,
   }) async {
     sessionFetches++;
+    if (sessionsError case final error?) throw error;
     final snapshot = List<Map<String, dynamic>>.of(sessions);
     await sessionsBarrier?.future;
     return snapshot;
@@ -672,6 +699,267 @@ void main() {
       await disposeRemote(tester);
     },
   );
+
+  testWidgets('a session that takes messages gets a composer', (tester) async {
+    api.sessions = [
+      playingTarget('tv', ['DisplayMessage']),
+    ];
+    await open(tester);
+    await tester.tap(find.text('Movie'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'DisplayMessage');
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('remote-message-text')),
+      '  Dinner is ready ',
+    );
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    expect(api.messages, [('tv', 'Dinner is ready')]);
+    await disposeRemote(tester);
+  });
+
+  Map<String, dynamic> idleSilo() => {
+    'Id': 'silo',
+    'DeviceId': 'silo',
+    'DeviceName': 'Chrome',
+    'Client': 'Silo Web',
+    'SupportsRemoteControl': true,
+    'SupportedCommands': ['DisplayMessage', 'SetVolume'],
+    sessionPlaystateCommandsKey: ['Stop'],
+    sessionCanTerminateKey: true,
+    'PlayState': {sessionReportsVolumeKey: false},
+  };
+
+  testWidgets('an idle session keeps the actions it advertises', (
+    tester,
+  ) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing playing on this session'), findsOneWidget);
+    for (final command in ['DisplayMessage', 'SetVolume', 'Stop']) {
+      expect(find.byKey(ValueKey('remote-$command')), findsOneWidget);
+    }
+    await tapCommand(tester, 'Stop');
+    await tester.pumpAndSettle();
+    expect(api.playCommands, ['Stop']);
+    await tapCommand(tester, 'Terminate');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('remote-Terminate-confirm')));
+    await tester.pumpAndSettle();
+    expect(api.terminated, ['silo']);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('terminate is offered only when the session advertises it', (
+    tester,
+  ) async {
+    api.sessions = [
+      {...idleSilo(), sessionCanTerminateKey: false},
+    ];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('remote-Terminate')), findsNothing);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('cancelling terminate sends nothing', (tester) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'Terminate');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(api.terminated, isEmpty);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('the message button waits while a command is busy', (
+    tester,
+  ) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    VoidCallback? messageTap() => tester
+        .widget<InkWell>(
+          find.descendant(
+            of: find.byKey(const ValueKey('remote-DisplayMessage')),
+            matching: find.byType(InkWell),
+          ),
+        )
+        .onTap;
+    final barrier = api.terminateBarrier = Completer<void>();
+    await tapCommand(tester, 'Terminate');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('remote-Terminate-confirm')));
+    await tester.pump();
+    expect(messageTap(), isNull);
+    barrier.complete();
+    await tester.pumpAndSettle();
+    expect(messageTap(), isNotNull);
+    await disposeRemote(tester);
+  });
+
+  Future<void> switchAccount() async {
+    await GetIt.instance.unregister<MediaServerClient>();
+    GetIt.instance.registerSingleton<MediaServerClient>(_Client(_Api()));
+  }
+
+  testWidgets('an account change while composing sends no message', (
+    tester,
+  ) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'DisplayMessage');
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('remote-message-text')),
+      'Hello',
+    );
+    await switchAccount();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    expect(api.messages, isEmpty);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('an account change while confirming terminates nothing', (
+    tester,
+  ) async {
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'Terminate');
+    await tester.pumpAndSettle();
+    await switchAccount();
+    await tester.tap(find.byKey(const ValueKey('remote-Terminate-confirm')));
+    await tester.pumpAndSettle();
+    expect(api.terminated, isEmpty);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('an idle TV receiver that never reports volume gets a setter', (
+    tester,
+  ) async {
+    api.sessions = [
+      {...idleSilo(), 'Client': 'Moonfin for webOS'},
+    ];
+    await open(tester);
+    await tester.tap(find.text('Moonfin for webOS · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'SetVolume');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set'));
+    await tester.pumpAndSettle();
+    expect(api.volumeArguments, ['50']);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('closing the TV keyboard does not send the draft', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferenceStore();
+    await store.init();
+    GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    PlatformDetection.setTvMode(true);
+    addTearDown(() {
+      PlatformDetection.setTvMode(false);
+      debugDefaultTargetPlatformOverride = null;
+    });
+    api.sessions = [idleSilo()];
+    await open(tester);
+    await tester.tap(find.text('Silo Web · Chrome'));
+    await tester.pumpAndSettle();
+    await tapCommand(tester, 'DisplayMessage');
+    // The TV field keeps animating, so it never settles.
+    await tester.pump(const Duration(milliseconds: 500));
+    final field = tester.widget<SeerrTextField>(
+      find.byKey(const ValueKey('remote-message-text')),
+    );
+    field.controller.text = 'Hello';
+    // What the keyboard reports when it is dismissed.
+    field.onSubmitted!('Hello');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(api.messages, isEmpty);
+    final send = find.byKey(const ValueKey('remote-message-send'));
+    expect(Focus.of(tester.element(find.text('Send'))).hasFocus, isTrue);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(api.messages, [('silo', 'Hello')]);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('a listing that fails says so instead of showing none', (
+    tester,
+  ) async {
+    api.sessionsError = Exception('down');
+    await open(tester);
+    expect(find.text('Failed to load sessions'), findsOneWidget);
+    expect(find.text('No controllable sessions'), findsNothing);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('a session that never reports volume gets a setter, not a level', (
+    tester,
+  ) async {
+    final tv = playingTarget('tv', ['SetVolume']);
+    tv['PlayState'] = {sessionReportsVolumeKey: false};
+    api.sessions = [tv];
+    await open(tester);
+    await tester.tap(find.text('Movie'));
+    await tester.pumpAndSettle();
+    expect(volumeSlider(), findsNothing);
+    await tapCommand(tester, 'SetVolume');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set'));
+    await tester.pumpAndSettle();
+    expect(api.volumeArguments, ['50']);
+    await tester.pump(const Duration(seconds: 7));
+    expect(volumeSlider(), findsNothing);
+    await disposeRemote(tester);
+  });
+
+  testWidgets('losing seek support drops an unfinished drag', (tester) async {
+    Map<String, dynamic> playing({required bool seek}) => {
+      ...target('tv', commands: const []),
+      'SupportsRemoteControl': true,
+      'NowPlayingItem': {'Name': 'Movie', 'RunTimeTicks': 600000000},
+      'PlayState': {'PositionTicks': 150000000},
+      sessionPlaystateCommandsKey: [if (seek) 'Seek', 'Stop'],
+    };
+    Finder seekSlider() => find.byWidgetPredicate(
+      (widget) => widget is Slider && widget.max == 1,
+    );
+    api.sessions = [playing(seek: true)];
+    await open(tester);
+    await tester.tap(find.text('Movie'));
+    await tester.pumpAndSettle();
+    tester.widget<Slider>(seekSlider()).onChanged!(0.9);
+    await tester.pump();
+    expect(tester.widget<Slider>(seekSlider()).value, 0.9);
+    api.sessions = [playing(seek: false)];
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(tester.widget<Slider>(seekSlider()).onChanged, isNull);
+    expect(tester.widget<Slider>(seekSlider()).value, 0.25);
+    api.sessions = [playing(seek: true)];
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(tester.widget<Slider>(seekSlider()).value, 0.25);
+    expect(api.playCommands, isEmpty);
+    await disposeRemote(tester);
+  });
 
   testWidgets('refreshed capabilities drop unsupported queued navigation', (
     tester,

@@ -12441,6 +12441,16 @@ class AppLocalizationsCa extends AppLocalizations {
   String get remoteNothingPlaying => 'No es reprodueix res en aquesta sessió';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted =>
       'L\'emissió ha començat al dispositiu seleccionat';
 

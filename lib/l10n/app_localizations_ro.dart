@@ -12416,6 +12416,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get remoteNothingPlaying => 'Nimic nu se redă în această sesiune';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Proiectarea a început pe dispozitivul selectat';
 
   @override

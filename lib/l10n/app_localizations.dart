@@ -21361,6 +21361,24 @@ abstract class AppLocalizations {
   /// **'Nothing playing on this session'**
   String get remoteNothingPlaying;
 
+  /// No description provided for @remoteTerminateSession.
+  ///
+  /// In en, this message translates to:
+  /// **'End session'**
+  String get remoteTerminateSession;
+
+  /// No description provided for @remoteTerminateSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End this session?'**
+  String get remoteTerminateSessionTitle;
+
+  /// No description provided for @remoteTerminateSessionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback on this device stops and it can\'t resume this session.'**
+  String get remoteTerminateSessionMessage;
+
   /// No description provided for @castingStarted.
   ///
   /// In en, this message translates to:

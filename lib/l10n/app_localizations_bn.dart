@@ -12235,6 +12235,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get remoteNothingPlaying => 'এই সেশনে কিছুই চলছে না';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'নির্বাচিত ডিভাইসে কাস্টিং শুরু হয়েছে৷';
 
   @override

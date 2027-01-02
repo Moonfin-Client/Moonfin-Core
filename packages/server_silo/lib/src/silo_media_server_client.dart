@@ -16,10 +16,10 @@ import 'api/silo_downloads_api.dart';
 import 'api/silo_events_api.dart';
 import 'api/silo_watch_party_api.dart';
 import 'api/silo_images_api.dart';
-import 'api/silo_unsupported.dart';
 import 'api/silo_playback_api.dart';
 import 'api/silo_playback_control_api.dart';
 import 'api/silo_profiles_api.dart';
+import 'api/silo_session_api.dart';
 import 'api/silo_subtitle_sync_api.dart';
 import 'api/silo_system_api.dart';
 import 'api/silo_user_views_api.dart';
@@ -141,6 +141,7 @@ class SiloMediaServerClient extends MediaServerClient
     playbackApi.forgetCapabilities();
     playbackControlApi.forget();
     subtitleSyncApi.forgetStatus();
+    sessionApi.forget();
   }
 
   /// Proof that a PIN-locked profile was unlocked (`X-Profile-Token`).
@@ -477,7 +478,12 @@ class SiloMediaServerClient extends MediaServerClient
   );
 
   @override
-  final SessionApi sessionApi = const SiloSessionApi();
+  late final SiloSessionApi sessionApi = SiloSessionApi(
+    _dio,
+    ownDeviceId: deviceInfo.id,
+    clock: () => session.now,
+    identity: () => session.identity,
+  );
 
   @override
   late final ImageApi imageApi = SiloImageApi(

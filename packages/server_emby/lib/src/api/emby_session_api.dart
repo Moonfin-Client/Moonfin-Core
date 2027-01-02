@@ -80,5 +80,8 @@ class EmbySessionApi implements SessionApi {
       },
     );
   }
-}
 
+  @override
+  Future<void> terminateSession(String sessionId, {String? reason}) async =>
+      throw UnsupportedError("Emby can't terminate a session");
+}

@@ -93,4 +93,8 @@ class JellyfinSessionApi implements SessionApi {
       },
     );
   }
+
+  @override
+  Future<void> terminateSession(String sessionId, {String? reason}) async =>
+      throw UnsupportedError("Jellyfin can't terminate a session");
 }

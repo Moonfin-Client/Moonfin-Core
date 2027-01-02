@@ -150,7 +150,7 @@ class BottomNavController extends ChangeNotifier {
       shuffle: _prefs.get(UserPreferences.showShuffleButton),
       syncPlay: syncPlay,
       quickConnect: _activeServerHasQuickConnect,
-      remoteControl: activeServerSupports((f) => f.supportsRemoteControl),
+      remoteControl: activeServerRemoteControlAvailable(),
       alsoOnBar: style == BottomNavbarStyle.split
           ? const {BottomNavTab.search}
           : const {},

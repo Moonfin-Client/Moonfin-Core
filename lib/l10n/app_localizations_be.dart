@@ -12394,6 +12394,16 @@ class AppLocalizationsBe extends AppLocalizations {
   String get remoteNothingPlaying => 'У гэтым сеансе нічога не прайграваецца';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Трансляцыя пачалася на выбранай прыладзе';
 
   @override

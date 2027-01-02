@@ -561,7 +561,7 @@ class _AccountDialogState extends State<_AccountDialog> {
           activeIsSilo ? l10n.siloApproveSignIn : l10n.quickConnect,
           () => Navigator.of(context).pop(_AccountDialogAction.quickConnect),
         ),
-        if (activeServerSupports((f) => f.supportsRemoteControl))
+        if (activeServerRemoteControlAvailable())
           action(l10n.remoteControl, () {
             Navigator.of(context).pop();
             showRemoteControlDialog(context);

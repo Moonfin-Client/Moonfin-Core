@@ -9,11 +9,15 @@ import '../../data/services/socket_handler.dart';
 import '../../data/services/remote_command_queue.dart';
 import '../../data/services/remote_volume_sender.dart';
 import '../../l10n/app_localizations.dart';
+import '../../util/platform_detection.dart';
 import '../util/error_message.dart';
+import 'adaptive/adaptive_dialog.dart';
+import 'adaptive/adaptive_slider.dart';
 import 'bounded_network_image.dart';
 import 'overlay_sheet.dart';
 import 'remote_search_sheet.dart';
 import 'remote_navigation_pad.dart';
+import 'seerr/seerr_text_field.dart';
 
 // The media notification can ask for the sheet while it is already open, or
 // before the route has built it.
@@ -57,6 +61,7 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
   String? _error;
   Map<String, dynamic>? _selectedSession;
   bool _busy = false;
+  Future<void>? _running;
   double? _seekPosition;
   double? _volume;
   String? _volumeSessionId;
@@ -305,17 +310,23 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
         return;
       }
       List<Map<String, dynamic>> strictSessions = const [];
+      Object? strictError;
       try {
         strictSessions = await _sessionApi.getSessions(
           controllableByUserId: client.userId,
         );
-      } catch (_) {}
+      } catch (e) {
+        strictError = e;
+      }
 
       List<Map<String, dynamic>> fallbackSessions = const [];
       if (strictSessions.isEmpty) {
         try {
           fallbackSessions = await _sessionApi.getSessions();
-        } catch (_) {}
+        } catch (_) {
+          // Both failing is an outage, not an empty list.
+          if (strictError != null) rethrow;
+        }
       }
 
       final sessions = _mergeUniqueSessions([
@@ -368,6 +379,11 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
           if (_selectedSession == null) {
             _cancelNavigation();
             _cancelVolume();
+          }
+          // A drag held while the session could seek can't be sent now.
+          if (_selectedSession == null ||
+              !_supportsPlayState(_selectedSession!, 'Seek')) {
+            _seekPosition = null;
           }
         }
         if (!_appliedInitialSelection && widget.initialSessionId != null) {
@@ -440,6 +456,8 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
 
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
+    final done = Completer<void>();
+    _running = done.future;
     setState(() => _busy = true);
     try {
       await action();
@@ -456,7 +474,16 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
         );
       }
     } finally {
+      done.complete();
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Waits for the command in flight, so a message written meanwhile is sent
+  /// after it rather than dropped.
+  Future<void> _whenIdle() async {
+    while (_busy && mounted) {
+      await _running;
     }
   }
 
@@ -468,6 +495,84 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
         id,
         command,
         seekPositionTicks: seekTicks,
+      ),
+    );
+  }
+
+  Future<void> _showSendMessageDialog() async {
+    final id = _selectedSession?['Id']?.toString();
+    if (id == null) return;
+    final text = await showFocusRestoringDialog<String>(
+      context: context,
+      builder: (_) => const _MessageComposer(),
+    );
+    if (!mounted || !_sameAccount || text == null || text.isEmpty) return;
+    await _whenIdle();
+    if (!mounted || !_sameAccount) return;
+    await _run(() => _sessionApi.sendMessage(id, text, timeoutMs: 5000));
+  }
+
+  Future<void> _confirmTerminate() async {
+    final id = _selectedSession?['Id']?.toString();
+    if (id == null) return;
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showFocusRestoringDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog.adaptive(
+        title: Text(l10n.remoteTerminateSessionTitle),
+        content: Text(l10n.remoteTerminateSessionMessage),
+        actions: [
+          adaptiveDialogAction(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const ValueKey('remote-Terminate-confirm'),
+            autofocus: true,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.remoteTerminateSession),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || !_sameAccount || confirmed != true) return;
+    await _whenIdle();
+    if (!mounted || !_sameAccount) return;
+    await _run(() => _sessionApi.terminateSession(id));
+  }
+
+  /// Sets the volume of a session whose server never reports it, starting
+  /// from the middle as nothing better is known.
+  void _showVolumeDialog() {
+    var volume = 50.0;
+    final l10n = AppLocalizations.of(context);
+    showFocusRestoringDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setInner) => AlertDialog.adaptive(
+          title: Text(l10n.adminSetVolume),
+          content: adaptiveSlider(
+            value: volume,
+            min: 0,
+            max: 100,
+            divisions: 100,
+            label: '${volume.round()}%',
+            onChanged: (v) => setInner(() => volume = v),
+          ),
+          actions: [
+            adaptiveDialogAction(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                _sendVolume('SetVolume', volume: volume.round());
+              },
+              child: Text(l10n.set),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -850,6 +955,18 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
           'moonfin for tizen',
         }.contains(session['Client']?.toString().toLowerCase()))
           _buildIdleVolume(session, l10n),
+        // A server that never reports volume (Silo) still gets its one-shot
+        // setter, receiver or not.
+        if (supportsSetVolume &&
+            playState?[sessionReportsVolumeKey] == false)
+          Center(
+            child: _ControlButton(
+              key: const ValueKey('remote-SetVolume'),
+              icon: Icons.tune_rounded,
+              label: l10n.adminSetVolume,
+              onTap: _showVolumeDialog,
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 28),
           child: Center(
@@ -865,19 +982,93 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
             ),
           ),
         ),
+        ..._buildSessionActions(
+          theme,
+          l10n,
+          session,
+          // A session that lists no playstate commands is offered Stop only
+          // while something plays.
+          canStop:
+              session[sessionPlaystateCommandsKey] is List &&
+              _supportsPlayState(session, 'Stop'),
+        ),
       ];
     }
 
     return [
       ...navigation,
-      _buildNowPlayingCard(theme, nowPlaying, positionTicks, runtimeTicks),
+      _buildNowPlayingCard(
+        theme,
+        nowPlaying,
+        positionTicks,
+        runtimeTicks,
+        canSeek: _supportsPlayState(session, 'Seek'),
+      ),
       const SizedBox(height: 18),
-      _buildTransportRow(theme, isPaused),
+      ?_buildTransportRow(theme, session, isPaused),
       const SizedBox(height: 18),
       _buildVolumeRow(theme, l10n, isMuted, volumeLevel, supportsSetVolume),
       const SizedBox(height: 14),
-      _buildStopButton(theme, l10n),
+      ..._buildSessionActions(
+        theme,
+        l10n,
+        session,
+        canStop: _supportsPlayState(session, 'Stop'),
+      ),
     ];
+  }
+
+  /// Message, Stop and Terminate, the actions that don't need anything to be
+  /// playing.
+  List<Widget> _buildSessionActions(
+    ThemeData theme,
+    AppLocalizations l10n,
+    Map<String, dynamic> session, {
+    required bool canStop,
+  }) {
+    final canTerminate = session[sessionCanTerminateKey] == true;
+    return [
+      if (_supportsCommand(session, 'DisplayMessage')) ...[
+        Center(
+          child: _ControlButton(
+            key: const ValueKey('remote-DisplayMessage'),
+            icon: Icons.message_outlined,
+            label: l10n.adminSendMessage,
+            onTap: _busy ? null : _showSendMessageDialog,
+          ),
+        ),
+        const SizedBox(height: 14),
+      ],
+      if (canStop || canTerminate)
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            if (canStop) _buildStopButton(theme, l10n),
+            if (canTerminate) _buildTerminateButton(theme, l10n),
+          ],
+        ),
+    ];
+  }
+
+  Widget _buildTerminateButton(ThemeData theme, AppLocalizations l10n) {
+    return TextButton.icon(
+      key: const ValueKey('remote-Terminate'),
+      onPressed: _confirmTerminate,
+      icon: const Icon(Icons.power_settings_new_rounded, size: 18),
+      label: Text(l10n.remoteTerminateSession),
+      style: TextButton.styleFrom(
+        foregroundColor: theme.colorScheme.error,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.circular(12),
+          side: BorderSide(
+            color: theme.colorScheme.error.withValues(alpha: 0.4),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildIdleVolume(Map<String, dynamic> session, AppLocalizations l10n) {
@@ -911,8 +1102,9 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
     ThemeData theme,
     Map<String, dynamic> nowPlaying,
     int? positionTicks,
-    int? runtimeTicks,
-  ) {
+    int? runtimeTicks, {
+    required bool canSeek,
+  }) {
     final title = nowPlaying['Name'] as String? ?? '';
     final series = nowPlaying['SeriesName'] as String?;
     final year = (nowPlaying['ProductionYear'] as num?)?.toInt();
@@ -970,7 +1162,13 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
                   ),
                 ],
                 const SizedBox(height: 10),
-                if (hasSeek) _buildSeekBar(theme, positionTicks, runtimeTicks),
+                if (hasSeek)
+                  _buildSeekBar(
+                    theme,
+                    positionTicks,
+                    runtimeTicks,
+                    canSeek: canSeek,
+                  ),
               ],
             ),
           ),
@@ -991,7 +1189,12 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
     );
   }
 
-  Widget _buildSeekBar(ThemeData theme, int positionTicks, int runtimeTicks) {
+  Widget _buildSeekBar(
+    ThemeData theme,
+    int positionTicks,
+    int runtimeTicks, {
+    required bool canSeek,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1003,16 +1206,20 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
             padding: EdgeInsets.zero,
           ),
           child: Slider(
-            value: (_seekPosition ?? positionTicks / runtimeTicks).clamp(
-              0.0,
-              1.0,
-            ),
-            onChanged: (v) => setState(() => _seekPosition = v),
-            onChangeEnd: (v) {
-              final target = (v * runtimeTicks).round();
-              _seekPosition = null;
-              _sendPlayState('Seek', seekTicks: target);
-            },
+            value:
+                ((canSeek ? _seekPosition : null) ??
+                        positionTicks / runtimeTicks)
+                    .clamp(0.0, 1.0),
+            onChanged: canSeek
+                ? (v) => setState(() => _seekPosition = v)
+                : null,
+            onChangeEnd: canSeek
+                ? (v) {
+                    final target = (v * runtimeTicks).round();
+                    _seekPosition = null;
+                    _sendPlayState('Seek', seekTicks: target);
+                  }
+                : null,
           ),
         ),
         Row(
@@ -1029,34 +1236,54 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
     );
   }
 
-  Widget _buildTransportRow(ThemeData theme, bool isPaused) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
+  /// The transport buttons [session] takes, or null when it takes none.
+  Widget? _buildTransportRow(
+    ThemeData theme,
+    Map<String, dynamic> session,
+    bool isPaused,
+  ) {
+    bool supports(String command) => _supportsPlayState(session, command);
+    // A server without a toggle takes pause and resume on their own.
+    final playPause = supports('PlayPause')
+        ? 'PlayPause'
+        : isPaused
+        ? (supports('Unpause') ? 'Unpause' : null)
+        : (supports('Pause') ? 'Pause' : null);
+    final buttons = <Widget>[
+      if (supports('PreviousTrack'))
         _TransportButton(
           icon: Icons.skip_previous_rounded,
           onTap: () => _sendPlayState('PreviousTrack'),
         ),
-        const SizedBox(width: 18),
+      if (supports('Rewind'))
         _TransportButton(
           icon: Icons.replay_10_rounded,
           onTap: () => _sendPlayState('Rewind'),
         ),
-        const SizedBox(width: 18),
+      if (playPause != null)
         _PrimaryTransportButton(
           icon: isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-          onTap: () => _sendPlayState('PlayPause'),
+          onTap: () => _sendPlayState(playPause),
         ),
-        const SizedBox(width: 18),
+      if (supports('FastForward'))
         _TransportButton(
           icon: Icons.forward_10_rounded,
           onTap: () => _sendPlayState('FastForward'),
         ),
-        const SizedBox(width: 18),
+      if (supports('NextTrack'))
         _TransportButton(
           icon: Icons.skip_next_rounded,
           onTap: () => _sendPlayState('NextTrack'),
         ),
+    ];
+    if (buttons.isEmpty) return null;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (final (i, button) in buttons.indexed) ...[
+          if (i > 0) const SizedBox(width: 18),
+          button,
+        ],
       ],
     );
   }
@@ -1075,7 +1302,13 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
         : _supportsCommand(session, 'ToggleMute')
         ? 'ToggleMute'
         : null;
-    if (!supportsSetVolume) {
+    // A session whose server never reports volume gets a one-shot setter
+    // rather than a slider showing a level nobody knows.
+    final setVolumeOnce =
+        supportsSetVolume &&
+        volumeLevel == null &&
+        session['PlayState']?[sessionReportsVolumeKey] == false;
+    if (!supportsSetVolume || setVolumeOnce) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -1101,6 +1334,15 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
               label: l10n.sessionVolumeUp,
               onTap: () => _sendVolume('VolumeUp'),
             ),
+          if (setVolumeOnce) ...[
+            const SizedBox(width: 8),
+            _ControlButton(
+              key: const ValueKey('remote-SetVolume'),
+              icon: Icons.tune_rounded,
+              label: l10n.adminSetVolume,
+              onTap: _showVolumeDialog,
+            ),
+          ],
         ],
       );
     }
@@ -1178,6 +1420,7 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
   Widget _buildStopButton(ThemeData theme, AppLocalizations l10n) {
     return Center(
       child: TextButton.icon(
+        key: const ValueKey('remote-Stop'),
         onPressed: () => _sendPlayState('Stop'),
         icon: const Icon(Icons.stop_rounded, size: 18),
         label: Text(l10n.stop),
@@ -1203,6 +1446,13 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
     return h > 0 ? '$h:$m:$s' : '$m:$s';
   }
 
+  /// Whether [session] takes the playstate [command]. A server that doesn't
+  /// list them ([sessionPlaystateCommandsKey]) is offered every one.
+  bool _supportsPlayState(Map<String, dynamic> session, String command) {
+    final commands = session[sessionPlaystateCommandsKey];
+    return commands is! List || commands.whereType<String>().contains(command);
+  }
+
   bool _supportsCommand(Map<String, dynamic> session, String command) {
     final capabilities = session['Capabilities'];
     final commands =
@@ -1212,12 +1462,26 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
   }
 
   String? _posterUrlFor(Map<String, dynamic> nowPlaying) {
+    final client = GetIt.instance<MediaServerClient>();
+    final url = nowPlaying[sessionNowPlayingImageUrlKey];
+    // Only the signed-in server's own artwork is loaded.
+    if (url is String && url.isNotEmpty) {
+      return _sameOrigin(url, client.baseUrl) ? url : null;
+    }
     final id = nowPlaying['Id']?.toString();
     if (id == null || id.isEmpty) return null;
-    return GetIt.instance<MediaServerClient>().imageApi.getPrimaryImageUrl(
-      id,
-      maxHeight: 300,
-    );
+    return client.imageApi.getPrimaryImageUrl(id, maxHeight: 300);
+  }
+
+  static bool _sameOrigin(String url, String baseUrl) {
+    final a = Uri.tryParse(url);
+    final b = Uri.tryParse(baseUrl);
+    return a != null &&
+        b != null &&
+        a.hasScheme &&
+        a.scheme == b.scheme &&
+        a.host.toLowerCase() == b.host.toLowerCase() &&
+        a.port == b.port;
   }
 
   Widget _platformIcon(String client, ThemeData theme) {
@@ -1244,12 +1508,86 @@ class _RemoteControlSheetState extends State<_RemoteControlSheet>
   }
 }
 
+/// Asks for a message to show on another device, and returns its text.
+class _MessageComposer extends StatefulWidget {
+  const _MessageComposer();
+
+  @override
+  State<_MessageComposer> createState() => _MessageComposerState();
+}
+
+class _MessageComposerState extends State<_MessageComposer> {
+  final _controller = TextEditingController();
+  final _tvFocusNode = FocusNode(debugLabel: 'remote-message-text');
+  final _sendFocusNode = FocusNode(debugLabel: 'remote-message-send');
+
+  @override
+  void initState() {
+    super.initState();
+    if (PlatformDetection.isTV) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tvFocusNode.requestFocus();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _tvFocusNode.dispose();
+    _sendFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _send() => Navigator.pop(context, _controller.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog.adaptive(
+      title: Text(l10n.adminSendMessage),
+      // On TV the field opens the on-screen keyboard on select and lets the
+      // D-pad move on to Send. The keyboard reports a submit when it is
+      // dismissed too, so that only moves focus to Send: a draft goes out
+      // only when Send is pressed.
+      content: PlatformDetection.isTV
+          ? SeerrTextField(
+              key: const ValueKey('remote-message-text'),
+              controller: _controller,
+              hint: l10n.adminMessageTextHint,
+              focusNode: _tvFocusNode,
+              onSubmitted: (_) => _sendFocusNode.requestFocus(),
+            )
+          : TextField(
+              key: const ValueKey('remote-message-text'),
+              controller: _controller,
+              autofocus: true,
+              maxLines: 3,
+              decoration: InputDecoration(hintText: l10n.adminMessageTextHint),
+            ),
+      actions: [
+        adaptiveDialogAction(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('remote-message-send'),
+          focusNode: _sendFocusNode,
+          onPressed: _send,
+          child: Text(l10n.send),
+        ),
+      ],
+    );
+  }
+}
+
 class _ControlButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _ControlButton({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -1258,7 +1596,9 @@ class _ControlButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final fg = theme.colorScheme.onSurface;
+    final fg = onTap == null
+        ? theme.colorScheme.onSurface.withValues(alpha: 0.38)
+        : theme.colorScheme.onSurface;
     return InkWell(
       onTap: onTap,
       borderRadius: AppRadius.circular(12),

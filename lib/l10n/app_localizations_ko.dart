@@ -11877,6 +11877,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get remoteNothingPlaying => '이 세션에서는 재생 중인 항목이 없습니다.';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => '선택한 기기에서 전송이 시작되었습니다.';
 
   @override

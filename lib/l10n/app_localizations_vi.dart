@@ -12249,6 +12249,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remoteNothingPlaying => 'Không có gì đang phát trong phiên này';
 
   @override
+  String get remoteTerminateSession => 'End session';
+
+  @override
+  String get remoteTerminateSessionTitle => 'End this session?';
+
+  @override
+  String get remoteTerminateSessionMessage =>
+      'Playback on this device stops and it can\'t resume this session.';
+
+  @override
   String get castingStarted => 'Đã bắt đầu truyền trên thiết bị đã chọn';
 
   @override
