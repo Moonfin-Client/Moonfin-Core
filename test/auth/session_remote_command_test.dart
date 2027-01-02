@@ -200,6 +200,7 @@ class _FakeNotifications extends Fake implements DownloadNotificationService {
 class _RecordingManager extends Fake implements PlaybackManager {
   final List<String> calls = [];
   final List<Duration> seeks = [];
+  final List<(int?, int?)> pickedTracks = [];
 
   double trackedVolume = 100;
   bool trackedMuted = false;
@@ -267,6 +268,10 @@ class _RecordingManager extends Fake implements PlaybackManager {
   }) async {
     calls.add('play');
     seeks.add(startPosition);
+    pickedTracks.add((
+      audioSelectionExplicit ? audioStreamIndex : null,
+      subtitleSelectionExplicit ? subtitleStreamIndex : null,
+    ));
     queueService.setQueue(items, startIndex: startIndex);
   }
 
@@ -1013,6 +1018,28 @@ void main() {
       expect(manager.calls, ['stop']);
       expect(Destinations.isPlayerRoute(router.state.uri.path), isFalse);
       expect(router.state.uri.path, Destinations.home);
+      await tester.pumpWidget(const SizedBox());
+      receiver.dispose();
+      router.dispose();
+    });
+
+    testWidgets('PlayNow plays the audio and subtitles it names', (
+      tester,
+    ) async {
+      final router = await mountRouter(tester);
+      final receiver = receiverFor(router, clients: _EpisodeClientFactory())
+        ..setActiveSessionForTest('server', 'user');
+      for (final tracks in const [(4, 7), (1, -1), (null, null)]) {
+        await receiver.handleRemoteCommandForTest(
+          PlayMessage(
+            itemIds: const ['episode'],
+            audioStreamIndex: tracks.$1,
+            subtitleStreamIndex: tracks.$2,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(manager.pickedTracks.last, tracks);
+      }
       await tester.pumpWidget(const SizedBox());
       receiver.dispose();
       router.dispose();
