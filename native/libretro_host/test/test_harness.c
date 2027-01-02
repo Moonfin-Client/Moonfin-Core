@@ -46,6 +46,11 @@ static atomic_int g_late_runs;
 // truncated the core's reason away and the assertion below failed for reasons
 // that had nothing to do with the host.
 static char g_last_message[8192];
+// The stub's disk report (see stub_disk in stub_core.c), written on the
+// emulation thread before g_disk_messages is bumped, so a reader that saw the
+// count change can read the text.
+static char g_disk_message[256];
+static atomic_int g_disk_messages;
 
 #define CHECK(cond, msg)                            \
   do {                                              \
@@ -78,6 +83,10 @@ static void on_message(void *user, const char *text) {
   (void)user;
   if (!text) return;
   if (strstr(text, "after shutdown")) g_late_runs++;
+  if (strncmp(text, "stub disk ", 10) == 0) {
+    snprintf(g_disk_message, sizeof(g_disk_message), "%s", text);
+    g_disk_messages++;
+  }
   snprintf(g_last_message, sizeof(g_last_message), "%s", text);
 }
 static void on_core_shutdown(void *user) {
@@ -992,6 +1001,176 @@ static void test_controller_types(const char *core_path, const char *rom_path,
   lh_destroy(host);
 }
 
+// One "stub disk inserted=..." report, parsed.
+typedef struct {
+  int inserted;
+  int gap;
+  int ejects;
+  int off_thread;
+  int closed_sets;
+  int ext;
+} disk_report;
+
+// Waits up to [ms] for a disk report after [seen] earlier ones.
+static int wait_disk_report(int seen, int ms, disk_report *out) {
+  for (int waited = 0; waited < ms && g_disk_messages == seen; waited += 5) {
+    msleep(5);
+  }
+  if (g_disk_messages == seen) return 0;
+  return sscanf(g_disk_message,
+                "stub disk inserted=%d gap=%d ejects=%d offthread=%d "
+                "closedset=%d ext=%d",
+                &out->inserted, &out->gap, &out->ejects, &out->off_thread,
+                &out->closed_sets, &out->ext) == 6;
+}
+
+static int wait_restart(lh_host *host, unsigned before) {
+  for (int waited = 0; waited < 2000 && lh_restart_generation(host) == before;
+       waited += 5) {
+    msleep(5);
+  }
+  return lh_restart_generation(host) != before;
+}
+
+// Changing discs. The stub's fake drive reports each insert, so these check
+// what the core actually saw: the tray open for a span of emulated frames
+// before the new disc goes in, every call on the emulation thread, and no
+// disc changed with the tray shut.
+static void test_disk_control(const char *core_path, const char *rom_path,
+                              const char *work_dir, const char *mode) {
+  printf("disk control (%s):\n", mode);
+  const char *keys[] = {"stub_disk"};
+  const char *vals[] = {mode};
+  const int ext = strcmp(mode, "ext") == 0;
+  lh_host *host = lh_create(LH_FORMAT_RGBA8888, make_callbacks());
+  lh_av_info av;
+  int rc = lh_load(host, core_path, rom_path, work_dir, work_dir, "diskgame",
+                   keys, vals, 1, &av);
+  CHECK(rc == 0, "core loads with a two-disc drive");
+  if (rc != 0) {
+    lh_destroy(host);
+    return;
+  }
+
+  int current = -1;
+  CHECK(lh_disk_count(host, &current) == 2 && current == 0,
+        "two discs, the first one in, before lh_start");
+  CHECK(lh_disk_swap(host, 2) != 0, "a disc past the last is refused");
+
+  lh_start(host);
+  lh_pause(host);
+  msleep(30);
+  int seen = g_disk_messages;
+  CHECK(lh_disk_swap(host, 1) == 0, "disc 2 is accepted while paused");
+  current = -1;
+  CHECK(lh_disk_count(host, &current) == 2 && current == 1,
+        "disc 2 reads back as current");
+  msleep(200);
+  CHECK(g_disk_messages == seen,
+        "the tray stays open while paused, whatever the wall clock");
+  lh_resume(host);
+  disk_report r;
+  memset(&r, 0, sizeof(r));
+  CHECK(wait_disk_report(seen, 3000, &r), "the tray closes once frames run");
+  CHECK(r.inserted == 1, "disc 2 goes in");
+  CHECK(r.gap >= 60 && r.gap <= 62,
+        "the game sees the tray open for the whole window, 60 frames");
+  CHECK(r.ejects == 1, "one eject per swap");
+  CHECK(r.off_thread == 0, "every disk call runs on the emulation thread");
+  CHECK(r.closed_sets == 0, "the disc never changes with the tray shut");
+  CHECK(r.ext == ext, ext ? "the _EXT interface is used when offered"
+                          : "the legacy interface works on its own");
+
+  // Changing your mind before the tray shuts swaps the incoming disc only.
+  lh_pause(host);
+  msleep(30);
+  seen = g_disk_messages;
+  CHECK(lh_disk_swap(host, 0) == 0 && lh_disk_swap(host, 1) == 0,
+        "a second pick while the tray is open is accepted");
+  lh_resume(host);
+  memset(&r, 0, sizeof(r));
+  CHECK(wait_disk_report(seen, 3000, &r) && r.inserted == 1 && r.ejects == 2 &&
+            r.closed_sets == 0,
+        "the last pick goes in, with one more eject, not two");
+
+  // A restart is a fresh boot: first disc, tray shut, and the interface comes
+  // from the new core instance rather than a pointer kept from the old one.
+  unsigned before = lh_restart_generation(host);
+  CHECK(lh_restart_async(host) == 0 && wait_restart(host, before),
+        "restart completes");
+  current = -1;
+  CHECK(lh_disk_count(host, &current) == 2 && current == 0,
+        "restart starts again on the first disc");
+  lh_set_option(host, "stub_disk", "off");
+  before = lh_restart_generation(host);
+  CHECK(lh_restart_async(host) == 0 && wait_restart(host, before),
+        "restart without disk control completes");
+  CHECK(lh_disk_count(host, NULL) == -1,
+        "a restarted core that does not register disk control has none");
+  CHECK(lh_disk_swap(host, 1) == -1, "and swaps are refused");
+
+  lh_stop(host);
+  CHECK(lh_disk_count(host, NULL) == -1, "no discs once the session stops");
+  lh_destroy(host);
+}
+
+// A swap the core can't finish: the disc that was in goes back in, and a tray
+// that won't close at first is closed on a later try. [swap_ok] is what
+// lh_disk_swap should say, [inserted] the disc that ends up in the drive.
+static void test_disk_control_trouble(const char *core_path,
+                                      const char *rom_path,
+                                      const char *work_dir, const char *mode,
+                                      int swap_ok, int inserted, int min_gap,
+                                      const char *what) {
+  printf("disk control (%s):\n", mode);
+  const char *keys[] = {"stub_disk"};
+  const char *vals[] = {mode};
+  lh_host *host = lh_create(LH_FORMAT_RGBA8888, make_callbacks());
+  lh_av_info av;
+  int rc = lh_load(host, core_path, rom_path, work_dir, work_dir, "diskgame",
+                   keys, vals, 1, &av);
+  CHECK(rc == 0, "core loads");
+  if (rc == 0) {
+    lh_start(host);
+    lh_pause(host);
+    msleep(30);
+    int seen = g_disk_messages;
+    CHECK((lh_disk_swap(host, 1) == 0) == swap_ok,
+          swap_ok ? "the swap is accepted" : "the swap is refused");
+    lh_resume(host);
+    disk_report r;
+    memset(&r, 0, sizeof(r));
+    CHECK(wait_disk_report(seen, 5000, &r), "the tray closes");
+    CHECK(r.inserted == inserted && r.gap >= min_gap && r.ejects == 1 &&
+              r.closed_sets == 0,
+          what);
+    int current = -1;
+    CHECK(lh_disk_count(host, &current) == 2 && current == inserted,
+          "and reads back as current");
+    lh_stop(host);
+  }
+  lh_destroy(host);
+}
+
+static void test_disk_control_absent(const char *core_path,
+                                     const char *rom_path,
+                                     const char *work_dir, const char *mode,
+                                     const char *what) {
+  printf("disk control (%s):\n", mode);
+  const char *keys[] = {"stub_disk"};
+  const char *vals[] = {mode};
+  lh_host *host = lh_create(LH_FORMAT_RGBA8888, make_callbacks());
+  lh_av_info av;
+  int rc = lh_load(host, core_path, rom_path, work_dir, work_dir, "diskgame",
+                   keys, vals, 1, &av);
+  CHECK(rc == 0, "core loads");
+  if (rc == 0) {
+    CHECK(lh_disk_count(host, NULL) == -1, what);
+    CHECK(lh_disk_swap(host, 0) == -1, "swaps are refused");
+  }
+  lh_destroy(host);
+}
+
 // SET_INPUT_DESCRIPTORS is supplied by the core through borrowed pointers,
 // exactly like SET_CONTROLLER_INFO above. The stub mutates every source
 // label as soon as the environment callback returns, and this spans two
@@ -1139,8 +1318,9 @@ static void test_format(const char *core_path, const char *rom_path,
     // stub_speed, stub_pattern, stub_rotation, stub_format, stub_huge_frame,
     // stub_bad_pitch, stub_vfs_dir_check, stub_analog_check, stub_hw,
     // stub_analog_query, stub_repeat_geometry, stub_unserved,
-    // stub_input_thread, stub_no_poll, stub_waits_report, stub_thread_report.
-    CHECK(lh_option_count(host) == 16, "sixteen core options");
+    // stub_input_thread, stub_no_poll, stub_waits_report, stub_thread_report,
+    // stub_disk.
+    CHECK(lh_option_count(host) == 17, "seventeen core options");
     lh_option opt;
     int opt_rc = lh_get_option(host, 0, &opt);
     CHECK(opt_rc == 0 && strcmp(opt.id, "stub_speed") == 0, "option id");
@@ -1168,7 +1348,7 @@ static void test_format(const char *core_path, const char *rom_path,
     uint8_t blob_a[64], blob_b[64], blob_c[64];
     CHECK(size > 0, "serialize size");
     CHECK(lh_serialize(host, blob_a, size) == 0, "serialize after restart");
-    CHECK(lh_option_count(host) == 16, "restart replaces option definitions");
+    CHECK(lh_option_count(host) == 17, "restart replaces option definitions");
     lh_get_option(host, 0, &opt);
     CHECK(strcmp(opt.current, "fast") == 0, "restart retains option value");
     int32_t restart_marker;
@@ -2707,6 +2887,16 @@ int main(int argc, char **argv) {
   test_vfs_dir_reports_subdir(core_path, rom_path, work_dir);
   test_controller_types(core_path, rom_path, work_dir);
   test_input_descriptors(core_path, rom_path, work_dir);
+  test_disk_control(core_path, rom_path, work_dir, "ext");
+  test_disk_control(core_path, rom_path, work_dir, "legacy");
+  test_disk_control_trouble(core_path, rom_path, work_dir, "bad_disc", 0, 0, 60,
+                            "a disc that won't load leaves the old one in");
+  test_disk_control_trouble(core_path, rom_path, work_dir, "slow_tray", 1, 1,
+                            120, "a refused close is tried again");
+  test_disk_control_absent(core_path, rom_path, work_dir, "off",
+                           "a core without disk control reports none");
+  test_disk_control_absent(core_path, rom_path, work_dir, "incomplete",
+                           "an interface missing a function is refused");
 
   test_format(core_path, rom_path, work_dir, LH_FORMAT_RGBA8888);
   test_format(core_path, rom_path, work_dir, LH_FORMAT_BGRA8888);

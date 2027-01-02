@@ -157,6 +157,22 @@ final class GameSession {
     return lh_set_controller_type(host, Int32(port), UInt32(device)) >= 0
   }
 
+  // The discs of a multi-disc game, in the shape Dart's DiscInfo reads. A
+  // count of 0 when the core has no disk control.
+  func diskInfo() -> [String: Int] {
+    guard let host else { return ["count": 0, "current": 0] }
+    var current: Int32 = 0
+    let count = lh_disk_count(host, &current)
+    return count > 0
+      ? ["count": Int(count), "current": Int(current)]
+      : ["count": 0, "current": 0]
+  }
+
+  func insertDisc(_ index: Int) -> Bool {
+    guard let host, index >= 0, index <= Int(Int32.max) else { return false }
+    return lh_disk_swap(host, UInt32(index)) == 0
+  }
+
   func saveState() -> Data? {
     guard let host else { return nil }
     let size = lh_serialize_size(host)

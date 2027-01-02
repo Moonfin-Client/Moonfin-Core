@@ -375,6 +375,19 @@ int lh_get_input_descriptor(lh_host *host, int index,
 // retro_set_controller_port_device, or the host can no longer run a job.
 int lh_set_controller_type(lh_host *host, int port, unsigned device);
 
+// Disc changing for multi-disc content (a PlayStation .m3u, for example),
+// through the core's RETRO_ENVIRONMENT_SET_DISK_CONTROL(_EXT)_INTERFACE. Both
+// run on the emulation thread, and work while paused.
+// lh_disk_count returns how many images the core has loaded and writes the
+// current one's 0-based index to [current] (may be NULL). It returns -1 when
+// the core has no disk control or the host can no longer run a job.
+// lh_disk_swap opens the virtual tray, selects [index] and closes the tray
+// again after about a second of emulated frames, so the game sees the lid open
+// and shut. 0 on success; -1 for an index out of range, a core that refuses,
+// no disk control, or no job thread. A restart starts again on the first disc.
+int lh_disk_count(lh_host *host, int *current);
+int lh_disk_swap(lh_host *host, unsigned index);
+
 // Bitmask of ports whose left stick is passed through as an analog stick
 // rather than converted to d-pad bits. Bit N = port N.
 //

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moonfin/playback/native_game_player.dart';
 import 'package:moonfin/playback/native_game_player_channel.dart';
 
 void main() {
@@ -164,4 +165,71 @@ void main() {
       );
     },
   );
+
+  group('changing discs', () {
+    test('diskInfo reads the disc count and the disc in the drive', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(controlChannel, (call) async {
+            if (call.method == 'diskInfo') return {'count': 2, 'current': 1};
+            return null;
+          });
+
+      final discs = await NativeGamePlayerChannel().diskInfo();
+
+      expect(discs.count, 2);
+      expect(discs.current, 1);
+      expect(discs.canChange, isTrue);
+    });
+
+    test('no discs when the runner has none or answers oddly', () async {
+      Object? answer;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(controlChannel, (call) async {
+            if (answer is Exception) throw answer;
+            return answer;
+          });
+      final player = NativeGamePlayerChannel();
+
+      for (final value in <Object?>[
+        // A core without disk control.
+        {'count': 0, 'current': 0},
+        // A single disc.
+        {'count': 1, 'current': 0},
+        // Out of range, or not numbers.
+        {'count': 2, 'current': 2},
+        {'count': '2', 'current': 0},
+        null,
+        PlatformException(code: 'insert_disc_failed'),
+      ]) {
+        answer = value;
+        expect((await player.diskInfo()).canChange, isFalse, reason: '$value');
+      }
+
+      // tvOS has its own bridge, with no handler for diskInfo yet.
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(controlChannel, null);
+      expect(await player.diskInfo(), same(DiscInfo.none));
+    });
+
+    test('insertDisc sends the index and passes a refusal on', () async {
+      final calls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(controlChannel, (call) async {
+            calls.add(call);
+            if (call.arguments['index'] == 5) {
+              throw PlatformException(code: 'insert_disc_failed');
+            }
+            return null;
+          });
+      final player = NativeGamePlayerChannel();
+
+      await player.insertDisc(1);
+      expect(calls.single.method, 'insertDisc');
+      expect(calls.single.arguments, {'index': 1});
+      await expectLater(
+        player.insertDisc(5),
+        throwsA(isA<PlatformException>()),
+      );
+    });
+  });
 }

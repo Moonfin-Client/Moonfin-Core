@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:get_it/get_it.dart';
 import 'package:jellyfin_preference/jellyfin_preference.dart';
@@ -420,6 +421,31 @@ Future<List<int>?> loadGameStateWithMigration(
   }
   return legacy;
 }
+
+/// Ends the save state of a disc set that ran from its playlist. The core only
+/// records the disc's place in the list, so a state made with one disc loaded on
+/// its own looks the same, and crashes if another disc is in. States without
+/// the tag come from versions that always loaded one disc.
+final List<int> _discSetTag = ascii.encode('MOONFIN-DISCSET-1');
+
+Uint8List withDiscSetTag(List<int> state) =>
+    Uint8List.fromList([...state, ..._discSetTag]);
+
+bool isDiscSetState(List<int> state) {
+  final start = state.length - _discSetTag.length;
+  if (start < 0) return false;
+  for (var i = 0; i < _discSetTag.length; i++) {
+    if (state[start + i] != _discSetTag[i]) return false;
+  }
+  return true;
+}
+
+/// [state] as the core wrote it.
+Uint8List withoutDiscSetTag(List<int> state) => Uint8List.fromList(
+  isDiscSetState(state)
+      ? state.sublist(0, state.length - _discSetTag.length)
+      : state,
+);
 
 /// Evidence-backed defaults applied below stored user settings.
 const Map<String, Map<String, String>> coreOptionDefaults = {

@@ -243,6 +243,8 @@ typedef enum {
   JOB_SERIALIZE,
   JOB_UNSERIALIZE,
   JOB_CONTROLLER_DEVICE,
+  JOB_DISK_INFO,
+  JOB_DISK_SWAP,
 } lh_job_kind;
 
 typedef struct {
@@ -254,6 +256,9 @@ typedef struct {
   int result_ok;
   int port;
   unsigned device;
+  // JOB_DISK_SWAP's image, and JOB_DISK_INFO's answer.
+  unsigned disk_index;
+  unsigned disk_count;
   int done;
 } lh_job;
 
@@ -294,6 +299,13 @@ typedef struct {
 // took in wall clock. Two rather than one only so a core that splits its
 // joypad and analog reads across its first frames is not misread.
 #define LH_ANALOG_DECIDE_FRAMES 2
+
+// Emulated frames the virtual tray stays open between lh_disk_swap's eject and
+// its insert, about a second at 60 fps. Counted in frames, not wall clock, so
+// a swap picked while the menu is paused still gives the running game the whole
+// window to notice the open lid. pcsx_rearmed, for one, times its lid on
+// time(NULL) from the insert, which a wall-clock gap spent paused would use up.
+#define LH_DISK_INSERT_FRAMES 60
 
 struct lh_host {
   lh_output_format format;
@@ -364,6 +376,18 @@ struct lh_host {
   lh_input_descriptor *input_descriptors;
   int input_descriptor_count;
   lh_mutex input_descriptor_lock;
+
+  // Disk control, copied from SET_DISK_CONTROL_INTERFACE or its _EXT variant
+  // (the legacy struct leaves the ext-only members NULL). The function
+  // pointers live in the core's library, so clear_disk_control drops them on
+  // every path that unloads or reopens it. has_disk_control is set only when
+  // every function a swap needs is there. disk_insert_frames counts down the
+  // emulated frames before a pending swap closes the tray; 0 means none is
+  // pending. All of it is emulation-thread only: cores register it from
+  // retro_init or retro_load_game, and swaps run as jobs.
+  struct retro_disk_control_ext_callback disk_control;
+  int has_disk_control;
+  int disk_insert_frames;
 
   // Video.
   lh_frame front;
@@ -1336,6 +1360,82 @@ static void reapply_controller_devices(struct lh_host *h) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Disk control: changing discs in a multi-disc game.
+// ---------------------------------------------------------------------------
+
+static void clear_disk_control(struct lh_host *h) {
+  memset(&h->disk_control, 0, sizeof(h->disk_control));
+  h->has_disk_control = 0;
+  h->disk_insert_frames = 0;
+}
+
+// The core owns the struct it passed and may reuse it once the environment
+// call returns, so keep a copy. A struct missing any function a swap calls is
+// refused whole, rather than kept and faulted on later.
+static bool set_disk_control(struct lh_host *h,
+                             const struct retro_disk_control_ext_callback *cb) {
+  clear_disk_control(h);
+  if (!cb->set_eject_state || !cb->get_eject_state || !cb->get_image_index ||
+      !cb->set_image_index || !cb->get_num_images) {
+    diagnostic_log("Rejected disk control interface with missing functions");
+    return false;
+  }
+  h->disk_control = *cb;
+  h->has_disk_control = 1;
+  return true;
+}
+
+// Opens the tray, selects [index] and leaves the tray open for
+// LH_DISK_INSERT_FRAMES; disk_insert_tick closes it. Games watch the lid, not
+// only the disc, so a swap with no open-lid window can go unnoticed. A second
+// swap while the tray is still open just changes the disc on its way in.
+static int disk_swap(struct lh_host *h, unsigned index) {
+  if (!h->has_disk_control) return 0;
+  const struct retro_disk_control_ext_callback *dc = &h->disk_control;
+  unsigned count = dc->get_num_images();
+  if (index >= count) return 0;
+  if (!dc->get_eject_state() && !dc->set_eject_state(true)) {
+    diagnostic_log("Disk control: the core would not open the tray");
+    return 0;
+  }
+  unsigned previous = dc->get_image_index();
+  if (!dc->set_image_index(index)) {
+    // The core may have let go of the old disc before finding it can't load
+    // the new one (pcsx_rearmed does), so select the old one again before the
+    // tray closes.
+    diagnostic_log("Disk control: the core refused image %u of %u", index + 1,
+                   count);
+    if (!dc->set_image_index(previous)) {
+      diagnostic_log("Disk control: the core would not take image %u back",
+                     previous + 1);
+    }
+    h->disk_insert_frames = LH_DISK_INSERT_FRAMES;
+    return 0;
+  }
+  char label[128] = "";
+  if (dc->get_image_label &&
+      !dc->get_image_label(index, label, sizeof(label))) {
+    label[0] = '\0';
+  }
+  label[sizeof(label) - 1] = '\0';
+  diagnostic_log("Disk control: inserting image %u of %u%s%s", index + 1, count,
+                 label[0] ? ": " : "", label);
+  h->disk_insert_frames = LH_DISK_INSERT_FRAMES;
+  return 1;
+}
+
+// Called after every emulated frame. Closes the tray once a pending swap's
+// window has run out, and tries again a window later if the core refuses: a
+// tray left open would leave the game waiting for a disc.
+static void disk_insert_tick(struct lh_host *h) {
+  if (h->disk_insert_frames <= 0 || --h->disk_insert_frames > 0) return;
+  if (h->has_disk_control && !h->disk_control.set_eject_state(false)) {
+    diagnostic_log("Disk control: the core would not close the tray yet");
+    h->disk_insert_frames = LH_DISK_INSERT_FRAMES;
+  }
+}
+
 // Reports an environment command this host does not serve, once per command.
 // See the default case in environment_cb for why this is not silent.
 static void note_unhandled_env(struct lh_host *h, unsigned cmd) {
@@ -1593,6 +1693,31 @@ static bool RETRO_CALLCONV environment_cb(unsigned cmd, void *data) {
       }
       *out = h->hw_pref_cached;
       return false;
+    }
+    case RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION:
+      // 1 asks the core for the _EXT interface below. Either one works.
+      if (!data) return false;
+      *(unsigned *)data = 1;
+      return true;
+    case RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE:
+      return data &&
+             set_disk_control(
+                 h, (const struct retro_disk_control_ext_callback *)data);
+    case RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE: {
+      if (!data) return false;
+      // The legacy struct is the _EXT one's first seven members.
+      const struct retro_disk_control_callback *legacy =
+          (const struct retro_disk_control_callback *)data;
+      struct retro_disk_control_ext_callback ext;
+      memset(&ext, 0, sizeof(ext));
+      ext.set_eject_state = legacy->set_eject_state;
+      ext.get_eject_state = legacy->get_eject_state;
+      ext.get_image_index = legacy->get_image_index;
+      ext.set_image_index = legacy->set_image_index;
+      ext.get_num_images = legacy->get_num_images;
+      ext.replace_image_index = legacy->replace_image_index;
+      ext.add_image_index = legacy->add_image_index;
+      return set_disk_control(h, &ext);
     }
     case RETRO_ENVIRONMENT_GET_CLEAR_ALL_THREAD_WAITS_CB: {
       // Write the out-param before anything else can return early: a core
@@ -2375,6 +2500,16 @@ static void execute_job(struct lh_host *h, lh_job *job) {
         job->result_ok = 1;
       }
       break;
+    case JOB_DISK_INFO:
+      if (h->has_disk_control) {
+        job->disk_count = h->disk_control.get_num_images();
+        job->disk_index = h->disk_control.get_image_index();
+        job->result_ok = 1;
+      }
+      break;
+    case JOB_DISK_SWAP:
+      job->result_ok = disk_swap(h, job->disk_index);
+      break;
   }
 }
 
@@ -2531,6 +2666,7 @@ static void run_loop(struct lh_host *h) {
       // another queued digital transition inside the same retro_run.
       latch_input(h);
       if (h->core.run) h->core.run();
+      disk_insert_tick(h);
     }
     drain_jobs(h);
     if (!h->running) break;
@@ -2589,6 +2725,7 @@ static void run_loop(struct lh_host *h) {
   if (h->core.deinit) h->core.deinit();
   if (h->core.handle) lib_close(h->core.handle);
   memset(&h->core, 0, sizeof(h->core));
+  clear_disk_control(h);
   clear_controller_info(h);
   clear_input_descriptors(h);
 
@@ -2830,6 +2967,7 @@ static void unwind_failed_core(struct lh_host *h) {
   if (h->core.deinit) h->core.deinit();
   if (h->core.handle) lib_close(h->core.handle);
   memset(&h->core, 0, sizeof(h->core));
+  clear_disk_control(h);
 }
 
 static int open_core(struct lh_host *h) {
@@ -2856,6 +2994,7 @@ static int open_core(struct lh_host *h) {
   h->av.rotation = 0;
   clear_controller_info(h);
   clear_input_descriptors(h);
+  clear_disk_control(h);
   // retro_init (below) and, later, retro_load_game are the two points a core
   // can call SET_VARIABLES from; reset the flag here so a failure from a
   // *previous* load/restart attempt (already handled by that attempt's own
@@ -3193,6 +3332,9 @@ static int restart_core(struct lh_host *h) {
   if (h->core.deinit) h->core.deinit();
   if (h->core.handle) lib_close(h->core.handle);
   memset(&h->core, 0, sizeof(h->core));
+  // The new instance starts on its first disc with the tray shut, and
+  // registers its own disk control during open_core.
+  clear_disk_control(h);
   h->core_loaded = 0;
 
   // Same reasoning as lh_load: the design treats analog-queried as per-game,
@@ -3571,4 +3713,24 @@ int lh_set_controller_type(lh_host *h, int port, unsigned device) {
   job.device = device;
   if (run_job(h, &job) != 0 || !job.result_ok) return -1;
   return fallback ? 1 : 0;
+}
+
+int lh_disk_count(lh_host *h, int *current) {
+  if (!h) return -1;
+  lh_job job = {0};
+  job.kind = JOB_DISK_INFO;
+  if (run_job(h, &job) != 0 || !job.result_ok) return -1;
+  if (current) {
+    *current = job.disk_index > INT_MAX ? INT_MAX : (int)job.disk_index;
+  }
+  return job.disk_count > INT_MAX ? INT_MAX : (int)job.disk_count;
+}
+
+int lh_disk_swap(lh_host *h, unsigned index) {
+  if (!h) return -1;
+  lh_job job = {0};
+  job.kind = JOB_DISK_SWAP;
+  job.disk_index = index;
+  if (run_job(h, &job) != 0 || !job.result_ok) return -1;
+  return 0;
 }
