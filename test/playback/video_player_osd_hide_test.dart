@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,7 +24,9 @@ import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/data/services/theme_music_service.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
 import 'package:moonfin/platform/pip_service.dart';
+import 'package:moonfin/playback/playback_info_sections.dart';
 import 'package:moonfin/playback/playback_lifecycle_handler.dart';
+import 'package:moonfin/playback/sleep_timer_controller.dart';
 import 'package:moonfin/preference/preference_constants.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/osd_buttons.dart';
@@ -33,6 +37,7 @@ import 'package:moonfin/ui/screensaver/screensaver_controller.dart';
 import 'package:moonfin/ui/widgets/marquee_text.dart';
 import 'package:moonfin/ui/widgets/playback/next_up_overlay.dart';
 import 'package:moonfin/ui/widgets/playback/skip_segment_overlay.dart';
+import 'package:moonfin/ui/widgets/video_mini_player.dart';
 import 'package:moonfin/util/platform_detection.dart';
 import 'package:moonfin/watch_party/silo_watch_party_manager.dart';
 
@@ -67,9 +72,24 @@ class _UserLibrary implements UserLibraryApi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Sessions extends Fake implements SessionApi {
+  // Lazy, because one made in setUp completes after the pumps have returned.
+  late final reply = Completer<List<Map<String, dynamic>>>();
+
+  @override
+  Future<List<Map<String, dynamic>>> getSessions({
+    String? controllableByUserId,
+    int? activeWithinSeconds,
+  }) => reply.future;
+}
+
 class _Client extends Fake implements MediaServerClient {
   final items = FakeItemsApi();
   final userLibrary = _UserLibrary();
+  final sessions = _Sessions();
+
+  @override
+  SessionApi get sessionApi => sessions;
 
   @override
   ServerType get serverType => ServerType.jellyfin;
@@ -280,6 +300,9 @@ void main() {
     await store.init();
     manager = _Manager();
     GetIt.instance.registerSingleton<PlaybackManager>(manager);
+    final sleep = SleepTimerController(manager);
+    GetIt.instance.registerSingleton<SleepTimerController>(sleep);
+    manager.onTransportInterceptorChanged = sleep.transportChanged;
     GetIt.instance.registerSingleton<UserPreferences>(UserPreferences(store));
     client = _Client();
     GetIt.instance.registerSingleton<MediaServerClient>(client);
@@ -572,6 +595,266 @@ void main() {
     await tester.pump();
     expect(skip, findsNothing);
     await mouse.removePointer();
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('stopping at the end of this video takes down a Next Up card '
+      'that came up first', (tester) async {
+    await GetIt.instance<UserPreferences>().set(
+      UserPreferences.replaceSkipOutroWithNextUp,
+      true,
+    );
+    client.items.segments = [
+      segmentJson(id: 'outro', type: 'Outro', startMs: 3000, endMs: 60000),
+    ];
+    manager.queueService.setQueue([
+      for (final id in ['ep1', 'ep2'])
+        AggregatedItem(
+          id: id,
+          serverId: 'server',
+          rawData: {'Id': id, 'Type': 'Episode', 'SeriesId': 's', 'Name': id},
+        ),
+    ]);
+    await mountPlayer(tester);
+    manager.state.setDuration(const Duration(seconds: 60));
+    manager.state.setPosition(const Duration(milliseconds: 3500));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(NextUpOverlay), findsOneWidget);
+
+    // A timer already running is switched over, so it was active all along.
+    final sleep = GetIt.instance<SleepTimerController>()
+      ..startDuration(const Duration(minutes: 30));
+    await tester.pump();
+    expect(find.byType(NextUpOverlay), findsOneWidget);
+    sleep.startEndOfItem(currentPositionMs: 3500, totalDurationMs: 60000);
+    await tester.pump();
+    expect(find.byType(NextUpOverlay), findsNothing);
+    expect(manager.finishedNextInQueueCalls, 0);
+    expect(manager.suppressAutoNext, isFalse);
+
+    sleep.cancel();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the sleep timer menu stops at the end of the video playing '
+      'when the choice is made', (tester) async {
+    AggregatedItem episode(String id) => AggregatedItem(
+      id: id,
+      serverId: 'server',
+      rawData: {'Id': id, 'Type': 'Episode', 'Name': id},
+    );
+    manager.queueService.setQueue([episode('ep1'), episode('ep2')]);
+    await mountPlayer(tester);
+    manager.state.setDuration(const Duration(minutes: 10));
+    manager.state.setPosition(const Duration(minutes: 5));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.bedtime_outlined));
+    await tester.pumpAndSettle();
+
+    manager.queueService.next();
+    manager.state.setDuration(const Duration(minutes: 30));
+    manager.state.setPosition(const Duration(minutes: 1));
+    await tester.pump();
+    await tester.tap(find.text('End of this video'));
+    await tester.pump();
+
+    final sleep = GetIt.instance<SleepTimerController>();
+    expect(sleep.mode, SleepTimerMode.endOfItem);
+    expect(sleep.totalRequested, const Duration(minutes: 28, seconds: 58));
+    sleep.cancel();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  /// The player pushed over a details page, so a test can see it close.
+  /// [platform] answers what leaving asks the system for.
+  Future<void> pushPlayer(
+    WidgetTester tester, {
+    Future<Object?>? Function(MethodCall call)? platform,
+  }) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('window_manager'),
+      (call) async {
+        if (call.method == 'isFullScreen' || call.method == 'isVisible') {
+          return true;
+        }
+        return call.method.startsWith('is') ? false : null;
+      },
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('window_manager'), null));
+    // Leaving playback resets the orientations, which waits on this channel.
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      platform ?? (_) async => null,
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+    manager.queueService.setQueue([
+      {'Id': 'episode', 'Type': 'Episode', 'RunTimeTicks': 900000000},
+    ]);
+    final router = GoRouter(
+      initialLocation: '/details',
+      routes: [
+        GoRoute(path: '/details', builder: (_, _) => const SizedBox()),
+        GoRoute(path: '/play', builder: (_, _) => const VideoPlayerScreen()),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: const [Locale('en')],
+      ),
+    );
+    router.push('/play');
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a group takes the sleep timer button away', (tester) async {
+    final sleep = GetIt.instance<SleepTimerController>();
+    await pushPlayer(tester);
+    expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
+    sleep.startDuration(const Duration(minutes: 30));
+    await tester.pump();
+    expect(find.byIcon(Icons.bedtime), findsOneWidget);
+
+    manager.setTransportInterceptor((_, {position}) async => true);
+    await tester.pump();
+    expect(sleep.isActive, isFalse);
+    expect(find.byIcon(Icons.bedtime), findsNothing);
+    expect(find.byIcon(Icons.bedtime_outlined), findsNothing);
+
+    manager.setTransportInterceptor(null);
+    await tester.pump();
+    expect(find.byIcon(Icons.bedtime_outlined), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets("an audiobook's timer running out leaves an opening video open", (
+    tester,
+  ) async {
+    final sleep = GetIt.instance<SleepTimerController>();
+    await pushPlayer(tester);
+    // The player opens before what was playing has stopped.
+    manager.queueService.setQueue([
+      const AggregatedItem(
+        id: 'book',
+        serverId: 's',
+        rawData: {'Type': 'AudioBook'},
+      ),
+    ]);
+    await tester.pump();
+    sleep.startDuration(const Duration(seconds: 1));
+    manager.state.setPlaying(true);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(sleep.isActive, isFalse);
+    expect(manager.stopCalls, 0);
+    expect(find.byType(VideoPlayerScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('closing the player turns the sleep timer off', (tester) async {
+    await pushPlayer(tester);
+    final sleep = GetIt.instance<SleepTimerController>()
+      ..startDuration(const Duration(minutes: 30));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(VideoPlayerScreen), findsNothing);
+    expect(sleep.isActive, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('minimizing the player keeps the sleep timer', (tester) async {
+    PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
+    addTearDown(
+      () => PlatformDetection.setInterfaceLayout(InterfaceLayout.automatic),
+    );
+    manager.bringup = const PlaybackBringupState(
+      phase: PlaybackBringupPhase.ready,
+    );
+    await pushPlayer(tester);
+    final sleep = GetIt.instance<SleepTimerController>()
+      ..startDuration(const Duration(minutes: 30));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.picture_in_picture_alt_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(VideoPlayerScreen), findsNothing);
+    expect(sleep.isActive, isTrue);
+    VideoMiniPlayerController.instance.clear();
+    expect(sleep.isActive, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('a sleep timer running out closes the player', (tester) async {
+    await pushPlayer(tester);
+
+    GetIt.instance<SleepTimerController>().startDuration(
+      const Duration(seconds: 1),
+    );
+    manager.state.setPlaying(true);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    expect(manager.stopCalls, 1);
+    expect(find.byType(VideoPlayerScreen), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('playback information still loading when the timer runs out '
+      'does not keep the player open', (tester) async {
+    // Asks the platform, which only answers in real time.
+    await tester.runAsync(playbackDeviceLabel);
+    manager.resolution = const StreamResolutionResult(
+      streamUrl: 'http://server/video',
+      mediaSourceId: 'source',
+      playMethod: StreamPlayMethod.transcode,
+    );
+    Completer<void>? leaving;
+    await pushPlayer(
+      tester,
+      platform: (call) async {
+        if (call.method == 'SystemChrome.setPreferredOrientations') {
+          await leaving?.future;
+        }
+        return null;
+      },
+    );
+    manager.queueService.setQueue([
+      const AggregatedItem(id: 'episode', serverId: 's', rawData: {}),
+    ]);
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.info_outline_rounded));
+    await tester.pump();
+
+    leaving = Completer<void>();
+    GetIt.instance<SleepTimerController>().startDuration(
+      const Duration(seconds: 1),
+    );
+    manager.state.setPlaying(true);
+    await tester.pump(const Duration(seconds: 1));
+    expect(manager.stopCalls, 0);
+
+    // The information lands after the exit cleared what was on top, and
+    // before the frame that pops the player.
+    leaving.complete();
+    await tester.idle();
+    client.sessions.reply.complete(const []);
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.idle();
+    await tester.pumpAndSettle();
+
+    expect(manager.stopCalls, 1);
+    expect(find.byType(VideoPlayerScreen), findsNothing);
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
@@ -1979,15 +2262,25 @@ void main() {
     manager.state.setPlaying(true);
     await tester.pump();
 
+    final sleep = GetIt.instance<SleepTimerController>()
+      ..startDuration(const Duration(minutes: 30));
+    var calledAGroup = false;
+    sleep.onStoppedForGroup.listen((_) => calledAGroup = true);
+    await tester.pump();
+    expect(find.byIcon(Icons.bedtime), findsOneWidget);
+
     await tester.tap(find.byIcon(Icons.cast));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Living Room'));
     await tester.pump();
     expect(manager.transport, ['pause'], reason: 'the phone hands off');
+    expect(sleep.isActive, isFalse, reason: 'it only follows this player');
+    expect(calledAGroup, isFalse);
     expect(cast.selections.single.startPositionTicks, 20 * 10000000);
     manager.state.setPlaying(false);
     await tester.pumpAndSettle();
     expect(find.text('Casting to Google Cast'), findsOneWidget);
+    expect(find.byIcon(Icons.bedtime_outlined), findsNothing);
 
     cast.remoteStateNotifier.value = 'playing';
     cast.remotePositionNotifier.value = 60 * 10000000;

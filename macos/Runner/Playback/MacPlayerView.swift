@@ -177,6 +177,8 @@ struct MacPlayerView: View {
             return record.timer ? .red : record.series ? .gray : .white
         case .goLive:
             return model.isBehindLive ? .white : .red
+        case .sleepTimer:
+            return model.meta.sleepTimer?.isActive == true ? accent : .white
         default: return .white
         }
     }

@@ -25,6 +25,7 @@ import '../../../playback/now_playing_artwork.dart';
 import '../../../playback/subtitle_style.dart';
 import '../../../playback/subtitle_view_config.dart';
 import '../../../playback/system_volume.dart';
+import '../../../playback/sleep_timer_controller.dart';
 import '../../../util/fullscreen_helper.dart';
 import '../../../util/scroll_sensitivity_binding.dart';
 import '../../widgets/horizontal_scroll_section.dart';
@@ -95,6 +96,7 @@ import '../../widgets/playback/skip_segment_overlay.dart';
 import '../../widgets/playback/next_up_overlay.dart';
 import '../../widgets/playback/still_watching_dialog.dart';
 import '../../widgets/playback/stream_info_dialog.dart';
+import '../../widgets/playback/sleep_timer_menu.dart';
 import '../../widgets/keyboard_shortcuts/keyboard_shortcut_reference.dart';
 import '../../../playback/player_key_bindings.dart';
 import '../../../playback/paused_background_exit.dart';
@@ -217,6 +219,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   final _lifecycleHandler = GetIt.instance<PlaybackLifecycleHandler>();
   final _themeMusicService = GetIt.instance<ThemeMusicService>();
   final _screensaverController = GetIt.instance<ScreensaverController>();
+  final _sleep = GetIt.instance<SleepTimerController>();
+  StreamSubscription<void>? _sleepExpirySub;
+  late bool _sleepActive = _sleep.isActive;
+  late bool _sleepOffered = _sleep.offeredForVideo;
   final SiloWatchPartyManager? _watchParty =
       GetIt.instance.isRegistered<SiloWatchPartyManager>()
       ? GetIt.instance<SiloWatchPartyManager>()
@@ -974,6 +980,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _watchParty?.addListener(_onWatchPartyChanged);
     _prefs.addListener(_onPlaybackPrefsChanged);
     _castChanges.addListener(_onCastChanged);
+    _sleep.addListener(_onSleepTimerChanged);
+    _sleepExpirySub = _sleep.onVideoExpired.listen((_) => _onSleepTimerExpired());
     _syncMediaQueuingPreference();
     _applySubtitleStyle();
     _scheduleHide();
@@ -1211,6 +1219,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // awake from here.
     if (!_isMinimizing) _screensaverController.setPlaybackActive(false);
     _prefs.removeListener(_onPlaybackPrefsChanged);
+    _sleep.removeListener(_onSleepTimerChanged);
+    _sleepExpirySub?.cancel();
     _syncPlayManager?.removeListener(_onSyncPlayChanged);
     _watchParty?.removeListener(_onWatchPartyChanged);
     _castChanges.removeListener(_onCastChanged);
@@ -1321,6 +1331,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     // queue intact when the internal host is being replaced.
     if (!_isStopping && !_manager.playbackDeferredToExternalPlayer) {
       _manager.stop(userInitiated: false);
+    }
+    // The timer was set for what played here, so it doesn't carry on into
+    // whatever is opened next. Minimized, the video is still playing.
+    if (!_isMinimizing && !_manager.playbackDeferredToExternalPlayer) {
+      _sleep.cancel();
     }
     unawaited(_restoreSystemUiForExit());
     super.dispose();
@@ -2470,6 +2485,56 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     if (mounted) setState(() {});
   }
 
+  /// Rebuilds only when the timer starts, stops, or is no longer offered,
+  /// which is all the button shows. The countdown ticks every second and the
+  /// remaining time is read when the menu opens.
+  ///
+  /// A Next Up card that came up behind the menu would still play the next
+  /// item, so choosing to stop at the end of this one takes it down.
+  void _onSleepTimerChanged() {
+    if (!mounted) return;
+    if (_sleep.mode == SleepTimerMode.endOfItem &&
+        _showNextUp &&
+        _nextUpItem != null) {
+      _manager.suppressAutoNext = false;
+      setState(() => _showNextUp = false);
+    }
+    if (_sleep.isActive == _sleepActive &&
+        _sleep.offeredForVideo == _sleepOffered) {
+      return;
+    }
+    setState(() {
+      _sleepActive = _sleep.isActive;
+      _sleepOffered = _sleep.offeredForVideo;
+    });
+  }
+
+  /// The timer has paused playback, so the player closes and leaves the
+  /// viewer on the item's details, where they can resume. A Next Up card
+  /// still on screen would count down and play the next item during the
+  /// exit, so it goes first.
+  void _onSleepTimerExpired() {
+    if (!mounted) return;
+    if (_showNextUp) {
+      setState(() {
+        _showNextUp = false;
+        _nextUpDismissed = true;
+      });
+    }
+    unawaited(_exitPlayback());
+  }
+
+  void _showSleepTimerMenu() {
+    unawaited(
+      showPlayerSleepTimerMenu(
+        context,
+        controller: _sleep,
+        position: () => _state.position,
+        duration: () => _state.duration,
+      ),
+    );
+  }
+
   bool _followingWatchParty = false;
 
   /// A Watch Party that leaves playing (the host went back to the lobby, the
@@ -2658,6 +2723,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _showNextUp) {
       return false;
     }
+
+    // The card counts down on its own clock and plays the next item, which
+    // would beat a timer set to stop at the end of this one.
+    if (_sleep.mode == SleepTimerMode.endOfItem) return false;
 
     if (_isPrerollQueueItem(_queue.currentItem)) {
       return false;
@@ -6383,6 +6452,15 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                   : Colors.white,
             ),
           OsdButton.speed: ?speedButton,
+          if (_sleepOffered && shows(OsdButton.sleepTimer))
+            OsdButton.sleepTimer: _controlButton(
+              _sleepActive ? Icons.bedtime : Icons.bedtime_outlined,
+              onPressed: _showSleepTimerMenu,
+              size: secondaryIconSize,
+              extent: secondaryExtent,
+              tooltip: l10n.audiobookSleepTimer,
+              iconColor: _sleepActive ? AppColorScheme.accent : Colors.white,
+            ),
           if (hasChapters && shows(OsdButton.chapters))
             OsdButton.chapters: _controlButton(
               Icons.bookmark_outline_rounded,
@@ -8590,7 +8668,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final item = _queue.currentItem;
     if (item is! AggregatedItem) return;
     final people = await _resolveCastPeople(item);
-    if (!mounted) return;
+    if (!mounted || _isStopping) return;
     if (people.isEmpty) return;
 
     final imageApi = _clientForItem(item).imageApi;
@@ -8710,6 +8788,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     final kind = _castService.activeKind;
     if (kind == null || kind == CastTargetKind.airPlay) return;
     if (_castService.castItemNotifier.value?.id != item.id) return;
+    // It would stand still while the receiver plays on, with no button left
+    // to turn it off. Ahead of the takeover, which would call this a group.
+    _sleep.cancel();
     _manager.setTransportInterceptor(_castTransport);
     setState(() => _castOwnsTransport = true);
     // The copy here is paused under the casting cover, so it can't float.
@@ -8965,7 +9046,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           : Future<Map<String, dynamic>?>.value(),
       playbackDeviceLabel(),
     ).wait;
-    if (!mounted) return;
+    // A dialog opened over a player that's closing would keep it on screen.
+    if (!mounted || _isStopping) return;
     final l10n = AppLocalizations.of(context);
     final streamInfoSections = _buildMedia3StreamInfoSections(
       hdrTonemapped: live == false,

@@ -24,6 +24,7 @@ import '../../playback/hdr_composition.dart';
 import '../../playback/apple_player_ui.dart';
 import '../../playback/media_kit_player_backend.dart';
 import '../../playback/native_apple_player_backend.dart';
+import '../../playback/sleep_timer_controller.dart';
 import '../../preference/preference_constants.dart';
 import '../../preference/user_preferences.dart';
 import '../../util/auto_hdr_switcher.dart';
@@ -56,6 +57,11 @@ class VideoMiniPlayerController {
     PlayerRouteObserver.instance.isPlayerActive.addListener(_onPlayerRoute);
     GetIt.instance<PlaybackManager>().sessionEndedStream.listen((_) => clear());
     appRouter.routerDelegate.addListener(_onLocationChanged);
+    if (GetIt.instance.isRegistered<SleepTimerController>()) {
+      GetIt.instance<SleepTimerController>().onVideoExpired.listen(
+        (_) => _onSleepTimerExpired(),
+      );
+    }
   }
 
   static final instance = VideoMiniPlayerController._();
@@ -81,6 +87,9 @@ class VideoMiniPlayerController {
   /// Between a minimize and either the player taking over again or the bar
   /// ending. While true this controller owns what the screen handed over.
   bool _holdsSession = false;
+
+  /// Set while the bar opens the player again for the video that's down here.
+  bool _reopening = false;
 
   bool get isMinimized => _minimized;
 
@@ -114,6 +123,7 @@ class VideoMiniPlayerController {
   /// the display mode with it, carry on into the thumbnail.
   void minimize({Object? screen}) {
     _minimized = true;
+    _reopening = false;
     _holdsSession = true;
     holdApplePlayerChoice();
     final backend = hdrBackend;
@@ -126,8 +136,14 @@ class VideoMiniPlayerController {
     _sync();
   }
 
+  /// Opens the player again for the video that's down here.
+  void reopen() {
+    _reopening = true;
+    unawaited(appRouter.push(Destinations.videoPlayer));
+  }
+
   void playerScreenOpened(Object screen) {
-    _minimized = false;
+    _leaveForPlayer();
     if (_holdsSession) {
       _holdsSession = false;
       hdrHole.value = null;
@@ -137,8 +153,24 @@ class VideoMiniPlayerController {
   }
 
   void clear() {
+    if (_minimized) _cancelSleepTimer();
     _minimized = false;
+    _reopening = false;
     _sync();
+  }
+
+  // The timer was set for the video down here, so it doesn't carry on into
+  // whatever is opened next.
+  void _cancelSleepTimer() {
+    if (GetIt.instance.isRegistered<SleepTimerController>()) {
+      GetIt.instance<SleepTimerController>().cancel();
+    }
+  }
+
+  void _leaveForPlayer() {
+    if (_minimized && !_reopening) _cancelSleepTimer();
+    _minimized = false;
+    _reopening = false;
   }
 
   // A player that plays through the manager, the restored video or something
@@ -151,12 +183,21 @@ class VideoMiniPlayerController {
     if (_minimized && route != null) {
       final manager = GetIt.instance<PlaybackManager>();
       if (Destinations.playsThroughPlaybackManager(route)) {
-        _minimized = false;
+        _leaveForPlayer();
       } else if (manager.state.isPlaying && !manager.hasTransportInterceptor) {
         unawaited(manager.pause());
       }
     }
     _sync();
+  }
+
+  // The player screen closes itself when the sleep timer runs out. With the
+  // video down here there's no screen to do it, so the bar goes instead.
+  void _onSleepTimerExpired() {
+    if (!_minimized) return;
+    final manager = GetIt.instance<PlaybackManager>();
+    clear();
+    unawaited(manager.stop(userInitiated: !manager.hasTransportInterceptor));
   }
 
   // Signing out or switching user lands on a route where the bar isn't shown,
@@ -529,7 +570,7 @@ class _VideoMiniPlayerBarState extends State<_VideoMiniPlayerBar> {
     super.dispose();
   }
 
-  void _openPlayer() => unawaited(appRouter.push(Destinations.videoPlayer));
+  void _openPlayer() => VideoMiniPlayerController.instance.reopen();
 
   /// Stops this client only. In a SyncPlay group a user stop would end
   /// playback for everyone, while leaving the full player only stops here, so

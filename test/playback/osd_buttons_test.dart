@@ -36,8 +36,15 @@ void main() {
       OsdButton.castAndCrew.id,
       OsdButton.quality.id,
       OsdButton.zoom.id,
+      OsdButton.sleepTimer.id,
       OsdButton.info.id,
     ]);
+  });
+
+  // The Smart TV app reads and writes the same setting, so an id of our own
+  // would leave the two disagreeing about this button.
+  test('stores the sleep timer under the id the Smart TV app uses', () {
+    expect(OsdButton.sleepTimer.id, 'sleep');
   });
 
   test('drops the buttons switched off for this kind of device', () async {
@@ -74,6 +81,7 @@ void main() {
         OsdButton.castAndCrew.id,
         OsdButton.quality.id,
         OsdButton.zoom.id,
+        OsdButton.sleepTimer.id,
       ]);
     },
   );

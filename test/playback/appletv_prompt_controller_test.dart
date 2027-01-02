@@ -145,6 +145,7 @@ class _Harness {
       commands: commands,
       queueSnapshot: () => snapshot,
       segmentService: () => segmentService,
+      stopsAtEndOfItem: () => stopsAtEndOfItem,
       now: () => now,
     );
   }
@@ -153,6 +154,7 @@ class _Harness {
   final commands = _FakeCommands();
   AppleTvQueueSnapshot snapshot = _snapshot();
   MediaSegmentService? segmentService;
+  bool stopsAtEndOfItem = false;
   DateTime now = DateTime(2026, 1, 1);
   late final AppleTvPlaybackPromptController controller;
 
@@ -179,6 +181,45 @@ void main() {
       expect(h.commands.lastNextUpIsMinimal, isFalse);
       expect(h.commands.lastNextUpImageUrl, 'http://image/2');
       expect(h.commands.lastNextUpTimeoutMs, 7000);
+    });
+
+    test('no card while the sleep timer stops at the end', () async {
+      final h = _Harness(await testPrefs())..stopsAtEndOfItem = true;
+
+      h.tick(remainingMs: 500);
+      expect(h.commands.count('showNextUp'), 0);
+      expect(h.commands.count('setSuppressAutoNext:true'), 0);
+
+      // Turned off again before the end, the card comes back.
+      h.stopsAtEndOfItem = false;
+      h.tick(remainingMs: 400);
+      expect(h.commands.count('showNextUp'), 1);
+    });
+
+    test('a card already up goes, and its countdown with it', () async {
+      final prefs = await testPrefs();
+      fakeAsync((async) {
+        final h = _Harness(prefs);
+        h.tick(remainingMs: 900);
+        expect(h.commands.count('showNextUp'), 1);
+
+        h.stopsAtEndOfItem = true;
+        h.controller.closeNextUpForSleepTimer();
+        expect(h.commands.count('hideNextUp'), 1);
+        expect(h.commands.suppressAutoNext, isFalse);
+
+        async.elapse(const Duration(minutes: 1));
+        expect(h.commands.count('advanceNext'), 0);
+        expect(h.commands.count('exitPlayback'), 0);
+        expect(h.commands.count('exitPlayback:finished'), 0);
+
+        // The viewer didn't dismiss the card, so it's back without the timer.
+        h.tick(remainingMs: 800);
+        expect(h.commands.count('showNextUp'), 1);
+        h.stopsAtEndOfItem = false;
+        h.tick(remainingMs: 700);
+        expect(h.commands.count('showNextUp'), 2);
+      });
     });
 
     test('minimal shows at 500ms remaining, without an image', () async {

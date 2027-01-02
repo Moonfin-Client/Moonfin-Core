@@ -83,6 +83,7 @@ final class NativeApplePlayerViewController: UIViewController {
     /// offers everything until then.
     private var osdButtonOrder: [String]?
     private var syncPlay: SyncPlayGroup?
+    private var sleepTimer: SleepTimerMenu?
     private var party: WatchPartyState?
     private let partyOverlay = WatchPartyOverlayView()
     private weak var partyPanel: WatchPartyPanelViewController?
@@ -1191,6 +1192,7 @@ final class NativeApplePlayerViewController: UIViewController {
         case .playPause: return isPaused() ? "play.fill" : "pause.fill"
         case .zoom: return player.zoomMode.iconName
         case .favorite: return isFavorite ? "heart.fill" : "heart"
+        case .sleepTimer: return sleepTimer?.symbol ?? id.symbol
         case .record: return liveRecord?.series == true ? "smallcircle.filled.circle" : "circle.fill"
         case .orientation: return orientationLock == false ? "rotate.right" : "lock.rotation"
         default: return id.symbol
@@ -1203,6 +1205,14 @@ final class NativeApplePlayerViewController: UIViewController {
         guard let record = liveRecord else { return UIColor(white: 1, alpha: 0.85) }
         if record.timer { return .systemRed }
         return record.series ? RecordingMarkView.skippedColor : UIColor(white: 1, alpha: 0.85)
+    }
+
+    private func controlTint(for id: ControlId) -> UIColor {
+        switch id {
+        case .record: return recordTint
+        case .sleepTimer where sleepTimer?.isActive == true: return themeAccent
+        default: return UIColor(white: 1, alpha: 0.9)
+        }
     }
 
     private func makeControl(_ id: ControlId, side: CGFloat? = nil, glass: Bool = false) -> UIView {
@@ -1258,6 +1268,7 @@ final class NativeApplePlayerViewController: UIViewController {
     private func offers(_ id: ControlId) -> Bool {
         switch id {
         case .favorite: return canFavorite
+        case .sleepTimer: return sleepTimer != nil
         case .chapters: return chapters.count > 1
         case .episodes: return canBrowseEpisodes
         case .queue: return canBrowseQueue
@@ -1423,6 +1434,7 @@ final class NativeApplePlayerViewController: UIViewController {
         splitAtFold = (args["splitAtFold"] as? Bool) ?? false
         #endif
         syncPlay = SyncPlayGroup(args["syncPlay"])
+        sleepTimer = SleepTimerMenu(args["sleepTimer"])
         castPeople = PlayerPerson.parse(args["castPeople"])
         chapters = PlayerChapter.parse(args["chapters"])
 
@@ -2337,6 +2349,8 @@ final class NativeApplePlayerViewController: UIViewController {
             send(["event": "next"])
         case .speed:
             presentSpeedMenu()
+        case .sleepTimer:
+            presentSleepTimerMenu()
         case .chapters:
             presentChapterMenu()
         case .episodes:
@@ -2561,8 +2575,7 @@ final class NativeApplePlayerViewController: UIViewController {
             let isFocused = showsFocus && focusedControl == id
             container.backgroundColor =
                 isFocused ? .white : UIColor(white: 1, alpha: 0)
-            controlIcons[id]?.tintColor =
-                isFocused ? .black : (id == .record ? recordTint : UIColor(white: 1, alpha: 0.9))
+            controlIcons[id]?.tintColor = isFocused ? .black : controlTint(for: id)
             container.transform =
                 isFocused ? CGAffineTransform(scaleX: 1.1, y: 1.1) : .identity
             // A centered transport button sits on its own glass, which the
@@ -2954,6 +2967,8 @@ final class NativeApplePlayerViewController: UIViewController {
             return rate > 0 && abs(rate - 1) >= 0.01 ? String(format: "%g\u{00D7}", rate) : nil
         case .quality:
             return promptStrings.quality(selectedBitrateMbps)
+        case .sleepTimer:
+            return sleepTimer?.remaining
         default:
             return nil
         }
@@ -3277,6 +3292,31 @@ final class NativeApplePlayerViewController: UIViewController {
         }
         sheet.addAction(self.makePlayerAction(title: promptStrings.label("cancel"), style: .cancel))
         presentSheet(sheet, from: .speed)
+    }
+
+    private func presentSleepTimerMenu() {
+        guard let sleepTimer else { return }
+        presentSleepTimerChoices(sleepTimer.choices, message: sleepTimer.remaining)
+    }
+
+    /// Custom opens its lengths as a second menu of the same kind.
+    private func presentSleepTimerChoices(_ choices: [SleepTimerMenu.Choice], message: String?) {
+        let sheet = self.makePlayerMenu(
+            title: promptStrings.label("sleepTimer"), message: message, preferredStyle: .actionSheet)
+        for choice in choices {
+            let title = choice.label + (choice.choices.isEmpty ? "" : "\u{2026}")
+            sheet.addAction(
+                self.makePlayerAction(title: ticked(title, choice.selected), style: .default) {
+                    [weak self] _ in
+                    if choice.choices.isEmpty {
+                        self?.send(choice.event)
+                    } else {
+                        self?.presentSleepTimerChoices(choice.choices, message: choice.label)
+                    }
+                })
+        }
+        sheet.addAction(self.makePlayerAction(title: promptStrings.label("cancel"), style: .cancel))
+        presentSheet(sheet, from: .sleepTimer)
     }
 
     private func presentQualityMenu() {

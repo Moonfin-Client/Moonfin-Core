@@ -11,9 +11,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:moonfin/data/models/aggregated_item.dart';
 import 'package:moonfin/data/repositories/item_mutation_repository.dart';
+import 'package:moonfin/data/services/audiobook_bookmarks_service.dart';
+import 'package:moonfin/data/services/audiobook_notes_service.dart';
+import 'package:moonfin/data/services/audiobook_resume_service.dart';
 import 'package:moonfin/data/services/cast/cast_service.dart';
 import 'package:moonfin/data/services/media_server_client_factory.dart';
 import 'package:moonfin/l10n/app_localizations.dart';
+import 'package:moonfin/playback/sleep_timer_controller.dart';
 import 'package:moonfin/preference/user_preferences.dart';
 import 'package:moonfin/ui/screens/playback/audio_player_screen.dart';
 import 'package:moonfin/ui/widgets/overlay_sheet.dart';
@@ -22,6 +26,18 @@ import 'package:moonfin/util/platform_detection.dart';
 class _Factory extends Fake implements MediaServerClientFactory {}
 
 class _Mutations extends Fake implements ItemMutationRepository {}
+
+class _Bookmarks extends Fake implements AudiobookBookmarksService {
+  @override
+  Stream<List<AudiobookBookmark>> watch(String serverId, String itemId) =>
+      const Stream.empty();
+}
+
+class _Notes extends Fake implements AudiobookNotesService {
+  @override
+  Stream<List<AudiobookNote>> watch(String serverId, String itemId) =>
+      const Stream.empty();
+}
 
 class _Manager extends PlaybackManager {
   final transport = <String>[];
@@ -312,4 +328,46 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  // The audiobook's screen stays open under a video started from a remote.
+  for (final (type, asks) in [('AudioBook', true), ('Movie', false)]) {
+    testWidgets('a sleep timer set for a $type '
+        '${asks ? 'asks' : "doesn't ask"} what to do next', (tester) async {
+      final sleep = SleepTimerController(manager);
+      addTearDown(sleep.dispose);
+      GetIt.instance
+        ..registerSingleton<SleepTimerController>(sleep)
+        ..registerSingleton<AudiobookBookmarksService>(_Bookmarks())
+        ..registerSingleton<AudiobookNotesService>(_Notes())
+        ..registerSingleton<AudiobookResumeService>(AudiobookResumeService());
+      manager.offline = true;
+      manager.queueService.setQueue([
+        AggregatedItem(id: 'item', serverId: 's', rawData: {'Type': type}),
+      ]);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: const [Locale('en')],
+          routerConfig: GoRouter(
+            initialLocation: '/?isAudiobook=true',
+            routes: [
+              GoRoute(path: '/', builder: (_, _) => const AudioPlayerScreen()),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+      manager.state.setPlaying(true);
+      sleep.startDuration(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+
+      expect(sleep.isActive, isFalse);
+      expect(
+        find.text('Sleep Timer Finished'),
+        asks ? findsOneWidget : findsNothing,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }

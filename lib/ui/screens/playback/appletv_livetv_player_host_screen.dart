@@ -18,6 +18,7 @@ import '../../../playback/apple_player_ui.dart';
 import '../../../playback/live_captions.dart';
 import '../../../playback/native_apple_player_backend.dart';
 import '../../../playback/native_player_strings.dart';
+import '../../../playback/sleep_timer_controller.dart';
 import '../../../playback/appletv_subtitles.dart';
 import '../../../playback/playback_info_sections.dart';
 import '../../../preference/preference_constants.dart';
@@ -35,6 +36,7 @@ import '../../widgets/live_tv/incomplete_recording.dart';
 import '../../widgets/live_tv/live_tv_recording_dialog.dart';
 import '../../widgets/playback/native_player_picture.dart';
 import '../../widgets/playback/player_loading_overlay.dart';
+import 'native_sleep_timer_menu.dart';
 import 'osd_buttons.dart';
 
 class AppleTvLiveTvPlayerHostScreen extends StatefulWidget {
@@ -71,6 +73,7 @@ class _AppleTvLiveTvPlayerHostScreenState
   );
 
   late int _currentIndex;
+  NativeSleepTimerMenu? _sleepTimer;
   bool _exiting = false;
   bool _switching = false;
   bool _inGuide = false;
@@ -144,6 +147,15 @@ class _AppleTvLiveTvPlayerHostScreenState
     }
     _exitSub = _backend?.userExitStream.listen((_) => _handleExit());
     _actionSub = _backend?.uiActionStream.listen(_handleUiAction);
+    if (GetIt.instance.isRegistered<SleepTimerController>()) {
+      // A channel has no end, so the menu offers lengths only.
+      _sleepTimer = NativeSleepTimerMenu(
+        GetIt.instance<SleepTimerController>(),
+        l10n: () => AppLocalizations.of(context),
+        onChanged: _pushMetadata,
+        onExpired: _onSleepTimerExpired,
+      );
+    }
     _tracksChangedSub = _backend?.tracksChangedStream.listen(
       (_) => _onPlayerTracksChanged(),
     );
@@ -246,6 +258,7 @@ class _AppleTvLiveTvPlayerHostScreenState
     userDataSync.removeListener(_onChannelUserDataChanged);
     _exitSub?.cancel();
     _actionSub?.cancel();
+    _sleepTimer?.dispose();
     _bringupSub?.cancel();
     _tracksChangedSub?.cancel();
     _captions.dispose();
@@ -264,6 +277,9 @@ class _AppleTvLiveTvPlayerHostScreenState
     if (PlatformDetection.isIOS) {
       unawaited(SystemChrome.setPreferredOrientations([]));
     }
+    // The timer was set for the channel, so it doesn't carry on into whatever
+    // is opened next.
+    _sleepTimer?.cancelTimer();
     unawaited(_backend?.dismissPlayer() ?? Future<void>.value());
     try {
       GetIt.instance<PlaybackManager>().stop(userInitiated: true);
@@ -417,11 +433,13 @@ class _AppleTvLiveTvPlayerHostScreenState
     final backend = _backend;
     if (backend == null || _inGuide || _switching || _exiting) return;
     _inGuide = true;
-    _guideTexture.value = await backend.suspendPlayer();
-    if (!mounted) {
+    final texture = await backend.suspendPlayer();
+    // The sleep timer can close the player while it steps aside.
+    if (!mounted || _exiting) {
       _inGuide = false;
       return;
     }
+    _guideTexture.value = texture;
 
     String? selectedId;
     try {
@@ -463,10 +481,10 @@ class _AppleTvLiveTvPlayerHostScreenState
     final texture = await backend.suspendPlayer();
     String? message;
     try {
-      if (!mounted) return;
+      if (!mounted || _exiting) return;
       setState(() => _recordingTexture = texture);
       final timers = await _client.liveTvApi.getTimers();
-      if (!mounted) return;
+      if (!mounted || _exiting) return;
       message = await runLiveTvRecordingFlow(
         context: context,
         liveTvApi: _client.liveTvApi,
@@ -839,6 +857,7 @@ class _AppleTvLiveTvPlayerHostScreenState
       channelList: _channelListPayload(),
       streamStats: _streamStatsPayload(),
       osdButtons: visibleOsdButtonIds(_prefs),
+      sleepTimer: _sleepTimer?.payload(),
       transportDocked: nativeTransportDocked(_prefs),
       shortcuts: nativePlayerShortcuts(AppLocalizations.of(context)),
     );
@@ -927,6 +946,9 @@ class _AppleTvLiveTvPlayerHostScreenState
       case 'toggleOrientation':
         _orientationLocked = !_orientationLocked;
         unawaited(_applyOrientationLock());
+      case NativeSleepTimerMenu.event:
+        _sleepTimer?.handle(action);
+        return;
       case 'setBitrate':
         final mbps = (action['mbps'] as num?)?.toInt();
         unawaited(
@@ -1018,6 +1040,19 @@ class _AppleTvLiveTvPlayerHostScreenState
     if (below != Destinations.liveTvGuide) {
       unawaited(router.push(Destinations.liveTvGuide));
     }
+  }
+
+  /// Closes the player rather than leaving a paused channel open, which would
+  /// keep the server's tuner held for nobody. The guide or a recording dialog
+  /// open over the player closes with it.
+  void _onSleepTimerExpired() {
+    if (!mounted || _exiting) return;
+    final playerRoute = ModalRoute.of(context);
+    if (playerRoute != null) {
+      Navigator.of(context).popUntil((route) => route == playerRoute);
+    }
+    _inGuide = false;
+    _handleExit();
   }
 
   void _handleExit() {

@@ -35,6 +35,7 @@ import '../../../playback/apple_player_ui.dart';
 import '../../../playback/native_apple_player_backend.dart';
 import '../../../playback/native_next_up_look.dart';
 import '../../../playback/native_player_strings.dart';
+import '../../../playback/sleep_timer_controller.dart';
 import '../../../playback/next_air_date.dart';
 import '../../../playback/now_playing_artwork.dart';
 import '../../../playback/paused_background_exit.dart';
@@ -75,6 +76,7 @@ import '../../../platform/pip_service.dart';
 import '../../../util/platform_detection.dart';
 import 'appletv_playback_prompt_controller.dart';
 import 'episode_browser.dart';
+import 'native_sleep_timer_menu.dart';
 import 'osd_buttons.dart';
 import 'video_queue_panel.dart';
 import 'playback_ended_by_server.dart';
@@ -100,6 +102,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
   StreamSubscription<PlaybackBringupState>? _bringupSub;
   StreamSubscription<bool>? _reconnectingSub;
   StreamSubscription<Map<String, dynamic>>? _actionSub;
+  NativeSleepTimerMenu? _sleepTimer;
   bool _exiting = false;
   // The item an exit marked finished. A remote can move the queue before
   // dispose stops it, and only this item should count as watched.
@@ -264,6 +267,17 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _exitSub = _backend?.userExitStream.listen((_) => _handleExit());
     _actionSub = _backend?.uiActionStream.listen(_handleUiAction);
     final manager = _manager;
+    if (manager != null &&
+        GetIt.instance.isRegistered<SleepTimerController>()) {
+      _sleepTimer = NativeSleepTimerMenu(
+        GetIt.instance<SleepTimerController>(),
+        l10n: () => AppLocalizations.of(context),
+        onChanged: _onSleepTimerChanged,
+        onExpired: _onSleepTimerExpired,
+        position: () => manager.state.position,
+        duration: () => manager.state.duration,
+      );
+    }
     if (manager != null) {
       _bringupState = manager.bringupState;
       _queueSub = manager.queueService.queueChangedStream.listen(
@@ -322,6 +336,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         }
         _syncCinemaSkip();
         _rewindSubtitles?.onPosition(position);
+        _sleepTimer?.refresh();
       });
     }
     try {
@@ -334,6 +349,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         commands: _HostPromptCommands(this),
         queueSnapshot: _queueSnapshot,
         segmentService: () => _segmentService,
+        stopsAtEndOfItem: () => _sleepTimer?.stopsAtEndOfItem ?? false,
       );
       if (manager != null) {
         _quickSubtitles = QuickSubtitleToggle(manager, prefs);
@@ -1456,6 +1472,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       transportDocked: _transportDocked(),
       canCast: !PlatformDetection.isAppleTV && item is AggregatedItem,
       canMinimize: VideoMiniPlayerController.isSupported && !_isCinemaPreroll,
+      sleepTimer: _sleepTimer?.payload(),
       controlsDimming: _controlsDimming(manager),
       playbackStats: {
         'serverBitrate': ?manager.currentResolution?.servedBitrate,
@@ -2048,7 +2065,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     }
     if (backend.isPlayerSuspended) return;
     final texture = await backend.suspendPlayer();
-    if (!mounted) return;
+    // The sleep timer can close the player while it steps aside.
+    if (!mounted || _exiting) return;
     setState(() => _castTexture = texture);
     try {
       await showRemotePlayToSessionDialog(
@@ -2061,6 +2079,8 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         setState(() => _castTexture = null);
         // The receiver has this item now, and the cast bar drives it.
         if (_castTookOver(item)) {
+          // A timer left running would only pause this device.
+          _sleepTimer?.cancelTimer();
           _handleExit();
         } else {
           await backend.resumePlayer();
@@ -2366,6 +2386,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
         if (speed != null && speed > 0) {
           unawaited(_backend?.setPlaybackSpeed(speed) ?? Future<void>.value());
         }
+      case NativeSleepTimerMenu.event:
+        _sleepTimer?.handle(action);
+        return;
       case 'setBitrate':
         final mbps = (action['mbps'] as num?)?.toInt();
         unawaited(
@@ -2459,6 +2482,25 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _handleExit();
   }
 
+  void _onSleepTimerChanged() {
+    if (_sleepTimer?.stopsAtEndOfItem ?? false) {
+      _prompts?.closeNextUpForSleepTimer();
+    }
+    _pushMetadata();
+  }
+
+  /// The timer has paused playback, so the player closes and leaves the viewer
+  /// where they can resume. The cast dialog left open over the player would
+  /// take the exit's pop instead of it.
+  void _onSleepTimerExpired() {
+    if (!mounted || _exiting) return;
+    final playerRoute = ModalRoute.of(context);
+    if (playerRoute != null) {
+      Navigator.of(context).popUntil((route) => route == playerRoute);
+    }
+    _handleExit();
+  }
+
   void _handleExit({bool finished = false}) {
     if (_exiting || !mounted) return;
     _exiting = true;
@@ -2485,6 +2527,7 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
     _bringupSub?.cancel();
     _reconnectingSub?.cancel();
     _actionSub?.cancel();
+    _sleepTimer?.dispose();
     _screensaverPlayingSub?.cancel();
     _positionSub?.cancel();
     _prompts?.dispose();
@@ -2513,6 +2556,9 @@ class _AppleTvPlayerHostScreenState extends State<AppleTvPlayerHostScreen>
       final manager = GetIt.instance<PlaybackManager>();
       manager.autoAdvanceEnabled = true;
       if (!manager.playbackDeferredToExternalPlayer) {
+        // The timer was set for what played here, so it doesn't carry on into
+        // whatever is opened next.
+        _sleepTimer?.cancelTimer();
         if (_finishedExitItem != null &&
             identical(manager.queueService.currentItem, _finishedExitItem)) {
           manager.stopAsFinished();

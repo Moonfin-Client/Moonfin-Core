@@ -20,6 +20,7 @@ Map<String, String> nativePlayerStrings(AppLocalizations l10n) => {
   'skipForward': l10n.playerTooltipSeekForward,
   'next': l10n.next,
   'speed': l10n.playerTooltipPlaybackSpeed,
+  'sleepTimer': l10n.audiobookSleepTimer,
   'chapters': l10n.chapters,
   'episodes': l10n.episodes,
   'queue': l10n.playerQueue,

@@ -106,11 +106,13 @@ class AppleTvPlaybackPromptController {
     required AppleTvPromptCommands commands,
     required AppleTvQueueSnapshot Function() queueSnapshot,
     required MediaSegmentService? Function() segmentService,
+    bool Function()? stopsAtEndOfItem,
     DateTime Function()? now,
   }) : _prefs = prefs,
        _commands = commands,
        _queueSnapshot = queueSnapshot,
        _segmentService = segmentService,
+       _stopsAtEndOfItem = stopsAtEndOfItem,
        _now = now ?? DateTime.now;
 
   static const _seekPromptSuppressionDuration = Duration(milliseconds: 1200);
@@ -120,6 +122,10 @@ class AppleTvPlaybackPromptController {
   final AppleTvQueueSnapshot Function() _queueSnapshot;
   final MediaSegmentService? Function() _segmentService;
   final DateTime Function() _now;
+
+  /// Whether the sleep timer closes the player at the end of this item. A card
+  /// then has nothing to lead to.
+  final bool Function()? _stopsAtEndOfItem;
 
   bool _showNextUp = false;
   bool _nextUpDismissed = false;
@@ -160,6 +166,7 @@ class AppleTvPlaybackPromptController {
   }
 
   bool get _mayShowCard =>
+      _stopsAtEndOfItem?.call() != true &&
       !_areSeekPromptsSuppressed() &&
       _prefs.get(UserPreferences.nextUpBehavior) != NextUpBehavior.disabled &&
       !_nextUpDismissed &&
@@ -298,6 +305,17 @@ class AppleTvPlaybackPromptController {
     _nextUpTimer?.cancel();
     _showNextUp = false;
     _nextUpDismissed = true;
+    unawaited(_commands.hideNextUp());
+  }
+
+  /// Takes a card that's already up down without moving on, for a sleep timer
+  /// that has just been set to stop at the end of this item. Its countdown
+  /// would otherwise still play the next one.
+  void closeNextUpForSleepTimer() {
+    if (_disposed || !_showNextUp) return;
+    _commands.setSuppressAutoNext(false);
+    _nextUpTimer?.cancel();
+    _showNextUp = false;
     unawaited(_commands.hideNextUp());
   }
 

@@ -76,6 +76,8 @@ import 'util/global_shortcut_focus.dart';
 import 'util/focus/input_mode_tracker.dart';
 import 'util/idiom/app_ui_idiom.dart';
 import 'util/idiom/glass_capability.dart';
+import 'playback/native_apple_player_backend.dart';
+import 'playback/sleep_timer_controller.dart';
 import 'util/platform_detection.dart';
 import 'util/tv_ui_scale.dart';
 import 'ui/widgets/overlay_sheet.dart';
@@ -1254,6 +1256,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
   StreamSubscription<AchievementUnlocks>? _unlockSub;
   StreamSubscription<SeerrNotificationEvent>? _seerrNotificationSub;
   StreamSubscription<MoonbaseRoomSummary>? _partyAlertSub;
+  StreamSubscription<void>? _sleepTimerOffSub;
 
   @override
   void initState() {
@@ -1267,6 +1270,11 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     ref.read(syncPlayRuntimeCoordinatorProvider);
     final manager = ref.read(syncPlayManagerProvider);
     _syncPlayEventsSub = manager.uiEvents.listen(_handleSyncPlayEvent);
+    if (GetIt.instance.isRegistered<SleepTimerController>()) {
+      _sleepTimerOffSub = GetIt.instance<SleepTimerController>()
+          .onStoppedForGroup
+          .listen((_) => _handleSleepTimerOffInGroup());
+    }
     if (GetIt.instance.isRegistered<PluginSyncService>() &&
         GetIt.instance.isRegistered<SeerrNotificationService>()) {
       final notificationService = GetIt.instance<SeerrNotificationService>();
@@ -1320,6 +1328,7 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     _unlockSub?.cancel();
     _seerrNotificationSub?.cancel();
     _partyAlertSub?.cancel();
+    _sleepTimerOffSub?.cancel();
     if (GetIt.instance.isRegistered<ServerMessagesService>()) {
       GetIt.instance<ServerMessagesService>().removeListener(
         _handleServerMessagesChanged,
@@ -1380,6 +1389,20 @@ class _ConnectivityListenerState extends ConsumerState<_ConnectivityListener>
     if (!PlatformDetection.isMobile) return null;
     if (!GetIt.instance.isRegistered<SessionRepository>()) return null;
     return GetIt.instance<SessionRepository>();
+  }
+
+  void _handleSleepTimerOffInGroup() {
+    if (!mounted) return;
+    final message = AppLocalizations.of(context).playerSleepOffInGroup;
+    // The Apple player covers every Flutter page while it's on screen.
+    final backend = GetIt.instance<PlaybackManager>().backend;
+    if (backend is NativeApplePlayerBackend && backend.isPlayerOnScreen) {
+      unawaited(backend.showToast(message));
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+    );
   }
 
   void _handleSyncPlayEvent(SyncPlayUiEvent event) {

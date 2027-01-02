@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:moonfin/playback/hdr_output_controller.dart';
 import 'package:moonfin/playback/media_kit_player_backend.dart';
+import 'package:moonfin/playback/sleep_timer_controller.dart';
 import 'package:moonfin/ui/navigation/app_router.dart';
 import 'package:moonfin/ui/widgets/video_mini_player.dart';
 import 'package:moonfin/util/platform_detection.dart';
@@ -36,6 +37,13 @@ class _TestBackend extends Fake implements PlayerBackend {
   Future<void> pause() async => pauseCalls++;
 }
 
+class _TestManager extends PlaybackManager {
+  int stopCalls = 0;
+
+  @override
+  Future<void> stop({bool userInitiated = true}) async => stopCalls++;
+}
+
 class _NativeWindowBackend extends Fake implements MediaKitPlayerBackend {
   @override
   final HdrOutputController hdrOutput = HdrOutputController();
@@ -52,13 +60,14 @@ void main() {
   final linux = TargetPlatformVariant.only(TargetPlatform.linux);
   final observer = PlayerRouteObserver.instance;
   late _TestBackend backend;
-  late PlaybackManager manager;
+  late _TestManager manager;
 
   setUpAll(() {
     PlatformDetection.setInterfaceLayout(InterfaceLayout.desktop);
     backend = _TestBackend();
-    manager = PlaybackManager()..setBackend(backend);
+    manager = _TestManager()..setBackend(backend);
     GetIt.instance.registerSingleton<PlaybackManager>(manager);
+    GetIt.instance.registerSingleton(SleepTimerController(manager));
   });
 
   tearDownAll(() {
@@ -68,6 +77,7 @@ void main() {
 
   setUp(() {
     backend.pauseCalls = 0;
+    manager.stopCalls = 0;
     manager.state.setPlaying(true);
     manager.setTransportInterceptor(null);
   });
@@ -127,6 +137,75 @@ void main() {
     },
     variant: linux,
   );
+
+  testWidgets(
+    'the sleep timer running out ends the minimized session',
+    (tester) async {
+      final controller = await minimized(tester);
+      GetIt.instance<SleepTimerController>().startDuration(
+        const Duration(seconds: 1),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(controller.isMinimized, isFalse);
+      expect(controller.visible.value, isFalse);
+      expect(manager.stopCalls, 1);
+    },
+    variant: linux,
+  );
+
+  testWidgets(
+    'ending the minimized session turns the sleep timer off',
+    (tester) async {
+      final sleep = GetIt.instance<SleepTimerController>()
+        ..startDuration(const Duration(minutes: 30));
+      final controller = await minimized(tester);
+      expect(sleep.isActive, isTrue);
+      controller.clear();
+      await tester.pump();
+      expect(sleep.isActive, isFalse);
+    },
+    variant: linux,
+  );
+
+  // The player opens before a new video replaces the one down here, and its
+  // screen can start before or after its route is seen.
+  for (final (opened, path, kept) in [
+    ('the same video again', '/player/video', true),
+    ('another video', '/player/video', false),
+    ('live TV', '/live-tv/player', false),
+    ('an audiobook', '/player/audio', false),
+    ('a trailer', '/player/trailer', true),
+  ]) {
+    testWidgets(
+      'opening $opened ${kept ? 'keeps' : 'stops'} a minimized '
+      "video's sleep timer",
+      (tester) async {
+        final sleep = GetIt.instance<SleepTimerController>();
+        for (final screenFirst in [
+          if (path == '/player/video') true,
+          false,
+        ]) {
+          sleep.startDuration(const Duration(minutes: 30));
+          final controller = await minimized(tester);
+          final player = _route(path);
+          if (kept && path == '/player/video') controller.reopen();
+          if (screenFirst) controller.playerScreenOpened(Object());
+          observer.didPush(player, null);
+          if (!screenFirst && path == '/player/video') {
+            controller.playerScreenOpened(Object());
+          }
+          await tester.pump();
+          expect(sleep.isActive, kept, reason: 'screen first: $screenFirst');
+
+          observer.didPop(player, null);
+          sleep.cancel();
+          await reset(tester);
+        }
+      },
+      variant: linux,
+    );
+  }
 
   testWidgets(
     'the video player takes the session over',
